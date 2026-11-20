@@ -60,10 +60,10 @@ Tickets: `docs/tickets/0019-*.md`.
 
 ### Phase 1: Theme (0019-01)
 
-- [ ] Rewrite the `global.css` tokens and `DESIGN.md`; keep the dark variants working on the new tokens.
-- [ ] Self-host Overpass and Montserrat through the Fonts API; drop the Google Fonts links.
-- [ ] Radii, focus ring, motion; Button component with the design states.
-- [ ] Add `@lucide/astro`.
+- [x] Rewrite the `global.css` tokens and `DESIGN.md`; keep the dark variants working on the new tokens.
+- [x] Self-host Overpass and Montserrat through the Fonts API; drop the Google Fonts links.
+- [x] Radii, focus ring, motion; Button component with the design states.
+- [x] Add `@lucide/astro`.
 
 ### Phase 2: Shell (0019-02)
 
