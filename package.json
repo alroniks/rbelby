@@ -17,22 +17,22 @@
     "@astrojs/markdown-remark": "^7.3.6",
     "@lucide/astro": "^1.77.0",
     "@tailwindcss/vite": "^4.3.5",
-    "astro": "^7.4.6",
+    "astro": "^7.4.13",
     "griddy-icons": "^0.2.0",
     "preline": "^5.1.0",
     "tailwindcss": "^4.2.2"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "@astrojs/node": "^11.1.12",
-    "@changesets/cli": "^2.31.0",
+    "@astrojs/node": "^11.1.14",
+    "@changesets/cli": "^3.1.0",
     "@tailwindcss/typography": "^0.5.20",
     "@types/node": "^26.6.6",
     "prettier": "^3.8.3",
     "prettier-plugin-astro": "^1.1.2",
-    "prettier-plugin-tailwindcss": "^0.8.0",
+    "prettier-plugin-tailwindcss": "^0.8.1",
     "tsx": "^4.23.15",
-    "typescript": "^6.0.3"
+    "typescript": "^7.0.2"
   },
   "private": "true"
 }
