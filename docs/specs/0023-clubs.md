@@ -11,7 +11,7 @@
 
 - **Data:** `ListClubs` (`region_code=by`), `GetClub` (upcoming/past events).
 - **Rendering:** `/clubs` static shell (header, Why Join) + island for cards and numbers; `/clubs/{id}` on demand.
-- **Hidden until Brevly provides data:** club logo and description (API gap), Season Kilometres, Riding Together, Recent Finishes (club stats gap). Why Join copy comes from `site.json`.
+- **Hidden until Brevly provides data:** club logo and description (API gap), Season Kilometres, Riding Together, Recent Finishes (club stats gap). Why Join copy comes from `rbelby/site/{ru,be,en}/clubs-why-join.json` ([ADR-0004](../adr/0004-flat-per-locale-site-config.md)).
 
 ## 3. Execution Tasks (The "Checklist")
 

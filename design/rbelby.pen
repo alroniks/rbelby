@@ -1,791 +1,5 @@
 {
-  "version": "2.21",
-  "themes": {
-    "mode": [
-      "dark",
-      "light"
-    ]
-  },
-  "variables": {
-    "bg-zinc-900": {
-      "type": "color",
-      "value": "$surface-page"
-    },
-    "surface-page": {
-      "type": "color",
-      "value": [
-        {
-          "value": "#12100F",
-          "theme": {
-            "mode": "dark"
-          }
-        },
-        {
-          "value": "#F8F6F5",
-          "theme": {
-            "mode": "light"
-          }
-        }
-      ]
-    },
-    "bg-zinc-800": {
-      "type": "color",
-      "value": "$surface"
-    },
-    "surface": {
-      "type": "color",
-      "value": [
-        {
-          "value": "#1B1816",
-          "theme": {
-            "mode": "dark"
-          }
-        },
-        {
-          "value": "#FFFFFF",
-          "theme": {
-            "mode": "light"
-          }
-        }
-      ]
-    },
-    "bg-zinc-700": {
-      "type": "color",
-      "value": "$surface-muted"
-    },
-    "surface-muted": {
-      "type": "color",
-      "value": [
-        {
-          "value": "#2A2623",
-          "theme": {
-            "mode": "dark"
-          }
-        },
-        {
-          "value": "#EEEAE7",
-          "theme": {
-            "mode": "light"
-          }
-        }
-      ]
-    },
-    "bg-zinc-600": {
-      "type": "color",
-      "value": "$border-strong"
-    },
-    "border-strong": {
-      "type": "color",
-      "value": [
-        {
-          "value": "#36312D",
-          "theme": {
-            "mode": "dark"
-          }
-        },
-        {
-          "value": "#DDD7D3",
-          "theme": {
-            "mode": "light"
-          }
-        }
-      ]
-    },
-    "text-white": {
-      "type": "color",
-      "value": "$text"
-    },
-    "text": {
-      "type": "color",
-      "value": [
-        {
-          "value": "#F8F6F5",
-          "theme": {
-            "mode": "dark"
-          }
-        },
-        {
-          "value": "#141210",
-          "theme": {
-            "mode": "light"
-          }
-        }
-      ]
-    },
-    "text-zinc-300": {
-      "type": "color",
-      "value": "$text-secondary"
-    },
-    "text-secondary": {
-      "type": "color",
-      "value": [
-        {
-          "value": "#CFC9C5",
-          "theme": {
-            "mode": "dark"
-          }
-        },
-        {
-          "value": "#2E2A27",
-          "theme": {
-            "mode": "light"
-          }
-        }
-      ]
-    },
-    "text-zinc-400": {
-      "type": "color",
-      "value": "$text-muted"
-    },
-    "text-muted": {
-      "type": "color",
-      "value": [
-        {
-          "value": "#9A928D",
-          "theme": {
-            "mode": "dark"
-          }
-        },
-        {
-          "value": "#5F5853",
-          "theme": {
-            "mode": "light"
-          }
-        }
-      ]
-    },
-    "text-zinc-500": {
-      "type": "color",
-      "value": "$text-subtle"
-    },
-    "text-subtle": {
-      "type": "color",
-      "value": [
-        {
-          "value": "#6F6863",
-          "theme": {
-            "mode": "dark"
-          }
-        },
-        {
-          "value": "#8C847F",
-          "theme": {
-            "mode": "light"
-          }
-        }
-      ]
-    },
-    "yellow-400": {
-      "type": "color",
-      "value": "$brand-accent"
-    },
-    "brand-accent": {
-      "type": "color",
-      "value": "#014C9E"
-    },
-    "yellow-500": {
-      "type": "color",
-      "value": "$brand-accent-hover"
-    },
-    "brand-accent-hover": {
-      "type": "color",
-      "value": "#013B7B"
-    },
-    "black": {
-      "type": "color",
-      "value": "#000000"
-    },
-    "font-sans": {
-      "type": "string",
-      "value": "Montserrat"
-    },
-    "ops-bg-base": {
-      "type": "color",
-      "value": "$surface-page"
-    },
-    "ops-bg-surface": {
-      "type": "color",
-      "value": "$surface"
-    },
-    "ops-bg-surface-hover": {
-      "type": "color",
-      "value": "$surface-hover"
-    },
-    "surface-hover": {
-      "type": "color",
-      "value": [
-        {
-          "value": "#24201E",
-          "theme": {
-            "mode": "dark"
-          }
-        },
-        {
-          "value": "#F3EFEC",
-          "theme": {
-            "mode": "light"
-          }
-        }
-      ]
-    },
-    "ops-border": {
-      "type": "color",
-      "value": "$border"
-    },
-    "border": {
-      "type": "color",
-      "value": [
-        {
-          "value": "#2A2623",
-          "theme": {
-            "mode": "dark"
-          }
-        },
-        {
-          "value": "#EEEAE7",
-          "theme": {
-            "mode": "light"
-          }
-        }
-      ]
-    },
-    "ops-border-strong": {
-      "type": "color",
-      "value": "$border-strong"
-    },
-    "ops-text-main": {
-      "type": "color",
-      "value": "$text"
-    },
-    "ops-text-muted": {
-      "type": "color",
-      "value": "$text-muted"
-    },
-    "ops-accent": {
-      "type": "color",
-      "value": "$brand-accent"
-    },
-    "ops-accent-hover": {
-      "type": "color",
-      "value": "$brand-accent-hover"
-    },
-    "ops-danger": {
-      "type": "color",
-      "value": "#EF2B1D"
-    },
-    "ops-danger-bg": {
-      "type": "color",
-      "value": [
-        {
-          "value": "#450a0a",
-          "theme": {
-            "mode": "dark"
-          }
-        },
-        {
-          "value": "#FEE2E2",
-          "theme": {
-            "mode": "light"
-          }
-        }
-      ]
-    },
-    "ops-success": {
-      "type": "color",
-      "value": "#16A34A"
-    },
-    "ops-success-bg": {
-      "type": "color",
-      "value": [
-        {
-          "value": "#052e16",
-          "theme": {
-            "mode": "dark"
-          }
-        },
-        {
-          "value": "#DCFCE7",
-          "theme": {
-            "mode": "light"
-          }
-        }
-      ]
-    },
-    "ops-font": {
-      "type": "string",
-      "value": "Montserrat"
-    },
-    "tier-bronze": {
-      "type": "color",
-      "value": "#B87333"
-    },
-    "tier-silver": {
-      "type": "color",
-      "value": "#A1A1AA"
-    },
-    "tier-gold": {
-      "type": "color",
-      "value": "#D4AF37"
-    },
-    "tier-prime": {
-      "type": "color",
-      "value": "#A78BFA"
-    },
-    "brand-orange-tint-bg": {
-      "type": "color",
-      "value": "$brand-accent-tint"
-    },
-    "brand-accent-tint": {
-      "type": "color",
-      "value": "#014C9E14"
-    },
-    "brand-orange-tint-border": {
-      "type": "color",
-      "value": "$brand-accent-tint-border"
-    },
-    "brand-accent-tint-border": {
-      "type": "color",
-      "value": "#014C9E33"
-    },
-    "radius-s": {
-      "type": "number",
-      "value": 8
-    },
-    "radius-m": {
-      "type": "number",
-      "value": 12
-    },
-    "radius-l": {
-      "type": "number",
-      "value": 20
-    },
-    "radius-pill": {
-      "type": "number",
-      "value": 100
-    },
-    "green-400": {
-      "type": "color",
-      "value": [
-        {
-          "value": "#4ADE80",
-          "theme": {
-            "mode": "dark"
-          }
-        },
-        {
-          "value": "#16A34A",
-          "theme": {
-            "mode": "light"
-          }
-        }
-      ]
-    },
-    "green-600": {
-      "type": "color",
-      "value": [
-        {
-          "value": "#22C55E",
-          "theme": {
-            "mode": "dark"
-          }
-        },
-        {
-          "value": "#15803D",
-          "theme": {
-            "mode": "light"
-          }
-        }
-      ]
-    },
-    "brand-green-tint-bg": {
-      "type": "color",
-      "value": "#16A34A1A"
-    },
-    "brand-green-tint-border": {
-      "type": "color",
-      "value": "#16A34A33"
-    },
-    "accent-grad-start": {
-      "type": "color",
-      "value": "$brand-accent"
-    },
-    "accent-grad-end": {
-      "type": "color",
-      "value": "$brand-accent"
-    },
-    "on-accent": {
-      "type": "color",
-      "value": "$brand-on-accent"
-    },
-    "brand-on-accent": {
-      "type": "color",
-      "value": "#FFFFFF"
-    },
-    "ink": {
-      "type": "color",
-      "value": "$brand-ink"
-    },
-    "brand-ink": {
-      "type": "color",
-      "value": [
-        {
-          "value": "#F8F6F5",
-          "theme": {
-            "mode": "dark"
-          }
-        },
-        {
-          "value": "#1B3F33",
-          "theme": {
-            "mode": "light"
-          }
-        }
-      ]
-    },
-    "on-ink": {
-      "type": "color",
-      "value": "$brand-on-ink"
-    },
-    "brand-on-ink": {
-      "type": "color",
-      "value": [
-        {
-          "value": "#141210",
-          "theme": {
-            "mode": "dark"
-          }
-        },
-        {
-          "value": "#FFFFFF",
-          "theme": {
-            "mode": "light"
-          }
-        }
-      ]
-    },
-    "canvas-board": {
-      "type": "color",
-      "value": [
-        {
-          "value": "#0A0908",
-          "theme": {
-            "mode": "dark"
-          }
-        },
-        {
-          "value": "#E4DED9",
-          "theme": {
-            "mode": "light"
-          }
-        }
-      ]
-    },
-    "ops-info": {
-      "type": "color",
-      "value": "#2563EB"
-    },
-    "ops-info-bg": {
-      "type": "color",
-      "value": [
-        {
-          "value": "#172554",
-          "theme": {
-            "mode": "dark"
-          }
-        },
-        {
-          "value": "#DBEAFE",
-          "theme": {
-            "mode": "light"
-          }
-        }
-      ]
-    },
-    "cal-holiday": {
-      "type": "color",
-      "value": "#E5484D"
-    },
-    "cal-holiday-bg": {
-      "type": "color",
-      "value": [
-        {
-          "value": "#3B1219",
-          "theme": {
-            "mode": "dark"
-          }
-        },
-        {
-          "value": "#FDECEC",
-          "theme": {
-            "mode": "light"
-          }
-        }
-      ]
-    },
-    "cal-cycling": {
-      "type": "color",
-      "value": "#7C3AED"
-    },
-    "cal-cycling-bg": {
-      "type": "color",
-      "value": [
-        {
-          "value": "#2E1065",
-          "theme": {
-            "mode": "dark"
-          }
-        },
-        {
-          "value": "#EDE9FE",
-          "theme": {
-            "mode": "light"
-          }
-        }
-      ]
-    },
-    "cal-club": {
-      "type": "color",
-      "value": [
-        {
-          "value": "#3F3F46",
-          "theme": {
-            "mode": "dark"
-          }
-        },
-        {
-          "value": "#E4E4E7",
-          "theme": {
-            "mode": "light"
-          }
-        }
-      ]
-    },
-    "cal-club-text": {
-      "type": "color",
-      "value": [
-        {
-          "value": "#E4E4E7",
-          "theme": {
-            "mode": "dark"
-          }
-        },
-        {
-          "value": "#3F3F46",
-          "theme": {
-            "mode": "light"
-          }
-        }
-      ]
-    },
-    "rb-pine": {
-      "type": "color",
-      "value": "#1B3F33"
-    },
-    "rb-cornflower": {
-      "type": "color",
-      "value": "#014C9E"
-    },
-    "rb-lime": {
-      "type": "color",
-      "value": "#CEEF79"
-    },
-    "rb-sand": {
-      "type": "color",
-      "value": "#F1E8D9"
-    },
-    "rb-mist": {
-      "type": "color",
-      "value": "#E5F0FF"
-    },
-    "rb-ink": {
-      "type": "color",
-      "value": "#071A36"
-    },
-    "rb-ink-muted": {
-      "type": "color",
-      "value": "#262626"
-    },
-    "rb-paper": {
-      "type": "color",
-      "value": "#FFFFFF"
-    },
-    "rb-rust": {
-      "type": "color",
-      "value": "#B05A2E"
-    },
-    "rb-sign-green": {
-      "type": "color",
-      "value": "#1A7A4C"
-    },
-    "rb-font-heading": {
-      "type": "string",
-      "value": "Overpass"
-    },
-    "rb-font-body": {
-      "type": "string",
-      "value": "Montserrat"
-    },
-    "rb-radius-sm": {
-      "type": "number",
-      "value": 8
-    },
-    "rb-radius-md": {
-      "type": "number",
-      "value": 16
-    },
-    "rb-radius-lg": {
-      "type": "number",
-      "value": 24
-    },
-    "font-heading": {
-      "type": "string",
-      "value": "Overpass"
-    },
-    "hero-shade": {
-      "type": "color",
-      "value": "$brand-ink-deep"
-    },
-    "brand-ink-deep": {
-      "type": "color",
-      "value": "#12352A"
-    },
-    "hero-glow": {
-      "type": "color",
-      "value": "$brand-accent"
-    },
-    "eyebrow-on-dark": {
-      "type": "color",
-      "value": "$brand-accent-on-dark"
-    },
-    "brand-accent-on-dark": {
-      "type": "color",
-      "value": "#CEEF79"
-    },
-    "share-shade": {
-      "type": "color",
-      "value": "$brand-ink-deep"
-    },
-    "section-band": {
-      "type": "color",
-      "value": "$brand-band"
-    },
-    "brand-band": {
-      "type": "color",
-      "value": "#F1E8D9"
-    },
-    "on-ink-muted": {
-      "type": "color",
-      "value": "$brand-on-ink-muted"
-    },
-    "brand-on-ink-muted": {
-      "type": "color",
-      "value": "#F1E8D9"
-    },
-    "radius-button": {
-      "type": "number",
-      "value": 100
-    },
-    "cta-on-dark": {
-      "type": "color",
-      "value": "$brand-accent-on-dark"
-    },
-    "on-cta-on-dark": {
-      "type": "color",
-      "value": "$brand-on-accent-on-dark"
-    },
-    "brand-on-accent-on-dark": {
-      "type": "color",
-      "value": "#1B3F33"
-    },
-    "radius-hero": {
-      "type": "number",
-      "value": 48
-    },
-    "radius-corner-soft": {
-      "type": "number",
-      "value": 0
-    },
-    "radius-corner-accent": {
-      "type": "number",
-      "value": 40
-    },
-    "highlight": {
-      "type": "color",
-      "value": "$brand-highlight"
-    },
-    "brand-highlight": {
-      "type": "color",
-      "value": "#CEEF79"
-    },
-    "on-highlight": {
-      "type": "color",
-      "value": "$brand-on-highlight"
-    },
-    "brand-on-highlight": {
-      "type": "color",
-      "value": "#1B3F33"
-    },
-    "heading-nudge": {
-      "type": "number",
-      "value": 2
-    },
-    "badge-pad-top": {
-      "type": "number",
-      "value": 6
-    },
-    "badge-pad-bottom": {
-      "type": "number",
-      "value": 4
-    },
-    "dist-200": {
-      "type": "color",
-      "value": "$brand-accent"
-    },
-    "dist-300": {
-      "type": "color",
-      "value": "$brand-ink"
-    },
-    "dist-400": {
-      "type": "color",
-      "value": "#A8841C"
-    },
-    "dist-600": {
-      "type": "color",
-      "value": "#7C3AED"
-    },
-    "dist-1000": {
-      "type": "color",
-      "value": "#0EA5E9"
-    },
-    "status-cancel": {
-      "type": "color",
-      "value": "#DC2626"
-    },
-    "status-cancel-bg": {
-      "type": "color",
-      "value": "#FEE2E2"
-    },
-    "status-warn": {
-      "type": "color",
-      "value": "#B45309"
-    },
-    "status-warn-bg": {
-      "type": "color",
-      "value": "#FEF3C7"
-    },
-    "zz-test": {
-      "type": "color",
-      "value": "$bg-zinc-900"
-    },
-    "env-dev": {
-      "type": "color",
-      "value": "#7C3AED"
-    },
-    "env-dev-tint": {
-      "type": "color",
-      "value": "#EDE5FD"
-    }
-  },
+  "version": "2.25",
   "children": [
     {
       "type": "frame",
@@ -2110,7 +1324,7 @@
                               "fill": "$text-zinc-400",
                               "textGrowth": "fixed-width",
                               "width": "fill_container",
-                              "content": "SLOT. Region socials and contact; Ride and Riders columns link only to pages Brevly serves. Legal links are Brevly's Terms and Privacy; 'Powered by Brevly' at the far right.",
+                              "content": "SLOT. Region socials and contact; Ride and Learn columns show unbuilt items as muted text with a SOON badge. Legal links are Brevly's Terms and Privacy; 'Powered by Brevly' at the far right.",
                               "lineHeight": 1.45,
                               "fontFamily": "$font-sans",
                               "fontSize": 13,
@@ -2327,14 +1541,53 @@
                                           "fontWeight": "normal"
                                         },
                                         {
-                                          "type": "text",
-                                          "id": "LbIfD",
-                                          "name": "Link",
-                                          "fill": "$on-ink-muted",
-                                          "content": "Fests & permanents",
-                                          "fontFamily": "$font-sans",
-                                          "fontSize": 15,
-                                          "fontWeight": "normal"
+                                          "type": "frame",
+                                          "id": "UnlPs",
+                                          "name": "Fests & permanents (Soon)",
+                                          "gap": 8,
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "XbL88",
+                                              "name": "Label",
+                                              "opacity": 0.5,
+                                              "fill": "$on-ink-muted",
+                                              "content": "Fests & permanents",
+                                              "fontFamily": "$font-sans",
+                                              "fontSize": 15,
+                                              "fontWeight": "normal"
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "vNdJY",
+                                              "name": "Soon Badge",
+                                              "cornerRadius": "$radius-pill",
+                                              "stroke": "#FFFFFF33",
+                                              "strokeWidth": 1,
+                                              "strokeAlignment": "inner",
+                                              "padding": [
+                                                2,
+                                                6
+                                              ],
+                                              "justifyContent": "center",
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "text",
+                                                  "id": "OSeEh",
+                                                  "name": "Badge Label",
+                                                  "opacity": 0.7,
+                                                  "fill": "$on-ink-muted",
+                                                  "content": "SOON",
+                                                  "fontFamily": "$font-sans",
+                                                  "fontSize": 10,
+                                                  "fontWeight": "700",
+                                                  "letterSpacing": 0.8
+                                                }
+                                              ]
+                                            }
+                                          ]
                                         },
                                         {
                                           "type": "text",
@@ -2397,14 +1650,53 @@
                                           "fontWeight": "normal"
                                         },
                                         {
-                                          "type": "text",
-                                          "id": "aza5n",
-                                          "name": "Link",
-                                          "fill": "$on-ink-muted",
-                                          "content": "Journal",
-                                          "fontFamily": "$font-sans",
-                                          "fontSize": 15,
-                                          "fontWeight": "normal"
+                                          "type": "frame",
+                                          "id": "pQHSA",
+                                          "name": "Journal (Soon)",
+                                          "gap": 8,
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "DTmn4",
+                                              "name": "Label",
+                                              "opacity": 0.5,
+                                              "fill": "$on-ink-muted",
+                                              "content": "Journal",
+                                              "fontFamily": "$font-sans",
+                                              "fontSize": 15,
+                                              "fontWeight": "normal"
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "F6KVXp",
+                                              "name": "Soon Badge",
+                                              "cornerRadius": "$radius-pill",
+                                              "stroke": "#FFFFFF33",
+                                              "strokeWidth": 1,
+                                              "strokeAlignment": "inner",
+                                              "padding": [
+                                                2,
+                                                6
+                                              ],
+                                              "justifyContent": "center",
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "text",
+                                                  "id": "FBgqX",
+                                                  "name": "Badge Label",
+                                                  "opacity": 0.7,
+                                                  "fill": "$on-ink-muted",
+                                                  "content": "SOON",
+                                                  "fontFamily": "$font-sans",
+                                                  "fontSize": 10,
+                                                  "fontWeight": "700",
+                                                  "letterSpacing": 0.8
+                                                }
+                                              ]
+                                            }
+                                          ]
                                         }
                                       ]
                                     },
@@ -6264,7 +5556,7 @@
                               "fill": "$text-zinc-400",
                               "textGrowth": "fixed-width",
                               "width": "fill_container",
-                              "content": "Voluntary donation to Brevly (agreed 2026-10-17): no perks, nothing unlocked, separate from entry fees. Sidebar card for peak-gratitude moments: Ride Result, About us. Paid through Tribute (tribute.tg) in Telegram, real money in USD: $3 / $5 (default) / $10 / Other; the button opens Tribute with the chosen amount.",
+                              "content": "Voluntary donation to Brevly (agreed 2026-10-17): no perks, nothing unlocked, separate from entry fees. Sidebar card for peak-gratitude moments: Ride Result, About us. Paid through Tribute (tribute.tg) in Telegram; the button opens Tribute directly (amount is chosen inside Tribute).",
                               "lineHeight": 1.45,
                               "fontFamily": "$font-sans",
                               "fontSize": 13,
@@ -6344,132 +5636,6 @@
                               "fontWeight": "normal"
                             },
                             {
-                              "type": "text",
-                              "id": "Q9kVa",
-                              "name": "Amounts label",
-                              "fill": "$text-muted",
-                              "content": "Amount in USD, one-off",
-                              "fontFamily": "$font-sans",
-                              "fontSize": 12,
-                              "fontWeight": "normal"
-                            },
-                            {
-                              "type": "frame",
-                              "id": "NREbn",
-                              "name": "Amounts",
-                              "width": "fill_container",
-                              "gap": 8,
-                              "children": [
-                                {
-                                  "type": "frame",
-                                  "id": "nbgZv",
-                                  "name": "Amount · $3",
-                                  "width": "fill_container",
-                                  "height": 40,
-                                  "fill": "$bg-zinc-800",
-                                  "cornerRadius": "$radius-button",
-                                  "stroke": "$bg-zinc-700",
-                                  "strokeWidth": 1,
-                                  "strokeAlignment": "inner",
-                                  "gap": 6,
-                                  "justifyContent": "center",
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "text",
-                                      "id": "Zt7GC",
-                                      "name": "Value",
-                                      "fill": "$text",
-                                      "content": "$3",
-                                      "fontFamily": "$font-sans",
-                                      "fontSize": 14,
-                                      "fontWeight": "700"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "SQe4E",
-                                  "name": "Amount · $5",
-                                  "width": "fill_container",
-                                  "height": 40,
-                                  "fill": "$brand-accent-tint",
-                                  "cornerRadius": "$radius-button",
-                                  "stroke": "$brand-accent",
-                                  "strokeWidth": 2,
-                                  "strokeAlignment": "inner",
-                                  "gap": 6,
-                                  "justifyContent": "center",
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "text",
-                                      "id": "b4OML",
-                                      "name": "Value",
-                                      "fill": "$brand-accent",
-                                      "content": "$5",
-                                      "fontFamily": "$font-sans",
-                                      "fontSize": 14,
-                                      "fontWeight": "700"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "iqfoT",
-                                  "name": "Amount · $10",
-                                  "width": "fill_container",
-                                  "height": 40,
-                                  "fill": "$bg-zinc-800",
-                                  "cornerRadius": "$radius-button",
-                                  "stroke": "$bg-zinc-700",
-                                  "strokeWidth": 1,
-                                  "strokeAlignment": "inner",
-                                  "gap": 6,
-                                  "justifyContent": "center",
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "text",
-                                      "id": "tCvL9",
-                                      "name": "Value",
-                                      "fill": "$text",
-                                      "content": "$10",
-                                      "fontFamily": "$font-sans",
-                                      "fontSize": 14,
-                                      "fontWeight": "700"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "P2iWt",
-                                  "name": "Amount · Other",
-                                  "width": "fill_container",
-                                  "height": 40,
-                                  "fill": "$bg-zinc-800",
-                                  "cornerRadius": "$radius-button",
-                                  "stroke": "$bg-zinc-700",
-                                  "strokeWidth": 1,
-                                  "strokeAlignment": "inner",
-                                  "justifyContent": "center",
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "text",
-                                      "id": "Izl0o",
-                                      "name": "Value",
-                                      "fill": "$text",
-                                      "content": "Other",
-                                      "fontFamily": "$font-sans",
-                                      "fontSize": 14,
-                                      "fontWeight": "700"
-                                    }
-                                  ]
-                                }
-                              ]
-                            },
-                            {
                               "type": "frame",
                               "id": "BQs7c",
                               "name": "Button",
@@ -6496,7 +5662,7 @@
                                   "id": "Q31hm",
                                   "name": "Label",
                                   "fill": "$brand-on-accent",
-                                  "content": "DONATE $5 VIA TRIBUTE",
+                                  "content": "DONATE VIA TRIBUTE",
                                   "fontFamily": "$font-sans",
                                   "fontSize": 13,
                                   "fontWeight": "700",
@@ -81414,26 +80580,26 @@
     {
       "type": "frame",
       "id": "rbShrd1",
-      "name": "Shared · from brevly.pen",
       "x": 4240,
       "y": 0,
+      "name": "Shared · from brevly.pen",
       "theme": {
         "mode": "light"
       },
-      "layout": "vertical",
-      "padding": 120,
-      "gap": 64,
       "fill": "$canvas-board",
+      "layout": "vertical",
+      "gap": 64,
+      "padding": 120,
       "children": [
         {
           "type": "text",
           "id": "rbShrdT",
           "name": "Title",
+          "fill": "$text",
           "content": "Shared components · copied from brevly.pen (keep ids; re-copy to sync)",
           "fontFamily": "Montserrat",
           "fontSize": 32,
-          "fontWeight": "700",
-          "fill": "$text"
+          "fontWeight": "700"
         },
         {
           "type": "frame",
@@ -93059,5 +92225,792 @@
         }
       ]
     }
-  ]
+  ],
+  "themes": {
+    "mode": [
+      "dark",
+      "light"
+    ]
+  },
+  "variables": {
+    "bg-zinc-900": {
+      "type": "color",
+      "value": "$surface-page"
+    },
+    "surface-page": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#12100F",
+          "theme": {
+            "mode": "dark"
+          }
+        },
+        {
+          "value": "#F8F6F5",
+          "theme": {
+            "mode": "light"
+          }
+        }
+      ]
+    },
+    "bg-zinc-800": {
+      "type": "color",
+      "value": "$surface"
+    },
+    "surface": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#1B1816",
+          "theme": {
+            "mode": "dark"
+          }
+        },
+        {
+          "value": "#FFFFFF",
+          "theme": {
+            "mode": "light"
+          }
+        }
+      ]
+    },
+    "bg-zinc-700": {
+      "type": "color",
+      "value": "$surface-muted"
+    },
+    "surface-muted": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#2A2623",
+          "theme": {
+            "mode": "dark"
+          }
+        },
+        {
+          "value": "#EEEAE7",
+          "theme": {
+            "mode": "light"
+          }
+        }
+      ]
+    },
+    "bg-zinc-600": {
+      "type": "color",
+      "value": "$border-strong"
+    },
+    "border-strong": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#36312D",
+          "theme": {
+            "mode": "dark"
+          }
+        },
+        {
+          "value": "#DDD7D3",
+          "theme": {
+            "mode": "light"
+          }
+        }
+      ]
+    },
+    "text-white": {
+      "type": "color",
+      "value": "$text"
+    },
+    "text": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#F8F6F5",
+          "theme": {
+            "mode": "dark"
+          }
+        },
+        {
+          "value": "#141210",
+          "theme": {
+            "mode": "light"
+          }
+        }
+      ]
+    },
+    "text-zinc-300": {
+      "type": "color",
+      "value": "$text-secondary"
+    },
+    "text-secondary": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#CFC9C5",
+          "theme": {
+            "mode": "dark"
+          }
+        },
+        {
+          "value": "#2E2A27",
+          "theme": {
+            "mode": "light"
+          }
+        }
+      ]
+    },
+    "text-zinc-400": {
+      "type": "color",
+      "value": "$text-muted"
+    },
+    "text-muted": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#9A928D",
+          "theme": {
+            "mode": "dark"
+          }
+        },
+        {
+          "value": "#5F5853",
+          "theme": {
+            "mode": "light"
+          }
+        }
+      ]
+    },
+    "text-zinc-500": {
+      "type": "color",
+      "value": "$text-subtle"
+    },
+    "text-subtle": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#6F6863",
+          "theme": {
+            "mode": "dark"
+          }
+        },
+        {
+          "value": "#8C847F",
+          "theme": {
+            "mode": "light"
+          }
+        }
+      ]
+    },
+    "yellow-400": {
+      "type": "color",
+      "value": "$brand-accent"
+    },
+    "brand-accent": {
+      "type": "color",
+      "value": "#014C9E"
+    },
+    "yellow-500": {
+      "type": "color",
+      "value": "$brand-accent-hover"
+    },
+    "brand-accent-hover": {
+      "type": "color",
+      "value": "#013B7B"
+    },
+    "black": {
+      "type": "color",
+      "value": "#000000"
+    },
+    "font-sans": {
+      "type": "string",
+      "value": "Montserrat"
+    },
+    "ops-bg-base": {
+      "type": "color",
+      "value": "$surface-page"
+    },
+    "ops-bg-surface": {
+      "type": "color",
+      "value": "$surface"
+    },
+    "ops-bg-surface-hover": {
+      "type": "color",
+      "value": "$surface-hover"
+    },
+    "surface-hover": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#24201E",
+          "theme": {
+            "mode": "dark"
+          }
+        },
+        {
+          "value": "#F3EFEC",
+          "theme": {
+            "mode": "light"
+          }
+        }
+      ]
+    },
+    "ops-border": {
+      "type": "color",
+      "value": "$border"
+    },
+    "border": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#2A2623",
+          "theme": {
+            "mode": "dark"
+          }
+        },
+        {
+          "value": "#EEEAE7",
+          "theme": {
+            "mode": "light"
+          }
+        }
+      ]
+    },
+    "ops-border-strong": {
+      "type": "color",
+      "value": "$border-strong"
+    },
+    "ops-text-main": {
+      "type": "color",
+      "value": "$text"
+    },
+    "ops-text-muted": {
+      "type": "color",
+      "value": "$text-muted"
+    },
+    "ops-accent": {
+      "type": "color",
+      "value": "$brand-accent"
+    },
+    "ops-accent-hover": {
+      "type": "color",
+      "value": "$brand-accent-hover"
+    },
+    "ops-danger": {
+      "type": "color",
+      "value": "#EF2B1D"
+    },
+    "ops-danger-bg": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#450a0a",
+          "theme": {
+            "mode": "dark"
+          }
+        },
+        {
+          "value": "#FEE2E2",
+          "theme": {
+            "mode": "light"
+          }
+        }
+      ]
+    },
+    "ops-success": {
+      "type": "color",
+      "value": "#16A34A"
+    },
+    "ops-success-bg": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#052e16",
+          "theme": {
+            "mode": "dark"
+          }
+        },
+        {
+          "value": "#DCFCE7",
+          "theme": {
+            "mode": "light"
+          }
+        }
+      ]
+    },
+    "ops-font": {
+      "type": "string",
+      "value": "Montserrat"
+    },
+    "tier-bronze": {
+      "type": "color",
+      "value": "#B87333"
+    },
+    "tier-silver": {
+      "type": "color",
+      "value": "#A1A1AA"
+    },
+    "tier-gold": {
+      "type": "color",
+      "value": "#D4AF37"
+    },
+    "tier-prime": {
+      "type": "color",
+      "value": "#A78BFA"
+    },
+    "brand-orange-tint-bg": {
+      "type": "color",
+      "value": "$brand-accent-tint"
+    },
+    "brand-accent-tint": {
+      "type": "color",
+      "value": "#014C9E14"
+    },
+    "brand-orange-tint-border": {
+      "type": "color",
+      "value": "$brand-accent-tint-border"
+    },
+    "brand-accent-tint-border": {
+      "type": "color",
+      "value": "#014C9E33"
+    },
+    "radius-s": {
+      "type": "number",
+      "value": 8
+    },
+    "radius-m": {
+      "type": "number",
+      "value": 12
+    },
+    "radius-l": {
+      "type": "number",
+      "value": 20
+    },
+    "radius-pill": {
+      "type": "number",
+      "value": 100
+    },
+    "green-400": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#4ADE80",
+          "theme": {
+            "mode": "dark"
+          }
+        },
+        {
+          "value": "#16A34A",
+          "theme": {
+            "mode": "light"
+          }
+        }
+      ]
+    },
+    "green-600": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#22C55E",
+          "theme": {
+            "mode": "dark"
+          }
+        },
+        {
+          "value": "#15803D",
+          "theme": {
+            "mode": "light"
+          }
+        }
+      ]
+    },
+    "brand-green-tint-bg": {
+      "type": "color",
+      "value": "#16A34A1A"
+    },
+    "brand-green-tint-border": {
+      "type": "color",
+      "value": "#16A34A33"
+    },
+    "accent-grad-start": {
+      "type": "color",
+      "value": "$brand-accent"
+    },
+    "accent-grad-end": {
+      "type": "color",
+      "value": "$brand-accent"
+    },
+    "on-accent": {
+      "type": "color",
+      "value": "$brand-on-accent"
+    },
+    "brand-on-accent": {
+      "type": "color",
+      "value": "#FFFFFF"
+    },
+    "ink": {
+      "type": "color",
+      "value": "$brand-ink"
+    },
+    "brand-ink": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#F8F6F5",
+          "theme": {
+            "mode": "dark"
+          }
+        },
+        {
+          "value": "#1B3F33",
+          "theme": {
+            "mode": "light"
+          }
+        }
+      ]
+    },
+    "on-ink": {
+      "type": "color",
+      "value": "$brand-on-ink"
+    },
+    "brand-on-ink": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#141210",
+          "theme": {
+            "mode": "dark"
+          }
+        },
+        {
+          "value": "#FFFFFF",
+          "theme": {
+            "mode": "light"
+          }
+        }
+      ]
+    },
+    "canvas-board": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#0A0908",
+          "theme": {
+            "mode": "dark"
+          }
+        },
+        {
+          "value": "#E4DED9",
+          "theme": {
+            "mode": "light"
+          }
+        }
+      ]
+    },
+    "ops-info": {
+      "type": "color",
+      "value": "#2563EB"
+    },
+    "ops-info-bg": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#172554",
+          "theme": {
+            "mode": "dark"
+          }
+        },
+        {
+          "value": "#DBEAFE",
+          "theme": {
+            "mode": "light"
+          }
+        }
+      ]
+    },
+    "cal-holiday": {
+      "type": "color",
+      "value": "#E5484D"
+    },
+    "cal-holiday-bg": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#3B1219",
+          "theme": {
+            "mode": "dark"
+          }
+        },
+        {
+          "value": "#FDECEC",
+          "theme": {
+            "mode": "light"
+          }
+        }
+      ]
+    },
+    "cal-cycling": {
+      "type": "color",
+      "value": "#7C3AED"
+    },
+    "cal-cycling-bg": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#2E1065",
+          "theme": {
+            "mode": "dark"
+          }
+        },
+        {
+          "value": "#EDE9FE",
+          "theme": {
+            "mode": "light"
+          }
+        }
+      ]
+    },
+    "cal-club": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#3F3F46",
+          "theme": {
+            "mode": "dark"
+          }
+        },
+        {
+          "value": "#E4E4E7",
+          "theme": {
+            "mode": "light"
+          }
+        }
+      ]
+    },
+    "cal-club-text": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#E4E4E7",
+          "theme": {
+            "mode": "dark"
+          }
+        },
+        {
+          "value": "#3F3F46",
+          "theme": {
+            "mode": "light"
+          }
+        }
+      ]
+    },
+    "rb-pine": {
+      "type": "color",
+      "value": "#1B3F33"
+    },
+    "rb-cornflower": {
+      "type": "color",
+      "value": "#014C9E"
+    },
+    "rb-lime": {
+      "type": "color",
+      "value": "#CEEF79"
+    },
+    "rb-sand": {
+      "type": "color",
+      "value": "#F1E8D9"
+    },
+    "rb-mist": {
+      "type": "color",
+      "value": "#E5F0FF"
+    },
+    "rb-ink": {
+      "type": "color",
+      "value": "#071A36"
+    },
+    "rb-ink-muted": {
+      "type": "color",
+      "value": "#262626"
+    },
+    "rb-paper": {
+      "type": "color",
+      "value": "#FFFFFF"
+    },
+    "rb-rust": {
+      "type": "color",
+      "value": "#B05A2E"
+    },
+    "rb-sign-green": {
+      "type": "color",
+      "value": "#1A7A4C"
+    },
+    "rb-font-heading": {
+      "type": "string",
+      "value": "Overpass"
+    },
+    "rb-font-body": {
+      "type": "string",
+      "value": "Montserrat"
+    },
+    "rb-radius-sm": {
+      "type": "number",
+      "value": 8
+    },
+    "rb-radius-md": {
+      "type": "number",
+      "value": 16
+    },
+    "rb-radius-lg": {
+      "type": "number",
+      "value": 24
+    },
+    "font-heading": {
+      "type": "string",
+      "value": "Overpass"
+    },
+    "hero-shade": {
+      "type": "color",
+      "value": "$brand-ink-deep"
+    },
+    "brand-ink-deep": {
+      "type": "color",
+      "value": "#12352A"
+    },
+    "hero-glow": {
+      "type": "color",
+      "value": "$brand-accent"
+    },
+    "eyebrow-on-dark": {
+      "type": "color",
+      "value": "$brand-accent-on-dark"
+    },
+    "brand-accent-on-dark": {
+      "type": "color",
+      "value": "#CEEF79"
+    },
+    "share-shade": {
+      "type": "color",
+      "value": "$brand-ink-deep"
+    },
+    "section-band": {
+      "type": "color",
+      "value": "$brand-band"
+    },
+    "brand-band": {
+      "type": "color",
+      "value": "#F1E8D9"
+    },
+    "on-ink-muted": {
+      "type": "color",
+      "value": "$brand-on-ink-muted"
+    },
+    "brand-on-ink-muted": {
+      "type": "color",
+      "value": "#F1E8D9"
+    },
+    "radius-button": {
+      "type": "number",
+      "value": 100
+    },
+    "cta-on-dark": {
+      "type": "color",
+      "value": "$brand-accent-on-dark"
+    },
+    "on-cta-on-dark": {
+      "type": "color",
+      "value": "$brand-on-accent-on-dark"
+    },
+    "brand-on-accent-on-dark": {
+      "type": "color",
+      "value": "#1B3F33"
+    },
+    "radius-hero": {
+      "type": "number",
+      "value": 48
+    },
+    "radius-corner-soft": {
+      "type": "number",
+      "value": 0
+    },
+    "radius-corner-accent": {
+      "type": "number",
+      "value": 40
+    },
+    "highlight": {
+      "type": "color",
+      "value": "$brand-highlight"
+    },
+    "brand-highlight": {
+      "type": "color",
+      "value": "#CEEF79"
+    },
+    "on-highlight": {
+      "type": "color",
+      "value": "$brand-on-highlight"
+    },
+    "brand-on-highlight": {
+      "type": "color",
+      "value": "#1B3F33"
+    },
+    "heading-nudge": {
+      "type": "number",
+      "value": 2
+    },
+    "badge-pad-top": {
+      "type": "number",
+      "value": 6
+    },
+    "badge-pad-bottom": {
+      "type": "number",
+      "value": 4
+    },
+    "dist-200": {
+      "type": "color",
+      "value": "$brand-accent"
+    },
+    "dist-300": {
+      "type": "color",
+      "value": "$brand-ink"
+    },
+    "dist-400": {
+      "type": "color",
+      "value": "#A8841C"
+    },
+    "dist-600": {
+      "type": "color",
+      "value": "#7C3AED"
+    },
+    "dist-1000": {
+      "type": "color",
+      "value": "#0EA5E9"
+    },
+    "status-cancel": {
+      "type": "color",
+      "value": "#DC2626"
+    },
+    "status-cancel-bg": {
+      "type": "color",
+      "value": "#FEE2E2"
+    },
+    "status-warn": {
+      "type": "color",
+      "value": "#B45309"
+    },
+    "status-warn-bg": {
+      "type": "color",
+      "value": "#FEF3C7"
+    },
+    "zz-test": {
+      "type": "color",
+      "value": "$bg-zinc-900"
+    },
+    "env-dev": {
+      "type": "color",
+      "value": "#7C3AED"
+    },
+    "env-dev-tint": {
+      "type": "color",
+      "value": "#EDE5FD"
+    }
+  },
+  "fileToken": "ab4f2a02-e290-4197-9730-aaf09842e67a"
 }

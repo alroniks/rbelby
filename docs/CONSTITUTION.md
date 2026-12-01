@@ -29,7 +29,7 @@ Pages are prerendered by default; detail pages with live data render on demand o
 Two sources feed one Astro site:
 
 1. **Live data (Brevly)**: Club organizers manage events in Brevly. `src/lib/brevly/` wraps the generated ConnectRPC client for `buf.build/brevlylabs/public`; pages call it, never `fetch` directly. Brevly's numeric public IDs are the URLs (`/events/{id}`, `/clubs/{id}`).
-2. **Editorial data (Obsidian Vault)**: Writers add markdown (Journal, Learn) or JSON (authors, site config) to `rbelby/`. `src/content.config.ts` maps it to collections validated with `zod` at build time.
+2. **Editorial data (Obsidian Vault)**: Writers add markdown (Journal, Learn) or JSON (`rbelby/data/authors.json`, flat per-locale site config in `rbelby/site/` per [ADR-0004](adr/0004-flat-per-locale-site-config.md)) to `rbelby/`. `src/content.config.ts` maps it to collections validated with `zod` at build time.
 3. **Rendering**: Astro on Cloudflare Workers (`@astrojs/cloudflare`); editorial routes are prerendered, live detail routes render on request, live list blocks are server islands. State is URL-driven and server-rendered.
 
 ## III. Tech Stack
@@ -39,7 +39,7 @@ Two sources feed one Astro site:
 - **Styling**: Tailwind CSS 4 (via Vite plugin).
 - **Interactivity**: Vanilla JavaScript.
 - **Content Management**: Brevly for event data; Markdown/JSON in Obsidian Vault (`rbelby/`) for editorial content.
-- **Translation**: in-repo files (`src/i18n/locales/*.json`, `rbelby/learn/{be,en}/`).
+- **Translation**: in-repo files (`src/i18n/locales/*.json`, `rbelby/site/{ru,be,en}/`, `rbelby/learn/{be,en}/`).
 - **Package Manager**: npm (Node.js 22, `.node-version`).
 - **Checks**: `npm run check` (Prettier + `astro check`), Vitest for the API client.
 - **Changelog & Versioning**: Changesets (`@changesets/cli`) using semantic PR descriptions over conventional commits (ADR-0001).
