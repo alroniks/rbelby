@@ -34,7 +34,7 @@ Two sources feed one Astro site:
 
 ## III. Tech Stack
 
-- **Routing & Rendering**: Astro 6.x on Cloudflare Workers (`@astrojs/cloudflare`), file-based routing via `src/pages/`.
+- **Routing & Rendering**: Astro 7.x on Cloudflare Workers (`@astrojs/cloudflare`), file-based routing via `src/pages/`.
 - **Live Data**: Brevly public read API (ConnectRPC, `brevly.public.v1`).
 - **Styling**: Tailwind CSS 4 (via Vite plugin).
 - **Interactivity**: Vanilla JavaScript.

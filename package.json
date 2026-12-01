@@ -11,7 +11,7 @@
     "preview": "astro preview",
     "astro": "astro",
     "format": "prettier --write .",
-    "check": "prettier --check . && astro check",
+    "check": "prettier --check . && node scripts/check-tokens.mjs && astro check",
     "version": "changeset version && prettier --write CHANGELOG.md package.json"
   },
   "dependencies": {

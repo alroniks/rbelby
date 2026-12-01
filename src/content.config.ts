@@ -21,7 +21,7 @@ const events = defineCollection({
       organizer: z.string().optional().catch(undefined),
       routeId: z.string().optional().catch(undefined),
     })
-    .merge(seoSchema),
+    .extend(seoSchema.shape),
 });
 
 const routes = defineCollection({
@@ -35,7 +35,7 @@ const routes = defineCollection({
       type: z.string().optional().catch(undefined),
       club: z.string().optional().catch(undefined),
     })
-    .merge(seoSchema),
+    .extend(seoSchema.shape),
 });
 
 const clubs = defineCollection({
@@ -80,7 +80,7 @@ const journal = defineCollection({
       author: z.string().optional().catch(undefined),
       tags: z.array(z.string()).optional().catch(undefined),
     })
-    .merge(seoSchema),
+    .extend(seoSchema.shape),
 });
 
 const NOTICE_LINK_PATTERN = /\[([^\][]+)\]\(([^()\s]+)\)/;
@@ -173,6 +173,8 @@ const siteShellSchema = z.strictObject({
   aboutLinks: z.array(siteLinkItemSchema).min(1),
 });
 
+// Use glob() (not file()) for single-object JSON files in rbelby/site/:
+// file() splits top-level object keys into separate entries and swallows parse errors.
 const siteLinks = defineCollection({
   loader: glob({ pattern: 'links.json', base: './rbelby/site' }),
   schema: siteLinksSchema,

@@ -34,7 +34,7 @@ npm run format
 
 When building or testing locally:
 
-- Use `npm run check` (Prettier + `astro check`) and `npm run tests` (API client).
+- Use `npm run check` (Prettier + token guard + `astro check`) and `npm run tests` (API client; added in spec 0018).
 - Use `npm run build` to verify the production build succeeds without errors.
 - Use `npm run dev` to test changes locally.
 
@@ -43,8 +43,10 @@ When building or testing locally:
 - `src/lib/brevly/`: The only client for Brevly's public read API (events, clubs, results, riders).
 - `rbelby/`: The Obsidian Vault with editorial content (Learn pages, authors, flat per-locale site config in `rbelby/site/`).
 - `src/content.config.ts`: Defines how Astro loads content from `rbelby/`.
+- `DESIGN.md`: Semantic colour, typography, radius, and interaction tokens (raw `rb-*` palette tokens are forbidden outside `src/styles/global.css`).
 - `GLOSSARY.md`: Canonical domain vocabulary for the project.
 - `docs/CONSTITUTION.md`: The mandatory ruleset and architecture truth.
+- `docs/agents/issue-tracker.md`: File-based spec/ticket tracker and uncommitted diff rules for review/implementation skills.
 - `CLAUDE.md`, `.gemini/settings.json`: pointers to this file for tools that don't read `AGENTS.md` by default.
 - `CONTRIBUTING.md`: How to plan, execute tasks, and submit PRs.
 - `docs/specs/README.md`: Milestones and the spec index.
@@ -53,5 +55,3 @@ When building or testing locally:
 - `src/components/`: Reusable `.astro` UI elements.
 - `src/layouts/`: Base HTML shells and page layouts.
 - `src/pages/`: Astro file-based routing.
-
-Remember: Always keep it simple, strictly avoid React, and ensure maximum compliance with the Constitution.

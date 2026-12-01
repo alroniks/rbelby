@@ -31,8 +31,8 @@ A simplified copy of Brevly's spec-driven workflow. rbel.by is a public site wit
 
 ## Checks
 
-- `npm run check` — Prettier + `astro check`.
-- `npm run tests` — Vitest (API client only).
+- `npm run check` — Prettier + token guard + `astro check`.
+- `npm run tests` — Vitest (API client only; added in spec 0018).
 - `npm run build`.
 - CI runs check and build on every pull request.
 
