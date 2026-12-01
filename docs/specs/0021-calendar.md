@@ -12,7 +12,7 @@
 - **Data:** `ListEvents` with `region_code=by`, `month`, `min_distance_km`/`max_distance_km`, `type`, `locale`. No club filter: the site shows whatever Brevly returns (today ECC only).
 - **Rendering:** static shell (header, slider, finder form) + `server:defer` island for year overview and the month list; filters are query parameters, so the finder works without JavaScript.
 - **Rules (design Decisions):** multi-day rides show the start day; fests show their window; no FULL/closed states; only distance is compared.
-- **Flagship slider:** hand-picked in `rbelby/site.json` (e.g. PBP 2027).
+- **Flagship slider:** hand-picked in `rbelby/site/{ru,be,en}/flagships.json` (e.g. PBP 2027; flat ≤2-level JSON per [ADR-0004](../adr/0004-flat-per-locale-site-config.md)).
 - **Out of scope:** `/calendar/map` (spec 0029), "Subscribe to calendar" (hidden until Brevly has an iCal feed).
 
 ## 3. Execution Tasks (The "Checklist")
@@ -21,7 +21,7 @@
 - [ ] Finder (month, distance, type) as URL parameters mapped to `ListEventsRequest`.
 - [ ] Year Overview with per-month counts and month anchors.
 - [ ] Month Divider + Event Row + Fest Tile list.
-- [ ] Flagship Slider from `site.json`.
+- [ ] Flagship Slider from `rbelby/site/{ru,be,en}/flagships.json`.
 - [ ] Edge states: Data Notice when Brevly is unavailable; Empty State + Alerts Card when nothing is published.
 - [ ] `npm run check` and `npm run build` pass.
 

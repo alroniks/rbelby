@@ -41,8 +41,9 @@ When building or testing locally:
 ## 🗺️ Navigation Guide
 
 - `src/lib/brevly/`: The only client for Brevly's public read API (events, clubs, results, riders).
-- `rbelby/`: The Obsidian Vault with editorial content (Learn pages, authors, `site.json`).
+- `rbelby/`: The Obsidian Vault with editorial content (Learn pages, authors, flat per-locale site config in `rbelby/site/`).
 - `src/content.config.ts`: Defines how Astro loads content from `rbelby/`.
+- `GLOSSARY.md`: Canonical domain vocabulary for the project.
 - `docs/CONSTITUTION.md`: The mandatory ruleset and architecture truth.
 - `CLAUDE.md`, `.gemini/settings.json`: pointers to this file for tools that don't read `AGENTS.md` by default.
 - `CONTRIBUTING.md`: How to plan, execute tasks, and submit PRs.

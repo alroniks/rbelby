@@ -18,7 +18,7 @@ The new design lives in `design/rbelby.pen`, frame `rbel.by · Public Site`.
 
 **rbel.by is an independent Astro site that renders Brevly's public data live (on-demand pages and server islands on Cloudflare Workers) and keeps its own editorial pages as prerendered markdown.**
 
-1. **Data split.** Brevly owns regions, clubs, events, tracks, controls, startlists, results, riders and their history. `rbelby/` owns Learn pages, the future journal, authors and site config (`site.json`: notice bar, hero, flagship slider, footer).
+1. **Data split.** Brevly owns regions, clubs, events, tracks, controls, startlists, results, riders and their history. `rbelby/` owns Learn pages, the future journal, authors and site config (`site.json`, refined to `rbelby/site/` in [ADR-0004](./0004-flat-per-locale-site-config.md): notice bar, hero, flagship slider, footer).
 2. **Rendering.** `@astrojs/cloudflare` on Workers. Pages are prerendered by default; detail pages (`/events/{id}`, `/clubs/{id}`, …) render on demand because their IDs aren't known at build time and their content must be in the HTML; live parts of list pages (calendar list, next starts, club cards) are `server:defer` islands in a static shell. No custom cache layer: Brevly's `Cache-Control` headers apply.
 3. **Client.** One wrapper in `src/lib/brevly/` around the BSR-generated `@buf/brevlylabs_public.bufbuild_es` package and `@connectrpc/connect-web`. Endpoint from `BREVLY_API_URL` (production `brevly.app`; the dev preview reads `dev.brevly.app`).
 4. **Show what Brevly provides.** No filtering or fallback data on rbel.by: if Brevly publishes one event, the site shows one event. Blocks without API data are hidden.
