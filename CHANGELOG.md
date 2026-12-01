@@ -1,5 +1,32 @@
 # rbelby
 
+## 0.4.0
+
+### Minor Changes
+
+- 6b310f4: **Add rbel.by brand tokens, self-hosted fonts and the new Button** (#173)
+- cb50269: **Add layout shell with the new Nav and Footer and remove Preline** (#180)
+
+### Patch Changes
+
+- 1f6e4de: **Bump prettier-plugin-astro from 0.14.1 to 1.1.2** (#158)
+- 5367414: **Bump @tailwindcss/vite from 4.3.1 to 4.3.5** (#159)
+- 7bff14d: **Bump preline from 4.2.0 to 5.1.0** (#160)
+- e181019: **Bump @types/node from 25.9.2 to 26.6.6** (#162)
+- 90f2373: **spec/0017 tooling** (#163)
+- 776e75f: **Bump @astrojs/node from 11.1.11 to 11.1.12 in the npm_and_yarn group across 1 directory** (#165)
+- acc0381: **Close spec 0017 and clean up leftovers from the old plan** (#166)
+- fb3a11e: **Split redesign spec into tickets** (#167)
+- c8d8b16: **Bump prettier-plugin-tailwindcss from 0.8.0 to 0.8.1** (#168)
+- ccd07c8: **Bump astro from 7.4.7 to 7.4.13** (#169)
+- f24083a: **Bump @changesets/cli from 2.31.0 to 3.1.0** (#171)
+- e2e494f: **Bump @astrojs/node from 11.1.12 to 11.1.14** (#172)
+- 3c78dd4: **Bump @lucide/astro from 1.77.0 to 1.83.0** (#174)
+- f2ae1da: **Bump @astrojs/markdown-remark from 7.3.6 to 7.3.10** (#175)
+- d92c2f1: **Bump @types/node from 26.6.6 to 26.6.11** (#176)
+- 3dc0edc: **Bump prettier from 3.8.3 to 3.10.1** (#177)
+- 8798a79: **Fix Release and CI workflows after Changesets v3 and Prettier bumps** (#178)
+
 ## 0.3.2
 
 ### Patch Changes
