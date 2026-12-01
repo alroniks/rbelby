@@ -6,7 +6,7 @@ import {
 } from '../../i18n/utils';
 import Icon from '../Icon.astro';
 
-const lang = getLangFromUrl(Astro.url);
+const lang = getLangFromUrl(Astro.url, Astro.originPathname);
 const t = useTranslations(lang);
 const translatePath = useTranslatedPath(lang);
 
@@ -128,40 +128,27 @@ const timeLimits = [
         </div>
 
         <!-- FAQ Accordion List -->
-        <div class="hs-accordion-group flex w-full flex-col gap-3">
-          {faqs.map((faq, index) => (
-            <div
-              class="hs-accordion border-surface overflow-hidden rounded-2xl border bg-white transition-all duration-300"
-              id={`hs-home-faq-${index}`}
-            >
-              <button
-                class="hs-accordion-toggle group font-heading text-text hover:text-accent flex w-full items-center justify-between gap-x-4 p-6 text-start text-base font-bold transition-colors duration-150 focus:outline-none md:text-lg"
-                aria-expanded="false"
-                aria-controls={`hs-home-faq-content-${index}`}
-              >
+        <div class="flex w-full flex-col gap-3">
+          {faqs.map((faq) => (
+            <details class="group border-surface bg-surface rounded-2xl border">
+              <summary class="font-heading text-text hover:text-accent flex w-full cursor-pointer list-none items-center justify-between gap-x-4 rounded-2xl p-6 text-start text-base font-bold transition-colors group-open:rounded-b-none md:text-lg [&::-webkit-details-marker]:hidden">
                 <span>{faq.question}</span>
                 <Icon
                   name="Plus"
-                  class="hs-accordion-active:hidden text-text-muted group-hover:text-accent block size-5 shrink-0"
+                  class="text-text-muted group-hover:text-accent block size-5 shrink-0 group-open:hidden"
                 />
                 <Icon
                   name="Minus"
-                  class="hs-accordion-active:block text-text-muted group-hover:text-accent hidden size-5 shrink-0"
+                  class="text-text-muted group-hover:text-accent hidden size-5 shrink-0 group-open:block"
                 />
-              </button>
+              </summary>
 
-              <div
-                id={`hs-home-faq-content-${index}`}
-                class="hs-accordion-content hidden w-full overflow-hidden transition-[height] duration-300"
-                aria-labelledby={`hs-home-faq-${index}`}
-              >
-                <div class="border-surface/50 border-t px-6 pt-1 pb-6">
-                  <p class="font-body text-text-muted text-sm leading-relaxed md:text-base">
-                    {faq.answer}
-                  </p>
-                </div>
+              <div class="border-surface/50 border-t px-6 pt-4 pb-6">
+                <p class="font-body text-text-muted text-sm leading-relaxed md:text-base">
+                  {faq.answer}
+                </p>
               </div>
-            </div>
+            </details>
           ))}
         </div>
       </div>

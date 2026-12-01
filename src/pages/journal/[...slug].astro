@@ -1,7 +1,5 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import Navbar from '../../components/Navbar.astro';
-import Footer from '../../components/Footer.astro';
 import Icon from '../../components/Icon.astro';
 import { getCollection, render } from 'astro:content';
 import { getLangFromUrl, useTranslatedPath } from '../../i18n/utils';
@@ -17,7 +15,7 @@ export async function getStaticPaths() {
 const { article } = Astro.props;
 const { Content } = await render(article);
 
-const lang = getLangFromUrl(Astro.url);
+const lang = getLangFromUrl(Astro.url, Astro.originPathname);
 const translatePath = useTranslatedPath(lang);
 
 const allAuthors = await getCollection('authors');
@@ -34,8 +32,6 @@ const dateStr = date.toLocaleDateString('en-US', {
 ---
 
 <Layout title={`${article.data.title} — Journal`}>
-  <Navbar />
-
   <main class="bg-page-bg text-text flex w-full flex-col items-center">
     {/* Article Header */}
     <section class="bg-bg w-full">
@@ -87,6 +83,4 @@ const dateStr = date.toLocaleDateString('en-US', {
       </div>
     </div>
   </main>
-
-  <Footer />
 </Layout>

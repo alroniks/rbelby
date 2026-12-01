@@ -1,7 +1,5 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import Navbar from '../../components/Navbar.astro';
-import Footer from '../../components/Footer.astro';
 import Hero from '../../components/home/Hero.astro';
 import HeroRouter from '../../components/home/HeroRouter.astro';
 import Stats from '../../components/home/Stats.astro';
@@ -14,7 +12,6 @@ import CommunityCTA from '../../components/home/CommunityCTA.astro';
 ---
 
 <Layout>
-  <Navbar />
   <main>
     <Hero />
     <HeroRouter />
@@ -26,5 +23,4 @@ import CommunityCTA from '../../components/home/CommunityCTA.astro';
     <Journal />
     <CommunityCTA />
   </main>
-  <Footer />
 </Layout>

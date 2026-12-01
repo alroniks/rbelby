@@ -1,276 +1,312 @@
 ---
+import { LogIn, Menu, Moon, Sun, X } from '@lucide/astro';
+import { BREVLY_URLS } from '../config';
 import {
   getLangFromUrl,
-  useTranslations,
+  languages,
   useTranslatedPath,
+  useTranslations,
 } from '../i18n/utils';
-import Button from './Button.astro';
 
-const lang = getLangFromUrl(Astro.url);
+const activePathname = Astro.originPathname || Astro.url.pathname;
+const lang = getLangFromUrl(Astro.url, Astro.originPathname);
 const t = useTranslations(lang);
 const translatePath = useTranslatedPath(lang);
+
+const rawSegments = activePathname.split('/').filter(Boolean);
+if (rawSegments[0] && rawSegments[0] in languages) {
+  rawSegments.shift();
+}
+const canonicalPath = '/' + rawSegments.join('/');
+
+const navItems = [
+  {
+    label: t('nav.brevets'),
+    href: translatePath('/events'),
+    active:
+      canonicalPath === '/events' ||
+      canonicalPath.startsWith('/events/') ||
+      canonicalPath === '/calendar' ||
+      canonicalPath.startsWith('/calendar/'),
+  },
+  {
+    label: t('nav.clubs'),
+    href: translatePath('/clubs'),
+    active: canonicalPath === '/clubs' || canonicalPath.startsWith('/clubs/'),
+  },
+  {
+    label: t('nav.learn'),
+    href: translatePath('/about'),
+    active:
+      canonicalPath === '/about' ||
+      canonicalPath === '/rules' ||
+      canonicalPath === '/faq' ||
+      canonicalPath === '/learn' ||
+      canonicalPath.startsWith('/learn/'),
+  },
+];
+
+const currentSearch = Astro.url.search;
+const langOptions = [
+  { code: 'be', label: 'BY' },
+  { code: 'ru', label: 'RU' },
+  { code: 'en', label: 'EN' },
+].map((opt) => ({
+  ...opt,
+  href: translatePath(activePathname, opt.code) + currentSearch,
+  active: lang === opt.code,
+}));
+
+const signInClass =
+  'bg-brand-accent text-brand-on-accent hover:bg-brand-accent-hover active:bg-brand-accent-hover active:inset-shadow-pressed rounded-button font-body h-10 items-center gap-2 px-5 text-[13px] font-semibold tracking-[1px] whitespace-nowrap uppercase transition-colors';
+
+const langLinkClass = (active: boolean) =>
+  [
+    'font-body rounded-[4px] transition-colors text-[13px]',
+    active
+      ? 'text-text font-bold'
+      : 'text-text-muted hover:text-text font-semibold',
+  ] as const;
 ---
 
-<header class="bg-page-bg flex w-full flex-wrap py-4 sm:flex-nowrap sm:justify-start sm:py-8">
-  <nav class="mx-auto flex w-full max-w-7xl basis-full flex-wrap items-center justify-between px-4 sm:px-8 lg:px-16">
+<header
+  data-navbar
+  class="bg-surface border-border relative z-40 w-full border-b"
+>
+  <nav
+    aria-label={t('nav.main_label')}
+    class="mx-auto flex h-[72px] w-full max-w-[1440px] items-center justify-between px-4 sm:px-8 lg:px-12 xl:px-[120px]"
+  >
     <a
-      class="flex-none focus:opacity-80 focus:outline-hidden sm:order-1"
       href={translatePath('/')}
+      class="flex shrink-0 items-center gap-3 rounded-sm"
     >
-      <div class="flex items-center gap-3">
-        <img
-          src="/rbel-icon.png"
-          alt="Randonneurs Belarus"
-          width="42"
-          height="32"
-          class="h-8 w-[42px] object-contain"
-        />
-        <div class="font-heading text-brand flex h-8 flex-col justify-center pt-1 text-sm leading-[1] font-black tracking-wider uppercase sm:text-base">
-          <span>Беларускія</span>
-          <span>Ранданёры</span>
-        </div>
-      </div>
+      <img
+        src="/rbel-icon.png"
+        alt="Беларускія Ранданёры"
+        width="47"
+        height="36"
+        class="h-9 w-[47px] shrink-0 object-contain"
+      />
+      <span class="font-heading text-brand-ink flex flex-col text-[15px] leading-none font-black tracking-[0.2px]">
+        <span>Беларускія</span>
+        <span>Ранданёры</span>
+      </span>
     </a>
 
-    <div class="flex items-center gap-x-6 sm:order-3">
-      <!-- Language Switcher (Text links) -->
-      <div class="hidden items-center gap-4 sm:flex">
-        <a
-          class={
-            lang === 'en'
-              ? 'font-body text-sm font-bold text-text'
-              : 'font-body text-sm font-semibold text-text-muted transition hover:text-text'
-          }
-          href={translatePath('/', 'en')}
-        >
-          EN
-        </a>
-        <a
-          class={
-            lang === 'ru'
-              ? 'font-body text-sm font-bold text-text'
-              : 'font-body text-sm font-semibold text-text-muted transition hover:text-text'
-          }
-          href={translatePath('/', 'ru')}
-        >
-          RU
-        </a>
-        <a
-          class={
-            lang === 'be'
-              ? 'font-body text-sm font-bold text-text'
-              : 'font-body text-sm font-semibold text-text-muted transition hover:text-text'
-          }
-          href={translatePath('/', 'be')}
-        >
-          BY
-        </a>
+    <div class="hidden h-full items-center gap-9 lg:flex">
+      {navItems.map((item) => (
+        <div class="relative flex h-full items-center">
+          <a
+            href={item.href}
+            aria-current={item.active ? 'page' : undefined}
+            class:list={[
+              'font-body inline-flex h-10 items-center rounded-[4px] px-2.5 text-[13px] font-semibold tracking-[1px] uppercase transition-colors',
+              item.active
+                ? 'text-text after:bg-brand-accent after:absolute after:inset-x-0 after:bottom-0 after:h-0.5'
+                : 'text-text-muted hover:text-text focus-visible:text-text',
+            ]}
+          >
+            {item.label}
+          </a>
+        </div>
+      ))}
+    </div>
+
+    <div class="flex items-center gap-2.5 lg:gap-5">
+      <div
+        role="group"
+        aria-label={t('nav.language_label')}
+        class="hidden items-center gap-2.5 lg:flex"
+      >
+        {langOptions.map((opt) => (
+          <a
+            href={opt.href}
+            aria-current={opt.active ? 'true' : undefined}
+            class:list={[...langLinkClass(opt.active), 'px-1 py-0.5']}
+          >
+            {opt.label}
+          </a>
+        ))}
       </div>
 
-      <!-- Theme Switcher (Circular Icon Button) -->
       <button
         id="theme-toggle"
         type="button"
-        class="bg-surface text-text hover:bg-surface/80 flex h-10 w-10 items-center justify-center rounded-full transition-colors"
-        aria-label="Toggle theme"
+        aria-label={t('nav.toggle_theme')}
+        class="bg-surface-muted text-text hover:bg-border-strong active:bg-border-strong active:inset-shadow-pressed rounded-pill flex size-9 items-center justify-center transition-colors"
       >
-        <div class="theme-icon light-icon">
-          <svg
-            class="h-4 w-4"
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <circle cx="12" cy="12" r="4"></circle>
-            <path d="M12 2v2"></path>
-            <path d="M12 20v2"></path>
-            <path d="m4.93 4.93 1.41 1.41"></path>
-            <path d="m17.66 17.66 1.41 1.41"></path>
-            <path d="M2 12h2"></path>
-            <path d="M20 12h2"></path>
-            <path d="m6.34 17.66-1.41 1.41"></path>
-            <path d="m19.07 4.93-1.41 1.41"></path>
-          </svg>
-        </div>
-        <div class="theme-icon dark-icon hidden">
-          <svg
-            class="h-4 w-4"
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path>
-          </svg>
-        </div>
+        <Sun size={16} aria-hidden="true" class="block dark:hidden" />
+        <Moon size={16} aria-hidden="true" class="hidden dark:block" />
       </button>
 
-      <!-- Mobile menu toggle -->
-      <button
-        type="button"
-        class="hs-collapse-toggle bg-bg text-text relative flex size-9 items-center justify-center gap-x-2 rounded-lg border border-gray-700 shadow-2xs hover:bg-gray-700 focus:bg-gray-700 focus:outline-hidden disabled:pointer-events-none disabled:opacity-50 sm:hidden"
-        id="hs-navbar-alignment-collapse"
-        aria-expanded="false"
-        aria-controls="hs-navbar-alignment"
-        aria-label="Toggle navigation"
-        data-hs-collapse="#hs-navbar-alignment"
+      <a
+        href={BREVLY_URLS.signIn}
+        class:list={[signInClass, 'hidden lg:inline-flex']}
       >
-        <svg
-          class="hs-collapse-open:hidden size-4 shrink-0"
-          xmlns="http://www.w3.org/2000/svg"
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <line x1="3" x2="21" y1="6" y2="6"></line>
-          <line x1="3" x2="21" y1="12" y2="12"></line>
-          <line x1="3" x2="21" y1="18" y2="18"></line>
-        </svg>
-        <svg
-          class="hs-collapse-open:block hidden size-4 shrink-0"
-          xmlns="http://www.w3.org/2000/svg"
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <path d="M18 6 6 18"></path>
-          <path d="m6 6 12 12"></path>
-        </svg>
-        <span class="sr-only">Toggle</span>
+        <LogIn size={14} aria-hidden="true" class="shrink-0" />
+        <span>{t('nav.sign_in')}</span>
+      </a>
+
+      <button
+        id="mobile-menu-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="mobile-menu-panel"
+        aria-label={t('nav.toggle_menu')}
+        class="bg-surface-muted text-text hover:bg-border-strong active:bg-border-strong active:inset-shadow-pressed rounded-pill flex size-9 items-center justify-center transition-colors lg:hidden"
+      >
+        <Menu size={18} aria-hidden="true" data-menu-icon="open" />
+        <X size={18} aria-hidden="true" data-menu-icon="close" class="hidden" />
       </button>
     </div>
 
-    <style is:global>
-      html[data-theme='light'] .light-icon {
-        display: block;
-      }
-      html[data-theme='light'] .dark-icon {
-        display: none;
-      }
-
-      html[data-theme='dark'] .dark-icon {
-        display: block;
-      }
-      html[data-theme='dark'] .light-icon {
-        display: none;
-      }
-    </style>
-
-    <script>
-      declare global {
-        interface Window {
-          applyTheme: (theme: string) => void;
-        }
-      }
-      const themes = ['light', 'dark'];
-
-      const handleToggleClick = () => {
-        const currentTheme =
-          document.documentElement.getAttribute('data-theme') === 'dark'
-            ? 'dark'
-            : 'light';
-        const nextTheme = currentTheme === 'light' ? 'dark' : 'light';
-
-        localStorage.setItem('theme', nextTheme);
-
-        if (typeof window.applyTheme === 'function') {
-          window.applyTheme(nextTheme);
-        }
-      };
-
-      const setupThemeListener = () => {
-        const toggleBtn = document.getElementById('theme-toggle');
-        if (toggleBtn) {
-          toggleBtn.removeEventListener('click', handleToggleClick);
-          toggleBtn.addEventListener('click', handleToggleClick);
-        }
-      };
-
-      setupThemeListener();
-      document.addEventListener('astro:page-load', setupThemeListener);
-    </script>
     <div
-      id="hs-navbar-alignment"
-      class="hs-collapse hidden grow basis-full overflow-hidden transition-all duration-300 sm:order-2 sm:block sm:grow-0 sm:basis-auto"
-      aria-labelledby="hs-navbar-alignment-collapse"
+      id="mobile-menu-panel"
+      hidden
+      class="border-border bg-surface absolute inset-x-0 top-full z-50 border-b px-4 pt-3 pb-6 shadow-md sm:px-8 lg:hidden"
     >
-      <div class="mt-5 flex flex-col gap-5 sm:mt-0 sm:flex-row sm:items-center sm:ps-5">
-        <a
-          class="hover:text-secondary focus:text-secondary text-text font-medium focus:outline-hidden"
-          href={translatePath('/events')}
-        >
-          {t('nav.events')}
-        </a>
-        <a
-          class="text-text hover:text-secondary focus:text-secondary font-medium focus:outline-hidden"
-          href={translatePath('/routes')}
-        >
-          {t('nav.routes')}
-        </a>
-        <a
-          class="text-text hover:text-secondary focus:text-secondary font-medium focus:outline-hidden"
-          href={translatePath('/clubs')}
-        >
-          {t('nav.clubs')}
-        </a>
-        <a
-          class="text-text hover:text-secondary focus:text-secondary font-medium focus:outline-hidden"
-          href={translatePath('/rules')}
-        >
-          {t('nav.rules')}
-        </a>
-        <a
-          class="text-text hover:text-secondary focus:text-secondary font-medium focus:outline-hidden"
-          href={translatePath('/faq')}
-        >
-          {t('nav.faq')}
-        </a>
+      <div class="flex flex-col gap-1">
+        {navItems.map((item) => (
+          <a
+            href={item.href}
+            aria-current={item.active ? 'page' : undefined}
+            class:list={[
+              'font-body flex min-h-11 items-center rounded-sm text-[13px] font-semibold tracking-[1px] uppercase transition-colors',
+              item.active
+                ? 'bg-surface-muted text-text border-brand-accent border-l-2 pl-3 pr-3'
+                : 'text-text-muted hover:bg-surface-hover hover:text-text px-3',
+            ]}
+          >
+            {item.label}
+          </a>
+        ))}
+      </div>
 
-        <!-- Mobile Language Switcher -->
-        <div class="mt-2 flex items-center space-x-4 border-t border-gray-200 pt-4 sm:hidden dark:border-gray-700">
-          <a
-            class={
-              lang === 'be' ? 'text-secondary font-bold' : 'text-text-muted'
-            }
-            href={translatePath('/', 'be')}
-          >
-            BY
-          </a>
-          <a
-            class={
-              lang === 'ru' ? 'text-secondary font-bold' : 'text-text-muted'
-            }
-            href={translatePath('/', 'ru')}
-          >
-            RU
-          </a>
-          <a
-            class={
-              lang === 'en' ? 'text-secondary font-bold' : 'text-text-muted'
-            }
-            href={translatePath('/', 'en')}
-          >
-            EN
-          </a>
+      <div class="border-border mt-4 flex items-center justify-between gap-4 border-t pt-4">
+        <div
+          role="group"
+          aria-label={t('nav.language_label')}
+          class="flex items-center gap-2"
+        >
+          {langOptions.map((opt) => (
+            <a
+              href={opt.href}
+              aria-current={opt.active ? 'true' : undefined}
+              class:list={[
+                ...langLinkClass(opt.active),
+                'inline-flex min-h-10 items-center px-2',
+              ]}
+            >
+              {opt.label}
+            </a>
+          ))}
         </div>
+
+        <a href={BREVLY_URLS.signIn} class:list={[signInClass, 'inline-flex']}>
+          <LogIn size={14} aria-hidden="true" class="shrink-0" />
+          <span>{t('nav.sign_in')}</span>
+        </a>
       </div>
     </div>
   </nav>
 </header>
+
+<script>
+  declare global {
+    interface Window {
+      applyTheme: (theme: string) => void;
+    }
+  }
+
+  const getMenuElements = () => ({
+    navbar: document.querySelector<HTMLElement>('[data-navbar]'),
+    toggle: document.getElementById(
+      'mobile-menu-toggle'
+    ) as HTMLButtonElement | null,
+    panel: document.getElementById('mobile-menu-panel'),
+  });
+
+  const setMenuOpen = (open: boolean) => {
+    const { toggle, panel } = getMenuElements();
+    if (!toggle || !panel) return;
+
+    toggle.setAttribute('aria-expanded', String(open));
+    panel.hidden = !open;
+
+    const openIcon = toggle.querySelector('[data-menu-icon="open"]');
+    const closeIcon = toggle.querySelector('[data-menu-icon="close"]');
+    openIcon?.classList.toggle('hidden', open);
+    closeIcon?.classList.toggle('hidden', !open);
+  };
+
+  const handleThemeToggle = () => {
+    const currentTheme =
+      document.documentElement.getAttribute('data-theme') === 'dark'
+        ? 'dark'
+        : 'light';
+    const nextTheme = currentTheme === 'light' ? 'dark' : 'light';
+
+    localStorage.setItem('theme', nextTheme);
+
+    if (typeof window.applyTheme === 'function') {
+      window.applyTheme(nextTheme);
+    }
+  };
+
+  const handleMenuToggle = () => {
+    const { toggle } = getMenuElements();
+    if (!toggle) return;
+    const isOpen = toggle.getAttribute('aria-expanded') === 'true';
+    setMenuOpen(!isOpen);
+  };
+
+  const bindNavbarControls = () => {
+    const themeToggle = document.getElementById('theme-toggle');
+    if (themeToggle) {
+      themeToggle.removeEventListener('click', handleThemeToggle);
+      themeToggle.addEventListener('click', handleThemeToggle);
+    }
+
+    const menuToggle = document.getElementById('mobile-menu-toggle');
+    if (menuToggle) {
+      menuToggle.removeEventListener('click', handleMenuToggle);
+      menuToggle.addEventListener('click', handleMenuToggle);
+    }
+
+    setMenuOpen(false);
+  };
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    const { toggle, panel } = getMenuElements();
+    if (!toggle || !panel || panel.hidden) return;
+    setMenuOpen(false);
+    toggle.focus();
+  });
+
+  document.addEventListener('click', (event) => {
+    const { navbar, panel } = getMenuElements();
+    if (!navbar || !panel || panel.hidden) return;
+    if (event.target instanceof Node && !navbar.contains(event.target)) {
+      setMenuOpen(false);
+    }
+  });
+
+  document.addEventListener('focusin', (event) => {
+    const { navbar, panel } = getMenuElements();
+    if (!navbar || !panel || panel.hidden) return;
+    if (event.target instanceof Node && !navbar.contains(event.target)) {
+      setMenuOpen(false);
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    if (window.innerWidth >= 1024) {
+      setMenuOpen(false);
+    }
+  });
+
+  bindNavbarControls();
+  document.addEventListener('astro:page-load', bindNavbarControls);
+</script>

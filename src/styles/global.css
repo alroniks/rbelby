@@ -1,8 +1,5 @@
 @import 'tailwindcss';
 
-@import '../../node_modules/preline/variants.css';
-@source '../../node_modules/preline/dist/*.js';
-
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
@@ -144,6 +141,12 @@
 
   /* legacy, removed in 0020: old pages put lime text on `brand`, so it stays dark */
   --color-brand: #2d6652;
+}
+
+:root.dark .on-dark {
+  --color-brand-ink: var(--color-brand-ink-deep);
+  --color-brand-on-ink: var(--color-rb-paper);
+  --color-brand-on-ink-muted: var(--color-rb-sand);
 }
 
 @utility heading-nudge {
