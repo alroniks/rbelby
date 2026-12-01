@@ -1,0 +1,279 @@
+---
+/**
+ * ClubDetailView shared by `/clubs/[id]`, `/be/clubs/[id]`, and `/en/clubs/[id]`.
+ * Renders `Screen: Club` (`i9VnI`), `Edge: Club · no events yet` (`z2zebO`),
+ * `DataNotice` on `unavailable`, or the 404 hero (`Edge: 404`, `p0Qir`) on
+ * `not_found` (HTTP status 404 must be set in the caller page frontmatter).
+ */
+import { ArrowRight, Calendar, Flag, Search } from '@lucide/astro';
+import { useTranslatedPath, useTranslations } from '../../i18n/utils';
+import Layout from '../../layouts/Layout.astro';
+import type {
+  BrevlyLocale,
+  BrevlyResult,
+  ClubDetail,
+  PublicEvent,
+} from '../../lib/brevly';
+import DataNotice from '../common/DataNotice.astro';
+import EmptyState from '../common/EmptyState.astro';
+import PageHeader from '../common/PageHeader.astro';
+import ClubActionCard from './ClubActionCard.astro';
+import ClubContact from './ClubContact.astro';
+import ClubEventRow from './ClubEventRow.astro';
+import ClubHeader from './ClubHeader.astro';
+import {
+  escapeJsonLd,
+  extractFoundingInfo,
+  formatAcpCode,
+  OG_LOCALE,
+} from './format';
+
+interface Props {
+  result: BrevlyResult<ClubDetail>;
+  lang: BrevlyLocale;
+}
+
+const { result, lang } = Astro.props;
+const t = useTranslations(lang);
+const translatePath = useTranslatedPath(lang);
+
+const calendarHref = translatePath('/events');
+const origin = Astro.site?.toString() ?? Astro.url.origin;
+
+function sortEventsAsc(events: PublicEvent[]): PublicEvent[] {
+  return [...events].sort((a, b) => {
+    const da = a.window?.dateStart ?? '';
+    const db = b.window?.dateStart ?? '';
+    if (da !== db) return da.localeCompare(db);
+    return a.id.localeCompare(b.id);
+  });
+}
+
+function sortEventsDesc(events: PublicEvent[]): PublicEvent[] {
+  return [...events].sort((a, b) => {
+    const da = a.window?.dateStart ?? '';
+    const db = b.window?.dateStart ?? '';
+    if (da !== db) return db.localeCompare(da);
+    return b.id.localeCompare(a.id);
+  });
+}
+
+const clubData = result.status === 'ok' ? result.data : undefined;
+const upcomingSorted = clubData ? sortEventsAsc(clubData.upcomingEvents) : [];
+const pastSorted = clubData ? sortEventsDesc(clubData.pastEvents) : [];
+const hasEvents = upcomingSorted.length > 0 || pastSorted.length > 0;
+
+const canonicalPath = clubData
+  ? translatePath(`/clubs/${clubData.club.id}`)
+  : translatePath('/clubs');
+const canonicalUrl = new URL(canonicalPath, origin).href;
+const clubDescription = clubData
+  ? `${clubData.club.name} — ${t('clubs.detail.meta_description')}`
+  : t('clubs.meta_description');
+
+const acpCode = clubData
+  ? formatAcpCode(clubData.club.code, clubData.club.regionCode)
+  : undefined;
+const founding = clubData ? extractFoundingInfo(clubData.club.createdAt) : {};
+
+const sportsOrganizationJsonLd = clubData
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'SportsOrganization',
+      '@id': `${canonicalUrl}#organization`,
+      name: clubData.club.name,
+      sport: 'Cycling',
+      url: canonicalUrl,
+      sameAs: [clubData.club.publicUrl],
+      ...(acpCode ? { identifier: acpCode } : {}),
+      ...(founding.isoDate ? { foundingDate: founding.isoDate } : {}),
+      location: {
+        '@type': 'Country',
+        name: 'Belarus',
+        identifier: clubData.club.regionCode.toUpperCase(),
+      },
+      memberOf: {
+        '@type': 'SportsOrganization',
+        name: t('title'),
+        url: new URL(translatePath('/'), origin).href,
+      },
+    }
+  : undefined;
+---
+
+{result.status === 'not_found' ? (
+  <Layout
+    title={`404 — ${t('not_found.title')}`}
+    description={t('not_found.body')}
+    noindex
+  >
+    <main class="bg-brand-band flex w-full flex-1 flex-col justify-center">
+      <section class="mx-auto flex w-full max-w-[1440px] flex-col items-center gap-5 px-4 pt-16 pb-20 text-center sm:px-8 sm:pt-[88px] sm:pb-24 lg:px-12 xl:px-[120px]">
+        <p class="font-heading text-brand-accent text-[112px] leading-[0.9] font-black select-none sm:text-[140px] lg:text-[160px]">
+          404
+        </p>
+
+        <h1 class="font-heading text-text text-[32px] leading-[1.05] font-black uppercase sm:text-[40px] lg:text-[48px] lg:leading-none">
+          {t('not_found.title')}
+        </h1>
+
+        <p class="font-body text-text-secondary max-w-[600px] text-[17px] leading-[1.6] font-normal">
+          {t('not_found.body')}
+        </p>
+
+        <div class="flex w-full max-w-[680px] flex-col items-stretch justify-center gap-3 pt-3 sm:w-auto sm:max-w-none sm:flex-row sm:items-center">
+          <form
+            action={calendarHref}
+            method="get"
+            role="search"
+            class="relative w-full sm:w-[420px]"
+          >
+            <label for="not-found-search" class="sr-only">
+              {t('not_found.search_label')}
+            </label>
+            <Search
+              size={16}
+              aria-hidden="true"
+              class="text-text-subtle pointer-events-none absolute top-1/2 left-5 -translate-y-1/2"
+            />
+            <input
+              id="not-found-search"
+              type="search"
+              name="q"
+              placeholder={t('not_found.search_placeholder')}
+              class="border-border-strong bg-surface text-text placeholder:text-text-subtle hover:border-text rounded-button font-body h-[52px] w-full appearance-none border pr-5 pl-[46px] text-[15px] font-medium transition-colors"
+            />
+          </form>
+
+          <a
+            href={calendarHref}
+            class="bg-brand-accent hover:bg-brand-accent-hover active:bg-brand-accent-hover active:inset-shadow-pressed text-brand-on-accent rounded-button font-body inline-flex h-[52px] shrink-0 items-center justify-center px-[26px] text-[14px] font-semibold tracking-[1px] whitespace-nowrap uppercase transition-colors select-none"
+          >
+            {t('not_found.open_calendar')}
+          </a>
+        </div>
+      </section>
+    </main>
+  </Layout>
+) : result.status === 'unavailable' ? (
+  <Layout
+    title={t('nav.clubs')}
+    description={t('clubs.meta_description')}
+    noindex
+  >
+    <PageHeader
+      title={t('nav.clubs')}
+      breadcrumbs={[{ label: t('nav.clubs'), href: '/clubs' }]}
+    />
+    <main class="bg-surface-page flex w-full flex-1 flex-col">
+      <div class="mx-auto w-full max-w-[1440px] px-4 py-12 sm:px-8 lg:px-12 xl:px-[120px]">
+        <DataNotice
+          title={t('data_notice.title')}
+          body={t('data_notice.body')}
+          retryLabel={t('data_notice.retry')}
+        />
+      </div>
+    </main>
+  </Layout>
+) : (
+  clubData && (
+    <Layout title={clubData.club.name} description={clubDescription}>
+      <Fragment slot="head">
+        <link rel="canonical" href={canonicalUrl} />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content={t('title')} />
+        <meta
+          property="og:title"
+          content={`${clubData.club.name} — ${t('title')}`}
+        />
+        <meta property="og:description" content={clubDescription} />
+        <meta property="og:url" content={canonicalUrl} />
+        <meta property="og:locale" content={OG_LOCALE[lang]} />
+        <meta name="twitter:card" content="summary" />
+        {sportsOrganizationJsonLd && (
+          <script
+            is:inline
+            type="application/ld+json"
+            set:html={escapeJsonLd(sportsOrganizationJsonLd)}
+          />
+        )}
+      </Fragment>
+
+      <ClubHeader club={clubData.club} lang={lang} />
+
+      <main class="bg-surface-page flex w-full flex-1 flex-col">
+        <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-8 px-4 pt-8 pb-24 sm:px-8 lg:flex-row lg:items-start lg:px-12 xl:px-[120px]">
+          <div class="flex min-w-0 flex-1 flex-col gap-7">
+            {!hasEvents ? (
+              <EmptyState
+                icon={Flag}
+                title={t('clubs.detail.empty.title')}
+                description={t('clubs.detail.empty.description').replace(
+                  '{club}',
+                  clubData.club.name
+                )}
+                primaryLabel={t('clubs.detail.empty.see_events')}
+                primaryHref="/events"
+                primaryIcon={Calendar}
+                secondaryLabel={t('clubs.detail.empty.other_clubs')}
+                secondaryHref="/clubs"
+              />
+            ) : (
+              <>
+                {upcomingSorted.length > 0 && (
+                  <section class="flex flex-col gap-3.5">
+                    <div class="flex items-center justify-between gap-4">
+                      <h2 class="font-heading text-text text-[24px] leading-none font-black uppercase">
+                        {t('clubs.detail.upcoming_events')}
+                      </h2>
+                      <a
+                        href={calendarHref}
+                        class="font-body text-brand-accent inline-flex items-center gap-1.5 rounded-[4px] text-[12px] font-semibold tracking-[1px] whitespace-nowrap uppercase underline-offset-4 hover:underline"
+                      >
+                        <span>{t('clubs.detail.all_events')}</span>
+                        <ArrowRight
+                          size={14}
+                          aria-hidden="true"
+                          class="shrink-0"
+                        />
+                      </a>
+                    </div>
+
+                    <div class="bg-surface border-border divide-border divide-y overflow-hidden rounded-lg border-2">
+                      {upcomingSorted.map((event) => (
+                        <ClubEventRow event={event} lang={lang} />
+                      ))}
+                    </div>
+                  </section>
+                )}
+
+                {pastSorted.length > 0 && (
+                  <section class="flex flex-col gap-3.5">
+                    <h2 class="font-heading text-text text-[24px] leading-none font-black uppercase">
+                      {t('clubs.detail.past_events')}
+                    </h2>
+
+                    <div class="bg-surface border-border divide-border divide-y overflow-hidden rounded-lg border-2">
+                      {pastSorted.map((event) => (
+                        <ClubEventRow event={event} lang={lang} />
+                      ))}
+                    </div>
+                  </section>
+                )}
+              </>
+            )}
+          </div>
+
+          <aside class="flex w-full shrink-0 flex-col gap-4 lg:w-[380px]">
+            <ClubActionCard
+              club={clubData.club}
+              hasEvents={hasEvents}
+              lang={lang}
+            />
+            <ClubContact club={clubData.club} lang={lang} />
+          </aside>
+        </div>
+      </main>
+    </Layout>
+  )
+)}

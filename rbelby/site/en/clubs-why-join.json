@@ -1,0 +1,22 @@
+{
+  "eyebrow": "Why ride with a club",
+  "title": "Company for the long road",
+  "note": "Joining is free on Brevly — and every brevet stays open to riders of any club.",
+  "reasons": [
+    {
+      "icon": "users",
+      "title": "Never ride your first 300 alone",
+      "description": "Clubs start together and pair newcomers with riders who have done it before."
+    },
+    {
+      "icon": "map",
+      "title": "Routes you can trust",
+      "description": "Clubs design and check every route, and run the controls on the day."
+    },
+    {
+      "icon": "calendar-check",
+      "title": "A season with a plan",
+      "description": "A club calendar lines up the 200, 300, 400 and 600 — the path to Super Randonneur."
+    }
+  ]
+}

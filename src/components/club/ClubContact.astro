@@ -1,0 +1,109 @@
+---
+/**
+ * ClubContact per design/rbelby.pen: `Block / Club / Contact` (`loECE`).
+ * Email and Telegram rows stay hidden until Brevly exposes them (spec 0095).
+ */
+import { BadgeCheck, Link, Mail, Send } from '@lucide/astro';
+import type { LucideProps } from '@lucide/astro';
+import { useTranslatedPath, useTranslations } from '../../i18n/utils';
+import type { BrevlyLocale, PublicClub } from '../../lib/brevly';
+import { formatAcpCode } from './format';
+
+interface Props {
+  club: PublicClub;
+  lang: BrevlyLocale;
+  email?: string;
+  telegramUrl?: string;
+}
+
+const { club, lang, email, telegramUrl } = Astro.props;
+const t = useTranslations(lang);
+const translatePath = useTranslatedPath(lang);
+
+const acpCode = formatAcpCode(club.code, club.regionCode);
+const canonicalPath = translatePath(`/clubs/${club.id}`);
+
+interface ContactRow {
+  icon: (props: LucideProps) => unknown;
+  label: string;
+  value: string;
+  href?: string;
+  external?: boolean;
+}
+
+const rows: ContactRow[] = [];
+
+if (email) {
+  rows.push({
+    icon: Mail,
+    label: t('clubs.detail.contact.email'),
+    value: email,
+    href: `mailto:${email}`,
+  });
+}
+
+if (telegramUrl) {
+  rows.push({
+    icon: Send,
+    label: t('clubs.detail.contact.telegram'),
+    value: telegramUrl.replace(/^https?:\/\//, ''),
+    href: telegramUrl,
+    external: true,
+  });
+}
+
+if (acpCode) {
+  rows.push({
+    icon: BadgeCheck,
+    label: t('clubs.detail.contact.acp_code'),
+    value: acpCode,
+  });
+}
+
+rows.push({
+  icon: Link,
+  label: t('clubs.detail.contact.page'),
+  value: `rbel.by${canonicalPath}`,
+  href: canonicalPath,
+});
+---
+
+<section class="bg-surface border-border flex flex-col gap-3.5 rounded-lg border-2 p-6">
+  <h2 class="font-heading text-text text-[18px] leading-none font-black uppercase">
+    {t('clubs.detail.contact.title')}
+  </h2>
+
+  <div class="divide-border flex flex-col divide-y">
+    {rows.map((row) => {
+      const Icon = row.icon;
+      return (
+        <div class="flex items-center gap-3 py-2.5 first:pt-1 last:pb-0">
+          <Icon
+            size={16}
+            aria-hidden="true"
+            class="text-brand-accent shrink-0"
+          />
+          <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+            <span class="font-body text-text-subtle text-[11px] font-semibold">
+              {row.label}
+            </span>
+            {row.href ? (
+              <a
+                href={row.href}
+                target={row.external ? '_blank' : undefined}
+                rel={row.external ? 'noopener noreferrer' : undefined}
+                class="font-body text-text hover:text-brand-accent truncate rounded-[4px] text-[14px] font-bold transition-colors"
+              >
+                {row.value}
+              </a>
+            ) : (
+              <span class="font-body text-text truncate text-[14px] font-bold">
+                {row.value}
+              </span>
+            )}
+          </div>
+        </div>
+      );
+    })}
+  </div>
+</section>

@@ -1,0 +1,77 @@
+---
+/**
+ * ClubsWhyJoin per design/rbelby.pen: `Block / Clubs / Why Join` (`YcZMy`).
+ * Editorial copy comes from `rbelby/site/{ru,be,en}/clubs-why-join.json`.
+ */
+import {
+  Award,
+  CalendarCheck,
+  Compass,
+  Flag,
+  Heart,
+  Map,
+  ShieldCheck,
+  Users,
+} from '@lucide/astro';
+import type { LucideProps } from '@lucide/astro';
+import type { ClubsWhyJoinIcon, SiteClubsWhyJoin } from '../../content.config';
+
+interface Props {
+  content: SiteClubsWhyJoin;
+}
+
+const { content } = Astro.props;
+
+const iconMap: Record<ClubsWhyJoinIcon, (props: LucideProps) => unknown> = {
+  users: Users,
+  map: Map,
+  'calendar-check': CalendarCheck,
+  compass: Compass,
+  'shield-check': ShieldCheck,
+  award: Award,
+  flag: Flag,
+  heart: Heart,
+};
+---
+
+<section class="on-dark bg-brand-ink text-brand-on-ink w-full">
+  <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-11 px-4 py-14 sm:px-8 lg:px-12 lg:py-20 xl:px-[120px]">
+    <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-end lg:gap-12">
+      <div class="flex min-w-0 flex-1 flex-col gap-3.5">
+        <p class="font-body text-brand-accent-on-dark text-[12px] leading-none font-bold tracking-[1.5px] uppercase">
+          {content.eyebrow}
+        </p>
+        <h2 class="font-heading text-brand-on-ink text-[32px] leading-none font-black uppercase sm:text-[40px] lg:text-[48px]">
+          {content.title}
+        </h2>
+      </div>
+
+      <p class="font-body text-brand-on-ink-muted max-w-[380px] text-[15px] leading-[1.55]">
+        {content.note}
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
+      {content.reasons.map((reason) => {
+        const Icon = iconMap[reason.icon];
+        return (
+          <article class="bg-brand-on-ink/[0.06] border-brand-on-ink/[0.12] flex flex-col gap-3.5 rounded-lg border p-7">
+            <div class="bg-brand-on-ink/[0.08] flex size-12 shrink-0 items-center justify-center rounded-full">
+              <Icon
+                size={22}
+                aria-hidden="true"
+                class="text-brand-accent-on-dark"
+              />
+            </div>
+            <h3 class="font-heading text-brand-on-ink text-[22px] leading-snug font-extrabold">
+              {reason.title}
+            </h3>
+            <p class="font-body text-brand-on-ink-muted text-[15px] leading-[1.6]">
+              {reason.description}
+            </p>
+          </article>
+        );
+      })}
+    </div>
+  </div>
+</section>

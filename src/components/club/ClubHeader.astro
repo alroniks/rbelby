@@ -1,0 +1,74 @@
+---
+/**
+ * ClubHeader per design/rbelby.pen: `Block / Club / Header` (`DcNuR`).
+ * Club logo and description stay hidden until Brevly returns them (spec 0095).
+ */
+import { useTranslations } from '../../i18n/utils';
+import type { BrevlyLocale, PublicClub } from '../../lib/brevly';
+import Breadcrumbs from '../common/Breadcrumbs.astro';
+import { extractFoundingInfo, formatAcpCode } from './format';
+
+interface Props {
+  club: PublicClub;
+  lang: BrevlyLocale;
+  logoUrl?: string;
+  description?: string;
+}
+
+const { club, lang, logoUrl, description } = Astro.props;
+const t = useTranslations(lang);
+
+const acpCode = formatAcpCode(club.code, club.regionCode);
+const founding = extractFoundingInfo(club.createdAt);
+const hasTags = Boolean(acpCode || founding.year);
+---
+
+<section class="bg-brand-band w-full">
+  <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-7 px-4 pt-8 pb-12 sm:px-8 lg:px-12 xl:px-[120px]">
+    <Breadcrumbs
+      items={[{ label: t('nav.clubs'), href: '/clubs' }, { label: club.name }]}
+    />
+
+    <div class="flex flex-col gap-6 sm:flex-row sm:items-center sm:gap-8">
+      {logoUrl && (
+        <img
+          src={logoUrl}
+          alt={club.name}
+          width="112"
+          height="112"
+          class="bg-surface border-brand-ink size-28 shrink-0 rounded-full border-4 object-cover"
+        />
+      )}
+
+      <div class="flex min-w-0 flex-1 flex-col gap-3">
+        {hasTags && (
+          <div class="flex flex-wrap items-center gap-2.5">
+            {acpCode && (
+              <span class="bg-brand-ink text-brand-on-ink rounded-button font-body inline-flex items-center px-3 py-[5px] text-[11px] leading-none font-extrabold tracking-[1px] uppercase">
+                {`ACP · ${acpCode}`}
+              </span>
+            )}
+            {founding.year && (
+              <span class="font-body text-text-muted text-[13px] font-semibold">
+                {t('clubs.detail.since').replace(
+                  '{year}',
+                  String(founding.year)
+                )}
+              </span>
+            )}
+          </div>
+        )}
+
+        <h1 class="font-heading text-text text-[36px] leading-none font-black tracking-[-0.5px] uppercase sm:text-[44px] lg:text-[56px]">
+          {club.name}
+        </h1>
+
+        {description && (
+          <p class="font-body text-text-secondary max-w-[780px] text-[17px] leading-[1.55]">
+            {description}
+          </p>
+        )}
+      </div>
+    </div>
+  </div>
+</section>

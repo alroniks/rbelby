@@ -1,0 +1,90 @@
+---
+/**
+ * ClubCard per design/rbelby.pen: `Block / Club / Card` (`hvgxD`).
+ * Renders live `PublicClubSummary` fields; logo, riders, and season km stay
+ * hidden until Brevly exposes them (spec 0095).
+ */
+import { Calendar } from '@lucide/astro';
+import { useTranslatedPath, useTranslations } from '../../i18n/utils';
+import type { BrevlyLocale, PublicClubSummary } from '../../lib/brevly';
+import { formatShortDateBadge } from './format';
+
+interface Props {
+  club: PublicClubSummary;
+  lang: BrevlyLocale;
+  logoUrl?: string;
+}
+
+const { club, lang, logoUrl } = Astro.props;
+
+const t = useTranslations(lang);
+const translatePath = useTranslatedPath(lang);
+const clubHref = translatePath(`/clubs/${club.id}`);
+const nextBadge = formatShortDateBadge(club.nextStartDate, lang);
+---
+
+<a
+  href={clubHref}
+  class="bg-surface-muted hover:bg-border-strong/60 active:bg-border-strong/80 active:inset-shadow-pressed flex flex-col justify-between gap-5 rounded-tr-[40px] p-7 transition-colors"
+>
+  <div class="flex flex-col gap-5">
+    <div class="flex items-center gap-4">
+      {logoUrl && (
+        <img
+          src={logoUrl}
+          alt={club.name}
+          width="56"
+          height="56"
+          class="border-border-strong bg-surface size-14 shrink-0 rounded-full border object-cover"
+        />
+      )}
+      <div class="flex min-w-0 flex-1 flex-col gap-1">
+        <h2 class="font-heading text-text text-[20px] leading-[1.15] font-extrabold">
+          {club.name}
+        </h2>
+      </div>
+    </div>
+
+    <div class="bg-border-strong h-px w-full" aria-hidden="true"></div>
+
+    <div class="flex items-center justify-between gap-4">
+      <div class="flex flex-col gap-1">
+        <span class="font-heading text-text text-[26px] leading-none font-black">
+          {club.eventsCount}
+        </span>
+        <span class="font-body text-text-subtle text-[11px] font-bold tracking-[1px] uppercase">
+          {t('clubs.card.events')}
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex flex-col gap-5">
+    <div class="bg-border-strong h-px w-full" aria-hidden="true"></div>
+
+    <div class="flex items-center gap-2.5">
+      <Calendar
+        size={16}
+        aria-hidden="true"
+        class:list={[
+          'shrink-0',
+          nextBadge ? 'text-brand-accent' : 'text-text-subtle',
+        ]}
+      />
+      {nextBadge ? (
+        <>
+          <span class="font-body text-text min-w-0 flex-1 truncate text-[13px] font-semibold">
+            {t('clubs.card.next_start')}
+          </span>
+          <span class="bg-brand-accent text-brand-on-accent rounded-button font-body shrink-0 px-2.5 py-1 text-[11px] leading-none font-bold tracking-[1px] uppercase">
+            {nextBadge}
+          </span>
+        </>
+      ) : (
+        <span class="font-body text-text-muted min-w-0 flex-1 truncate text-[13px] font-medium">
+          {t('clubs.card.no_upcoming')}
+        </span>
+      )}
+    </div>
+  </div>
+</a>
