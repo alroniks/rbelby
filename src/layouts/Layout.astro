@@ -3,8 +3,10 @@ import '../styles/global.css';
 import { getLangFromUrl, useTranslations } from '../i18n/utils';
 import { ClientRouter } from 'astro:transitions';
 import { Font } from 'astro:assets';
+import Navbar from '../components/Navbar.astro';
+import Footer from '../components/Footer.astro';
 
-const lang = getLangFromUrl(Astro.url);
+const lang = getLangFromUrl(Astro.url, Astro.originPathname);
 const t = useTranslations(lang);
 const fontSubset = lang === 'en' ? 'latin' : 'cyrillic';
 ---
@@ -64,6 +66,10 @@ const fontSubset = lang === 'en' ? 'latin' : 'cyrillic';
             }
           });
       }
+
+      document.addEventListener('astro:after-swap', () => {
+        applyTheme(localStorage.getItem('theme') || 'system');
+      });
     </script>
 
     <!-- Analytics -->
@@ -79,14 +85,9 @@ const fontSubset = lang === 'en' ? 'latin' : 'cyrillic';
       data-persistence="cookieless"
     ></script>
   </head>
-  <body>
+  <body class="flex min-h-screen flex-col">
+    <Navbar />
     <slot />
+    <Footer />
   </body>
-  <!-- Preline UI & Dynamic Re-initialization for Astro View Transitions -->
-  <script is:inline src="/node_modules/preline/dist/index.js"></script>
-  <script is:inline>
-    document.addEventListener('astro:page-load', () => {
-      window.HSStaticMethods?.autoInit();
-    });
-  </script>
 </html>

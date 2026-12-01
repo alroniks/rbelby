@@ -67,8 +67,8 @@ Tickets: `docs/tickets/0019-*.md`.
 
 ### Phase 2: Shell (0019-02)
 
-- [ ] Layout shell, Nav and Footer per design, with the mobile menu and theme switch.
-- [ ] Remove Preline (package, imports, scripts, `hs-*` markup); update `docs/CONSTITUTION.md`.
+- [x] Layout shell, Nav and Footer per design, with the mobile menu and theme switch.
+- [x] Remove Preline (package, imports, scripts, `hs-*` markup); update `docs/CONSTITUTION.md`.
 
 ### Phase 3: Common blocks & site config (0019-03)
 

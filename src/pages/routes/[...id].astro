@@ -1,8 +1,6 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
-import Navbar from '../../components/Navbar.astro';
-import Footer from '../../components/Footer.astro';
 import Icon from '../../components/Icon.astro';
 import {
   getEntryForLang,
@@ -31,7 +29,7 @@ export async function getStaticPaths() {
 }
 
 const { route } = Astro.props;
-const lang = getLangFromUrl(Astro.url);
+const lang = getLangFromUrl(Astro.url, Astro.originPathname);
 
 const { Content } = await render(route);
 
@@ -44,7 +42,6 @@ const elevation = (route.data as any).elevation || 0;
 ---
 
 <Layout title={route.data.name}>
-  <Navbar />
   <main class="bg-bg text-text min-h-screen pb-20">
     <!-- Route Header -->
     <div class="bg-surface border-gray border-b pt-16 pb-12">
@@ -152,5 +149,4 @@ const elevation = (route.data as any).elevation || 0;
       </aside>
     </div>
   </main>
-  <Footer />
 </Layout>

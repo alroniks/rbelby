@@ -38,6 +38,7 @@ export default defineConfig({
     },
     routing: {
       prefixDefaultLocale: false,
+      fallbackType: 'rewrite',
     },
   },
   prefetch: {

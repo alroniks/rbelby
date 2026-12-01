@@ -2,7 +2,7 @@
 import { getLangFromUrl, useTranslations } from '../../i18n/utils';
 import Icon from '../Icon.astro';
 
-const lang = getLangFromUrl(Astro.url);
+const lang = getLangFromUrl(Astro.url, Astro.originPathname);
 const t = useTranslations(lang);
 
 const steps = [
@@ -33,7 +33,7 @@ const steps = [
 ];
 ---
 
-<section class="bg-page-bg py-20 lg:py-24">
+<section id="how-it-works" class="bg-page-bg py-20 lg:py-24">
   <div class="mx-auto max-w-7xl px-4 sm:px-8 lg:px-16">
     <!-- Section Header -->
     <div class="mx-auto mb-16 flex max-w-3xl flex-col items-center gap-4 text-center">

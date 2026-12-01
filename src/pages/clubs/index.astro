@@ -1,7 +1,5 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import Navbar from '../../components/Navbar.astro';
-import Footer from '../../components/Footer.astro';
 import Icon from '../../components/Icon.astro';
 import { getCollection } from 'astro:content';
 import {
@@ -10,7 +8,7 @@ import {
   useTranslatedPath,
 } from '../../i18n/utils';
 
-const lang = getLangFromUrl(Astro.url);
+const lang = getLangFromUrl(Astro.url, Astro.originPathname);
 const t = useTranslations(lang);
 const translatePath = useTranslatedPath(lang);
 
@@ -18,8 +16,6 @@ const allClubs = await getCollection('clubs');
 ---
 
 <Layout title="Community">
-  <Navbar />
-
   <main class="bg-page-bg flex w-full flex-col items-center">
     {/* StandardStatsHeader */}
     <section class="bg-bg w-full">
@@ -594,6 +590,4 @@ const allClubs = await getCollection('clubs');
       </div>
     </div>
   </main>
-
-  <Footer />
 </Layout>

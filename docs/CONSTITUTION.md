@@ -18,7 +18,7 @@ Every page MUST be SEO-optimized. All data exposed on the website (events, route
 
 ### 4. UI and Styling Conventions
 
-Use Tailwind CSS 4 utility classes. Avoid global CSS where possible. **React (`.tsx`) and similar heavy frameworks (Vue/Svelte) are explicitly forbidden.** Use `.astro` components exclusively for UI layout. Client-side interactivity MUST be handled via vanilla JavaScript.
+Use Tailwind CSS 4 utility classes. Avoid global CSS where possible. **React (`.tsx`) and similar heavy frameworks (Vue/Svelte) are explicitly forbidden.** Use `.astro` components exclusively for UI layout. Client-side interactivity MUST be handled via vanilla JavaScript. No UI kits (Preline, Flowbite, …): Tailwind utilities and small vanilla scripts only.
 
 ### 5. Server-Rendered, Cached, Minimal JS
 

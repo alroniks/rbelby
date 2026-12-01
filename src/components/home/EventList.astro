@@ -8,7 +8,7 @@ import {
 } from '../../i18n/utils';
 import Icon from '../Icon.astro';
 
-const lang = getLangFromUrl(Astro.url);
+const lang = getLangFromUrl(Astro.url, Astro.originPathname);
 const t = useTranslations(lang);
 const translatePath = useTranslatedPath(lang);
 
