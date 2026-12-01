@@ -1,0 +1,178 @@
+---
+/**
+ * YearOverview per design/rbelby.pen: `Calendar / Year Overview` (`G0Atj` / `i9inG`).
+ * Shows the 12-month ACP season grid with per-month event counts and day anchors.
+ */
+import type { BrevlyLocale, PublicEvent } from '../../lib/brevly';
+import { useTranslatedPath, useTranslations } from '../../i18n/utils';
+import {
+  buildCalendarHref,
+  buildYearOverviewData,
+  formatMessage,
+  type CalendarFilters,
+} from './calendar-helpers';
+
+interface Props {
+  seasonYear: number;
+  events: PublicEvent[];
+  visibleMonthKeys: string[];
+  filters: CalendarFilters;
+  calendarPath: string;
+  lang: BrevlyLocale;
+  class?: string;
+}
+
+const {
+  seasonYear,
+  events,
+  visibleMonthKeys,
+  filters,
+  calendarPath,
+  lang,
+  class: className,
+} = Astro.props;
+
+const t = useTranslations(lang);
+const translatePath = useTranslatedPath(lang);
+
+const months = buildYearOverviewData(seasonYear, events, lang);
+const visibleSet = new Set(visibleMonthKeys);
+---
+
+<section
+  class:list={[
+    'bg-surface border-border flex w-full flex-col gap-5 rounded-md border p-5 sm:p-6',
+    className,
+  ]}
+>
+  <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+    <div class="flex flex-col gap-1">
+      <h2 class="font-heading text-text text-[18px] leading-tight font-extrabold">
+        {formatMessage(t('calendar.overview.title'), { year: seasonYear })}
+      </h2>
+      <p class="font-body text-text-muted text-[12px]">
+        {formatMessage(t('calendar.overview.subtitle'), {
+          year: seasonYear,
+          prevYear: seasonYear - 1,
+        })}
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-4">
+      <span class="font-body text-text-muted inline-flex items-center gap-1.5 text-[11px]">
+        <span
+          aria-hidden="true"
+          class="bg-surface-page border-border-strong inline-block size-3 rounded-[3px] border"
+        />
+        <span>{t('calendar.overview.legend_weekend')}</span>
+      </span>
+      <span class="font-body text-text-muted inline-flex items-center gap-1.5 text-[11px]">
+        <span
+          aria-hidden="true"
+          class="bg-brand-accent-tint border-brand-accent-tint-border inline-block size-3 rounded-[3px] border"
+        />
+        <span>{t('calendar.overview.legend_brevet')}</span>
+      </span>
+      <span class="font-body text-text-muted inline-flex items-center gap-1.5 text-[11px]">
+        <span
+          aria-hidden="true"
+          class="bg-brand-accent inline-block size-3 rounded-[3px]"
+        />
+        <span>{t('calendar.overview.legend_fest')}</span>
+      </span>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 gap-x-5 gap-y-6 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6">
+    {months.map((month) => {
+      const isSelected = filters.month === month.monthKey;
+      const monthHref =
+        !filters.month && visibleSet.has(month.monthKey)
+          ? `#month-${month.monthKey}`
+          : buildCalendarHref(calendarPath, {
+              ...filters,
+              month: month.monthKey,
+            });
+      return (
+        <div
+          class:list={[
+            'flex flex-col gap-1 rounded-sm p-1.5 transition-colors',
+            isSelected &&
+              'bg-brand-accent-tint ring-brand-accent-tint-border ring-1',
+          ]}
+        >
+          <div class="mb-0.5 flex items-center justify-between gap-2">
+            <a
+              href={monthHref}
+              class="font-body text-text hover:text-brand-accent rounded-[4px] text-[12px] font-semibold transition-colors"
+            >
+              {month.shortLabel}
+            </a>
+            {month.eventCount > 0 && (
+              <a
+                href={monthHref}
+                class="bg-brand-accent-tint text-brand-accent rounded-button font-body inline-flex min-w-[20px] items-center justify-center px-1.5 py-0.5 text-[10px] leading-none font-bold"
+              >
+                {month.eventCount}
+              </a>
+            )}
+          </div>
+
+          <div class="grid grid-cols-7 gap-y-0.5">
+            {month.weekdayLabels.map((label, colIndex) => (
+              <span
+                class:list={[
+                  'font-body text-center text-[9px] leading-4',
+                  colIndex === 5
+                    ? 'text-text font-bold'
+                    : 'text-text-muted font-medium',
+                ]}
+              >
+                {label}
+              </span>
+            ))}
+
+            {Array.from({ length: month.leadingBlanks }).map(() => (
+              <span class="h-5" aria-hidden="true" />
+            ))}
+
+            {month.days.map((cell) => {
+              const titleText =
+                cell.titles.length > 0 ? cell.titles.join(' · ') : undefined;
+              const cellClasses = [
+                'font-body flex h-5 items-center justify-center text-[10px] leading-none transition-colors',
+                cell.kind === 'brevet' &&
+                  'bg-brand-accent-tint border-brand-accent-tint-border text-brand-accent rounded-[4px] border font-bold',
+                cell.kind === 'fest' && [
+                  'bg-brand-accent text-brand-on-accent font-bold',
+                  cell.isRangeStart && cell.isRangeEnd
+                    ? 'rounded-[4px]'
+                    : cell.isRangeStart
+                      ? 'rounded-l-[4px]'
+                      : cell.isRangeEnd
+                        ? 'rounded-r-[4px]'
+                        : 'rounded-none',
+                ],
+                cell.kind === 'weekend' &&
+                  'bg-surface-page text-text rounded-[4px] font-medium',
+                cell.kind === 'weekday' && 'text-text-muted rounded-[4px]',
+              ];
+
+              return cell.firstEventId ? (
+                <a
+                  href={translatePath(`/events/${cell.firstEventId}`)}
+                  title={titleText}
+                  class:list={[cellClasses, 'hover:opacity-85']}
+                >
+                  {cell.day}
+                </a>
+              ) : (
+                <span class:list={cellClasses}>{cell.day}</span>
+              );
+            })}
+          </div>
+        </div>
+      );
+    })}
+  </div>
+</section>

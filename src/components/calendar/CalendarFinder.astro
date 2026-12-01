@@ -1,0 +1,201 @@
+---
+/**
+ * CalendarFinder per design/rbelby.pen: `Block / Calendar / Finder` (`a2ntkO`).
+ * Plain GET form + distance chip links so filtering works without JavaScript.
+ */
+import { Calendar, ChevronDown, Layers } from '@lucide/astro';
+import type { BrevlyLocale } from '../../lib/brevly';
+import { useTranslations } from '../../i18n/utils';
+import Button from '../Button.astro';
+import {
+  DISTANCE_BANDS,
+  EVENT_TYPES,
+  buildCalendarHref,
+  formatMessage,
+  formatMonthYearLong,
+  getAcpSeasonMonths,
+  hasActiveFilters,
+  type CalendarFilters,
+} from './calendar-helpers';
+
+interface Props {
+  filters: CalendarFilters;
+  seasonYear: number;
+  calendarPath: string;
+  lang: BrevlyLocale;
+  class?: string;
+}
+
+const {
+  filters,
+  seasonYear,
+  calendarPath,
+  lang,
+  class: className,
+} = Astro.props;
+const t = useTranslations(lang);
+
+const baseMonths = getAcpSeasonMonths(seasonYear);
+const monthOptions =
+  filters.month && !baseMonths.includes(filters.month)
+    ? [filters.month, ...baseMonths].sort()
+    : baseMonths;
+
+const typeLabels: Record<(typeof EVENT_TYPES)[number], string> = {
+  brevet: t('calendar.finder.type_brevet'),
+  fest: t('calendar.finder.type_fest'),
+  fleche: t('calendar.finder.type_fleche'),
+};
+
+const activeFilters = hasActiveFilters(filters);
+---
+
+<form
+  method="get"
+  action={calendarPath}
+  aria-label={t('calendar.finder.label')}
+  data-calendar-finder
+  class:list={[
+    'bg-surface border-border flex w-full flex-col gap-4 rounded-lg border-2 p-5',
+    className,
+  ]}
+>
+  {filters.distance && (
+    <input type="hidden" name="distance" value={filters.distance} />
+  )}
+
+  <div class="flex flex-col gap-3 md:flex-row md:items-center">
+    <div class="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-2">
+      <label class="border-border-strong hover:border-text rounded-button bg-surface relative flex h-12 items-center gap-2.5 border px-4 transition-colors">
+        <Calendar
+          size={15}
+          aria-hidden="true"
+          class="text-brand-accent shrink-0"
+        />
+        <span class="flex min-w-0 flex-1 flex-col">
+          <span class="font-body text-text-subtle text-[10px] leading-none font-bold tracking-[1px] uppercase">
+            {t('calendar.finder.when')}
+          </span>
+          <select
+            name="month"
+            class="font-body text-text w-full cursor-pointer appearance-none bg-transparent pr-5 text-[13px] font-semibold focus:outline-none"
+          >
+            <option value="">{t('calendar.finder.any_month')}</option>
+            {monthOptions.map((monthKey) => (
+              <option value={monthKey} selected={filters.month === monthKey}>
+                {formatMonthYearLong(monthKey, lang)}
+              </option>
+            ))}
+          </select>
+        </span>
+        <ChevronDown
+          size={14}
+          aria-hidden="true"
+          class="text-text-subtle pointer-events-none shrink-0"
+        />
+      </label>
+
+      <label class="border-border-strong hover:border-text rounded-button bg-surface relative flex h-12 items-center gap-2.5 border px-4 transition-colors">
+        <Layers
+          size={15}
+          aria-hidden="true"
+          class="text-brand-accent shrink-0"
+        />
+        <span class="flex min-w-0 flex-1 flex-col">
+          <span class="font-body text-text-subtle text-[10px] leading-none font-bold tracking-[1px] uppercase">
+            {t('calendar.finder.type')}
+          </span>
+          <select
+            name="type"
+            class="font-body text-text w-full cursor-pointer appearance-none bg-transparent pr-5 text-[13px] font-semibold focus:outline-none"
+          >
+            <option value="">{t('calendar.finder.all_types')}</option>
+            {EVENT_TYPES.map((eventType) => (
+              <option value={eventType} selected={filters.type === eventType}>
+                {typeLabels[eventType]}
+              </option>
+            ))}
+          </select>
+        </span>
+        <ChevronDown
+          size={14}
+          aria-hidden="true"
+          class="text-text-subtle pointer-events-none shrink-0"
+        />
+      </label>
+    </div>
+
+    <Button type="submit" variant="primary" class="shrink-0">
+      {t('calendar.finder.apply')}
+    </Button>
+  </div>
+
+  <div class="flex flex-wrap items-center gap-2">
+    <span class="font-body text-text-muted mr-1 text-[12px] font-semibold">
+      {t('calendar.finder.distance')}
+    </span>
+
+    {DISTANCE_BANDS.map((band) => {
+      const isActive = filters.distance === band;
+      const chipHref = buildCalendarHref(calendarPath, {
+        ...filters,
+        distance: isActive ? undefined : band,
+      });
+      const label = band === '1000' ? '1000+' : band;
+      return (
+        <a
+          href={chipHref}
+          aria-label={formatMessage(t('calendar.finder.distance_km_label'), {
+            km: label,
+          })}
+          aria-current={isActive ? 'true' : undefined}
+          class:list={[
+            'rounded-button font-body inline-flex h-8 items-center justify-center border px-3 text-[13px] font-semibold transition-colors',
+            isActive
+              ? 'bg-brand-accent-tint border-brand-accent-tint-border text-brand-accent'
+              : 'border-border-strong text-text hover:border-text hover:bg-surface-hover',
+          ]}
+        >
+          {label}
+        </a>
+      );
+    })}
+
+    {activeFilters && (
+      <a
+        href={calendarPath}
+        class="font-body text-brand-accent ml-auto rounded-[4px] px-1 text-[13px] font-semibold underline-offset-4 hover:underline"
+      >
+        {t('calendar.finder.reset')}
+      </a>
+    )}
+  </div>
+</form>
+
+<script>
+  function initCalendarFinder() {
+    document
+      .querySelectorAll<HTMLFormElement>('[data-calendar-finder]')
+      .forEach((form) => {
+        if (form.dataset.finderBound === '1') return;
+        form.dataset.finderBound = '1';
+
+        form.addEventListener('submit', (event) => {
+          event.preventDefault();
+          const action =
+            form.getAttribute('action') || window.location.pathname;
+          const params = new URLSearchParams();
+          const data = new FormData(form);
+          for (const [key, rawVal] of data.entries()) {
+            const val = String(rawVal).trim();
+            if (val) params.set(key, val);
+          }
+          const qs = params.toString();
+          window.location.assign(qs ? `${action}?${qs}` : action);
+        });
+      });
+  }
+
+  initCalendarFinder();
+  document.addEventListener('astro:page-load', initCalendarFinder);
+</script>

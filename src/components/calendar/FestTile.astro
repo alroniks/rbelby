@@ -1,0 +1,90 @@
+---
+/**
+ * FestTile per design/rbelby.pen: `Block / Event / Fest Tile` (`E4CPth`).
+ * Decision 04: fests show their date window.
+ */
+import type { BrevlyLocale, PublicEvent } from '../../lib/brevly';
+import { useTranslatedPath, useTranslations } from '../../i18n/utils';
+import DistanceBadge from '../common/DistanceBadge.astro';
+import StatusChip from '../common/StatusChip.astro';
+import {
+  formatFestWindow,
+  getEventDistances,
+  resolveEventState,
+  resolveFestProgress,
+} from './calendar-helpers';
+
+interface Props {
+  event: PublicEvent;
+  lang: BrevlyLocale;
+  now?: Date;
+  anchorId?: string;
+  class?: string;
+}
+
+const {
+  event,
+  lang,
+  now = new Date(),
+  anchorId,
+  class: className,
+} = Astro.props;
+const t = useTranslations(lang);
+const translatePath = useTranslatedPath(lang);
+
+const windowLabel = formatFestWindow(
+  event.window?.dateStart ?? '',
+  event.window?.dateEnd ?? '',
+  lang
+);
+const distances = getEventDistances(event);
+const clubName = event.clubInfo?.name ?? event.club;
+const state = resolveEventState(event, now, lang, t);
+const statusLabel = t(`status.${state.status}`);
+const progress = resolveFestProgress(event, now, lang, t);
+---
+
+<a
+  id={anchorId}
+  href={translatePath(`/events/${event.id}`)}
+  class:list={[
+    'group bg-surface hover:bg-surface-hover border-border flex w-full flex-col gap-3 rounded-md border p-5 transition-colors',
+    className,
+  ]}
+>
+  <div class="flex items-center justify-between gap-3">
+    <span class="font-heading text-brand-accent text-[13px] leading-none font-extrabold tracking-[1px] uppercase">
+      {windowLabel}
+    </span>
+    <StatusChip status={state.status} label={statusLabel} />
+  </div>
+
+  <h4 class="font-heading text-text group-hover:text-brand-accent text-[18px] leading-snug font-extrabold transition-colors">
+    {event.name}
+  </h4>
+
+  <div class="flex flex-wrap items-center gap-2">
+    {distances.map((distance) => (
+      <DistanceBadge distance={distance} />
+    ))}
+    {clubName && (
+      <span class="font-body text-text-muted text-[12px] font-medium">
+        {clubName}
+      </span>
+    )}
+  </div>
+
+  {progress.label && (
+    <div class="flex flex-col gap-1.5 pt-0.5">
+      <div class="bg-surface-muted h-1.5 w-full overflow-hidden rounded-full">
+        <div
+          class="bg-brand-accent h-full rounded-full"
+          style={`width: ${progress.progressPct}%`}
+        />
+      </div>
+      <span class="font-body text-text-subtle text-[12px] font-medium">
+        {progress.label}
+      </span>
+    </div>
+  )}
+</a>

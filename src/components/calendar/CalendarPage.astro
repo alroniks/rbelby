@@ -1,0 +1,77 @@
+---
+/**
+ * Shared live Calendar page shell rendered by `/calendar`, `/be/calendar`, `/en/calendar`.
+ * Static shell (PageHeader, FlagshipSlider, CalendarFinder) wraps the `server:defer`
+ * `CalendarSchedule` island; filter query parameters are resolved server-side without JS.
+ */
+import { getSiteFlagships } from '../../content.config';
+import {
+  getLangFromUrl,
+  useTranslatedPath,
+  useTranslations,
+} from '../../i18n/utils';
+import Layout from '../../layouts/Layout.astro';
+import PageHeader from '../common/PageHeader.astro';
+import CalendarFinder from './CalendarFinder.astro';
+import CalendarSchedule from './CalendarSchedule.astro';
+import FlagshipSlider from './FlagshipSlider.astro';
+import {
+  buildCalendarHref,
+  formatMessage,
+  getDefaultSeasonYear,
+  parseCalendarFilters,
+} from './calendar-helpers';
+
+const lang = getLangFromUrl(Astro.url, Astro.originPathname);
+const t = useTranslations(lang);
+const translatePath = useTranslatedPath(lang);
+
+const calendarPath = translatePath('/calendar');
+const filters = parseCalendarFilters(Astro.url.searchParams);
+const retryHref = buildCalendarHref(calendarPath, filters);
+const seasonYear = getDefaultSeasonYear();
+const flagships = await getSiteFlagships(lang);
+
+const pageTitle = formatMessage(t('calendar.title'), { year: seasonYear });
+const pageLead = formatMessage(t('calendar.lead'), {
+  year: seasonYear,
+  prevYear: seasonYear - 1,
+});
+---
+
+<Layout title={pageTitle} description={t('calendar.seo_description')}>
+  <PageHeader
+    title={pageTitle}
+    lead={pageLead}
+    breadcrumbs={[{ label: t('calendar.breadcrumb') }]}
+  />
+
+  <main class="bg-surface-page w-full flex-1 py-10 sm:pt-12 sm:pb-24">
+    <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-8 px-4 sm:gap-10 sm:px-8 lg:px-12 xl:px-[120px]">
+      <FlagshipSlider slides={flagships.slides} lang={lang} />
+
+      <CalendarFinder
+        filters={filters}
+        seasonYear={seasonYear}
+        calendarPath={calendarPath}
+        lang={lang}
+      />
+
+      <CalendarSchedule
+        server:defer
+        lang={lang}
+        filters={filters}
+        calendarPath={calendarPath}
+        retryHref={retryHref}
+        defaultSeasonYear={seasonYear}
+      >
+        <p
+          slot="fallback"
+          class="font-body text-text-muted bg-surface border-border rounded-md border px-5 py-6 text-[14px]"
+        >
+          {t('calendar.loading')}
+        </p>
+      </CalendarSchedule>
+    </div>
+  </main>
+</Layout>

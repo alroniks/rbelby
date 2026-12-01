@@ -1,0 +1,54 @@
+---
+/**
+ * AlertsCard per design/rbelby.pen: `Block / Calendar / Alerts Card` (`ujUlm`).
+ * Omits "Subscribe (iCal)" until Brevly exposes an iCal feed (spec 0021).
+ */
+import { BellRing, Send } from '@lucide/astro';
+import { getSiteLinks } from '../../content.config';
+import type { BrevlyLocale } from '../../lib/brevly';
+import { useTranslations } from '../../i18n/utils';
+import Button from '../Button.astro';
+
+interface Props {
+  lang: BrevlyLocale;
+  class?: string;
+}
+
+const { lang, class: className } = Astro.props;
+const t = useTranslations(lang);
+const links = await getSiteLinks();
+---
+
+<aside
+  class:list={[
+    'on-dark bg-brand-ink flex w-full flex-col gap-3.5 rounded-lg p-6',
+    className,
+  ]}
+>
+  <div class="flex size-11 items-center justify-center rounded-full bg-white/10">
+    <BellRing
+      size={20}
+      aria-hidden="true"
+      class="text-brand-accent-on-dark shrink-0"
+    />
+  </div>
+
+  <h3 class="font-heading text-brand-on-ink text-[22px] leading-tight font-extrabold">
+    {t('calendar.alerts.title')}
+  </h3>
+
+  <p class="font-body text-brand-on-ink-muted text-[14px] leading-[1.55]">
+    {t('calendar.alerts.body')}
+  </p>
+
+  <Button
+    variant="cta-on-dark"
+    href={links.socials.telegram}
+    target="_blank"
+    rel="noopener noreferrer"
+    icon={Send}
+    class="w-full"
+  >
+    {t('calendar.alerts.telegram_cta')}
+  </Button>
+</aside>

@@ -1,0 +1,228 @@
+---
+/**
+ * FlagshipSlider per design/rbelby.pen: `Block / Calendar / Flagship Slider` (`l9jKmf`).
+ * Reads localized flagship slides from `rbelby/site/{ru,be,en}/flagships.json`.
+ */
+import { ArrowLeft, ArrowRight, MapPin } from '@lucide/astro';
+import { resolveSiteHref, type SiteFlagshipSlide } from '../../content.config';
+import type { BrevlyLocale } from '../../lib/brevly';
+import { useTranslatedPath, useTranslations } from '../../i18n/utils';
+import Button from '../Button.astro';
+import { formatMessage } from './calendar-helpers';
+
+interface Props {
+  slides: SiteFlagshipSlide[];
+  lang: BrevlyLocale;
+  class?: string;
+}
+
+const { slides, lang, class: className } = Astro.props;
+const t = useTranslations(lang);
+const translatePath = useTranslatedPath(lang);
+
+const preparedSlides = slides.map((slide, index) => {
+  const nextSlide = slides[(index + 1) % slides.length];
+  return {
+    ...slide,
+    primaryLink: resolveSiteHref(slide.primaryHref, translatePath),
+    secondaryLink: slide.secondaryHref
+      ? resolveSiteHref(slide.secondaryHref, translatePath)
+      : undefined,
+    nextLabel: nextSlide
+      ? `${t('calendar.flagship.next')}: ${nextSlide.shortLabel ?? nextSlide.title}`
+      : '',
+  };
+});
+
+const hasMultiple = preparedSlides.length > 1;
+---
+
+{preparedSlides.length > 0 && (
+  <section
+    aria-roledescription="carousel"
+    aria-label={t('calendar.flagship.label')}
+    data-flagship-slider
+    class:list={[
+      'on-dark bg-brand-ink-deep relative w-full overflow-hidden rounded-lg',
+      className,
+    ]}
+  >
+    <div class="relative min-h-[400px] sm:min-h-[440px]">
+      {preparedSlides.map((slide, index) => (
+        <article
+          data-flagship-slide
+          data-next-label={slide.nextLabel}
+          aria-hidden={index === 0 ? 'false' : 'true'}
+          class:list={[
+            'relative flex min-h-[400px] w-full flex-col justify-between gap-6 px-6 py-8 sm:min-h-[440px] sm:px-10 sm:pt-9 sm:pb-7',
+            index === 0 ? 'flex' : 'hidden',
+          ]}
+        >
+          {slide.image && (
+            <img
+              src={slide.image}
+              alt=""
+              loading={index === 0 ? 'eager' : 'lazy'}
+              decoding="async"
+              class="pointer-events-none absolute inset-0 h-full w-full object-cover"
+            />
+          )}
+          <div
+            aria-hidden="true"
+            class="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/25 via-black/50 to-black/85"
+          />
+
+          <div class="relative z-10 flex flex-wrap items-center justify-between gap-3">
+            <span class="bg-brand-accent-on-dark text-brand-on-accent-on-dark rounded-button font-body inline-flex items-center px-3.5 py-1.5 text-[11px] leading-none font-extrabold tracking-[1px] uppercase">
+              {slide.badge}
+            </span>
+            {slide.location && (
+              <span class="font-body inline-flex items-center gap-1.5 text-[13px] font-semibold text-white">
+                <MapPin size={14} aria-hidden="true" class="shrink-0" />
+                <span>{slide.location}</span>
+              </span>
+            )}
+          </div>
+
+          <div class="relative z-10 flex flex-col gap-3.5">
+            <h2 class="font-heading text-[34px] leading-none font-black tracking-[-0.5px] text-white uppercase sm:text-[48px] lg:text-[64px]">
+              {slide.title}
+            </h2>
+            <p class="font-body text-[15px] font-semibold text-white/90 sm:text-[17px]">
+              {slide.meta}
+            </p>
+            <p class="font-body max-w-[640px] text-[14px] leading-[1.55] text-white/75 sm:text-[15px]">
+              {slide.lead}
+            </p>
+
+            <div class="flex flex-wrap items-center gap-3 pt-1.5">
+              <Button variant="primary" {...slide.primaryLink}>
+                {slide.primaryLabel}
+              </Button>
+              {slide.secondaryLabel && slide.secondaryLink && (
+                <a
+                  {...slide.secondaryLink}
+                  class="rounded-button font-body active:inset-shadow-pressed inline-flex h-12 items-center justify-center border border-white/80 px-6 text-[13px] font-semibold tracking-[1px] whitespace-nowrap text-white uppercase transition-colors hover:bg-white/10"
+                >
+                  {slide.secondaryLabel}
+                </a>
+              )}
+            </div>
+          </div>
+
+          {hasMultiple && <div class="h-14 shrink-0" aria-hidden="true" />}
+        </article>
+      ))}
+
+      {hasMultiple && (
+        <div class="absolute inset-x-6 bottom-6 z-20 flex items-center gap-4 border-t border-white/20 pt-4 sm:inset-x-10 sm:bottom-7 sm:gap-5">
+          <div class="flex items-center gap-1.5">
+            {preparedSlides.map((_, index) => (
+              <button
+                type="button"
+                data-flagship-dot={index}
+                aria-label={formatMessage(t('calendar.flagship.go_to_slide'), {
+                  index: index + 1,
+                })}
+                aria-pressed={index === 0 ? 'true' : 'false'}
+                class:list={[
+                  'h-1 cursor-pointer rounded-[2px] transition-colors',
+                  index === 0
+                    ? 'bg-brand-accent-on-dark w-8'
+                    : 'w-4 bg-white/50 hover:bg-white/75',
+                ]}
+              />
+            ))}
+          </div>
+
+          <p
+            data-flagship-next
+            class="font-body min-w-0 flex-1 truncate text-[11px] font-bold tracking-[1px] text-white/75 uppercase"
+          >
+            {preparedSlides[0]?.nextLabel}
+          </p>
+
+          <div class="flex shrink-0 items-center gap-2.5">
+            <button
+              type="button"
+              data-flagship-prev
+              aria-label={t('calendar.flagship.prev_slide')}
+              class="inline-flex size-10 cursor-pointer items-center justify-center rounded-full border border-white/55 text-white transition-colors hover:bg-white/10"
+            >
+              <ArrowLeft size={16} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              data-flagship-next-btn
+              aria-label={t('calendar.flagship.next_slide')}
+              class="inline-flex size-10 cursor-pointer items-center justify-center rounded-full border border-white/55 text-white transition-colors hover:bg-white/10"
+            >
+              <ArrowRight size={16} aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  </section>
+)}
+
+<script>
+  function initFlagshipSliders() {
+    document
+      .querySelectorAll<HTMLElement>('[data-flagship-slider]')
+      .forEach((root) => {
+        if (root.dataset.flagshipBound === '1') return;
+        root.dataset.flagshipBound = '1';
+
+        const slides = Array.from(
+          root.querySelectorAll<HTMLElement>('[data-flagship-slide]')
+        );
+        if (slides.length <= 1) return;
+
+        const dots = Array.from(
+          root.querySelectorAll<HTMLButtonElement>('[data-flagship-dot]')
+        );
+        const nextLabelEl = root.querySelector<HTMLElement>(
+          '[data-flagship-next]'
+        );
+        const prevBtn = root.querySelector<HTMLButtonElement>(
+          '[data-flagship-prev]'
+        );
+        const nextBtn = root.querySelector<HTMLButtonElement>(
+          '[data-flagship-next-btn]'
+        );
+
+        let active = 0;
+
+        function render(nextIndex: number) {
+          active = (nextIndex + slides.length) % slides.length;
+          slides.forEach((slide, i) => {
+            const isCurrent = i === active;
+            slide.classList.toggle('hidden', !isCurrent);
+            slide.classList.toggle('flex', isCurrent);
+            slide.setAttribute('aria-hidden', isCurrent ? 'false' : 'true');
+          });
+          dots.forEach((dot, i) => {
+            const isCurrent = i === active;
+            dot.setAttribute('aria-pressed', isCurrent ? 'true' : 'false');
+            dot.classList.toggle('w-8', isCurrent);
+            dot.classList.toggle('bg-brand-accent-on-dark', isCurrent);
+            dot.classList.toggle('w-4', !isCurrent);
+            dot.classList.toggle('bg-white/50', !isCurrent);
+          });
+          if (nextLabelEl) {
+            nextLabelEl.textContent = slides[active]?.dataset.nextLabel ?? '';
+          }
+        }
+
+        prevBtn?.addEventListener('click', () => render(active - 1));
+        nextBtn?.addEventListener('click', () => render(active + 1));
+        dots.forEach((dot, i) => {
+          dot.addEventListener('click', () => render(i));
+        });
+      });
+  }
+
+  initFlagshipSliders();
+  document.addEventListener('astro:page-load', initFlagshipSliders);
+</script>
