@@ -24,15 +24,17 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version-file: .node-version
+          cache: npm
 
       - name: Install Dependencies
-        run: npm install
+        run: npm ci
 
       - name: Create Release PR
         id: changesets
         uses: changesets/action@v1
         with:
+          version: npm run version
           commit: 'Update changelog for release'
           title: 'Update changelog for release'
         env:

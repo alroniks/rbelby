@@ -9,6 +9,6 @@ Establish the foundational Astro setup, configure Tailwind and Preline UI, and b
 ## Implementation Tasks
 
 - [x] **Ensure Astro 5**: Ensure Astro 5.x, Tailwind CSS 4, and Preline UI are correctly configured.
-- [x] **Configure `content**: Configure `content.config.ts` to read `events`, `routes`, `clubs`, and `journal` from the `rbelby/` directory.
+- [x] **Configure `content**: Configure `content.config.ts`to read`events`, `routes`, `clubs`, and `journal`from the`rbelby/` directory.
 - [x] **Implement Zod schemas for**: Implement Zod schemas for the frontmatter of each content type (based on our current knowledge of the Obsidian data).
 - [x] **Verify that Astro**: Verify that Astro can build successfully without errors.
