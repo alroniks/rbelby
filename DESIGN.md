@@ -1,30 +1,92 @@
----
-colors:
-  page-bg: '#ffffff'
-  bg: '#f1e8d9'
-  surface: '#e5f0ff'
-  brand: '#1b3f33'
-  accent: '#014c9e'
-  complementary: '#ceef79'
-  text: '#071a36'
-  text-muted: '#262626'
----
-
 # Design System
 
-## Overview
+The rbel.by brand: colours, type, shape and interaction rules. The source is `design/rbelby.pen`, frame `rbel.by · Public Site` (read it with the `pencil` MCP tools; never edit it). The tokens live in `src/styles/global.css` `@theme`, with names that match the design variables.
 
-This document contains the design tokens and design rationale for the Randonneurs Belarus project, capturing the essence of the country's natural landscape.
+**Rule:** components use the semantic tokens only (`bg-surface`, `text-text-muted`, `bg-brand-accent`, …). The raw `rb-*` palette exists so the semantic tokens have something to point at.
 
-## Colors
+## Raw palette
 
-The color palette is inspired by the landscape of Belarus, featuring its numerous lakes, marshes, and deep forests, from the original design file. Being replaced by the rbel.by brand in `design/rbelby.pen`, frame `01b` (spec 0019).
+Inspired by the Belarusian landscape.
 
-- **Brand (#1b3f33):** Pine Forest Green. Represents the deep, dense coniferous forests of Belarus. Used as the primary footer background, logo branding, and major dark backdrops.
-- **Accent (#014c9e):** Cornflower Blue. Represents the famous Belarusian cornflowers (Валошка) and randonneuring tradition. Used for solid actions, primary buttons, and highlight badges.
-- **Complementary (#ceef79):** Young Sprout Lime. Represents spring fields and forest moss. Used for subtle icons on dark backgrounds and bright accents.
-- **Background (#f1e8d9):** Warm Straw / Sand. Represents rural roads, harvested fields, and morning warmth. Used as a soft section background.
-- **Page Background (#ffffff):** Crisp White. Used as the main document canvas.
-- **Surface (#e5f0ff):** Soft Lake Mist. Represents the fresh water and misty lakes of Belarus. Used for elevated cards, inner borders, and control backgrounds.
-- **Text (#071a36):** Deep Midnight Blue. Represents the night skies of long-distance brevets. Used for main headings and highly visible body content.
-- **Muted Text (#262626):** Peat Charcoal. Represents the fertile bogs. Used for secondary metadata and auxiliary text.
+| Token           | Value     | Meaning                                     |
+| --------------- | --------- | ------------------------------------------- |
+| `rb-pine`       | `#1B3F33` | Pine forest. Dark bands, footer, the brand. |
+| `rb-cornflower` | `#014C9E` | Cornflower (валошка). Actions and links.    |
+| `rb-lime`       | `#CEEF79` | Young sprout. Highlights and CTAs on dark.  |
+| `rb-sand`       | `#F1E8D9` | Rural roads and fields. Section bands.      |
+| `rb-mist`       | `#E5F0FF` | Lake mist.                                  |
+| `rb-ink`        | `#071A36` | Night sky on long brevets.                  |
+| `rb-ink-muted`  | `#262626` | Peat.                                       |
+| `rb-paper`      | `#FFFFFF` | Paper.                                      |
+| `rb-rust`       | `#B05A2E` | Rust.                                       |
+| `rb-sign-green` | `#1A7A4C` | Road-sign plate. **Logo only.**             |
+
+## Semantic tokens
+
+Light values; dark values are in `:root.dark`.
+
+| Group    | Tokens                                                                                                                |
+| -------- | --------------------------------------------------------------------------------------------------------------------- |
+| Surfaces | `surface-page` (page canvas), `surface` (cards), `surface-muted`, `surface-hover`                                     |
+| Borders  | `border`, `border-strong`                                                                                             |
+| Text     | `text`, `text-secondary`, `text-muted`, `text-subtle`                                                                 |
+| Accent   | `brand-accent` (cornflower), `brand-accent-hover`, `brand-accent-tint`, `brand-accent-tint-border`, `brand-on-accent` |
+| Ink      | `brand-ink` (pine), `brand-ink-deep` (hero shade), `brand-on-ink`, `brand-on-ink-muted`                               |
+| Band     | `brand-band` (sand section band)                                                                                      |
+| On dark  | `brand-highlight` (lime), `brand-on-highlight`, `brand-accent-on-dark` (+ `-hover`), `brand-on-accent-on-dark`        |
+
+System tokens, fixed across brands:
+
+- **Status:** `status-cancel`, `status-warn`, `status-success`, `status-info`, each with a `-bg`.
+- **Distance:** `dist-200` (accent), `dist-300` (ink), `dist-400`, `dist-600`, `dist-1000`. A Distance Badge picks its colour by distance band.
+
+## Type
+
+- **Headings:** Overpass 700/800/900 (`font-heading`), often uppercase. Overpass sits low in its box; headings and `.heading-nudge` shift it up by `0.035em`.
+- **Body and UI:** Montserrat 400–800 (`font-body`; `font-sans` maps to it).
+- Both fonts are self-hosted through Astro's Fonts API (`fonts` in `astro.config.mjs`), with `latin` and `cyrillic` subsets in `woff2`. There is no request to Google Fonts.
+- The design also uses JetBrains Mono and Inter in annotation captions only; the site doesn't load them.
+
+| Style   | Font       | Size | Weight | Notes                   |
+| ------- | ---------- | ---- | ------ | ----------------------- |
+| Display | Overpass   | 56   | 900    | Uppercase, line 1.0     |
+| H2      | Overpass   | 32   | 800    |                         |
+| Eyebrow | Montserrat | 13   | 700    | Uppercase, tracking 1.5 |
+| Body    | Montserrat | 17   | 400    | Line 1.6                |
+
+## Shape
+
+| Design token         | Value   | Tailwind              |
+| -------------------- | ------- | --------------------- |
+| `radius-s`           | 8       | `rounded-sm`          |
+| `radius-m`           | 12      | `rounded-md`          |
+| `radius-l`           | 20      | `rounded-lg`          |
+| `radius-pill`        | 100     | `rounded-pill`        |
+| `radius-button`      | 100     | `rounded-button`      |
+| `radius-hero`        | 48      | `rounded-hero`        |
+| `rb-radius-sm/md/lg` | 8/16/24 | `rounded-rb-sm/md/lg` |
+
+`radius-s/m/l` use Tailwind's `sm/md/lg` keys because `rounded-s` is Tailwind's built-in start-side radius.
+
+## Interaction states
+
+One rule set for every block (design node `U781gt`):
+
+- **Hover:** one step darker surface or accent (`brand-accent` → `brand-accent-hover`).
+- **Focus (keyboard only):** a 3px outer ring in `brand-ink` on `:focus-visible`. Inside a dark band, put `.on-dark` on the band or the control and the ring turns `brand-highlight`.
+- **Pressed:** the hover colour plus a soft inner shadow (`inset-shadow-pressed`).
+- **Disabled:** 40% opacity, no hover.
+- **Motion:** 150 ms ease-out (Tailwind's default `transition-*` timing), colour only, no movement. `prefers-reduced-motion` turns transitions off.
+
+## Components
+
+- **Button** (`src/components/Button.astro`): `primary`, `secondary` and `cta-on-dark`, all 48px pill buttons. It renders `<a>` with `href`, `<button>` otherwise, and takes an optional Lucide icon component.
+- **Icons:** Lucide through `@lucide/astro`, as in the design. The old `Icon.astro` and `griddy-icons` stay until the old pages go (spec 0020).
+
+## Dark mode
+
+The design is light-only (Decision 12), but the site keeps its dark theme (`:root.dark`, set by the theme switch). Surfaces, text, borders, `brand-ink` and `brand-on-ink` take the design's `mode: dark` values. The other brand colours are derived to keep WCAG AA text contrast: cornflower turns light blue (`#7EB2F2`) with dark text on it, and the sand band turns a dark warm grey. A designed dark mode is a later spec.
+
+## Legacy tokens
+
+`accent`, `bg`, `brand`, `complementary`, `page-bg`, `primary`, `secondary`, `charcoal` and `text-inverse` are aliases onto the new tokens, so the old pages still build. The old `surface`, `text` and `text-muted` share names with the new tokens and now take the new values. In dark mode `brand` stays dark green (`#2D6652`), because the old footer and bands put lime text on it. The aliases are removed with the old pages in spec 0020.

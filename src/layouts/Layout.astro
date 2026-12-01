@@ -2,24 +2,27 @@
 import '../styles/global.css';
 import { getLangFromUrl, useTranslations } from '../i18n/utils';
 import { ClientRouter } from 'astro:transitions';
+import { Font } from 'astro:assets';
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
+const fontSubset = lang === 'en' ? 'latin' : 'cyrillic';
 ---
 
 <!doctype html>
 <html lang={lang}>
   <head>
     <ClientRouter />
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Overpass:wght@400;500;600;700;800;900&display=swap"
-      rel="stylesheet"
-    />
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <Font
+      cssVariable="--font-overpass"
+      preload={[{ subset: fontSubset, weight: 800 }]}
+    />
+    <Font
+      cssVariable="--font-montserrat"
+      preload={[{ subset: fontSubset, weight: 400 }]}
+    />
     <link rel="icon" type="image/png" href="/rbel-icon.png" />
     <meta name="generator" content={Astro.generator} />
     <title>{t('title')}</title>
