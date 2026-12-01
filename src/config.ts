@@ -7,11 +7,11 @@ export const BREVLY_URLS = {
 } as const;
 
 export const SITE_LINKS = {
-  email: 'info@rbel.by',
-  telegramChat: 'https://t.me/rbelby',
+  email: 'hello@brevly.app',
+  telegramChat: 'https://t.me/randonneurs_belarus',
   socials: {
-    telegram: 'https://t.me/rbelby',
-    instagram: 'https://instagram.com/rbelby',
-    strava: 'https://www.strava.com/clubs/rbelby',
+    telegram: 'https://t.me/randonneurs_belarus',
+    instagram: 'https://www.instagram.com/randonneurs_belarus/',
+    strava: 'https://www.strava.com/clubs/audax-by',
   },
 } as const;
