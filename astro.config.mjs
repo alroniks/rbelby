@@ -10,7 +10,7 @@ export default defineConfig({
   integrations: [
     sitemap({
       filter: (page) =>
-        !/^\/(?:(?:be|en)\/)?dev(?:\/|$)/.test(new URL(page).pathname),
+        !/^\/(?:(?:be|en)\/)?(?:dev|404)(?:\/|$)/.test(new URL(page).pathname),
     }),
   ],
   // Self-hosted brand fonts (spec 0019). Downloaded at build time, served from
