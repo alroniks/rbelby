@@ -1,0 +1,192 @@
+{
+  "eventResults": {
+    "4100000000001": {
+      "eventId": "4100000000001",
+      "published": true,
+      "entries": [
+        {
+          "resultId": "6100000000001",
+          "riderId": "8100000000001",
+          "riderName": "Алексей Брусникин",
+          "clubName": "Eight Cycling Club",
+          "trackId": "trk-4100000000001-200",
+          "distanceKm": 200,
+          "status": "finished",
+          "elapsedMinutes": 542,
+          "homologationNumber": "BY-2026-200-001",
+          "splits": [
+            {
+              "sequence": 1,
+              "controlName": "Минск (старт)",
+              "distanceKm": 0,
+              "checkedInAt": "2026-09-12T04:00:00Z"
+            },
+            {
+              "sequence": 2,
+              "controlName": "Логойск",
+              "distanceKm": 68,
+              "checkedInAt": "2026-09-12T06:55:00Z"
+            },
+            {
+              "sequence": 3,
+              "controlName": "Радошковичи",
+              "distanceKm": 134,
+              "checkedInAt": "2026-09-12T09:50:00Z"
+            },
+            {
+              "sequence": 4,
+              "controlName": "Минск (финиш)",
+              "distanceKm": 200,
+              "checkedInAt": "2026-09-12T13:02:00Z"
+            }
+          ],
+          "publicUrl": "https://brevly.app/results/6100000000001"
+        },
+        {
+          "resultId": "6100000000002",
+          "riderId": "8100000000002",
+          "riderName": "Дарья Климова",
+          "clubName": "Eight Cycling Club",
+          "trackId": "trk-4100000000001-200",
+          "distanceKm": 200,
+          "status": "otl",
+          "elapsedMinutes": 835,
+          "splits": [
+            {
+              "sequence": 1,
+              "controlName": "Минск (старт)",
+              "distanceKm": 0,
+              "checkedInAt": "2026-09-12T04:00:00Z"
+            },
+            {
+              "sequence": 2,
+              "controlName": "Логойск",
+              "distanceKm": 68,
+              "checkedInAt": "2026-09-12T07:45:00Z"
+            },
+            {
+              "sequence": 3,
+              "controlName": "Радошковичи",
+              "distanceKm": 134,
+              "checkedInAt": "2026-09-12T12:15:00Z"
+            },
+            {
+              "sequence": 4,
+              "controlName": "Минск (финиш)",
+              "distanceKm": 200,
+              "checkedInAt": "2026-09-12T17:55:00Z"
+            }
+          ],
+          "publicUrl": "https://brevly.app/results/6100000000002"
+        },
+        {
+          "resultId": "6100000000003",
+          "riderName": "Максим Савицкий",
+          "clubName": "Eight Cycling Club",
+          "trackId": "trk-4100000000001-200",
+          "distanceKm": 200,
+          "status": "dnf",
+          "splits": [
+            {
+              "sequence": 1,
+              "controlName": "Минск (старт)",
+              "distanceKm": 0,
+              "checkedInAt": "2026-09-12T04:00:00Z"
+            },
+            {
+              "sequence": 2,
+              "controlName": "Логойск",
+              "distanceKm": 68,
+              "checkedInAt": "2026-09-12T07:20:00Z"
+            }
+          ],
+          "publicUrl": "https://brevly.app/results/6100000000003"
+        }
+      ],
+      "flecheTeams": []
+    },
+    "4100000000002": {
+      "eventId": "4100000000002",
+      "published": true,
+      "entries": [
+        {
+          "resultId": "6100000000004",
+          "riderId": "8100000000002",
+          "riderName": "Дарья Климова",
+          "clubName": "Eight Cycling Club",
+          "trackId": "trk-4100000000002-300",
+          "distanceKm": 300,
+          "status": "finished",
+          "elapsedMinutes": 910,
+          "homologationNumber": "BY-2026-300-014",
+          "splits": [
+            {
+              "sequence": 1,
+              "controlName": "Брест (старт)",
+              "distanceKm": 0,
+              "checkedInAt": "2026-10-03T04:00:00Z"
+            },
+            {
+              "sequence": 2,
+              "controlName": "Каменец",
+              "distanceKm": 95,
+              "checkedInAt": "2026-10-03T08:15:00Z"
+            },
+            {
+              "sequence": 3,
+              "controlName": "Пружаны",
+              "distanceKm": 196,
+              "checkedInAt": "2026-10-03T13:20:00Z"
+            },
+            {
+              "sequence": 4,
+              "controlName": "Брест (финиш)",
+              "distanceKm": 300,
+              "checkedInAt": "2026-10-03T19:10:00Z"
+            }
+          ],
+          "publicUrl": "https://brevly.app/results/6100000000004"
+        },
+        {
+          "resultId": "6100000000005",
+          "riderId": "8100000000001",
+          "riderName": "Алексей Брусникин",
+          "clubName": "Eight Cycling Club",
+          "trackId": "trk-4100000000002-300",
+          "distanceKm": 300,
+          "status": "finished",
+          "elapsedMinutes": 815,
+          "homologationNumber": "BY-2026-300-015",
+          "splits": [
+            {
+              "sequence": 1,
+              "controlName": "Брест (старт)",
+              "distanceKm": 0,
+              "checkedInAt": "2026-10-03T04:00:00Z"
+            },
+            {
+              "sequence": 2,
+              "controlName": "Каменец",
+              "distanceKm": 95,
+              "checkedInAt": "2026-10-03T07:40:00Z"
+            },
+            {
+              "sequence": 3,
+              "controlName": "Пружаны",
+              "distanceKm": 196,
+              "checkedInAt": "2026-10-03T12:15:00Z"
+            },
+            {
+              "sequence": 4,
+              "controlName": "Брест (финиш)",
+              "distanceKm": 300,
+              "checkedInAt": "2026-10-03T17:35:00Z"
+            }
+          ],
+          "publicUrl": "https://brevly.app/results/6100000000005"
+        }
+      ],
+      "flecheTeams": []
+    }
+  }
+}

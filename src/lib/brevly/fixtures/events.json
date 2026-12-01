@@ -1,0 +1,836 @@
+{
+  "events": [
+    {
+      "id": "4100000000001",
+      "name": "Минская кругосветка 200",
+      "type": "brevet",
+      "club": "Eight Cycling Club",
+      "description": "Классический осенний бревет вокруг Минска через Логойск, Радошковичи и Заславль.",
+      "tracks": [
+        {
+          "id": "trk-4100000000001-200",
+          "name": "Минская кругосветка 200",
+          "distanceKm": 200,
+          "gpxUrl": "https://brevly.app/routes/4100000000001/200.gpx",
+          "elevationM": 1240,
+          "controls": [
+            {
+              "name": "Минск (старт)",
+              "distanceKm": 0,
+              "openTimeOffset": "+00:00",
+              "closeTimeOffset": "+01:00"
+            },
+            {
+              "name": "Логойск",
+              "distanceKm": 68,
+              "openTimeOffset": "+02:00",
+              "closeTimeOffset": "+04:32"
+            },
+            {
+              "name": "Радошковичи",
+              "distanceKm": 134,
+              "openTimeOffset": "+03:56",
+              "closeTimeOffset": "+08:56"
+            },
+            {
+              "name": "Минск (финиш)",
+              "distanceKm": 200,
+              "openTimeOffset": "+05:53",
+              "closeTimeOffset": "+13:30"
+            }
+          ]
+        }
+      ],
+      "window": {
+        "dateStart": "2026-09-12",
+        "dateEnd": "2026-09-12"
+      },
+      "registrationOpensAt": "2026-08-12T09:00:00Z",
+      "registrationClosesAt": "2026-09-11T20:59:00Z",
+      "registrationCount": 42,
+      "clubInfo": {
+        "id": "2100000000001",
+        "name": "Eight Cycling Club",
+        "code": "520001",
+        "regionCode": "by",
+        "createdAt": "2021-01-15T00:00:00Z",
+        "publicUrl": "https://brevly.app/by/clubs/2100000000001"
+      },
+      "status": "finished",
+      "regionCode": "by",
+      "publicUrl": "https://brevly.app/by/events/4100000000001",
+      "registerUrl": "https://brevly.app/events/4100000000001/register",
+      "announcements": [],
+      "resultsSummary": {
+        "published": true,
+        "finishersCount": 3
+      }
+    },
+    {
+      "id": "4100000000002",
+      "name": "Брестская осенняя 300",
+      "type": "brevet",
+      "club": "Brest Randonneurs",
+      "description": "Быстрый маршрут по Брестской области с контролем в Каменце и Пружанах.",
+      "tracks": [
+        {
+          "id": "trk-4100000000002-300",
+          "name": "Брест — Беловежская пуща — Брест",
+          "distanceKm": 300,
+          "gpxUrl": "https://brevly.app/routes/4100000000002/300.gpx",
+          "elevationM": 1410,
+          "controls": [
+            {
+              "name": "Брест (старт)",
+              "distanceKm": 0,
+              "openTimeOffset": "+00:00",
+              "closeTimeOffset": "+01:00"
+            },
+            {
+              "name": "Каменец",
+              "distanceKm": 95,
+              "openTimeOffset": "+02:47",
+              "closeTimeOffset": "+06:20"
+            },
+            {
+              "name": "Пружаны",
+              "distanceKm": 196,
+              "openTimeOffset": "+05:46",
+              "closeTimeOffset": "+13:04"
+            },
+            {
+              "name": "Брест (финиш)",
+              "distanceKm": 300,
+              "openTimeOffset": "+09:00",
+              "closeTimeOffset": "+20:00"
+            }
+          ]
+        }
+      ],
+      "window": {
+        "dateStart": "2026-10-03",
+        "dateEnd": "2026-10-04"
+      },
+      "registrationOpensAt": "2026-09-03T09:00:00Z",
+      "registrationClosesAt": "2026-10-02T20:59:00Z",
+      "registrationCount": 19,
+      "clubInfo": {
+        "id": "2100000000002",
+        "name": "Brest Randonneurs",
+        "code": "520016",
+        "regionCode": "by",
+        "createdAt": "2022-03-10T00:00:00Z",
+        "publicUrl": "https://brevly.app/by/clubs/2100000000002"
+      },
+      "status": "finished",
+      "regionCode": "by",
+      "publicUrl": "https://brevly.app/by/events/4100000000002",
+      "registerUrl": "https://brevly.app/events/4100000000002/register",
+      "announcements": [],
+      "resultsSummary": {
+        "published": true,
+        "finishersCount": 2
+      }
+    },
+    {
+      "id": "4100000000003",
+      "name": "Весенняя вкатка 200",
+      "type": "brevet",
+      "club": "Eight Cycling Club",
+      "description": "Открытие сезона 2027 по спокойным асфальтовым дорогам Минской области.",
+      "tracks": [
+        {
+          "id": "trk-4100000000003-200",
+          "name": "Весенняя вкатка 200",
+          "distanceKm": 200,
+          "gpxUrl": "https://brevly.app/routes/4100000000003/200.gpx",
+          "elevationM": 980,
+          "controls": [
+            {
+              "name": "Минск (старт)",
+              "distanceKm": 0,
+              "openTimeOffset": "+00:00",
+              "closeTimeOffset": "+01:00"
+            },
+            {
+              "name": "Дзержинск",
+              "distanceKm": 64,
+              "openTimeOffset": "+01:53",
+              "closeTimeOffset": "+04:16"
+            },
+            {
+              "name": "Столбцы",
+              "distanceKm": 128,
+              "openTimeOffset": "+03:46",
+              "closeTimeOffset": "+08:32"
+            },
+            {
+              "name": "Минск (финиш)",
+              "distanceKm": 200,
+              "openTimeOffset": "+05:53",
+              "closeTimeOffset": "+13:30"
+            }
+          ]
+        }
+      ],
+      "window": {
+        "dateStart": "2027-04-17",
+        "dateEnd": "2027-04-17"
+      },
+      "registrationOpensAt": "2027-03-17T09:00:00Z",
+      "registrationClosesAt": "2027-04-16T20:59:00Z",
+      "registrationCount": 56,
+      "clubInfo": {
+        "id": "2100000000001",
+        "name": "Eight Cycling Club",
+        "code": "520001",
+        "regionCode": "by",
+        "createdAt": "2021-01-15T00:00:00Z",
+        "publicUrl": "https://brevly.app/by/clubs/2100000000001"
+      },
+      "status": "live",
+      "regionCode": "by",
+      "publicUrl": "https://brevly.app/by/events/4100000000003",
+      "registerUrl": "https://brevly.app/events/4100000000003/register",
+      "announcements": [
+        {
+          "id": "ann-4100000000003-1",
+          "body": "На выезде из Дзержинска работает волонтёрский пункт с горячим чаем.",
+          "publishedAt": "2027-04-17T08:15:00Z"
+        }
+      ]
+    },
+    {
+      "id": "4100000000004",
+      "name": "Брестская весна 200 / 300",
+      "type": "brevet",
+      "club": "Brest Randonneurs",
+      "description": "Весенний бревет в Бресте с выбором дистанции 200 или 300 км.",
+      "tracks": [
+        {
+          "id": "trk-4100000000004-200",
+          "name": "Брестская двухсотка",
+          "distanceKm": 200,
+          "gpxUrl": "https://brevly.app/routes/4100000000004/200.gpx",
+          "elevationM": 820,
+          "controls": [
+            {
+              "name": "Брест (старт)",
+              "distanceKm": 0,
+              "openTimeOffset": "+00:00",
+              "closeTimeOffset": "+01:00"
+            },
+            {
+              "name": "Кобрин",
+              "distanceKm": 102,
+              "openTimeOffset": "+03:00",
+              "closeTimeOffset": "+06:48"
+            },
+            {
+              "name": "Брест (финиш)",
+              "distanceKm": 200,
+              "openTimeOffset": "+05:53",
+              "closeTimeOffset": "+13:30"
+            }
+          ]
+        },
+        {
+          "id": "trk-4100000000004-300",
+          "name": "Брестская трёхсотка",
+          "distanceKm": 300,
+          "gpxUrl": "https://brevly.app/routes/4100000000004/300.gpx",
+          "elevationM": 1320,
+          "controls": [
+            {
+              "name": "Брест (старт)",
+              "distanceKm": 0,
+              "openTimeOffset": "+00:00",
+              "closeTimeOffset": "+01:00"
+            },
+            {
+              "name": "Кобрин",
+              "distanceKm": 102,
+              "openTimeOffset": "+03:00",
+              "closeTimeOffset": "+06:48"
+            },
+            {
+              "name": "Берёза",
+              "distanceKm": 176,
+              "openTimeOffset": "+05:11",
+              "closeTimeOffset": "+11:44"
+            },
+            {
+              "name": "Брест (финиш)",
+              "distanceKm": 300,
+              "openTimeOffset": "+09:00",
+              "closeTimeOffset": "+20:00"
+            }
+          ]
+        }
+      ],
+      "window": {
+        "dateStart": "2027-04-24",
+        "dateEnd": "2027-04-25"
+      },
+      "registrationOpensAt": "2027-03-24T09:00:00Z",
+      "registrationClosesAt": "2027-04-23T20:59:00Z",
+      "registrationCount": 27,
+      "clubInfo": {
+        "id": "2100000000002",
+        "name": "Brest Randonneurs",
+        "code": "520016",
+        "regionCode": "by",
+        "createdAt": "2022-03-10T00:00:00Z",
+        "publicUrl": "https://brevly.app/by/clubs/2100000000002"
+      },
+      "status": "scheduled",
+      "regionCode": "by",
+      "publicUrl": "https://brevly.app/by/events/4100000000004",
+      "registerUrl": "https://brevly.app/events/4100000000004/register",
+      "announcements": []
+    },
+    {
+      "id": "4100000000005",
+      "name": "Майский фест «Налібокі»",
+      "type": "fest",
+      "club": "Eight Cycling Club",
+      "description": "Многодневное окно в мае: выбирайте удобный день старта и дистанцию через Налибокскую пущу.",
+      "tracks": [
+        {
+          "id": "trk-4100000000005-200",
+          "name": "Налибокский круг 200",
+          "distanceKm": 200,
+          "gpxUrl": "https://brevly.app/routes/4100000000005/200.gpx",
+          "elevationM": 1150,
+          "controls": [
+            {
+              "name": "Воложин (старт)",
+              "distanceKm": 0,
+              "openTimeOffset": "+00:00",
+              "closeTimeOffset": "+01:00"
+            },
+            {
+              "name": "Ивенец",
+              "distanceKm": 74,
+              "openTimeOffset": "+02:11",
+              "closeTimeOffset": "+04:56"
+            },
+            {
+              "name": "Любча",
+              "distanceKm": 141,
+              "openTimeOffset": "+04:09",
+              "closeTimeOffset": "+09:24"
+            },
+            {
+              "name": "Воложин (финиш)",
+              "distanceKm": 200,
+              "openTimeOffset": "+05:53",
+              "closeTimeOffset": "+13:30"
+            }
+          ]
+        },
+        {
+          "id": "trk-4100000000005-300",
+          "name": "Налибокский круг 300",
+          "distanceKm": 300,
+          "gpxUrl": "https://brevly.app/routes/4100000000005/300.gpx",
+          "elevationM": 1680,
+          "controls": [
+            {
+              "name": "Воложин (старт)",
+              "distanceKm": 0,
+              "openTimeOffset": "+00:00",
+              "closeTimeOffset": "+01:00"
+            },
+            {
+              "name": "Новогрудок",
+              "distanceKm": 118,
+              "openTimeOffset": "+03:28",
+              "closeTimeOffset": "+07:52"
+            },
+            {
+              "name": "Мир",
+              "distanceKm": 212,
+              "openTimeOffset": "+06:14",
+              "closeTimeOffset": "+14:08"
+            },
+            {
+              "name": "Воложин (финиш)",
+              "distanceKm": 300,
+              "openTimeOffset": "+09:00",
+              "closeTimeOffset": "+20:00"
+            }
+          ]
+        }
+      ],
+      "window": {
+        "dateStart": "2027-05-01",
+        "dateEnd": "2027-05-09"
+      },
+      "registrationOpensAt": "2027-04-01T09:00:00Z",
+      "registrationClosesAt": "2027-05-08T20:59:00Z",
+      "registrationCount": 34,
+      "clubInfo": {
+        "id": "2100000000001",
+        "name": "Eight Cycling Club",
+        "code": "520001",
+        "regionCode": "by",
+        "createdAt": "2021-01-15T00:00:00Z",
+        "publicUrl": "https://brevly.app/by/clubs/2100000000001"
+      },
+      "status": "scheduled",
+      "regionCode": "by",
+      "publicUrl": "https://brevly.app/by/events/4100000000005",
+      "registerUrl": "https://brevly.app/events/4100000000005/register",
+      "announcements": []
+    },
+    {
+      "id": "4100000000006",
+      "name": "Брестская четырёхсотка",
+      "type": "brevet",
+      "club": "Brest Randonneurs",
+      "description": "Квалификационный бревет 400 км с ночным участком через Слоним и Ружаны.",
+      "tracks": [
+        {
+          "id": "trk-4100000000006-400",
+          "name": "Брестская четырёхсотка",
+          "distanceKm": 400,
+          "gpxUrl": "https://brevly.app/routes/4100000000006/400.gpx",
+          "elevationM": 1950,
+          "controls": [
+            {
+              "name": "Брест (старт)",
+              "distanceKm": 0,
+              "openTimeOffset": "+00:00",
+              "closeTimeOffset": "+01:00"
+            },
+            {
+              "name": "Ружаны",
+              "distanceKm": 135,
+              "openTimeOffset": "+03:58",
+              "closeTimeOffset": "+09:00"
+            },
+            {
+              "name": "Слоним",
+              "distanceKm": 215,
+              "openTimeOffset": "+06:20",
+              "closeTimeOffset": "+14:20"
+            },
+            {
+              "name": "Ивацевичи",
+              "distanceKm": 298,
+              "openTimeOffset": "+08:56",
+              "closeTimeOffset": "+19:52"
+            },
+            {
+              "name": "Брест (финиш)",
+              "distanceKm": 400,
+              "openTimeOffset": "+12:08",
+              "closeTimeOffset": "+27:00"
+            }
+          ]
+        }
+      ],
+      "window": {
+        "dateStart": "2027-05-15",
+        "dateEnd": "2027-05-16"
+      },
+      "registrationOpensAt": "2027-04-15T09:00:00Z",
+      "registrationClosesAt": "2027-05-14T20:59:00Z",
+      "registrationCount": 21,
+      "clubInfo": {
+        "id": "2100000000002",
+        "name": "Brest Randonneurs",
+        "code": "520016",
+        "regionCode": "by",
+        "createdAt": "2022-03-10T00:00:00Z",
+        "publicUrl": "https://brevly.app/by/clubs/2100000000002"
+      },
+      "status": "scheduled",
+      "regionCode": "by",
+      "publicUrl": "https://brevly.app/by/events/4100000000006",
+      "registerUrl": "https://brevly.app/events/4100000000006/register",
+      "announcements": []
+    },
+    {
+      "id": "4100000000007",
+      "name": "Нарочанский край 300",
+      "type": "brevet",
+      "club": "Eight Cycling Club",
+      "description": "Живописный маршрут к Нарочи и Голубым озёрам.",
+      "tracks": [
+        {
+          "id": "trk-4100000000007-300",
+          "name": "Нарочанский край 300",
+          "distanceKm": 300,
+          "gpxUrl": "https://brevly.app/routes/4100000000007/300.gpx",
+          "elevationM": 1760,
+          "controls": [
+            {
+              "name": "Минск (старт)",
+              "distanceKm": 0,
+              "openTimeOffset": "+00:00",
+              "closeTimeOffset": "+01:00"
+            },
+            {
+              "name": "Вилейка",
+              "distanceKm": 102,
+              "openTimeOffset": "+03:00",
+              "closeTimeOffset": "+06:48"
+            },
+            {
+              "name": "Мядель",
+              "distanceKm": 168,
+              "openTimeOffset": "+04:56",
+              "closeTimeOffset": "+11:12"
+            },
+            {
+              "name": "Минск (финиш)",
+              "distanceKm": 300,
+              "openTimeOffset": "+09:00",
+              "closeTimeOffset": "+20:00"
+            }
+          ]
+        }
+      ],
+      "window": {
+        "dateStart": "2027-05-22",
+        "dateEnd": "2027-05-23"
+      },
+      "registrationOpensAt": "2027-04-22T09:00:00Z",
+      "registrationClosesAt": "2027-05-21T20:59:00Z",
+      "registrationCount": 14,
+      "clubInfo": {
+        "id": "2100000000001",
+        "name": "Eight Cycling Club",
+        "code": "520001",
+        "regionCode": "by",
+        "createdAt": "2021-01-15T00:00:00Z",
+        "publicUrl": "https://brevly.app/by/clubs/2100000000001"
+      },
+      "status": "postponed",
+      "statusReason": "Перенесено на резервную дату из-за дорожных работ на трассе Р-28.",
+      "regionCode": "by",
+      "publicUrl": "https://brevly.app/by/events/4100000000007",
+      "registerUrl": "https://brevly.app/events/4100000000007/register",
+      "announcements": []
+    },
+    {
+      "id": "4100000000008",
+      "name": "Белорусский Флеш и Трейс",
+      "type": "fleche",
+      "club": "Polesie Randonneurs",
+      "description": "Командный 24-часовой суточный выезд команд из разных городов с общим финишем в Турове.",
+      "tracks": [
+        {
+          "id": "trk-4100000000008-360",
+          "name": "Флеш к общему финишу в Турове",
+          "distanceKm": 360,
+          "gpxUrl": "https://brevly.app/routes/4100000000008/360.gpx",
+          "elevationM": 1350,
+          "controls": [
+            {
+              "name": "Старт команды",
+              "distanceKm": 0,
+              "openTimeOffset": "+00:00",
+              "closeTimeOffset": "+00:30"
+            },
+            {
+              "name": "Пункт 22 часа",
+              "distanceKm": 335,
+              "openTimeOffset": "+22:00",
+              "closeTimeOffset": "+22:00"
+            },
+            {
+              "name": "Туров (общий финиш 24ч)",
+              "distanceKm": 360,
+              "openTimeOffset": "+24:00",
+              "closeTimeOffset": "+24:00"
+            }
+          ]
+        }
+      ],
+      "window": {
+        "dateStart": "2027-05-29",
+        "dateEnd": "2027-05-30"
+      },
+      "registrationOpensAt": "2027-04-20T09:00:00Z",
+      "registrationClosesAt": "2027-05-28T20:59:00Z",
+      "registrationCount": 18,
+      "clubInfo": {
+        "id": "2100000000003",
+        "name": "Polesie Randonneurs",
+        "code": "520017",
+        "regionCode": "by",
+        "createdAt": "2023-04-01T00:00:00Z",
+        "publicUrl": "https://brevly.app/by/clubs/2100000000003"
+      },
+      "status": "scheduled",
+      "regionCode": "by",
+      "publicUrl": "https://brevly.app/by/events/4100000000008",
+      "registerUrl": "https://brevly.app/events/4100000000008/register",
+      "announcements": []
+    },
+    {
+      "id": "4100000000009",
+      "name": "Брестская шестисотка",
+      "type": "brevet",
+      "club": "Brest Randonneurs",
+      "description": "Большой летний бревет 600 км с ночёвкой на контрольном пункте в Гродно.",
+      "tracks": [
+        {
+          "id": "trk-4100000000009-600",
+          "name": "Брест — Гродно — Лида — Брест",
+          "distanceKm": 600,
+          "gpxUrl": "https://brevly.app/routes/4100000000009/600.gpx",
+          "elevationM": 2840,
+          "controls": [
+            {
+              "name": "Брест (старт)",
+              "distanceKm": 0,
+              "openTimeOffset": "+00:00",
+              "closeTimeOffset": "+01:00"
+            },
+            {
+              "name": "Волковыск",
+              "distanceKm": 162,
+              "openTimeOffset": "+04:46",
+              "closeTimeOffset": "+10:48"
+            },
+            {
+              "name": "Гродно (спальный КП)",
+              "distanceKm": 258,
+              "openTimeOffset": "+07:40",
+              "closeTimeOffset": "+17:12"
+            },
+            {
+              "name": "Лида",
+              "distanceKm": 374,
+              "openTimeOffset": "+11:20",
+              "closeTimeOffset": "+24:56"
+            },
+            {
+              "name": "Брест (финиш)",
+              "distanceKm": 600,
+              "openTimeOffset": "+18:48",
+              "closeTimeOffset": "+40:00"
+            }
+          ]
+        }
+      ],
+      "window": {
+        "dateStart": "2027-06-12",
+        "dateEnd": "2027-06-14"
+      },
+      "registrationOpensAt": "2027-05-12T09:00:00Z",
+      "registrationClosesAt": "2027-06-11T20:59:00Z",
+      "registrationCount": 25,
+      "clubInfo": {
+        "id": "2100000000002",
+        "name": "Brest Randonneurs",
+        "code": "520016",
+        "regionCode": "by",
+        "createdAt": "2022-03-10T00:00:00Z",
+        "publicUrl": "https://brevly.app/by/clubs/2100000000002"
+      },
+      "status": "scheduled",
+      "regionCode": "by",
+      "publicUrl": "https://brevly.app/by/events/4100000000009",
+      "registerUrl": "https://brevly.app/events/4100000000009/register",
+      "announcements": []
+    },
+    {
+      "id": "4100000000010",
+      "name": "Минск — Несвиж — Мир 600",
+      "type": "brevet",
+      "club": "Eight Cycling Club",
+      "description": "Июльский маршрут 600 км по замкам западной Беларуси.",
+      "tracks": [
+        {
+          "id": "trk-4100000000010-600",
+          "name": "Минск — Несвиж — Мир 600",
+          "distanceKm": 600,
+          "gpxUrl": "https://brevly.app/routes/4100000000010/600.gpx",
+          "elevationM": 2610,
+          "controls": [
+            {
+              "name": "Минск (старт)",
+              "distanceKm": 0,
+              "openTimeOffset": "+00:00",
+              "closeTimeOffset": "+01:00"
+            },
+            {
+              "name": "Несвиж",
+              "distanceKm": 122,
+              "openTimeOffset": "+03:35",
+              "closeTimeOffset": "+08:08"
+            },
+            {
+              "name": "Мир",
+              "distanceKm": 310,
+              "openTimeOffset": "+09:20",
+              "closeTimeOffset": "+20:40"
+            },
+            {
+              "name": "Минск (финиш)",
+              "distanceKm": 600,
+              "openTimeOffset": "+18:48",
+              "closeTimeOffset": "+40:00"
+            }
+          ]
+        }
+      ],
+      "window": {
+        "dateStart": "2027-07-03",
+        "dateEnd": "2027-07-05"
+      },
+      "registrationOpensAt": "2027-06-03T09:00:00Z",
+      "registrationClosesAt": "2027-07-02T20:59:00Z",
+      "registrationCount": 9,
+      "clubInfo": {
+        "id": "2100000000001",
+        "name": "Eight Cycling Club",
+        "code": "520001",
+        "regionCode": "by",
+        "createdAt": "2021-01-15T00:00:00Z",
+        "publicUrl": "https://brevly.app/by/clubs/2100000000001"
+      },
+      "status": "cancelled",
+      "statusReason": "Отменено организатором из-за масштабного ремонта моста на участке маршрута.",
+      "regionCode": "by",
+      "publicUrl": "https://brevly.app/by/events/4100000000010",
+      "registerUrl": "https://brevly.app/events/4100000000010/register",
+      "announcements": []
+    },
+    {
+      "id": "4100000000011",
+      "name": "Вокруг Полесья 1000",
+      "type": "brevet",
+      "club": "Polesie Randonneurs",
+      "description": "Флагманская тысяча километров от Пинска через Гомель, Мозырь и Брест.",
+      "tracks": [
+        {
+          "id": "trk-4100000000011-1000",
+          "name": "Вокруг Полесья 1000",
+          "distanceKm": 1000,
+          "gpxUrl": "https://brevly.app/routes/4100000000011/1000.gpx",
+          "elevationM": 3890,
+          "controls": [
+            {
+              "name": "Пинск (старт)",
+              "distanceKm": 0,
+              "openTimeOffset": "+00:00",
+              "closeTimeOffset": "+01:00"
+            },
+            {
+              "name": "Туров",
+              "distanceKm": 146,
+              "openTimeOffset": "+04:18",
+              "closeTimeOffset": "+09:44"
+            },
+            {
+              "name": "Мозырь",
+              "distanceKm": 288,
+              "openTimeOffset": "+08:38",
+              "closeTimeOffset": "+19:12"
+            },
+            {
+              "name": "Гомель",
+              "distanceKm": 462,
+              "openTimeOffset": "+14:10",
+              "closeTimeOffset": "+30:48"
+            },
+            {
+              "name": "Брест",
+              "distanceKm": 815,
+              "openTimeOffset": "+26:30",
+              "closeTimeOffset": "+60:20"
+            },
+            {
+              "name": "Пинск (финиш)",
+              "distanceKm": 1000,
+              "openTimeOffset": "+33:05",
+              "closeTimeOffset": "+75:00"
+            }
+          ]
+        }
+      ],
+      "window": {
+        "dateStart": "2027-08-07",
+        "dateEnd": "2027-08-10"
+      },
+      "registrationOpensAt": "2027-07-01T09:00:00Z",
+      "registrationClosesAt": "2027-08-06T20:59:00Z",
+      "registrationCount": 16,
+      "clubInfo": {
+        "id": "2100000000003",
+        "name": "Polesie Randonneurs",
+        "code": "520017",
+        "regionCode": "by",
+        "createdAt": "2023-04-01T00:00:00Z",
+        "publicUrl": "https://brevly.app/by/clubs/2100000000003"
+      },
+      "status": "scheduled",
+      "regionCode": "by",
+      "publicUrl": "https://brevly.app/by/events/4100000000011",
+      "registerUrl": "https://brevly.app/events/4100000000011/register",
+      "announcements": []
+    },
+    {
+      "id": "4100000000012",
+      "name": "Осенний фест «Золотая осень»",
+      "type": "fest",
+      "club": "Eight Cycling Club",
+      "description": "Финальное осеннее окно сезона для спокойного прохождения дистанции 200 км.",
+      "tracks": [
+        {
+          "id": "trk-4100000000012-200",
+          "name": "Золотая осень 200",
+          "distanceKm": 200,
+          "gpxUrl": "https://brevly.app/routes/4100000000012/200.gpx",
+          "elevationM": 1080,
+          "controls": [
+            {
+              "name": "Минск (старт)",
+              "distanceKm": 0,
+              "openTimeOffset": "+00:00",
+              "closeTimeOffset": "+01:00"
+            },
+            {
+              "name": "Борисов",
+              "distanceKm": 98,
+              "openTimeOffset": "+02:53",
+              "closeTimeOffset": "+06:32"
+            },
+            {
+              "name": "Минск (финиш)",
+              "distanceKm": 200,
+              "openTimeOffset": "+05:53",
+              "closeTimeOffset": "+13:30"
+            }
+          ]
+        }
+      ],
+      "window": {
+        "dateStart": "2027-09-11",
+        "dateEnd": "2027-09-19"
+      },
+      "registrationOpensAt": "2027-08-11T09:00:00Z",
+      "registrationClosesAt": "2027-09-18T20:59:00Z",
+      "registrationCount": 29,
+      "clubInfo": {
+        "id": "2100000000001",
+        "name": "Eight Cycling Club",
+        "code": "520001",
+        "regionCode": "by",
+        "createdAt": "2021-01-15T00:00:00Z",
+        "publicUrl": "https://brevly.app/by/clubs/2100000000001"
+      },
+      "status": "scheduled",
+      "regionCode": "by",
+      "publicUrl": "https://brevly.app/by/events/4100000000012",
+      "registerUrl": "https://brevly.app/events/4100000000012/register",
+      "announcements": []
+    }
+  ]
+}

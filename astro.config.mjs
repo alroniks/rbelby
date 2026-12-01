@@ -1,5 +1,6 @@
 // @ts-check
 import { defineConfig, fontProviders } from 'astro/config';
+import node from '@astrojs/node';
 import sitemap from '@astrojs/sitemap';
 import { remarkModifiedTime } from './src/plugins/remark-modified-time.mjs';
 import tailwindcss from '@tailwindcss/vite';
@@ -7,6 +8,7 @@ import tailwindcss from '@tailwindcss/vite';
 // https://astro.build/config
 export default defineConfig({
   site: 'https://rbel.by',
+  adapter: node({ mode: 'standalone' }),
   integrations: [
     sitemap({
       filter: (page) =>
