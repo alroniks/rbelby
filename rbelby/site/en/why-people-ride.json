@@ -1,0 +1,22 @@
+{
+  "eyebrow": "Why people ride",
+  "title": "Everyone who\nfinishes wins",
+  "lead": "A brevet is a timed ride of 200 to 1200 km with controls along the way. The limits are generous — about 15 km/h on a 200 — so it is about endurance and planning, not speed.",
+  "reasons": [
+    {
+      "icon": "flag",
+      "title": "Finish, not win",
+      "description": "No ranks and no podium. Every rider who finishes in time is homologated by Audax Club Parisien, the same as the first one in."
+    },
+    {
+      "icon": "trophy",
+      "title": "A goal for the season",
+      "description": "Ride 200, 300, 400 and 600 km in one season to become a Super Randonneur. Then Paris–Brest–Paris, 1200 km, every four years."
+    },
+    {
+      "icon": "users",
+      "title": "Never alone for long",
+      "description": "Shared starts, night sections and controls with hot tea. Most riders come for the distance and stay for the people."
+    }
+  ]
+}

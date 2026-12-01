@@ -1,61 +1,72 @@
 ---
-import {
-  getLangFromUrl,
-  useTranslations,
-  useTranslatedPath,
-} from '../../i18n/utils';
-import Icon from '../Icon.astro';
+/**
+ * Hero per design/rbelby.pen: `Block / Home / Hero` (`Enetl`).
+ * Editorial copy comes from `rbelby/site/{ru,be,en}/home.json` (ADR-0004).
+ */
+import { ArrowRight } from '@lucide/astro';
+import { resolveSiteHref, type SiteHome } from '../../content.config';
+import { useTranslatedPath } from '../../i18n/utils';
+import type { BrevlyLocale } from '../../lib/brevly';
 
-const lang = getLangFromUrl(Astro.url, Astro.originPathname);
-const t = useTranslations(lang);
+interface Props {
+  content: SiteHome;
+  lang: BrevlyLocale;
+}
+
+const { content, lang } = Astro.props;
 const translatePath = useTranslatedPath(lang);
+const primary = resolveSiteHref(content.primaryHref, translatePath);
+const secondary = resolveSiteHref(content.secondaryHref, translatePath);
 ---
 
-<section class="bg-bg relative flex flex-col items-center justify-center overflow-hidden rounded-b-[48px] px-4 pt-16 pb-20 sm:px-8 lg:px-16">
-  <!-- Active Season Badge/Pill -->
-  <div class="bg-complementary mb-12 flex max-w-full items-center gap-4 rounded-full px-6 py-2 shadow-sm">
-    <div class="flex items-center gap-3">
-      <span class="font-heading text-brand text-sm font-bold uppercase">
-        {t('hero.season')}
+<section class="bg-brand-band w-full">
+  <div class="mx-auto flex w-full max-w-[1440px] flex-col items-center gap-7 px-4 pt-14 pb-16 text-center sm:gap-9 sm:px-8 sm:pt-[72px] sm:pb-[88px] lg:px-12 xl:px-[120px]">
+    <div class="bg-brand-highlight text-brand-on-highlight rounded-button inline-flex flex-wrap items-center justify-center gap-3.5 px-5 py-2">
+      <span class="font-heading text-[14px] leading-none font-extrabold uppercase">
+        {content.seasonLabel}
       </span>
-      <span class="bg-brand text-surface rounded-full px-3 py-1 text-[10px] font-extrabold tracking-widest uppercase">
-        {t('hero.active')}
-      </span>
-    </div>
-    <div class="bg-brand/30 h-5 w-px"></div>
-    <div class="text-brand flex items-center gap-2">
-      <span class="font-body text-sm font-bold">24</span>
-      <span class="font-body text-sm font-medium">
-        {t('hero.upcoming_brevets')}
-      </span>
-    </div>
-  </div>
 
-  <!-- Hero Content Wrap -->
-  <div class="flex max-w-4xl flex-col items-center text-center">
-    <h1 class="font-heading text-text max-w-4xl text-4xl leading-none font-bold tracking-tight uppercase sm:text-5xl md:text-[72px]">
-      {t('hero.title1')}
-      <br class="hidden md:inline" />
-      <span class="text-accent">{t('hero.title2')}</span>
+      {content.seasonState && (
+        <span class="bg-brand-on-highlight text-brand-highlight rounded-button font-body px-2.5 py-1 text-[10px] leading-none font-extrabold tracking-[1px] uppercase">
+          {content.seasonState}
+        </span>
+      )}
+
+      {content.seasonNote && (
+        <>
+          <span
+            aria-hidden="true"
+            class="bg-brand-on-highlight/30 hidden h-[18px] w-px sm:inline-block"
+          />
+          <span class="font-body text-[13px] leading-none font-medium sm:text-[14px]">
+            {content.seasonNote}
+          </span>
+        </>
+      )}
+    </div>
+
+    <h1 class="font-heading text-text max-w-[960px] text-[40px] leading-[0.98] font-black tracking-[-0.5px] whitespace-pre-line uppercase sm:text-[56px] lg:text-[80px] lg:tracking-[-1px]">
+      {content.title}
     </h1>
 
-    <p class="font-body text-text-muted mt-6 mb-8 max-w-[600px] text-lg leading-relaxed font-semibold md:text-xl">
-      {t('hero.subtitle')}
+    <p class="font-body text-text-secondary max-w-[680px] text-[17px] leading-[1.55] font-medium sm:text-[19px]">
+      {content.lead}
     </p>
 
-    <!-- Buttons -->
-    <div class="flex flex-col items-center gap-4 sm:flex-row">
+    <div class="flex flex-wrap items-center justify-center gap-4 pt-2">
       <a
-        href={translatePath('/events')}
-        class="bg-accent hover:bg-accent/90 text-brand-on-accent inline-flex h-12 items-center justify-center rounded-full px-8 py-3 text-sm font-semibold tracking-wide uppercase transition-colors duration-200"
+        {...primary}
+        class="bg-brand-accent text-brand-on-accent hover:bg-brand-accent-hover active:bg-brand-accent-hover active:inset-shadow-pressed rounded-button font-body inline-flex h-[52px] items-center justify-center gap-2.5 px-7 text-[14px] font-semibold tracking-[1px] whitespace-nowrap uppercase transition-colors select-none"
       >
-        {t('hero.find_ride')}
+        <span>{content.primaryLabel}</span>
+        <ArrowRight size={16} aria-hidden="true" class="shrink-0" />
       </a>
+
       <a
-        href={translatePath('/routes')}
-        class="text-accent border-accent hover:bg-accent/10 inline-flex h-12 items-center justify-center rounded-full border bg-transparent px-8 py-3 text-sm font-semibold tracking-wide uppercase transition-colors duration-200"
+        {...secondary}
+        class="border-brand-accent text-brand-accent hover:bg-brand-accent-tint active:bg-brand-accent-tint active:inset-shadow-pressed rounded-button font-body inline-flex h-[52px] items-center justify-center gap-2.5 border-[1.5px] px-7 text-[14px] font-semibold tracking-[1px] whitespace-nowrap uppercase transition-colors select-none"
       >
-        {t('hero.explore_routes')}
+        <span>{content.secondaryLabel}</span>
       </a>
     </div>
   </div>

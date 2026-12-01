@@ -1,0 +1,246 @@
+---
+/**
+ * NextStarts `server:defer` island per spec 0024 and design `JOygt`.
+ * Uses explicit `lang` and `pageHref` because island requests run on `/_server-islands/...`.
+ */
+import { ArrowRight } from '@lucide/astro';
+import { useTranslatedPath, useTranslations } from '../../i18n/utils';
+import { listEvents, type BrevlyLocale } from '../../lib/brevly';
+import Button from '../Button.astro';
+import DataNotice from '../common/DataNotice.astro';
+import EmptyState from '../common/EmptyState.astro';
+import EventRow from './EventRow.astro';
+import FestTile from './FestTile.astro';
+import { getEventFilterTags } from './format';
+
+interface Props {
+  lang: BrevlyLocale;
+  pageHref: string;
+}
+
+const { lang, pageHref } = Astro.props;
+const t = useTranslations(lang);
+const translatePath = useTranslatedPath(lang);
+
+const result = await listEvents({ activeOnly: true, locale: lang });
+
+const events = result.status === 'ok' ? result.data : [];
+const taggedEvents = events.map((event) => ({
+  event,
+  tags: getEventFilterTags(event),
+}));
+
+const nonFestEvents = taggedEvents.filter(({ event }) => event.type !== 'fest');
+const festEvents = taggedEvents.filter(({ event }) => event.type === 'fest');
+
+const countByTag = new Map<string, number>();
+for (const { tags } of taggedEvents) {
+  for (const tag of tags) {
+    countByTag.set(tag, (countByTag.get(tag) ?? 0) + 1);
+  }
+}
+
+const chips = [
+  { id: 'all', label: t('home.next_starts.filter.all'), count: events.length },
+  { id: '200', label: '200', count: countByTag.get('200') ?? 0 },
+  { id: '300', label: '300', count: countByTag.get('300') ?? 0 },
+  { id: '400', label: '400', count: countByTag.get('400') ?? 0 },
+  { id: '600+', label: '600+', count: countByTag.get('600+') ?? 0 },
+  {
+    id: 'fleche',
+    label: t('home.next_starts.filter.fleche'),
+    count: countByTag.get('fleche') ?? 0,
+  },
+  {
+    id: 'fest',
+    label: t('home.next_starts.filter.fests'),
+    count: countByTag.get('fest') ?? 0,
+  },
+].filter((chip) => chip.id === 'all' || chip.count > 0);
+---
+
+{result.status !== 'ok' ? (
+  <DataNotice
+    title={t('data_notice.title')}
+    body={t('data_notice.body')}
+    retryLabel={t('data_notice.retry')}
+    retryHref={pageHref}
+  />
+) : events.length === 0 ? (
+  <EmptyState
+    title={t('home.next_starts.empty_title')}
+    description={t('home.next_starts.empty_body')}
+  >
+    <Button slot="actions" variant="secondary" href={translatePath('/events')}>
+      {t('home.next_starts.view_all')}
+    </Button>
+  </EmptyState>
+) : (
+  <div data-next-starts class="flex flex-col gap-7">
+    <div
+      role="toolbar"
+      aria-label={t('home.next_starts.filter_label')}
+      class="flex flex-wrap items-center gap-2.5"
+    >
+      {chips.map((chip) => {
+        const isActive = chip.id === 'all';
+        return (
+          <button
+            type="button"
+            data-filter-chip={chip.id}
+            aria-pressed={isActive ? 'true' : 'false'}
+            class:list={[
+              'rounded-button font-body inline-flex h-9 items-center gap-2 px-3.5 text-[13px] font-semibold tracking-[0.8px] whitespace-nowrap uppercase transition-colors select-none',
+              isActive
+                ? 'bg-brand-ink text-brand-on-ink'
+                : 'bg-surface text-text border-border-strong hover:bg-surface-hover border',
+            ]}
+          >
+            <span>{chip.label}</span>
+            <span
+              data-chip-count
+              class:list={[
+                'font-medium',
+                isActive ? 'text-brand-on-ink-muted' : 'text-text-subtle',
+              ]}
+            >
+              {chip.count}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+
+    <div class="flex flex-col gap-8 lg:flex-row lg:items-start">
+      {nonFestEvents.length > 0 && (
+        <div
+          data-rows-col
+          class="bg-surface border-border min-w-0 flex-1 overflow-hidden rounded-lg border-2"
+        >
+          {nonFestEvents.map(({ event, tags }, index) => (
+            <EventRow
+              event={event}
+              lang={lang}
+              filterTags={tags}
+              defaultVisible={index < 6}
+            />
+          ))}
+        </div>
+      )}
+
+      {festEvents.length > 0 && (
+        <aside
+          data-fests-col
+          class:list={[
+            'flex w-full flex-col gap-3.5',
+            nonFestEvents.length > 0 && 'lg:w-[380px] lg:shrink-0',
+          ]}
+        >
+          <div class="flex flex-col gap-1 py-1">
+            <p class="font-body text-brand-accent text-[11px] leading-none font-bold tracking-[1.2px] uppercase">
+              {t('home.fests.eyebrow')}
+            </p>
+            <h3 class="font-heading text-text text-[22px] leading-[1.15] font-extrabold">
+              {t('home.fests.title')}
+            </h3>
+          </div>
+
+          {festEvents.map(({ event, tags }, index) => (
+            <FestTile
+              event={event}
+              lang={lang}
+              filterTags={tags}
+              defaultVisible={index < 3}
+            />
+          ))}
+
+          <a
+            href={`${translatePath('/events')}?type=fest`}
+            class="font-body text-brand-accent hover:text-brand-accent-hover inline-flex w-fit items-center gap-1.5 rounded-[4px] py-1 text-[13px] font-semibold tracking-[1px] uppercase transition-colors"
+          >
+            <span>{t('home.fests.all')}</span>
+            <ArrowRight size={14} aria-hidden="true" class="shrink-0" />
+          </a>
+        </aside>
+      )}
+    </div>
+  </div>
+)}
+
+<script>
+  const ACTIVE_CHIP_CLASSES = ['bg-brand-ink', 'text-brand-on-ink'];
+  const INACTIVE_CHIP_CLASSES = [
+    'bg-surface',
+    'text-text',
+    'border-border-strong',
+    'hover:bg-surface-hover',
+    'border',
+  ];
+
+  function applyNextStartsFilter(root: Element, filter: string) {
+    const chips =
+      root.querySelectorAll<HTMLButtonElement>('[data-filter-chip]');
+    chips.forEach((chip) => {
+      const active = chip.dataset.filterChip === filter;
+      chip.setAttribute('aria-pressed', String(active));
+      chip.classList.remove(...ACTIVE_CHIP_CLASSES, ...INACTIVE_CHIP_CLASSES);
+      chip.classList.add(
+        ...(active ? ACTIVE_CHIP_CLASSES : INACTIVE_CHIP_CLASSES)
+      );
+      const countEl = chip.querySelector('[data-chip-count]');
+      if (countEl) {
+        countEl.classList.toggle('text-brand-on-ink-muted', active);
+        countEl.classList.toggle('text-text-subtle', !active);
+      }
+    });
+
+    const toggleItems = (selector: string) => {
+      let visibleCount = 0;
+      root.querySelectorAll<HTMLElement>(selector).forEach((el) => {
+        const tags = (el.dataset.tags ?? '').split(',').filter(Boolean);
+        const visible =
+          filter === 'all'
+            ? el.dataset.defaultVisible === 'true'
+            : tags.includes(filter);
+        el.classList.toggle('hidden', !visible);
+        if (visible) visibleCount++;
+      });
+      return visibleCount;
+    };
+
+    const rowsVisible = toggleItems('[data-event-row]');
+    const festsVisible = toggleItems('[data-fest-tile]');
+
+    const rowsCol = root.querySelector<HTMLElement>('[data-rows-col]');
+    const festsCol = root.querySelector<HTMLElement>('[data-fests-col]');
+
+    if (rowsCol) {
+      rowsCol.classList.toggle('hidden', rowsVisible === 0);
+    }
+    if (festsCol) {
+      festsCol.classList.toggle('hidden', festsVisible === 0);
+      const wideFests = rowsVisible === 0;
+      festsCol.classList.toggle('lg:w-[380px]', !wideFests);
+      festsCol.classList.toggle('lg:shrink-0', !wideFests);
+    }
+  }
+
+  function bindNextStartsFilters() {
+    document.querySelectorAll('[data-next-starts]').forEach((root) => {
+      if (root.hasAttribute('data-bound')) return;
+      root.setAttribute('data-bound', 'true');
+      root.addEventListener('click', (event) => {
+        const target =
+          event.target instanceof Element
+            ? event.target.closest<HTMLButtonElement>('[data-filter-chip]')
+            : null;
+        if (!target) return;
+        const filter = target.dataset.filterChip ?? 'all';
+        applyNextStartsFilter(root, filter);
+      });
+    });
+  }
+
+  bindNextStartsFilters();
+  document.addEventListener('astro:page-load', bindNextStartsFilters);
+</script>
