@@ -1,0 +1,51 @@
+---
+/**
+ * SupportBand per design/rbelby.pen: `Block / Common / Support Band` (`NKpva`).
+ * Wide donation band for Home; opens Tribute directly with zero client JS.
+ */
+import { Heart } from '@lucide/astro';
+import { getSiteLinks } from '../../content.config';
+import { getLangFromUrl, useTranslations } from '../../i18n/utils';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+
+const lang = getLangFromUrl(Astro.url, Astro.originPathname);
+const t = useTranslations(lang);
+const links = await getSiteLinks();
+---
+
+<section
+  class:list={[
+    'bg-surface-page flex w-full flex-col gap-5 rounded-lg p-6 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:px-8',
+    className,
+  ]}
+>
+  <div class="flex min-w-0 flex-1 items-start gap-4 sm:items-center sm:gap-6">
+    <div class="bg-surface flex size-12 shrink-0 items-center justify-center rounded-full">
+      <Heart size={20} aria-hidden="true" class="text-brand-accent shrink-0" />
+    </div>
+
+    <div class="flex min-w-0 flex-1 flex-col gap-1">
+      <h3 class="font-heading text-text text-[17px] leading-[1.25] font-extrabold">
+        {t('support.band.title')}
+      </h3>
+      <p class="font-body text-text-secondary text-[14px] leading-[1.5]">
+        {t('support.band.body')}
+      </p>
+    </div>
+  </div>
+
+  <a
+    href={links.tribute}
+    target="_blank"
+    rel="noopener noreferrer"
+    class="border-brand-accent text-brand-accent hover:bg-brand-accent-tint active:bg-brand-accent-tint active:inset-shadow-pressed rounded-button font-body inline-flex h-11 w-fit shrink-0 items-center justify-center gap-2 border-2 px-[22px] text-[13px] font-bold tracking-[1px] whitespace-nowrap uppercase transition-colors"
+  >
+    <Heart size={14} aria-hidden="true" class="shrink-0" />
+    <span>{t('support.band.cta')}</span>
+  </a>
+</section>

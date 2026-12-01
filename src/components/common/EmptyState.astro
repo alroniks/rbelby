@@ -1,0 +1,96 @@
+---
+/**
+ * EmptyState per design/rbelby.pen: `Block / Common / Empty State` (`yHKxe`).
+ */
+import type { LucideProps } from '@lucide/astro';
+import { CalendarClock } from '@lucide/astro';
+import { resolveSiteHref } from '../../content.config';
+import { getLangFromUrl, useTranslatedPath } from '../../i18n/utils';
+import Button from '../Button.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  icon?: (props: LucideProps) => unknown;
+  primaryLabel?: string;
+  primaryHref?: string;
+  primaryIcon?: (props: LucideProps) => unknown;
+  secondaryLabel?: string;
+  secondaryHref?: string;
+  class?: string;
+}
+
+const {
+  title,
+  description,
+  icon: Icon = CalendarClock,
+  primaryLabel,
+  primaryHref,
+  primaryIcon,
+  secondaryLabel,
+  secondaryHref,
+  class: className,
+} = Astro.props;
+
+const lang = getLangFromUrl(Astro.url, Astro.originPathname);
+const translatePath = useTranslatedPath(lang);
+
+const primaryResolved = primaryHref
+  ? resolveSiteHref(primaryHref, translatePath)
+  : undefined;
+const secondaryResolved = secondaryHref
+  ? resolveSiteHref(secondaryHref, translatePath)
+  : undefined;
+
+const hasActionsSlot = Astro.slots.has('actions');
+const hasButtonProps =
+  Boolean(primaryLabel && primaryResolved) ||
+  Boolean(secondaryLabel && secondaryResolved);
+---
+
+<div
+  class:list={[
+    'bg-surface border-border flex w-full flex-col items-center gap-4 rounded-lg border-2 px-6 py-10 text-center sm:px-10 sm:py-14',
+    className,
+  ]}
+>
+  <div class="bg-brand-accent-tint flex size-16 items-center justify-center rounded-full">
+    <Icon size={28} aria-hidden="true" class="text-brand-accent" />
+  </div>
+
+  <h2 class="font-heading text-text max-w-[560px] text-[24px] leading-[1.1] font-black uppercase sm:text-[28px]">
+    {title}
+  </h2>
+
+  {description && (
+    <p class="font-body text-text-muted max-w-[520px] text-[15px] leading-[1.6]">
+      {description}
+    </p>
+  )}
+
+  {(hasActionsSlot || hasButtonProps) && (
+    <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+      {hasActionsSlot ? (
+        <slot name="actions" />
+      ) : (
+        <>
+          {primaryLabel && primaryResolved && (
+            <Button
+              variant="primary"
+              {...primaryResolved}
+              icon={primaryIcon}
+              iconPosition="start"
+            >
+              {primaryLabel}
+            </Button>
+          )}
+          {secondaryLabel && secondaryResolved && (
+            <Button variant="secondary" {...secondaryResolved}>
+              {secondaryLabel}
+            </Button>
+          )}
+        </>
+      )}
+    </div>
+  )}
+</div>

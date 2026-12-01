@@ -1,0 +1,254 @@
+---
+import {
+  ArrowLeft,
+  ArrowRight,
+  BellRing,
+  CalendarPlus,
+  Send,
+} from '@lucide/astro';
+import Button from '../../components/Button.astro';
+import Breadcrumbs from '../../components/common/Breadcrumbs.astro';
+import CtaBand from '../../components/common/CtaBand.astro';
+import DataNotice from '../../components/common/DataNotice.astro';
+import DistanceBadge from '../../components/common/DistanceBadge.astro';
+import EmptyState from '../../components/common/EmptyState.astro';
+import NoticeBar from '../../components/common/NoticeBar.astro';
+import PageHeader from '../../components/common/PageHeader.astro';
+import Pagination from '../../components/common/Pagination.astro';
+import SectionHeader from '../../components/common/SectionHeader.astro';
+import StatusChip, {
+  type StatusChipState,
+} from '../../components/common/StatusChip.astro';
+import SupportBand from '../../components/common/SupportBand.astro';
+import SupportCard from '../../components/common/SupportCard.astro';
+import { getSiteLinks, getSiteShell } from '../../content.config';
+import { getLangFromUrl, useTranslatedPath } from '../../i18n/utils';
+import Layout from '../../layouts/Layout.astro';
+
+const lang = getLangFromUrl(Astro.url, Astro.originPathname);
+const translatePath = useTranslatedPath(lang);
+const [links, shell] = await Promise.all([getSiteLinks(), getSiteShell(lang)]);
+
+const baseDevHref = translatePath('/dev/blocks');
+const buildPageHref = (page: number) =>
+  page === 1 ? baseDevHref : `${baseDevHref}?page=${page}`;
+
+const distances = [150, 200, 300, 400, 600, 1000, 1200];
+const statuses: StatusChipState[] = [
+  'open',
+  'soon',
+  'registered',
+  'cancelled',
+  'postponed',
+  'live',
+  'finished',
+  'otl',
+  'dnf',
+];
+---
+
+<Layout title="Common Blocks" noindex>
+  <PageHeader
+    title="Common Blocks"
+    lead="Visual verification showcase for all shared rbel.by blocks in light and dark mode."
+    breadcrumbs={[
+      { label: 'Dev', href: '/dev/blocks' },
+      { label: 'Common Blocks' },
+    ]}
+  >
+    <Button
+      slot="actions"
+      variant="secondary"
+      href="/events"
+      icon={CalendarPlus}
+      iconPosition="start"
+    >
+      Subscribe to calendar
+    </Button>
+  </PageHeader>
+
+  <main class="bg-surface-page w-full py-12 sm:py-16">
+    <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-16 px-4 sm:px-8 lg:px-12 xl:px-[120px]">
+      <section class="flex flex-col gap-4">
+        <h2 class="font-heading text-text text-[20px] font-extrabold uppercase">
+          Notice Bar & Preview Notice
+        </h2>
+        <div class="border-border overflow-hidden rounded-lg border">
+          <NoticeBar variant="preview" dismissible={false} />
+          <NoticeBar variant="site" notice={shell.notice} />
+        </div>
+      </section>
+
+      <section class="flex flex-col gap-4">
+        <h2 class="font-heading text-text text-[20px] font-extrabold uppercase">
+          Section Header
+        </h2>
+        <SectionHeader
+          eyebrow="Season 2027"
+          title="Upcoming Brevets"
+          viewAllLabel="View all events"
+          viewAllHref="/events"
+        >
+          <button
+            type="button"
+            aria-label="Previous"
+            class="border-border-strong bg-surface text-text hover:border-text hover:bg-surface-hover rounded-pill inline-flex size-11 items-center justify-center border transition-colors"
+          >
+            <ArrowLeft size={16} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            aria-label="Next"
+            class="border-border-strong bg-surface text-text hover:border-text hover:bg-surface-hover rounded-pill inline-flex size-11 items-center justify-center border transition-colors"
+          >
+            <ArrowRight size={16} aria-hidden="true" />
+          </button>
+        </SectionHeader>
+      </section>
+
+      <section class="flex flex-col gap-4">
+        <h2 class="font-heading text-text text-[20px] font-extrabold uppercase">
+          Breadcrumbs
+        </h2>
+        <div class="bg-surface border-border rounded-md border p-4">
+          <Breadcrumbs
+            items={[
+              { label: 'Brevets', href: '/events' },
+              { label: 'Minskaya Krugosvetka 200' },
+            ]}
+          />
+        </div>
+      </section>
+
+      <section class="grid gap-10 lg:grid-cols-2">
+        <div class="flex flex-col gap-4">
+          <h2 class="font-heading text-text text-[20px] font-extrabold uppercase">
+            Distance Badge (5 bands)
+          </h2>
+          <div class="bg-surface border-border flex flex-wrap items-center gap-3 rounded-md border p-6">
+            {distances.map((distance) => (
+              <DistanceBadge distance={distance} />
+            ))}
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-4">
+          <h2 class="font-heading text-text text-[20px] font-extrabold uppercase">
+            Status Chip (9 states)
+          </h2>
+          <div class="bg-surface border-border flex flex-wrap items-center gap-3 rounded-md border p-6">
+            {statuses.map((status) => (
+              <StatusChip status={status} />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section class="flex flex-col gap-4">
+        <h2 class="font-heading text-text text-[20px] font-extrabold uppercase">
+          Pagination
+        </h2>
+        <div class="bg-surface border-border flex flex-col gap-6 rounded-md border p-6">
+          <div class="flex flex-col gap-2">
+            <span class="font-body text-text-muted text-[12px] font-semibold uppercase">
+              Start window (page 1 of 12)
+            </span>
+            <Pagination page={1} total={12} buildHref={buildPageHref} />
+          </div>
+          <div class="flex flex-col gap-2">
+            <span class="font-body text-text-muted text-[12px] font-semibold uppercase">
+              Middle window (page 6 of 12)
+            </span>
+            <Pagination page={6} total={12} buildHref={buildPageHref} />
+          </div>
+          <div class="flex flex-col gap-2">
+            <span class="font-body text-text-muted text-[12px] font-semibold uppercase">
+              End window (page 12 of 12)
+            </span>
+            <Pagination page={12} total={12} buildHref={buildPageHref} />
+          </div>
+          <div class="flex flex-col gap-2">
+            <span class="font-body text-text-muted text-[12px] font-semibold uppercase">
+              Small range (page 2 of 5)
+            </span>
+            <Pagination page={2} total={5} buildHref={buildPageHref} />
+          </div>
+          <div class="flex flex-col gap-2">
+            <span class="font-body text-text-muted text-[12px] font-semibold uppercase">
+              Single page (page 1 of 1 — renders nothing)
+            </span>
+            <Pagination page={1} total={1} buildHref={buildPageHref} />
+          </div>
+        </div>
+      </section>
+
+      <section class="flex flex-col gap-4">
+        <h2 class="font-heading text-text text-[20px] font-extrabold uppercase">
+          Data Notice
+        </h2>
+        <DataNotice />
+        <DataNotice
+          title="Custom live notice override"
+          body="This club's upcoming starts could not be loaded right now. Try refreshing in a moment."
+          retryLabel="Reload page"
+        />
+      </section>
+
+      <section class="flex flex-col gap-4">
+        <h2 class="font-heading text-text text-[20px] font-extrabold uppercase">
+          Empty State
+        </h2>
+        <EmptyState
+          title="No brevets published yet"
+          description="Clubs send their 2027 events to the region by September 15, and the season appears here in October."
+          primaryLabel="Get Telegram alerts"
+          primaryHref={links.chat}
+          primaryIcon={BellRing}
+          secondaryLabel="See the 2026 season"
+          secondaryHref="/events"
+        />
+      </section>
+
+      <section class="flex flex-col gap-4">
+        <h2 class="font-heading text-text text-[20px] font-extrabold uppercase">
+          CTA Band
+        </h2>
+        <CtaBand
+          title="Still have questions?"
+          description="Veteran randonneurs in our Telegram chat will help you get ready for your first 200."
+          actionLabel="Join the chat"
+          actionHref={links.chat}
+          icon={Send}
+        />
+      </section>
+
+      <section class="flex flex-col gap-6">
+        <h2 class="font-heading text-text text-[20px] font-extrabold uppercase">
+          Support Card & Support Band
+        </h2>
+        <div class="bg-surface border-border flex flex-col gap-8 rounded-lg border p-6">
+          <SupportCard />
+          <SupportBand />
+        </div>
+      </section>
+
+      <section class="flex flex-col gap-4">
+        <h2 class="font-heading text-text text-[20px] font-extrabold uppercase">
+          Buttons
+        </h2>
+        <div class="bg-surface border-border flex flex-wrap items-center gap-4 rounded-md border p-6">
+          <Button variant="primary">Register</Button>
+          <Button variant="secondary">Download GPX</Button>
+          <Button variant="primary" disabled>
+            Disabled
+          </Button>
+          <div class="on-dark bg-brand-ink rounded-md p-4">
+            <Button variant="cta-on-dark" icon={Send}>
+              Join the chat
+            </Button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</Layout>

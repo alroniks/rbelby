@@ -1,6 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import PageHeader from '../../components/PageHeader.astro';
+import PageHeader from '../../components/common/PageHeader.astro';
 import Icon from '../../components/Icon.astro';
 import { getCollection } from 'astro:content';
 import { getLangFromUrl, useTranslatedPath } from '../../i18n/utils';
@@ -22,7 +22,7 @@ const allTags = [
 <Layout title="Journal">
   <PageHeader
     title="JOURNAL"
-    description="Reports, guides, and stories from the Belarusian randonneuring community."
+    lead="Reports, guides, and stories from the Belarusian randonneuring community."
   />
 
   <main class="bg-page-bg text-text flex w-full flex-col items-center">

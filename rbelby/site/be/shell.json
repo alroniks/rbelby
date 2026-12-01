@@ -1,0 +1,23 @@
+{
+  "notice": "Каляндар сезона 2027 фарміруецца — сачыце за анонсамі клубаў. [Глядзець каляндар](/events)",
+  "mission": "Марафонскі веларух у Беларусі з 2010 года. Афіцыйнае прадстаўніцтва Audax Club Parisien.",
+  "rideTitle": "Заезды",
+  "rideLinks": [
+    { "label": "Каляндар", "href": "/events" },
+    { "label": "Фестывалі і перманенты", "soon": true },
+    { "label": "Клубы", "href": "/clubs" }
+  ],
+  "learnTitle": "Пра брэветы",
+  "learnLinks": [
+    { "label": "Што такое брэвет", "href": "/#how-it-works" },
+    { "label": "Правілы", "href": "/rules" },
+    { "label": "FAQ", "href": "/faq" },
+    { "label": "Часопіс", "soon": true }
+  ],
+  "aboutTitle": "Пра нас",
+  "aboutLinks": [
+    { "label": "Пра супольнасць", "href": "/about" },
+    { "label": "info@rbel.by", "href": "mailto:info@rbel.by" },
+    { "label": "Чат у Telegram", "href": "https://t.me/randonneurs_belarus" }
+  ]
+}

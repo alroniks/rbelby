@@ -1,0 +1,111 @@
+---
+/**
+ * StatusChip per design/rbelby.pen: `Block / Common / Status Chip` (`tbgYa`)
+ * and `Event card · states` (`wi0Q2`), plus live/results states (no `full`
+ * per Decision 05).
+ */
+import type { LucideProps } from '@lucide/astro';
+import {
+  Ban,
+  CalendarClock,
+  CircleCheck,
+  CircleDot,
+  CircleMinus,
+  Hourglass,
+  Radio,
+  TimerOff,
+} from '@lucide/astro';
+import { getLangFromUrl, useTranslations } from '../../i18n/utils';
+
+export type StatusChipState =
+  | 'open'
+  | 'soon'
+  | 'registered'
+  | 'cancelled'
+  | 'postponed'
+  | 'live'
+  | 'finished'
+  | 'otl'
+  | 'dnf';
+
+interface Props {
+  status: StatusChipState;
+  label?: string;
+  class?: string;
+}
+
+const { status, label, class: className } = Astro.props;
+
+const lang = getLangFromUrl(Astro.url, Astro.originPathname);
+const t = useTranslations(lang);
+
+const stateConfig: Record<
+  StatusChipState,
+  {
+    classes: string;
+    icon: (props: LucideProps) => unknown;
+    labelKey: string;
+  }
+> = {
+  open: {
+    classes: 'bg-brand-accent-tint text-brand-accent',
+    icon: CircleDot,
+    labelKey: 'status.open',
+  },
+  soon: {
+    classes: 'bg-surface-muted text-text-muted',
+    icon: Hourglass,
+    labelKey: 'status.soon',
+  },
+  registered: {
+    classes: 'bg-status-success-bg text-status-success',
+    icon: CircleCheck,
+    labelKey: 'status.registered',
+  },
+  cancelled: {
+    classes: 'bg-status-cancel-bg text-status-cancel',
+    icon: Ban,
+    labelKey: 'status.cancelled',
+  },
+  postponed: {
+    classes: 'bg-status-warn-bg text-status-warn',
+    icon: CalendarClock,
+    labelKey: 'status.postponed',
+  },
+  live: {
+    classes: 'bg-brand-highlight text-brand-on-highlight',
+    icon: Radio,
+    labelKey: 'status.live',
+  },
+  finished: {
+    classes: 'bg-status-success-bg text-status-success',
+    icon: CircleCheck,
+    labelKey: 'status.finished',
+  },
+  otl: {
+    classes: 'bg-surface-muted text-text-muted',
+    icon: TimerOff,
+    labelKey: 'status.otl',
+  },
+  dnf: {
+    classes: 'bg-surface-muted text-text-muted',
+    icon: CircleMinus,
+    labelKey: 'status.dnf',
+  },
+};
+
+const config = stateConfig[status];
+const Icon = config.icon;
+const displayLabel = label ?? t(config.labelKey);
+---
+
+<span
+  class:list={[
+    'rounded-button font-body inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] leading-none font-bold tracking-[1px] whitespace-nowrap uppercase',
+    config.classes,
+    className,
+  ]}
+>
+  <Icon size={12} aria-hidden="true" class="shrink-0" />
+  <span>{displayLabel}</span>
+</span>

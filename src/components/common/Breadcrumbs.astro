@@ -1,0 +1,91 @@
+---
+/**
+ * Breadcrumbs per design/rbelby.pen: `Block / Common / Breadcrumbs` (`Wkxfn`).
+ * Auto-prepends localized Home and emits BreadcrumbList JSON-LD (Constitution §3).
+ */
+import { ChevronRight } from '@lucide/astro';
+import { resolveSiteHref, type ResolvedSiteLink } from '../../content.config';
+import {
+  getLangFromUrl,
+  useTranslatedPath,
+  useTranslations,
+} from '../../i18n/utils';
+
+export interface Crumb {
+  label: string;
+  href?: string;
+}
+
+interface Props {
+  items: Crumb[];
+  class?: string;
+}
+
+const { items, class: className } = Astro.props;
+
+const lang = getLangFromUrl(Astro.url, Astro.originPathname);
+const t = useTranslations(lang);
+const translatePath = useTranslatedPath(lang);
+
+const crumbs: Array<{ label: string; link?: ResolvedSiteLink }> = [
+  { label: t('nav.home'), link: { href: translatePath('/') } },
+  ...items.map((item) => ({
+    label: item.label,
+    link: item.href ? resolveSiteHref(item.href, translatePath) : undefined,
+  })),
+];
+
+const origin = Astro.site?.toString() ?? Astro.url.origin;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: crumbs.map((crumb, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    name: crumb.label,
+    item: new URL(crumb.link?.href ?? Astro.url.pathname, origin).href,
+  })),
+};
+
+const jsonLdHtml = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
+---
+
+<nav aria-label={t('breadcrumbs.label')} class={className}>
+  <ol class="flex flex-wrap items-center gap-2">
+    {crumbs.map((crumb, index) => {
+      const isLast = index === crumbs.length - 1;
+      return (
+        <li class="inline-flex items-center gap-2">
+          {index > 0 && (
+            <ChevronRight
+              size={14}
+              aria-hidden="true"
+              class="text-text-subtle shrink-0"
+            />
+          )}
+          {isLast ? (
+            <span
+              aria-current="page"
+              class="font-body text-text text-[13px] font-semibold"
+            >
+              {crumb.label}
+            </span>
+          ) : crumb.link ? (
+            <a
+              {...crumb.link}
+              class="font-body text-text-muted hover:text-text rounded-[4px] text-[13px] font-semibold transition-colors"
+            >
+              {crumb.label}
+            </a>
+          ) : (
+            <span class="font-body text-text-muted text-[13px] font-semibold">
+              {crumb.label}
+            </span>
+          )}
+        </li>
+      );
+    })}
+  </ol>
+</nav>
+
+<script is:inline type="application/ld+json" set:html={jsonLdHtml} />

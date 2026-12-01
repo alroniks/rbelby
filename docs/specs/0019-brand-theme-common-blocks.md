@@ -72,9 +72,9 @@ Tickets: `docs/tickets/0019-*.md`.
 
 ### Phase 3: Common blocks & site config (0019-03)
 
-- [ ] `rbelby/site/links.json` and `rbelby/site/{ru,be,en}/shell.json` collections and Zod schemas; wire Footer to them and drop `SITE_LINKS` from `src/config.ts`.
-- [ ] Notice Bar (from `rbelby/site/`) and the preview notice bar.
-- [ ] Page Header, Section Header, Breadcrumbs, Pagination, CTA Band, Data Notice, Empty State, Distance Badge, Status Chip, Support Card, Support Band, plus `/dev/blocks` (`noindex`, excluded from sitemap).
+- [x] `rbelby/site/links.json` and `rbelby/site/{ru,be,en}/shell.json` collections and Zod schemas; wire Footer to them and drop `SITE_LINKS` from `src/config.ts`.
+- [x] Notice Bar (from `rbelby/site/`) and the preview notice bar.
+- [x] Page Header, Section Header, Breadcrumbs, Pagination, CTA Band, Data Notice, Empty State, Distance Badge, Status Chip, Support Card, Support Band, plus `/dev/blocks` (`noindex`, excluded from sitemap).
 
 ### Phase 4: 404 (0019-04)
 
