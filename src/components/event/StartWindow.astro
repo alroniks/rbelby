@@ -1,0 +1,77 @@
+---
+/**
+ * StartWindow per design/rbelby.pen: `Block / Event / Start Window` (`rQtYs`).
+ * Highlighted lime card in the sidebar for `fest` events.
+ */
+import { getLangFromUrl, useTranslations } from '../../i18n/utils';
+import type { BrevlyLocale, DateWindow } from '../../lib/brevly';
+import {
+  computeFestWindowProgress,
+  formatEventWindow,
+  interpolate,
+  pluralizeCount,
+} from './event-page';
+
+interface Props {
+  window: DateWindow;
+  locale: BrevlyLocale;
+}
+
+const { window, locale } = Astro.props;
+const lang = getLangFromUrl(Astro.url, Astro.originPathname);
+const t = useTranslations(lang);
+
+const progress = computeFestWindowProgress(window);
+const rangeLabel = formatEventWindow(window, locale, true, true);
+
+const eyebrow =
+  progress.state === 'open'
+    ? t('event.start_window.open')
+    : progress.state === 'closed'
+      ? t('event.start_window.closed')
+      : t('event.start_window.upcoming');
+
+const daysUnit = pluralizeCount(progress.daysLeft, locale, {
+  one: t('event.facts.day_one'),
+  few: t('event.facts.day_few'),
+  many: t('event.facts.day_many'),
+});
+
+const totalDaysUnit = pluralizeCount(progress.totalDays, locale, {
+  one: t('event.facts.day_one'),
+  few: t('event.facts.day_few'),
+  many: t('event.facts.day_many'),
+});
+
+const statusLine =
+  progress.state === 'open'
+    ? `${interpolate(t('event.facts.days_left'), { count: `${progress.daysLeft} ${daysUnit}` })} · ${t('event.start_window.choose_any_day')}`
+    : progress.state === 'closed'
+      ? t('event.start_window.closed')
+      : `${progress.totalDays} ${totalDaysUnit} · ${t('event.start_window.choose_any_day')}`;
+---
+
+<aside class="bg-brand-highlight text-brand-on-highlight flex w-full flex-col gap-2.5 rounded-lg p-6">
+  <p class="font-body text-[11px] leading-none font-extrabold tracking-[1.2px] uppercase">
+    {eyebrow}
+  </p>
+
+  <p class="font-heading text-[24px] leading-tight font-black uppercase sm:text-[26px]">
+    {rangeLabel}
+  </p>
+
+  <div
+    class="bg-brand-on-highlight/20 h-2 w-full overflow-hidden rounded-full"
+    role="progressbar"
+    aria-valuenow={progress.percent}
+    aria-valuemin={0}
+    aria-valuemax={100}
+  >
+    <div
+      class="bg-brand-on-highlight h-full rounded-full"
+      style={`width: ${progress.percent}%`}
+    />
+  </div>
+
+  <p class="font-body text-[13px] leading-snug font-semibold">{statusLine}</p>
+</aside>

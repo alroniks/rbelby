@@ -1,0 +1,135 @@
+---
+/**
+ * ShareCard per design/rbelby.pen: `Block / Event / Share Card` (`S9Inr`).
+ * Renders the gradient preview card, Telegram share link, and a progressive-enhancement
+ * Copy Link button using minimal vanilla JS.
+ */
+import { Check, Link, Send } from '@lucide/astro';
+import { getLangFromUrl, useTranslations } from '../../i18n/utils';
+import type { BrevlyLocale, PublicEvent } from '../../lib/brevly';
+import { formatDistancesSummary, formatEventWindow } from './event-page';
+
+interface Props {
+  event: PublicEvent;
+  canonicalUrl: string;
+  locale: BrevlyLocale;
+}
+
+const { event, canonicalUrl, locale } = Astro.props;
+const lang = getLangFromUrl(Astro.url, Astro.originPathname);
+const t = useTranslations(lang);
+
+const isFest = event.type === 'fest';
+const dateText = event.window
+  ? formatEventWindow(event.window, locale, isFest, true)
+  : undefined;
+const distancesText = formatDistancesSummary(event.tracks, t('event.unit.km'));
+const clubName = event.clubInfo?.name || event.club;
+const metaParts = [distancesText, clubName, 'rbel.by'].filter(Boolean);
+
+const telegramShareHref = `https://t.me/share/url?url=${encodeURIComponent(canonicalUrl)}&text=${encodeURIComponent(event.name)}`;
+---
+
+<aside class="bg-surface border-border flex w-full flex-col gap-4 rounded-lg border-2 p-6">
+  <h2 class="font-heading text-text text-[18px] leading-tight font-black uppercase">
+    {t('event.share.title')}
+  </h2>
+
+  <div class="on-dark bg-brand-ink-deep relative flex min-h-[170px] w-full flex-col justify-end gap-1.5 overflow-hidden rounded-md p-5">
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-0 bg-[linear-gradient(125deg,var(--color-brand-accent)_0%,var(--color-brand-ink-deep)_60%,var(--color-brand-ink)_100%)] opacity-90"
+    />
+
+    <div class="relative flex flex-col gap-1.5">
+      {dateText && (
+        <p class="font-body text-brand-on-ink/80 text-[11px] font-bold tracking-[1px] uppercase">
+          {dateText}
+        </p>
+      )}
+      <p class="font-heading text-brand-on-ink text-[22px] leading-none font-black uppercase sm:text-[24px]">
+        {event.name}
+      </p>
+      <p class="font-body text-brand-on-ink/75 text-[12px] font-semibold">
+        {metaParts.join(' · ')}
+      </p>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-2 gap-2">
+    <a
+      href={telegramShareHref}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="border-border-strong text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-flex h-10 items-center justify-center gap-2 border px-3 text-[13px] font-semibold transition-colors"
+    >
+      <Send size={14} aria-hidden="true" class="shrink-0" />
+      <span>{t('event.share.telegram')}</span>
+    </a>
+
+    <button
+      type="button"
+      data-copy-event-link
+      data-copy-url={canonicalUrl}
+      data-copy-label={t('event.share.copy_link')}
+      data-copied-label={t('event.share.copied')}
+      class="border-border-strong text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-flex h-10 items-center justify-center gap-2 border px-3 text-[13px] font-semibold transition-colors"
+    >
+      <Link
+        size={14}
+        aria-hidden="true"
+        data-copy-icon="idle"
+        class="shrink-0"
+      />
+      <Check
+        size={14}
+        aria-hidden="true"
+        data-copy-icon="done"
+        class="text-status-success hidden shrink-0"
+      />
+      <span data-copy-text>{t('event.share.copy_link')}</span>
+    </button>
+  </div>
+</aside>
+
+<script>
+  const bindCopyButtons = () => {
+    document
+      .querySelectorAll<HTMLButtonElement>('[data-copy-event-link]')
+      .forEach((btn) => {
+        if (btn.dataset.bound === '1') return;
+        btn.dataset.bound = '1';
+
+        btn.addEventListener('click', async () => {
+          const url = btn.dataset.copyUrl || window.location.href;
+          const idleLabel = btn.dataset.copyLabel || 'Copy link';
+          const copiedLabel = btn.dataset.copiedLabel || 'Copied';
+          const textEl = btn.querySelector<HTMLElement>('[data-copy-text]');
+          const idleIcon = btn.querySelector<HTMLElement>(
+            '[data-copy-icon="idle"]'
+          );
+          const doneIcon = btn.querySelector<HTMLElement>(
+            '[data-copy-icon="done"]'
+          );
+
+          try {
+            await navigator.clipboard.writeText(url);
+            if (textEl) textEl.textContent = copiedLabel;
+            idleIcon?.classList.add('hidden');
+            doneIcon?.classList.remove('hidden');
+
+            window.setTimeout(() => {
+              if (textEl) textEl.textContent = idleLabel;
+              idleIcon?.classList.remove('hidden');
+              doneIcon?.classList.add('hidden');
+            }, 2000);
+          } catch {
+            // Clipboard permission denied or unavailable; leave URL unchanged.
+          }
+        });
+      });
+  };
+
+  bindCopyButtons();
+  document.addEventListener('astro:page-load', bindCopyButtons);
+</script>

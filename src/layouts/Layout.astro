@@ -52,6 +52,7 @@ const siteNoticeKey = showSiteNotice
     <title>{title ? `${title} — ${t('title')}` : t('title')}</title>
     <meta name="description" content={description ?? t('description')} />
     {noindex && <meta name="robots" content="noindex" />}
+    <slot name="head" />
 
     <script is:inline>
       function applyTheme(theme) {

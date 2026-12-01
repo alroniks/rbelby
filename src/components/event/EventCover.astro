@@ -1,0 +1,224 @@
+---
+/**
+ * EventCover per design/rbelby.pen: `Block / Event / Cover` (`xgmBn`).
+ * Full-bleed dark header with breadcrumbs, lifecycle/ACP/type pills, club meta,
+ * uppercase title, and organizer description.
+ */
+import { Ban, CalendarClock, ChevronRight, Flag, Radio } from '@lucide/astro';
+import {
+  getLangFromUrl,
+  useTranslatedPath,
+  useTranslations,
+} from '../../i18n/utils';
+import type { BrevlyLocale, PublicEvent } from '../../lib/brevly';
+import {
+  formatCalendarDate,
+  formatClubCode,
+  formatDistancesSummary,
+  interpolate,
+} from './event-page';
+
+interface Props {
+  event: PublicEvent;
+  locale: BrevlyLocale;
+}
+
+const { event, locale } = Astro.props;
+const lang = getLangFromUrl(Astro.url, Astro.originPathname);
+const t = useTranslations(lang);
+const translatePath = useTranslatedPath(lang);
+
+const isFest = event.type === 'fest';
+const isFleche = event.type === 'fleche';
+const distancesText = formatDistancesSummary(event.tracks);
+
+const typeBadge = isFleche
+  ? t('event.cover.type_fleche')
+  : isFest
+    ? distancesText
+      ? `${t('event.cover.type_fest')} ${distancesText}`
+      : t('event.cover.type_fest')
+    : distancesText
+      ? `${t('event.cover.type_brevet')} ${distancesText}`
+      : t('event.cover.type_brevet');
+
+const clubName = event.clubInfo?.name || event.club;
+const clubCode = formatClubCode(event.clubInfo?.code, event.regionCode);
+const clubHref = event.clubInfo?.id
+  ? translatePath(`/clubs/${event.clubInfo.id}`, locale)
+  : undefined;
+
+let statePill:
+  { icon: 'radio' | 'ban' | 'calendar' | 'flag'; label: string } | undefined;
+
+if (event.status === 'live') {
+  statePill = { icon: 'radio', label: t('status.live') };
+} else if (event.status === 'cancelled') {
+  statePill = { icon: 'ban', label: t('status.cancelled') };
+} else if (event.status === 'postponed') {
+  const newDate = event.window?.dateStart
+    ? formatCalendarDate(event.window.dateStart, locale, {
+        month: 'short',
+        day: 'numeric',
+      })
+    : undefined;
+  statePill = {
+    icon: 'calendar',
+    label: newDate
+      ? interpolate(t('event.status_banner.postponed_to'), { date: newDate })
+      : t('status.postponed'),
+  };
+} else if (event.status === 'finished') {
+  statePill = {
+    icon: 'flag',
+    label: event.resultsSummary?.published
+      ? t('event.cover.finished_results')
+      : t('status.finished'),
+  };
+}
+
+const crumbs = [
+  { label: t('nav.home'), href: translatePath('/', locale) },
+  { label: t('nav.brevets'), href: translatePath('/events', locale) },
+  { label: event.name, href: undefined },
+];
+
+const origin = Astro.site?.toString() ?? Astro.url.origin;
+const breadcrumbJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: crumbs.map((crumb, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    name: crumb.label,
+    item: new URL(crumb.href ?? Astro.url.pathname, origin).href,
+  })),
+};
+const breadcrumbJsonLdHtml = JSON.stringify(breadcrumbJsonLd).replace(
+  /</g,
+  '\\u003c'
+);
+---
+
+<header class="on-dark bg-brand-ink-deep relative w-full overflow-hidden">
+  {event.coverImageUrl ? (
+    <>
+      <img
+        src={event.coverImageUrl}
+        alt=""
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-0 size-full object-cover"
+      />
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/30 to-black/85"
+      />
+    </>
+  ) : (
+    <>
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,var(--color-brand-accent)_0%,transparent_55%)] opacity-35"
+      />
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/15 via-transparent to-black/55"
+      />
+    </>
+  )}
+
+  <div class="relative mx-auto flex min-h-[340px] w-full max-w-[1440px] flex-col justify-between gap-10 px-4 pt-7 pb-11 sm:min-h-[400px] sm:px-8 lg:px-12 xl:px-[120px]">
+    <nav aria-label={t('breadcrumbs.label')}>
+      <ol class="flex flex-wrap items-center gap-2">
+        {crumbs.map((crumb, index) => {
+          const isLast = index === crumbs.length - 1;
+          return (
+            <li class="inline-flex items-center gap-2">
+              {index > 0 && (
+                <ChevronRight
+                  size={14}
+                  aria-hidden="true"
+                  class="text-brand-on-ink/60 shrink-0"
+                />
+              )}
+              {isLast ? (
+                <span
+                  aria-current="page"
+                  class="font-body text-brand-on-ink text-[13px] font-semibold"
+                >
+                  {crumb.label}
+                </span>
+              ) : (
+                <a
+                  href={crumb.href}
+                  class="font-body text-brand-on-ink/75 hover:text-brand-on-ink rounded-[4px] text-[13px] font-semibold transition-colors"
+                >
+                  {crumb.label}
+                </a>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
+
+    <div class="flex flex-col gap-4">
+      <div class="flex flex-wrap items-center gap-2.5">
+        {statePill && (
+          <span class="bg-brand-on-ink text-brand-ink rounded-button font-body inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] leading-none font-extrabold tracking-[1px] whitespace-nowrap uppercase">
+            {statePill.icon === 'radio' && (
+              <Radio size={13} aria-hidden="true" class="shrink-0" />
+            )}
+            {statePill.icon === 'ban' && (
+              <Ban size={13} aria-hidden="true" class="shrink-0" />
+            )}
+            {statePill.icon === 'calendar' && (
+              <CalendarClock size={13} aria-hidden="true" class="shrink-0" />
+            )}
+            {statePill.icon === 'flag' && (
+              <Flag size={13} aria-hidden="true" class="shrink-0" />
+            )}
+            <span>{statePill.label}</span>
+          </span>
+        )}
+
+        <span class="bg-brand-accent-on-dark text-brand-on-accent-on-dark rounded-button font-body inline-flex items-center px-3 py-1.5 text-[11px] leading-none font-extrabold tracking-[1px] whitespace-nowrap uppercase">
+          {t('event.cover.acp_certified')}
+        </span>
+
+        <span class="font-heading bg-brand-on-ink/15 border-brand-on-ink/40 text-brand-on-ink rounded-button inline-flex items-center border px-3 py-1.5 text-[13px] leading-none font-extrabold whitespace-nowrap uppercase">
+          {typeBadge}
+        </span>
+
+        {(clubName || clubCode) && (
+          <span class="font-body text-brand-on-ink/85 inline-flex items-center gap-1.5 text-[12px] font-bold tracking-[1px] uppercase">
+            {clubName && clubHref ? (
+              <a
+                href={clubHref}
+                class="hover:text-brand-on-ink rounded-[4px] underline-offset-4 transition-colors hover:underline"
+              >
+                {clubName}
+              </a>
+            ) : (
+              clubName && <span>{clubName}</span>
+            )}
+            {clubName && clubCode && <span aria-hidden="true">·</span>}
+            {clubCode && <span>{clubCode}</span>}
+          </span>
+        )}
+      </div>
+
+      <h1 class="font-heading text-brand-on-ink max-w-[960px] text-[38px] leading-none font-black tracking-[-0.5px] uppercase sm:text-[52px] lg:text-[68px]">
+        {event.name}
+      </h1>
+
+      {event.description && (
+        <p class="font-body text-brand-on-ink/80 max-w-[760px] text-[16px] leading-[1.5] sm:text-[17px]">
+          {event.description}
+        </p>
+      )}
+    </div>
+  </div>
+</header>
+
+<script is:inline type="application/ld+json" set:html={breadcrumbJsonLdHtml} />

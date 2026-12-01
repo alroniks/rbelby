@@ -1,0 +1,65 @@
+---
+/**
+ * Announcements per design/rbelby.pen: `Block / Event / Announcements` (`ofKdL`).
+ * Hidden when `event.announcements` is empty; renders newest-first.
+ */
+import { Megaphone } from '@lucide/astro';
+import { getLangFromUrl, useTranslations } from '../../i18n/utils';
+import type { BrevlyLocale, PublicEventAnnouncement } from '../../lib/brevly';
+import { formatMinskDateTime, pluralizeCount } from './event-page';
+
+interface Props {
+  announcements: PublicEventAnnouncement[];
+  locale: BrevlyLocale;
+}
+
+const { announcements, locale } = Astro.props;
+const lang = getLangFromUrl(Astro.url, Astro.originPathname);
+const t = useTranslations(lang);
+
+const sorted = [...announcements].sort((a, b) =>
+  b.publishedAt.localeCompare(a.publishedAt)
+);
+
+const countLabel = `${sorted.length} ${pluralizeCount(sorted.length, locale, {
+  one: t('event.facts.update_one'),
+  few: t('event.facts.update_few'),
+  many: t('event.facts.update_many'),
+})}`;
+---
+
+{sorted.length > 0 && (
+  <section class="bg-surface border-border flex w-full flex-col rounded-lg border-2 px-6 pt-6 pb-2 sm:px-7">
+    <div class="flex items-center justify-between gap-4 pb-3.5">
+      <h2 class="font-heading text-text text-[22px] leading-tight font-black uppercase sm:text-[24px]">
+        {t('event.announcements.title')}
+      </h2>
+      <span class="font-body text-text-muted text-[13px] font-semibold">
+        {countLabel}
+      </span>
+    </div>
+
+    <div class="divide-border flex flex-col divide-y">
+      {sorted.map((item) => (
+        <article class="border-border flex flex-col gap-2 border-t py-4">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span class="bg-surface-muted text-text-muted rounded-button font-body inline-flex items-center gap-1.5 px-2.5 py-1 text-[10px] leading-none font-extrabold tracking-[1px] uppercase">
+              <Megaphone size={12} aria-hidden="true" class="shrink-0" />
+              <span>{t('event.announcements.badge')}</span>
+            </span>
+            <time
+              datetime={item.publishedAt}
+              class="font-body text-text-subtle text-[12px] font-medium"
+            >
+              {formatMinskDateTime(item.publishedAt, locale)}
+            </time>
+          </div>
+
+          <p class="font-body text-text-secondary text-[15px] leading-[1.6] whitespace-pre-line">
+            {item.body}
+          </p>
+        </article>
+      ))}
+    </div>
+  </section>
+)}

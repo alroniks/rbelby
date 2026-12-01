@@ -1,0 +1,123 @@
+---
+/**
+ * ControlTimeline per design/rbelby.pen: `Block / Event / Control Timeline` (`RCUSP`).
+ * Horizontal stop visual (`S`, `1..N`, `F`) over the checkpoint schedule table.
+ */
+import { getLangFromUrl, useTranslations } from '../../i18n/utils';
+import type { BrevlyLocale, ControlPoint } from '../../lib/brevly';
+import { formatNumber, interpolate } from './event-page';
+
+interface Props {
+  controls: ControlPoint[];
+  isFest?: boolean;
+  locale: BrevlyLocale;
+}
+
+const { controls, isFest = false, locale } = Astro.props;
+const lang = getLangFromUrl(Astro.url, Astro.originPathname);
+const t = useTranslations(lang);
+
+function getStopBadge(index: number, total: number): string {
+  if (index === 0) return 'S';
+  if (index === total - 1) return 'F';
+  return String(index);
+}
+
+function getControlRoleLabel(index: number, total: number): string {
+  if (index === 0) return t('event.controls.start');
+  if (index === total - 1) return t('event.controls.finish');
+  return interpolate(t('event.controls.checkpoint'), { index });
+}
+---
+
+{controls.length > 0 && (
+  <section class="bg-surface border-border flex w-full flex-col gap-6 rounded-lg border-2 p-6 sm:p-7">
+    <div class="flex flex-col gap-1.5">
+      <h2 class="font-heading text-text text-[22px] leading-tight font-black uppercase sm:text-[24px]">
+        {t('event.controls.title')}
+      </h2>
+      <p class="font-body text-text-muted text-[13px] leading-[1.5] font-medium">
+        {isFest
+          ? t('event.controls.subtitle_fest')
+          : t('event.controls.subtitle')}
+      </p>
+    </div>
+
+    <div class="-mx-1 overflow-x-auto px-1 pb-1">
+      <ol class="flex min-w-max items-center justify-between gap-2 sm:min-w-full">
+        {controls.map((ctrl, index) => {
+          const isEndpoint = index === 0 || index === controls.length - 1;
+          const badge = getStopBadge(index, controls.length);
+
+          return (
+            <Fragment>
+              <li class="flex w-14 shrink-0 flex-col items-center gap-2 text-center">
+                <span class="font-body text-text-muted text-[12px] leading-none font-bold whitespace-nowrap">
+                  {`${formatNumber(ctrl.distanceKm, locale)} ${t('event.unit.km')}`}
+                </span>
+                <span
+                  class:list={[
+                    'font-heading flex size-[34px] items-center justify-center rounded-full text-[14px] leading-none font-black',
+                    isEndpoint
+                      ? 'bg-brand-ink text-brand-on-ink'
+                      : 'bg-brand-accent text-brand-on-accent',
+                  ]}
+                >
+                  {badge}
+                </span>
+                <span class="font-heading text-text text-[14px] leading-none font-extrabold whitespace-nowrap">
+                  {ctrl.closeTimeOffset}
+                </span>
+              </li>
+
+              {index < controls.length - 1 && (
+                <li aria-hidden="true" class="flex min-w-6 flex-1 items-center">
+                  <span class="bg-border-strong block h-[3px] w-full rounded-full" />
+                </li>
+              )}
+            </Fragment>
+          );
+        })}
+      </ol>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full min-w-[460px] border-collapse text-left">
+        <thead>
+          <tr class="border-border border-b">
+            <th class="font-body text-text-subtle pb-2.5 pr-4 text-[10px] font-bold tracking-[1px] uppercase">
+              {t('event.controls.col_control')}
+            </th>
+            <th class="font-body text-text-subtle pb-2.5 pr-4 text-[10px] font-bold tracking-[1px] uppercase">
+              {t('event.controls.col_place')}
+            </th>
+            <th class="font-body text-text-subtle w-16 pb-2.5 pr-4 text-[10px] font-bold tracking-[1px] uppercase">
+              {t('event.controls.col_km')}
+            </th>
+            <th class="font-body text-text-subtle w-32 pb-2.5 text-[10px] font-bold tracking-[1px] uppercase">
+              {t('event.controls.col_window')}
+            </th>
+          </tr>
+        </thead>
+        <tbody class="divide-border divide-y">
+          {controls.map((ctrl, index) => (
+            <tr>
+              <td class="font-body text-text py-3 pr-4 text-[13px] font-bold whitespace-nowrap">
+                {getControlRoleLabel(index, controls.length)}
+              </td>
+              <td class="font-body text-text-secondary py-3 pr-4 text-[13px] font-medium">
+                {ctrl.name}
+              </td>
+              <td class="font-heading text-brand-accent py-3 pr-4 text-[13px] font-extrabold whitespace-nowrap">
+                {formatNumber(ctrl.distanceKm, locale)}
+              </td>
+              <td class="font-body text-text-muted py-3 text-[13px] font-medium whitespace-nowrap">
+                {`${ctrl.openTimeOffset} – ${ctrl.closeTimeOffset}`}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+)}

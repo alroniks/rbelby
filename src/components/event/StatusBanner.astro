@@ -1,0 +1,110 @@
+---
+/**
+ * StatusBanner per design/rbelby.pen: `Block / Event / Status Banner` (`YhZxw`).
+ * Shown under the cover when an event is `cancelled` or `postponed`.
+ */
+import { ArrowRight, Ban, CalendarClock } from '@lucide/astro';
+import {
+  getLangFromUrl,
+  useTranslatedPath,
+  useTranslations,
+} from '../../i18n/utils';
+import type { BrevlyLocale, PublicEvent } from '../../lib/brevly';
+import { formatCalendarDate, interpolate } from './event-page';
+
+interface Props {
+  event: PublicEvent;
+  locale: BrevlyLocale;
+}
+
+const { event, locale } = Astro.props;
+const lang = getLangFromUrl(Astro.url, Astro.originPathname);
+const t = useTranslations(lang);
+const translatePath = useTranslatedPath(lang);
+
+const isCancelled = event.status === 'cancelled';
+const isPostponed = event.status === 'postponed';
+
+const cancelledTitle =
+  event.type === 'fest'
+    ? t('event.status_banner.cancelled_fest')
+    : event.type === 'fleche'
+      ? t('event.status_banner.cancelled_fleche')
+      : t('event.status_banner.cancelled_brevet');
+
+const postponedDate = event.window?.dateStart
+  ? formatCalendarDate(event.window.dateStart, locale, {
+      weekday: 'short',
+      month: 'short',
+      day: 'numeric',
+    })
+  : undefined;
+
+const title = isCancelled
+  ? cancelledTitle
+  : postponedDate
+    ? interpolate(t('event.status_banner.postponed_to'), {
+        date: postponedDate,
+      })
+    : t('event.status_banner.postponed_title');
+
+const reason =
+  event.statusReason?.trim() ||
+  (isCancelled
+    ? t('event.status_banner.cancelled_fallback')
+    : t('event.status_banner.postponed_fallback'));
+
+const calendarHref = translatePath('/events', locale);
+---
+
+{(isCancelled || isPostponed) && (
+  <section
+    role="status"
+    class:list={[
+      'flex w-full flex-col gap-4 rounded-lg border px-5 py-5 sm:flex-row sm:items-center sm:gap-[18px] sm:px-6',
+      isCancelled
+        ? 'bg-status-cancel-bg border-status-cancel'
+        : 'bg-status-warn-bg border-status-warn',
+    ]}
+  >
+    <div class="flex min-w-0 flex-1 items-start gap-4 sm:items-center">
+      <div class="bg-surface flex size-12 shrink-0 items-center justify-center rounded-full">
+        {isCancelled ? (
+          <Ban
+            size={22}
+            aria-hidden="true"
+            class="text-status-cancel shrink-0"
+          />
+        ) : (
+          <CalendarClock
+            size={22}
+            aria-hidden="true"
+            class="text-status-warn shrink-0"
+          />
+        )}
+      </div>
+
+      <div class="flex min-w-0 flex-1 flex-col gap-1">
+        <h2
+          class:list={[
+            'font-heading text-[18px] leading-tight font-black uppercase sm:text-[20px]',
+            isCancelled ? 'text-status-cancel' : 'text-status-warn',
+          ]}
+        >
+          {title}
+        </h2>
+        <p class="font-body text-text-secondary text-[14px] leading-[1.55]">
+          {reason}
+        </p>
+      </div>
+    </div>
+
+    <a
+      href={calendarHref}
+      class="bg-surface border-border-strong text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-flex h-11 w-fit shrink-0 items-center justify-center gap-2 border px-[18px] text-[13px] font-semibold tracking-[1px] whitespace-nowrap uppercase transition-colors"
+    >
+      <span>{t('event.status_banner.other_events')}</span>
+      <ArrowRight size={14} aria-hidden="true" class="shrink-0" />
+    </a>
+  </section>
+)}

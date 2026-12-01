@@ -1,0 +1,59 @@
+---
+/**
+ * FestSteps per design/rbelby.pen: `Block / Event / Fest Steps` (`TFcCm`).
+ */
+import { getLangFromUrl, useTranslations } from '../../i18n/utils';
+
+const lang = getLangFromUrl(Astro.url, Astro.originPathname);
+const t = useTranslations(lang);
+
+const steps = [
+  {
+    num: 1,
+    title: t('event.fest_steps.step1.title'),
+    body: t('event.fest_steps.step1.body'),
+  },
+  {
+    num: 2,
+    title: t('event.fest_steps.step2.title'),
+    body: t('event.fest_steps.step2.body'),
+  },
+  {
+    num: 3,
+    title: t('event.fest_steps.step3.title'),
+    body: t('event.fest_steps.step3.body'),
+  },
+  {
+    num: 4,
+    title: t('event.fest_steps.step4.title'),
+    body: t('event.fest_steps.step4.body'),
+  },
+];
+---
+
+<section class="bg-surface border-border flex w-full flex-col gap-5 rounded-lg border-2 p-6 sm:p-7">
+  <div class="flex flex-col gap-1.5">
+    <h2 class="font-heading text-text text-[22px] leading-tight font-black uppercase sm:text-[24px]">
+      {t('event.fest_steps.title')}
+    </h2>
+    <p class="font-body text-text-muted text-[13px] leading-[1.5] font-medium">
+      {t('event.fest_steps.subtitle')}
+    </p>
+  </div>
+
+  <ol class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+    {steps.map((step) => (
+      <li class="flex flex-col gap-2.5">
+        <span class="bg-brand-ink text-brand-on-ink font-heading flex size-9 items-center justify-center rounded-full text-[15px] leading-none font-black">
+          {step.num}
+        </span>
+        <h3 class="font-heading text-text text-[17px] leading-snug font-extrabold">
+          {step.title}
+        </h3>
+        <p class="font-body text-text-muted text-[13px] leading-[1.5]">
+          {step.body}
+        </p>
+      </li>
+    ))}
+  </ol>
+</section>

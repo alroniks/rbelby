@@ -1,0 +1,139 @@
+---
+/**
+ * FlecheTeams per design/rbelby.pen: `Block / Event / Teams` (`NgZNO`).
+ * Renders Flèche team results when available from `listEventResults`, or an
+ * API-truthful team registration summary linking verbatim to `event.registerUrl`.
+ */
+import { Users } from '@lucide/astro';
+import { getLangFromUrl, useTranslations } from '../../i18n/utils';
+import type {
+  BrevlyLocale,
+  PublicEvent,
+  PublicFlecheTeamResult,
+} from '../../lib/brevly';
+import StatusChip, { type StatusChipState } from '../common/StatusChip.astro';
+import { formatNumber, getInitials, pluralizeCount } from './event-page';
+
+interface Props {
+  event: PublicEvent;
+  teams: PublicFlecheTeamResult[];
+  locale: BrevlyLocale;
+}
+
+const { event, teams, locale } = Astro.props;
+const lang = getLangFromUrl(Astro.url, Astro.originPathname);
+const t = useTranslations(lang);
+
+function mapTeamStatus(status: string): StatusChipState {
+  if (
+    status === 'finished' ||
+    status === 'otl' ||
+    status === 'dnf' ||
+    status === 'live' ||
+    status === 'cancelled' ||
+    status === 'postponed' ||
+    status === 'registered' ||
+    status === 'soon'
+  ) {
+    return status;
+  }
+  return 'open';
+}
+
+const showRegisterLink =
+  (event.status === 'scheduled' || event.status === 'postponed') &&
+  Boolean(event.registerUrl);
+
+const title =
+  teams.length > 0
+    ? `${t('event.teams.title')} · ${teams.length}`
+    : t('event.teams.title');
+
+const totalMembers = teams.reduce((acc, team) => acc + team.members.length, 0);
+const registeredCount = event.registrationCount;
+---
+
+<section class="bg-surface border-border flex w-full flex-col rounded-lg border-2 px-6 pt-6 pb-4 sm:px-7">
+  <div class="flex flex-col gap-1.5 pb-4">
+    <h2 class="font-heading text-text text-[22px] leading-tight font-black uppercase sm:text-[24px]">
+      {title}
+    </h2>
+    <p class="font-body text-text-muted text-[13px] leading-[1.5] font-medium">
+      {teams.length > 0 && totalMembers > 0
+        ? `${formatNumber(totalMembers, locale)} ${pluralizeCount(totalMembers, locale, { one: t('event.facts.rider_one'), few: t('event.facts.rider_few'), many: t('event.facts.rider_many') })} · ${t('event.teams.subtitle')}`
+        : t('event.teams.subtitle')}
+    </p>
+  </div>
+
+  {teams.length > 0 ? (
+    <div class="divide-border flex flex-col divide-y">
+      {teams.map((team) => (
+        <div class="border-border flex flex-col justify-between gap-3 border-t py-3.5 sm:flex-row sm:items-center sm:gap-4">
+          <div class="flex min-w-0 flex-1 flex-col gap-1">
+            <p class="font-heading text-text truncate text-[17px] leading-snug font-extrabold">
+              {team.teamName}
+            </p>
+            {team.clubName && (
+              <p class="font-body text-text-muted truncate text-[12px] font-medium">
+                {team.clubName}
+              </p>
+            )}
+          </div>
+
+          {team.members.length > 0 && (
+            <div
+              class="flex items-center -space-x-2"
+              aria-label={team.members.map((m) => m.riderName).join(', ')}
+            >
+              {team.members.slice(0, 5).map((member, index) => (
+                <span
+                  title={member.riderName}
+                  class:list={[
+                    'border-surface font-body inline-flex size-[30px] items-center justify-center rounded-full border-2 text-[10px] font-bold',
+                    index === 0
+                      ? 'bg-brand-ink text-brand-on-ink'
+                      : 'bg-surface-muted text-text-secondary',
+                  ]}
+                >
+                  {getInitials(member.riderName)}
+                </span>
+              ))}
+            </div>
+          )}
+
+          <div class="flex items-center justify-between gap-4 sm:justify-end">
+            <span class="font-heading text-text text-[15px] font-extrabold whitespace-nowrap">
+              {`${formatNumber(team.distanceKm, locale)} ${t('event.unit.km')}`}
+            </span>
+            <StatusChip status={mapTeamStatus(team.status)} />
+          </div>
+        </div>
+      ))}
+    </div>
+  ) : (
+    <div class="border-border flex flex-col justify-between gap-4 border-t pt-4 sm:flex-row sm:items-center">
+      <div class="flex flex-col gap-1">
+        {registeredCount !== undefined && registeredCount > 0 && (
+          <p class="font-heading text-text text-[15px] font-extrabold">
+            {`${formatNumber(registeredCount, locale)} ${pluralizeCount(registeredCount, locale, { one: t('event.facts.rider_one'), few: t('event.facts.rider_few'), many: t('event.facts.rider_many') })}`}
+          </p>
+        )}
+        <p class="font-body text-text-muted text-[13px] leading-[1.5]">
+          {t('event.teams.empty_note')}
+        </p>
+      </div>
+
+      {showRegisterLink && (
+        <a
+          href={event.registerUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="border-brand-accent-tint-border bg-brand-accent-tint text-brand-accent hover:bg-brand-accent hover:text-brand-on-accent rounded-button font-body inline-flex h-10 w-fit shrink-0 items-center justify-center gap-2 border px-4 text-[13px] font-semibold tracking-[0.6px] whitespace-nowrap uppercase transition-colors"
+        >
+          <Users size={14} aria-hidden="true" class="shrink-0" />
+          <span>{t('event.teams.register_cta')}</span>
+        </a>
+      )}
+    </div>
+  )}
+</section>
