@@ -1,0 +1,23 @@
+{
+  "notice": "The 2027 season calendar is taking shape — follow club updates. [See the calendar](/events)",
+  "mission": "Long-distance cycling in Belarus since 2010. Official representative of Audax Club Parisien.",
+  "rideTitle": "Ride",
+  "rideLinks": [
+    { "label": "Calendar", "href": "/events" },
+    { "label": "Fests & permanents", "soon": true },
+    { "label": "Clubs", "href": "/clubs" }
+  ],
+  "learnTitle": "Learn",
+  "learnLinks": [
+    { "label": "What is a brevet", "href": "/#how-it-works" },
+    { "label": "Rules", "href": "/rules" },
+    { "label": "FAQ", "href": "/faq" },
+    { "label": "Journal", "soon": true }
+  ],
+  "aboutTitle": "About",
+  "aboutLinks": [
+    { "label": "About us", "href": "/about" },
+    { "label": "info@rbel.by", "href": "mailto:info@rbel.by" },
+    { "label": "Telegram chat", "href": "https://t.me/randonneurs_belarus" }
+  ]
+}

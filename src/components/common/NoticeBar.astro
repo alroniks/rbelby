@@ -1,0 +1,138 @@
+---
+/**
+ * NoticeBar per design/rbelby.pen: `Block / Common / Notice Bar` (`RCk3a`).
+ * Supports dismissable site announcements (markdown with at most one link)
+ * and the fixed non-dismissable preview notice.
+ */
+import { FlaskConical, Megaphone, X } from '@lucide/astro';
+import { parseNoticeText, resolveSiteHref } from '../../content.config';
+import {
+  getLangFromUrl,
+  useTranslatedPath,
+  useTranslations,
+} from '../../i18n/utils';
+
+type Variant = 'site' | 'preview';
+
+interface Props {
+  variant?: Variant;
+  notice?: string;
+  storageKey?: string;
+  isGlobalSiteNotice?: boolean;
+  dismissible?: boolean;
+  class?: string;
+}
+
+const {
+  variant = 'site',
+  notice,
+  storageKey,
+  isGlobalSiteNotice = false,
+  dismissible = variant === 'site',
+  class: className,
+} = Astro.props;
+
+const lang = getLangFromUrl(Astro.url, Astro.originPathname);
+const t = useTranslations(lang);
+const translatePath = useTranslatedPath(lang);
+
+const text = notice ?? (variant === 'preview' ? t('notice.preview') : '');
+const parsed = parseNoticeText(text);
+const resolvedLink = parsed.link
+  ? resolveSiteHref(parsed.link.href, translatePath)
+  : undefined;
+
+const ariaLabel =
+  variant === 'preview' ? t('notice.preview_label') : t('notice.site_label');
+---
+
+{text && (
+  <div
+    role="region"
+    aria-label={ariaLabel}
+    data-notice-bar
+    data-notice-key={storageKey}
+    data-site-notice={isGlobalSiteNotice ? 'global' : undefined}
+    class:list={[
+      'on-dark text-brand-on-ink w-full',
+      variant === 'preview'
+        ? 'bg-brand-ink-deep border-brand-on-ink/15 border-b'
+        : 'bg-brand-ink',
+      isGlobalSiteNotice && '[[data-site-notice-dismissed]_&]:hidden',
+      className,
+    ]}
+  >
+    <div class="mx-auto flex min-h-[44px] w-full max-w-[1440px] items-center gap-3 px-4 py-2 sm:px-8 lg:px-12 xl:px-[120px]">
+      {variant === 'preview' ? (
+        <FlaskConical
+          size={16}
+          aria-hidden="true"
+          class="text-brand-highlight shrink-0"
+        />
+      ) : (
+        <Megaphone
+          size={16}
+          aria-hidden="true"
+          class="text-brand-highlight shrink-0"
+        />
+      )}
+
+      <p class="font-body text-brand-on-ink min-w-0 flex-1 text-[14px] leading-[1.4] font-semibold">
+        {parsed.before}
+        {parsed.link && resolvedLink && (
+          <a
+            {...resolvedLink}
+            class="text-brand-highlight hover:text-brand-accent-on-dark-hover rounded-[4px] font-semibold underline-offset-4 transition-colors hover:underline"
+          >
+            {parsed.link.label}
+          </a>
+        )}
+        {parsed.after}
+      </p>
+
+      {dismissible && (
+        <button
+          type="button"
+          data-notice-dismiss
+          aria-label={t('notice.dismiss')}
+          class="text-brand-on-ink-muted hover:text-brand-on-ink ml-auto inline-flex size-7 shrink-0 items-center justify-center rounded-sm transition-colors"
+        >
+          <X size={16} aria-hidden="true" />
+        </button>
+      )}
+    </div>
+  </div>
+)}
+
+<script>
+  const handleNoticeDismiss = (event: Event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+
+    const button = target.closest<HTMLButtonElement>('[data-notice-dismiss]');
+    if (!button) return;
+
+    const bar = button.closest<HTMLElement>('[data-notice-bar]');
+    if (!bar) return;
+
+    const key = bar.dataset.noticeKey;
+    if (key) {
+      try {
+        localStorage.setItem(key, '1');
+      } catch {
+        // Ignore storage errors (e.g. private mode restrictions).
+      }
+    }
+
+    if (bar.dataset.siteNotice === 'global') {
+      document.documentElement.setAttribute('data-site-notice-dismissed', '');
+    }
+
+    bar.hidden = true;
+  };
+
+  if (!document.documentElement.hasAttribute('data-notice-bound')) {
+    document.documentElement.setAttribute('data-notice-bound', '');
+    document.addEventListener('click', handleNoticeDismiss);
+  }
+</script>

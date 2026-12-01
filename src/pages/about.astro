@@ -1,6 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import PageHeader from '../components/PageHeader.astro';
+import PageHeader from '../components/common/PageHeader.astro';
 import { getLangFromUrl, useTranslations } from '../i18n/utils';
 
 const lang = getLangFromUrl(Astro.url, Astro.originPathname);
@@ -10,7 +10,7 @@ const t = useTranslations(lang);
 <Layout title="About Randonneurs Belarus">
   <PageHeader
     title="ABOUT THE COMMUNITY"
-    description="The history, mission, and platform driving ultra-distance cycling in Belarus."
+    lead="The history, mission, and platform driving ultra-distance cycling in Belarus."
   />
 
   <main class="bg-page-bg flex w-full flex-col items-center">

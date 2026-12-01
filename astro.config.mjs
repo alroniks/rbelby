@@ -1,10 +1,18 @@
 // @ts-check
 import { defineConfig, fontProviders } from 'astro/config';
+import sitemap from '@astrojs/sitemap';
 import { remarkModifiedTime } from './src/plugins/remark-modified-time.mjs';
 import tailwindcss from '@tailwindcss/vite';
 
 // https://astro.build/config
 export default defineConfig({
+  site: 'https://rbel.by',
+  integrations: [
+    sitemap({
+      filter: (page) =>
+        !/^\/(?:(?:be|en)\/)?dev(?:\/|$)/.test(new URL(page).pathname),
+    }),
+  ],
   // Self-hosted brand fonts (spec 0019). Downloaded at build time, served from
   // this site; mapped to --font-heading / --font-body in global.css.
   fonts: [

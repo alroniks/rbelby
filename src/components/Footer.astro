@@ -1,17 +1,18 @@
 ---
 import { Activity, Heart, Send } from '@lucide/astro';
-import { BREVLY_URLS, SITE_LINKS } from '../config';
+import { BREVLY_URLS } from '../config';
+import { getSiteLinks, getSiteShell, resolveSiteHref } from '../content.config';
 import {
   getLangFromUrl,
   useTranslatedPath,
   useTranslations,
 } from '../i18n/utils';
 
-const { email, telegramChat, socials } = SITE_LINKS;
-
 const lang = getLangFromUrl(Astro.url, Astro.originPathname);
 const t = useTranslations(lang);
 const translatePath = useTranslatedPath(lang);
+
+const [links, shell] = await Promise.all([getSiteLinks(), getSiteShell(lang)]);
 
 const currentYear = new Date().getFullYear();
 
@@ -19,36 +20,9 @@ const socialLinkClass =
   'font-body text-brand-on-ink-muted hover:text-brand-on-ink inline-flex items-center gap-2 rounded-[4px] text-[14px] font-medium transition-colors';
 
 const columns = [
-  {
-    title: t('footer.col.ride'),
-    links: [
-      { label: t('footer.link.calendar'), href: translatePath('/events') },
-      { label: t('footer.link.clubs'), href: translatePath('/clubs') },
-    ],
-  },
-  {
-    title: t('footer.col.learn'),
-    links: [
-      {
-        label: t('footer.link.what_is_brevet'),
-        href: `${translatePath('/')}#how-it-works`,
-      },
-      { label: t('footer.link.rules'), href: translatePath('/rules') },
-      { label: t('footer.link.faq'), href: translatePath('/faq') },
-    ],
-  },
-  {
-    title: t('footer.col.about'),
-    links: [
-      { label: t('footer.link.about_us'), href: translatePath('/about') },
-      { label: email, href: `mailto:${email}` },
-      {
-        label: t('footer.link.telegram_chat'),
-        href: telegramChat,
-        external: true,
-      },
-    ],
-  },
+  { title: shell.rideTitle, links: shell.rideLinks },
+  { title: shell.learnTitle, links: shell.learnLinks },
+  { title: shell.aboutTitle, links: shell.aboutLinks },
 ];
 ---
 
@@ -74,12 +48,12 @@ const columns = [
         </a>
 
         <p class="font-body text-brand-on-ink-muted text-[14px] leading-[1.6]">
-          {t('footer.mission')}
+          {shell.mission}
         </p>
 
         <div class="flex flex-wrap items-center gap-5">
           <a
-            href={socials.telegram}
+            href={links.socials.telegram}
             target="_blank"
             rel="noopener noreferrer"
             class={socialLinkClass}
@@ -93,7 +67,7 @@ const columns = [
           </a>
 
           <a
-            href={socials.instagram}
+            href={links.socials.instagram}
             target="_blank"
             rel="noopener noreferrer"
             class={socialLinkClass}
@@ -116,7 +90,7 @@ const columns = [
           </a>
 
           <a
-            href={socials.strava}
+            href={links.socials.strava}
             target="_blank"
             rel="noopener noreferrer"
             class={socialLinkClass}
@@ -137,16 +111,29 @@ const columns = [
             <h2 class="font-heading text-brand-accent-on-dark text-[14px] font-extrabold tracking-[1.2px] uppercase">
               {col.title}
             </h2>
-            {col.links.map((link) => (
-              <a
-                href={link.href}
-                target={link.external ? '_blank' : undefined}
-                rel={link.external ? 'noopener noreferrer' : undefined}
-                class="font-body text-brand-on-ink-muted hover:text-brand-on-ink w-fit rounded-[4px] text-[15px] transition-colors"
-              >
-                {link.label}
-              </a>
-            ))}
+            {col.links.map((item) => {
+              if ('soon' in item) {
+                return (
+                  <div class="inline-flex w-fit items-center gap-2">
+                    <span class="font-body text-brand-on-ink-muted/50 text-[15px]">
+                      {item.label}
+                    </span>
+                    <span class="border-brand-on-ink/20 rounded-pill text-brand-on-ink-muted/70 font-body border px-1.5 py-0.5 text-[10px] leading-none font-bold tracking-[0.8px] uppercase">
+                      {t('common.soon')}
+                    </span>
+                  </div>
+                );
+              }
+              const resolved = resolveSiteHref(item.href, translatePath);
+              return (
+                <a
+                  {...resolved}
+                  class="font-body text-brand-on-ink-muted hover:text-brand-on-ink w-fit rounded-[4px] text-[15px] transition-colors"
+                >
+                  {item.label}
+                </a>
+              );
+            })}
           </div>
         ))}
       </div>
@@ -177,7 +164,7 @@ const columns = [
 
       <div class="flex flex-wrap items-center gap-3.5 opacity-80">
         <a
-          href={BREVLY_URLS.support}
+          href={links.tribute}
           target="_blank"
           rel="noopener noreferrer"
           class="border-brand-on-ink/15 text-brand-on-ink hover:text-brand-accent-on-dark font-body inline-flex items-center gap-1.5 rounded-[4px] border-r pr-3.5 text-[12px] font-semibold transition-colors"

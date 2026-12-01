@@ -1,0 +1,63 @@
+---
+/**
+ * DataNotice per design/rbelby.pen: `Block / Common / Data Notice` (`HUlkO`).
+ * Shown only when live Brevly data is unavailable; uses truthful localized
+ * default copy (no fake cached timestamp, per ADR-0003).
+ */
+import { CloudOff, RotateCw } from '@lucide/astro';
+import { getLangFromUrl, useTranslations } from '../../i18n/utils';
+
+interface Props {
+  title?: string;
+  body?: string;
+  retryLabel?: string;
+  retryHref?: string;
+  class?: string;
+}
+
+const lang = getLangFromUrl(Astro.url, Astro.originPathname);
+const t = useTranslations(lang);
+
+const {
+  title = t('data_notice.title'),
+  body = t('data_notice.body'),
+  retryLabel = t('data_notice.retry'),
+  retryHref = Astro.url.pathname + Astro.url.search,
+  class: className,
+} = Astro.props;
+---
+
+<div
+  role="status"
+  class:list={[
+    'bg-status-warn-bg border-status-warn flex w-full flex-col gap-3.5 rounded-md border px-[18px] py-3.5 sm:flex-row sm:items-center',
+    className,
+  ]}
+>
+  <div class="flex min-w-0 flex-1 items-start gap-3.5 sm:items-center">
+    <CloudOff
+      size={18}
+      aria-hidden="true"
+      class="text-status-warn mt-0.5 shrink-0 sm:mt-0"
+    />
+    <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+      <p class="font-body text-status-warn text-[14px] leading-snug font-bold">
+        {title}
+      </p>
+      {body && (
+        <p class="font-body text-text-secondary text-[13px] leading-[1.45]">
+          {body}
+        </p>
+      )}
+    </div>
+  </div>
+
+  <a
+    href={retryHref}
+    data-astro-reload
+    class="text-status-warn font-body inline-flex w-fit shrink-0 items-center gap-1.5 rounded-[4px] text-[13px] font-bold whitespace-nowrap underline-offset-4 hover:underline"
+  >
+    <RotateCw size={14} aria-hidden="true" class="shrink-0" />
+    <span>{retryLabel}</span>
+  </a>
+</div>

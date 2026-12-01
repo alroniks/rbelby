@@ -3,12 +3,34 @@ import '../styles/global.css';
 import { getLangFromUrl, useTranslations } from '../i18n/utils';
 import { ClientRouter } from 'astro:transitions';
 import { Font } from 'astro:assets';
+import { BREVLY_PROD_API_URL } from '../config';
+import { getSiteLinks, getSiteShell, hashNoticeText } from '../content.config';
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
+import NoticeBar from '../components/common/NoticeBar.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  noindex?: boolean;
+}
+
+const { title, description, noindex = false } = Astro.props;
 
 const lang = getLangFromUrl(Astro.url, Astro.originPathname);
 const t = useTranslations(lang);
 const fontSubset = lang === 'en' ? 'latin' : 'cyrillic';
+
+const apiUrl = import.meta.env.BREVLY_API_URL ?? process.env.BREVLY_API_URL;
+const showPreviewNotice = apiUrl !== BREVLY_PROD_API_URL;
+
+const [links, shell] = await Promise.all([getSiteLinks(), getSiteShell(lang)]);
+const ruShell = lang === 'ru' ? shell : await getSiteShell('ru');
+
+const showSiteNotice = links.noticeEnabled && shell.notice.trim().length > 0;
+const siteNoticeKey = showSiteNotice
+  ? hashNoticeText(ruShell.notice.trim())
+  : null;
 ---
 
 <!doctype html>
@@ -27,8 +49,9 @@ const fontSubset = lang === 'en' ? 'latin' : 'cyrillic';
     />
     <link rel="icon" type="image/png" href="/rbel-icon.png" />
     <meta name="generator" content={Astro.generator} />
-    <title>{t('title')}</title>
-    <meta name="description" content={t('description')} />
+    <title>{title ? `${title} — ${t('title')}` : t('title')}</title>
+    <meta name="description" content={description ?? t('description')} />
+    {noindex && <meta name="robots" content="noindex" />}
 
     <script is:inline>
       function applyTheme(theme) {
@@ -72,6 +95,30 @@ const fontSubset = lang === 'en' ? 'latin' : 'cyrillic';
       });
     </script>
 
+    <script is:inline define:vars={{ siteNoticeKey }}>
+      function syncSiteNoticeDismissed() {
+        try {
+          if (
+            siteNoticeKey &&
+            typeof localStorage !== 'undefined' &&
+            localStorage.getItem(siteNoticeKey) === '1'
+          ) {
+            document.documentElement.setAttribute(
+              'data-site-notice-dismissed',
+              ''
+            );
+            return;
+          }
+        } catch {
+          // Ignore storage errors.
+        }
+        document.documentElement.removeAttribute('data-site-notice-dismissed');
+      }
+
+      syncSiteNoticeDismissed();
+      document.addEventListener('astro:after-swap', syncSiteNoticeDismissed);
+    </script>
+
     <!-- Analytics -->
     <script
       defer
@@ -86,6 +133,21 @@ const fontSubset = lang === 'en' ? 'latin' : 'cyrillic';
     ></script>
   </head>
   <body class="flex min-h-screen flex-col">
+    {showPreviewNotice && (
+      <NoticeBar
+        variant="preview"
+        notice={t('notice.preview')}
+        dismissible={false}
+      />
+    )}
+    {showSiteNotice && siteNoticeKey && (
+      <NoticeBar
+        variant="site"
+        notice={shell.notice}
+        storageKey={siteNoticeKey}
+        isGlobalSiteNotice
+      />
+    )}
     <Navbar />
     <slot />
     <Footer />

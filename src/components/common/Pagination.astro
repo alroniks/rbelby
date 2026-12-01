@@ -1,0 +1,153 @@
+---
+/**
+ * Pagination per design/rbelby.pen: `Block / Common / Pagination` (`o2l4i`).
+ * URL-driven pagination with 7-slot ellipsis windowing when `total > 7`.
+ */
+import { ArrowLeft, ArrowRight } from '@lucide/astro';
+import { getLangFromUrl, useTranslations } from '../../i18n/utils';
+
+interface Props {
+  page: number;
+  total: number;
+  buildHref: (page: number) => string;
+  class?: string;
+}
+
+export function getPaginationSlots(
+  page: number,
+  total: number
+): Array<number | 'ellipsis'> {
+  if (total <= 1) return [];
+  if (total <= 7) {
+    return Array.from({ length: total }, (_, index) => index + 1);
+  }
+  const current = Math.min(Math.max(1, page), total);
+  if (current <= 4) {
+    return [1, 2, 3, 4, 5, 'ellipsis', total];
+  }
+  if (current >= total - 3) {
+    return [1, 'ellipsis', total - 4, total - 3, total - 2, total - 1, total];
+  }
+  return [1, 'ellipsis', current - 1, current, current + 1, 'ellipsis', total];
+}
+
+function stripPageOneQuery(href: string): string {
+  const [withoutHash, hash] = href.split('#');
+  const queryIndex = withoutHash.indexOf('?');
+  if (queryIndex === -1) return href;
+
+  const base = withoutHash.slice(0, queryIndex);
+  const params = new URLSearchParams(withoutHash.slice(queryIndex + 1));
+  if (params.get('page') === '1') {
+    params.delete('page');
+  }
+  const query = params.toString();
+  return `${base}${query ? `?${query}` : ''}${hash !== undefined ? `#${hash}` : ''}`;
+}
+
+const { page, total, buildHref, class: className } = Astro.props;
+
+const lang = getLangFromUrl(Astro.url, Astro.originPathname);
+const t = useTranslations(lang);
+
+const current = Math.min(Math.max(1, page), Math.max(1, total));
+const slots = getPaginationSlots(current, total);
+
+const getHref = (targetPage: number): string => {
+  const raw = buildHref(targetPage);
+  return targetPage === 1 ? stripPageOneQuery(raw) : raw;
+};
+
+const isFirst = current <= 1;
+const isLast = current >= total;
+
+const navButtonBase =
+  'rounded-button font-body inline-flex h-10 items-center justify-center gap-2 border px-[18px] text-[13px] font-semibold tracking-[1px] whitespace-nowrap uppercase transition-colors';
+---
+
+{slots.length > 0 && (
+  <nav
+    aria-label={t('pagination.label')}
+    class:list={['flex flex-wrap items-center justify-center gap-2', className]}
+  >
+    {isFirst ? (
+      <span
+        aria-disabled="true"
+        class:list={[
+          navButtonBase,
+          'border-border-strong bg-surface text-text-muted opacity-40 select-none',
+        ]}
+      >
+        <ArrowLeft size={14} aria-hidden="true" class="shrink-0" />
+        <span>{t('pagination.previous')}</span>
+      </span>
+    ) : (
+      <a
+        href={getHref(current - 1)}
+        rel="prev"
+        class:list={[
+          navButtonBase,
+          'border-border-strong bg-surface text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed',
+        ]}
+      >
+        <ArrowLeft size={14} aria-hidden="true" class="shrink-0" />
+        <span>{t('pagination.previous')}</span>
+      </a>
+    )}
+
+    <div class="flex flex-wrap items-center gap-2">
+      {slots.map((slot) => {
+        if (slot === 'ellipsis') {
+          return (
+            <span
+              aria-hidden="true"
+              class="font-body text-text-muted inline-flex size-10 items-center justify-center text-[13px] font-semibold select-none"
+            >
+              …
+            </span>
+          );
+        }
+        const isCurrent = slot === current;
+        return (
+          <a
+            href={getHref(slot)}
+            aria-current={isCurrent ? 'page' : undefined}
+            class:list={[
+              'rounded-pill font-body inline-flex size-10 items-center justify-center text-[14px] font-semibold transition-colors',
+              isCurrent
+                ? 'bg-brand-accent text-brand-on-accent hover:bg-brand-accent-hover'
+                : 'border-border-strong bg-surface text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed border',
+            ]}
+          >
+            {slot}
+          </a>
+        );
+      })}
+    </div>
+
+    {isLast ? (
+      <span
+        aria-disabled="true"
+        class:list={[
+          navButtonBase,
+          'border-border-strong bg-surface text-text-muted opacity-40 select-none',
+        ]}
+      >
+        <span>{t('pagination.next')}</span>
+        <ArrowRight size={14} aria-hidden="true" class="shrink-0" />
+      </span>
+    ) : (
+      <a
+        href={getHref(current + 1)}
+        rel="next"
+        class:list={[
+          navButtonBase,
+          'border-brand-accent text-brand-accent hover:bg-brand-accent-tint active:bg-brand-accent-tint active:inset-shadow-pressed',
+        ]}
+      >
+        <span>{t('pagination.next')}</span>
+        <ArrowRight size={14} aria-hidden="true" class="shrink-0" />
+      </a>
+    )}
+  </nav>
+)}

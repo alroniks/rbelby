@@ -1,0 +1,23 @@
+{
+  "notice": "Календарь сезона 2027 формируется — следите за анонсами клубов. [Смотреть календарь](/events)",
+  "mission": "Марафонское велодвижение в Беларуси с 2010 года. Официальное представительство Audax Club Parisien.",
+  "rideTitle": "Заезды",
+  "rideLinks": [
+    { "label": "Календарь", "href": "/events" },
+    { "label": "Фестивали и перманенты", "soon": true },
+    { "label": "Клубы", "href": "/clubs" }
+  ],
+  "learnTitle": "О бреветах",
+  "learnLinks": [
+    { "label": "Что такое бревет", "href": "/#how-it-works" },
+    { "label": "Правила", "href": "/rules" },
+    { "label": "FAQ", "href": "/faq" },
+    { "label": "Журнал", "soon": true }
+  ],
+  "aboutTitle": "О нас",
+  "aboutLinks": [
+    { "label": "О сообществе", "href": "/about" },
+    { "label": "info@rbel.by", "href": "mailto:info@rbel.by" },
+    { "label": "Чат в Telegram", "href": "https://t.me/randonneurs_belarus" }
+  ]
+}

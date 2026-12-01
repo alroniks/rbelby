@@ -1,0 +1,55 @@
+---
+/**
+ * CtaBand per design/rbelby.pen: `Block / Common / CTA Band` (`QT5d9`).
+ */
+import type { LucideProps } from '@lucide/astro';
+import { resolveSiteHref } from '../../content.config';
+import { getLangFromUrl, useTranslatedPath } from '../../i18n/utils';
+import Button from '../Button.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  actionLabel: string;
+  actionHref: string;
+  icon?: (props: LucideProps) => unknown;
+  class?: string;
+}
+
+const {
+  title,
+  description,
+  actionLabel,
+  actionHref,
+  icon,
+  class: className,
+} = Astro.props;
+
+const lang = getLangFromUrl(Astro.url, Astro.originPathname);
+const translatePath = useTranslatedPath(lang);
+const resolved = resolveSiteHref(actionHref, translatePath);
+---
+
+<section
+  class:list={[
+    'on-dark bg-brand-ink flex w-full flex-col gap-6 rounded-lg px-6 py-8 sm:px-12 sm:py-10 lg:flex-row lg:items-center lg:justify-between lg:gap-8',
+    className,
+  ]}
+>
+  <div class="flex min-w-0 flex-1 flex-col gap-2.5">
+    <h2 class="font-heading text-brand-on-ink text-[24px] leading-[1.15] font-extrabold sm:text-[28px]">
+      {title}
+    </h2>
+    {description && (
+      <p class="font-body text-brand-on-ink-muted text-[15px] leading-[1.5]">
+        {description}
+      </p>
+    )}
+  </div>
+
+  <div class="shrink-0">
+    <Button variant="cta-on-dark" {...resolved} icon={icon}>
+      {actionLabel}
+    </Button>
+  </div>
+</section>

@@ -1,0 +1,63 @@
+---
+/**
+ * SupportCard per design/rbelby.pen: `Block / Common / Support Card` (`j5k4VZ`).
+ * Voluntary Brevly donation card; opens Tribute directly with zero client JS.
+ */
+import { Heart, Info } from '@lucide/astro';
+import { getSiteLinks } from '../../content.config';
+import { getLangFromUrl, useTranslations } from '../../i18n/utils';
+
+interface Props {
+  title?: string;
+  class?: string;
+}
+
+const { title, class: className } = Astro.props;
+
+const lang = getLangFromUrl(Astro.url, Astro.originPathname);
+const t = useTranslations(lang);
+const links = await getSiteLinks();
+---
+
+<aside
+  class:list={[
+    'bg-surface border-border flex w-full max-w-[380px] flex-col gap-4 rounded-lg border-2 p-6',
+    className,
+  ]}
+>
+  <div class="flex items-center gap-2">
+    <Heart size={14} aria-hidden="true" class="text-brand-accent shrink-0" />
+    <span class="font-body text-text-muted text-[12px] leading-none font-bold tracking-[1px] uppercase">
+      {t('support.card.eyebrow')}
+    </span>
+  </div>
+
+  <h3 class="font-heading text-text text-[22px] leading-[1.15] font-extrabold">
+    {title ?? t('support.card.title')}
+  </h3>
+
+  <p class="font-body text-text-secondary text-[14px] leading-[1.5]">
+    {t('support.card.body')}
+  </p>
+
+  <a
+    href={links.tribute}
+    target="_blank"
+    rel="noopener noreferrer"
+    class="bg-brand-accent hover:bg-brand-accent-hover active:bg-brand-accent-hover active:inset-shadow-pressed text-brand-on-accent rounded-button font-body inline-flex h-12 w-full items-center justify-center gap-2 px-5 text-[13px] font-bold tracking-[1px] whitespace-nowrap uppercase transition-colors"
+  >
+    <Heart size={14} aria-hidden="true" class="shrink-0" />
+    <span>{t('support.card.cta')}</span>
+  </a>
+
+  <div class="border-border flex items-start gap-2 border-t pt-3.5">
+    <Info
+      size={13}
+      aria-hidden="true"
+      class="text-text-muted mt-0.5 shrink-0"
+    />
+    <p class="font-body text-text-muted text-[12px] leading-[1.45]">
+      {t('support.card.fine_print')}
+    </p>
+  </div>
+</aside>

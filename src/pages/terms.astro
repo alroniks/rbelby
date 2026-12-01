@@ -1,6 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import PageHeader from '../components/PageHeader.astro';
+import PageHeader from '../components/common/PageHeader.astro';
 import { getLangFromUrl, useTranslations } from '../i18n/utils';
 
 const lang = getLangFromUrl(Astro.url, Astro.originPathname);
@@ -10,7 +10,7 @@ const t = useTranslations(lang);
 <Layout>
   <PageHeader
     title="Пользовательское соглашение"
-    description="Правила использования сайта и участия в мероприятиях Randonneurs Belarus."
+    lead="Правила использования сайта и участия в мероприятиях Randonneurs Belarus."
   />
 
   <section class="bg-page-bg py-12 lg:py-16">
