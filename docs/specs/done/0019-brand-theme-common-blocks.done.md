@@ -50,7 +50,7 @@
   - Status Chip (`tbgYa`): 9 states (`open`, `soon`, `registered`, `cancelled`, `postponed`, `live`, `finished`, `otl`, `dnf`; no `full` per Decision 05).
   - Support Card (`j5k4VZ`) and Support Band (`NKpva`): voluntary donation to Brevly through Tribute. Platform pitch copy lives in `src/i18n/locales/*.json`; both buttons link directly to the plain `tribute` URL in `rbelby/site/links.json` (Tribute handles donation amounts inside Telegram, so `Support Card` omits the amount selector and uses zero client-side JS).
   - Buttons: Primary, Secondary and CTA-on-dark, with the states from `U781gt`.
-- **Site config ([ADR-0004](../adr/0004-flat-per-locale-site-config.md)):** flat JSON files (≤ 2 nesting levels) under `rbelby/site/`, validated with Zod in `src/content.config.ts`. `0019-03` adds `rbelby/site/links.json` (`noticeEnabled`, `email`, `chat`, `tribute`, `socials`) and `rbelby/site/{ru,be,en}/shell.json` (`notice`, `mission`, `rideTitle`/`rideLinks`, `learnTitle`/`learnLinks`, `aboutTitle`/`aboutLinks`, falling back to `ru`), and drops `SITE_LINKS` from `src/config.ts`. Page-specific config files (`flagships.json`, `clubs-why-join.json`, `home.json`, `why-people-ride.json`, `how-it-works.json`) are added by specs `0021`, `0023`, and `0024`.
+- **Site config ([ADR-0004](../../adr/0004-flat-per-locale-site-config.md)):** flat JSON files (≤ 2 nesting levels) under `rbelby/site/`, validated with Zod in `src/content.config.ts`. `0019-03` adds `rbelby/site/links.json` (`noticeEnabled`, `email`, `chat`, `tribute`, `socials`) and `rbelby/site/{ru,be,en}/shell.json` (`notice`, `mission`, `rideTitle`/`rideLinks`, `learnTitle`/`learnLinks`, `aboutTitle`/`aboutLinks`, falling back to `ru`), and drops `SITE_LINKS` from `src/config.ts`. Page-specific config files (`flagships.json`, `clubs-why-join.json`, `home.json`, `why-people-ride.json`, `how-it-works.json`) are added by specs `0021`, `0023`, and `0024`.
 - **404:** hero only (`p0Qir`): 404, title, text, an event search box that submits to the calendar, and "Open the calendar". The next-starts island comes in 0031.
 - **UI strings** that aren't regional slot content (nav, footer legal/heading chrome, buttons, Support Brevly copy, Data Notice defaults, Preview Notice) live in `src/i18n/locales/{ru,be,en}.json`.
 
@@ -78,13 +78,13 @@ Tickets: `docs/tickets/0019-*.md`.
 
 ### Phase 4: 404 (0019-04)
 
-- [ ] 404 page: hero only.
-- [ ] `npm run check` and `npm run build` pass.
+- [x] 404 page: hero only.
+- [x] `npm run check` and `npm run build` pass.
 
 ## 4. Drafts & Notes (Living Document)
 
 - Blocked by: 0017 (done). Doesn't need the API: the 404's next-starts island moved to 0031.
 - Until 0020 ships, the nav's Brevets item links to the current `/events` pages, and the old pages keep working on the new tokens: they may look rough, since they are deleted in 0020.
 - Design mismatches settled with the operator on 2026-11-21: no Journal or search in the nav, a Sign in link only (no signed-in nav), dark mode kept.
-- Grilling decisions settled with the operator on 2026-12-01 (and synced to `design/rbelby.pen`): flat ≤2-level per-locale files in `rbelby/site/` ([ADR-0004](../adr/0004-flat-per-locale-site-config.md)); unbuilt Footer items (`Fests & permanents`, `Journal`) shown as muted text with a `SOON` pill badge instead of hidden; `Support Card` omits the USD amount picker because Tribute handles donation amounts inside Telegram; `Status Chip` omits `full` (Decision 05) and keeps 9 states; `Data Notice` omits fake cached timestamps (ADR-0003).
+- Grilling decisions settled with the operator on 2026-12-01 (and synced to `design/rbelby.pen`): flat ≤2-level per-locale files in `rbelby/site/` ([ADR-0004](../../adr/0004-flat-per-locale-site-config.md)); unbuilt Footer items (`Fests & permanents`, `Journal`) shown as muted text with a `SOON` pill badge instead of hidden; `Support Card` omits the USD amount picker because Tribute handles donation amounts inside Telegram; `Status Chip` omits `full` (Decision 05) and keeps 9 states; `Data Notice` omits fake cached timestamps (ADR-0003).
 - Dark mode design is a later spec.

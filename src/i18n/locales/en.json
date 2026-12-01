@@ -129,5 +129,10 @@
   "support.card.fine_print": "Paid by card through Tribute, in Telegram. No perks, nothing unlocked. Your entry fee goes to the club, never to Brevly.",
   "support.band.title": "rbel.by runs on Brevly, free for every club and rider.",
   "support.band.body": "Brevly is an independent project by a Belarusian randonneur. If it saved you a printout or a spreadsheet, chip in. No perks, just thanks.",
-  "support.band.cta": "Donate via Tribute"
+  "support.band.cta": "Donate via Tribute",
+  "not_found.title": "This road ends here",
+  "not_found.body": "The page moved or never existed — events sometimes change their name. Try the calendar, or search for what you were looking for.",
+  "not_found.search_label": "Search events",
+  "not_found.search_placeholder": "Event, club or town",
+  "not_found.open_calendar": "Open the calendar"
 }
