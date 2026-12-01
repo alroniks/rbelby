@@ -44,7 +44,7 @@ if (fs.existsSync(iconsDir)) {
 
   fs.writeFileSync(
     path.join(rootDir, 'src/components/icons.json'),
-    JSON.stringify(output, null, 2)
+    JSON.stringify(output, null, 2) + '\n'
   );
   console.log(`Extracted ${Object.keys(output).length} icons.`);
 } else {

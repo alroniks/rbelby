@@ -16,7 +16,7 @@ export const languages = {
 
 export const defaultLang = 'ru';
 
-export function getLangFromUrl(url: URL, originPathname?: string) {
+export function getLangFromUrl(url: URL, originPathname: string | undefined) {
   const pathname = originPathname || url.pathname;
   const [, lang] = pathname.split('/');
   if (lang in ui) return lang as keyof typeof languages;

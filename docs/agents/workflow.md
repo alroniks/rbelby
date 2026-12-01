@@ -45,4 +45,4 @@ One Cloudflare Worker, two stages (spec 0031):
 
 ## Design
 
-Before UI work, read the screens named in the spec in `design/rbelby.pen`, frame `rbel.by · Public Site`, with the `pencil` MCP tools. Never edit the `.pen` file; flag mismatches to the operator. `design/rbelby.pen` is a copy of Brevly's `design/brevly-rbelby.pen` (2026-11-21), refreshed by the operator when the design changes there; its images are in `design/images/rbelby/`.
+Before UI work, read the screens named in the spec in `design/rbelby.pen`, frame `rbel.by · Public Site`, with the `pencil` MCP tools. If the `pencil` MCP server is not running or unavailable, stop and warn the operator instead of reading the raw `.pen` JSON directly. Never edit the `.pen` file; flag mismatches to the operator. `design/rbelby.pen` is a copy of Brevly's `design/brevly-rbelby.pen` (2026-11-21), refreshed by the operator when the design changes there; its images are in `design/images/rbelby/`.
