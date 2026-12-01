@@ -10,9 +10,9 @@ interface Props {
 const { distance, class: className } = Astro.props;
 
 function getBandClass(km: number): string {
-  if (km >= 1000) return 'bg-dist-1000 text-rb-paper';
-  if (km >= 600) return 'bg-dist-600 text-rb-paper';
-  if (km >= 400) return 'bg-dist-400 text-rb-paper';
+  if (km >= 1000) return 'bg-dist-1000 text-on-dist';
+  if (km >= 600) return 'bg-dist-600 text-on-dist';
+  if (km >= 400) return 'bg-dist-400 text-on-dist';
   if (km >= 300) return 'bg-dist-300 text-brand-on-ink';
   return 'bg-dist-200 text-brand-on-accent';
 }

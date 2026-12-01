@@ -65,6 +65,7 @@
   --color-dist-400: #a8841c;
   --color-dist-600: #7c3aed;
   --color-dist-1000: #0ea5e9;
+  --color-on-dist: var(--color-rb-paper);
 
   /* Type: font files come from the Astro Fonts API (astro.config.mjs) */
   --font-heading: var(--font-overpass), 'Overpass', sans-serif;

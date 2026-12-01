@@ -38,7 +38,7 @@ Light values; dark values are in `:root.dark`.
 System tokens, fixed across brands:
 
 - **Status:** `status-cancel`, `status-warn`, `status-success`, `status-info`, each with a `-bg`.
-- **Distance:** `dist-200` (accent), `dist-300` (ink), `dist-400`, `dist-600`, `dist-1000`. A Distance Badge picks its colour by distance band.
+- **Distance:** `dist-200` (accent), `dist-300` (ink), `dist-400`, `dist-600`, `dist-1000`, plus `on-dist` (light foreground on the fixed 400+ bands). A Distance Badge picks its colour by distance band.
 
 ## Type
 
