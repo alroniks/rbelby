@@ -1,0 +1,67 @@
+[
+  {
+    "id": "8100000000001",
+    "displayName": "Артём Ветрогонов",
+    "regionCode": "by",
+    "primaryClub": {
+      "id": "2100000000001",
+      "name": "Eight Cycling Club",
+      "code": "520001",
+      "regionCode": "by",
+      "createdAt": "2021-01-15T00:00:00Z",
+      "publicUrl": "https://brevly.app/by/clubs/2100000000001"
+    },
+    "completedRidesCount": 2,
+    "totalDistanceKm": 500,
+    "awards": ["Super Randonneur 2026"],
+    "rides": [
+      {
+        "eventId": "4100000000001",
+        "eventName": "Минская кругосветка 200",
+        "date": "2026-09-12",
+        "distanceKm": 200,
+        "elapsedMinutes": 542,
+        "homologationNumber": "BY-2026-200-001",
+        "resultId": "6100000000001"
+      },
+      {
+        "eventId": "4100000000002",
+        "eventName": "Брестская осенняя 300",
+        "date": "2026-10-03",
+        "distanceKm": 300,
+        "elapsedMinutes": 815,
+        "homologationNumber": "BY-2026-300-015",
+        "resultId": "6100000000005"
+      }
+    ],
+    "globalProfileUrl": "https://brevly.app/riders/8100000000001"
+  },
+  {
+    "id": "8100000000002",
+    "displayName": "Дарья Луговецкая",
+    "regionCode": "by",
+    "primaryClub": {
+      "id": "2100000000001",
+      "name": "Eight Cycling Club",
+      "code": "520001",
+      "regionCode": "by",
+      "createdAt": "2021-01-15T00:00:00Z",
+      "publicUrl": "https://brevly.app/by/clubs/2100000000001"
+    },
+    "completedRidesCount": 1,
+    "totalDistanceKm": 300,
+    "awards": [],
+    "rides": [
+      {
+        "eventId": "4100000000002",
+        "eventName": "Брестская осенняя 300",
+        "date": "2026-10-03",
+        "distanceKm": 300,
+        "elapsedMinutes": 910,
+        "homologationNumber": "BY-2026-300-014",
+        "resultId": "6100000000004"
+      }
+    ],
+    "globalProfileUrl": "https://brevly.app/riders/8100000000002"
+  }
+]
