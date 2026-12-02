@@ -1,8 +1,9 @@
 ---
 /**
  * Shared live Calendar page shell rendered by `/calendar`, `/be/calendar`, `/en/calendar`.
- * Static shell (PageHeader, FlagshipSlider, CalendarFinder) wraps the `server:defer`
- * `CalendarSchedule` island; filter query parameters are resolved server-side without JS.
+ * Static shell (`PageHeader`) wraps the `server:defer` `CalendarSchedule` island, which
+ * owns edge-state visibility (`AH4z2`, `YFw8b`), `FlagshipSlider`, and `CalendarFinder`;
+ * filter query parameters are resolved server-side without JS.
  */
 import { getSiteFlagships } from '../../content.config';
 import {
@@ -12,9 +13,7 @@ import {
 } from '../../i18n/utils';
 import Layout from '../../layouts/Layout.astro';
 import PageHeader from '../common/PageHeader.astro';
-import CalendarFinder from './CalendarFinder.astro';
 import CalendarSchedule from './CalendarSchedule.astro';
-import FlagshipSlider from './FlagshipSlider.astro';
 import {
   buildCalendarHref,
   formatMessage,
@@ -54,17 +53,8 @@ const pageLead = formatMessage(t('calendar.lead'), {
     breadcrumbs={[{ label: t('calendar.breadcrumb') }]}
   />
 
-  <main class="bg-surface-page w-full flex-1 py-10 sm:pt-12 sm:pb-24">
+  <main class="bg-surface w-full flex-1 py-10 sm:pt-12 sm:pb-24">
     <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-8 px-4 sm:gap-10 sm:px-8 lg:px-12 xl:px-[120px]">
-      <FlagshipSlider slides={flagships.slides} lang={lang} />
-
-      <CalendarFinder
-        filters={filters}
-        seasonYear={seasonYear}
-        calendarPath={calendarPath}
-        lang={lang}
-      />
-
       <CalendarSchedule
         server:defer
         lang={lang}
@@ -72,6 +62,7 @@ const pageLead = formatMessage(t('calendar.lead'), {
         calendarPath={calendarPath}
         retryHref={retryHref}
         defaultSeasonYear={seasonYear}
+        flagshipSlides={flagships.slides}
       >
         <p
           slot="fallback"

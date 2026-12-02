@@ -8,8 +8,14 @@ import {
   type PublicEvent,
 } from '../../lib/brevly';
 import {
+  buildCalendarHref,
   distanceBandToRange,
+  filterCalendarEvents,
+  filtersToListEventsParams,
   getDefaultSeasonYear,
+  groupEventsByMonth,
+  hasActiveFilters,
+  isWeekendEvent,
   parseCalendarFilters,
   resolveEventState,
   resolveFestProgress,
@@ -30,6 +36,8 @@ const messages: Record<string, string> = {
 const t = (key: string): string => messages[key] ?? key;
 
 function makeEvent(overrides: {
+  id?: string;
+  name?: string;
   type?: string;
   status?: string;
   distancesKm?: number[];
@@ -41,14 +49,15 @@ function makeEvent(overrides: {
   resultsPublished?: boolean;
 }): PublicEvent {
   const distances = overrides.distancesKm ?? [200];
+  const id = overrides.id ?? '4100000000001';
   return create(PublicEventSchema, {
-    id: '4100000000001',
-    name: 'Test Brevet',
+    id,
+    name: overrides.name ?? 'Test Brevet',
     type: overrides.type ?? 'brevet',
     status: overrides.status ?? 'scheduled',
     regionCode: 'by',
-    publicUrl: 'https://brevly.app/by/events/4100000000001',
-    registerUrl: 'https://brevly.app/events/4100000000001/register',
+    publicUrl: `https://brevly.app/by/events/${id}`,
+    registerUrl: `https://brevly.app/events/${id}/register`,
     tracks: distances.map((distanceKm, idx) =>
       create(TrackSchema, {
         id: `trk-${idx}`,
@@ -99,6 +108,72 @@ describe('parseCalendarFilters', () => {
     ).toEqual({});
 
     expect(parseCalendarFilters(new URLSearchParams('month=bad'))).toEqual({});
+  });
+
+  it('parses weekends=1 and open=1 and drops non-"1" values', () => {
+    expect(
+      parseCalendarFilters(new URLSearchParams('weekends=1&open=1'))
+    ).toEqual({
+      weekends: true,
+      open: true,
+    });
+
+    expect(
+      parseCalendarFilters(
+        new URLSearchParams('weekends=true&open=0&month=2027-05')
+      )
+    ).toEqual({
+      month: '2027-05',
+    });
+
+    expect(
+      parseCalendarFilters(new URLSearchParams('weekends=yes&open=false'))
+    ).toEqual({});
+  });
+});
+
+describe('hasActiveFilters, buildCalendarHref, and filtersToListEventsParams', () => {
+  it('treats weekends and open flags as active filters', () => {
+    expect(hasActiveFilters({})).toBe(false);
+    expect(hasActiveFilters({ weekends: true })).toBe(true);
+    expect(hasActiveFilters({ open: true })).toBe(true);
+    expect(hasActiveFilters({ month: '2027-05' })).toBe(true);
+  });
+
+  it('serializes active filters including weekends=1 and open=1 and omits cleared ones', () => {
+    expect(buildCalendarHref('/calendar', {})).toBe('/calendar');
+    expect(
+      buildCalendarHref('/calendar', {
+        month: '2027-05',
+        distance: '300',
+        type: 'brevet',
+        weekends: true,
+        open: true,
+      })
+    ).toBe(
+      '/calendar?month=2027-05&distance=300&type=brevet&weekends=1&open=1'
+    );
+  });
+
+  it('omits client-computed weekends and open flags from ListEventsParams', () => {
+    expect(
+      filtersToListEventsParams(
+        {
+          month: '2027-05',
+          distance: '400',
+          type: 'fleche',
+          weekends: true,
+          open: true,
+        },
+        'en'
+      )
+    ).toEqual({
+      month: '2027-05',
+      type: 'fleche',
+      minDistanceKm: 400,
+      maxDistanceKm: 599,
+      locale: 'en',
+    });
   });
 });
 
@@ -269,5 +344,193 @@ describe('resolveFestProgress', () => {
       progressPct: 100,
       label: 'window closed',
     });
+  });
+});
+
+describe('isWeekendEvent and filterCalendarEvents', () => {
+  const now = new Date('2027-04-20T12:00:00Z');
+  const opensPast = '2027-04-01T00:00:00Z';
+  const opensFuture = '2027-05-01T00:00:00Z';
+  const closesFuture = '2027-05-10T00:00:00Z';
+  const closesPast = '2027-04-10T00:00:00Z';
+
+  it('matches rides starting on Saturday or Sunday and rejects weekday starts even if multi-day', () => {
+    const saturdayRide = makeEvent({
+      id: 'sat',
+      dateStart: '2027-04-24', // Saturday
+      dateEnd: '2027-04-24',
+    });
+    const sundayRide = makeEvent({
+      id: 'sun',
+      dateStart: '2027-04-25', // Sunday
+      dateEnd: '2027-04-25',
+    });
+    const weekdayMultiDayBrevet = makeEvent({
+      id: 'fri-mon',
+      dateStart: '2027-04-23', // Friday start
+      dateEnd: '2027-04-26', // Monday end (spans weekend, but starts on weekday)
+    });
+
+    expect(isWeekendEvent(saturdayRide)).toBe(true);
+    expect(isWeekendEvent(sundayRide)).toBe(true);
+    expect(isWeekendEvent(weekdayMultiDayBrevet)).toBe(false);
+  });
+
+  it('matches fests when their [dateStart, dateEnd] window includes Saturday or Sunday', () => {
+    const weekdayFest = makeEvent({
+      id: 'fest-wd',
+      type: 'fest',
+      dateStart: '2027-04-19', // Monday
+      dateEnd: '2027-04-23', // Friday
+    });
+    const weekendSpanFest = makeEvent({
+      id: 'fest-we',
+      type: 'fest',
+      dateStart: '2027-04-21', // Wednesday
+      dateEnd: '2027-04-24', // Saturday
+    });
+    const longFest = makeEvent({
+      id: 'fest-long',
+      type: 'fest',
+      dateStart: '2027-05-01',
+      dateEnd: '2027-05-31',
+    });
+
+    expect(isWeekendEvent(weekdayFest)).toBe(false);
+    expect(isWeekendEvent(weekendSpanFest)).toBe(true);
+    expect(isWeekendEvent(longFest)).toBe(true);
+  });
+
+  it('filters by weekends, open registration status, and their combination', () => {
+    const openSat = makeEvent({
+      id: 'open-sat',
+      dateStart: '2027-04-24',
+      registrationOpensAt: opensPast,
+      registrationClosesAt: closesFuture,
+    });
+    const openWed = makeEvent({
+      id: 'open-wed',
+      dateStart: '2027-04-21',
+      registrationOpensAt: opensPast,
+      registrationClosesAt: closesFuture,
+    });
+    const soonSun = makeEvent({
+      id: 'soon-sun',
+      dateStart: '2027-04-25',
+      registrationOpensAt: opensFuture,
+      registrationClosesAt: closesFuture,
+    });
+    const closedSat = makeEvent({
+      id: 'closed-sat',
+      dateStart: '2027-04-24',
+      registrationOpensAt: opensPast,
+      registrationClosesAt: closesPast,
+    });
+    const liveSat = makeEvent({
+      id: 'live-sat',
+      status: 'live',
+      dateStart: '2027-04-24',
+    });
+    const finishedSat = makeEvent({
+      id: 'fin-sat',
+      status: 'finished',
+      dateStart: '2027-04-24',
+    });
+    const cancelledSat = makeEvent({
+      id: 'can-sat',
+      status: 'cancelled',
+      dateStart: '2027-04-24',
+    });
+    const postponedSat = makeEvent({
+      id: 'post-sat',
+      status: 'postponed',
+      dateStart: '2027-04-24',
+    });
+
+    const all = [
+      openSat,
+      openWed,
+      soonSun,
+      closedSat,
+      liveSat,
+      finishedSat,
+      cancelledSat,
+      postponedSat,
+    ];
+
+    expect(
+      filterCalendarEvents(all, {}, now, 'en', t).map((e) => e.id)
+    ).toEqual(all.map((e) => e.id));
+    expect(
+      filterCalendarEvents(all, { weekends: true }, now, 'en', t).map(
+        (e) => e.id
+      )
+    ).toEqual([
+      'open-sat',
+      'soon-sun',
+      'closed-sat',
+      'live-sat',
+      'fin-sat',
+      'can-sat',
+      'post-sat',
+    ]);
+    expect(
+      filterCalendarEvents(all, { open: true }, now, 'en', t).map((e) => e.id)
+    ).toEqual(['open-sat', 'open-wed']);
+    expect(
+      filterCalendarEvents(
+        all,
+        { weekends: true, open: true },
+        now,
+        'en',
+        t
+      ).map((e) => e.id)
+    ).toEqual(['open-sat']);
+  });
+});
+
+describe('groupEventsByMonth', () => {
+  it('groups rides and fests chronologically and exposes ride-only vs total counts', () => {
+    const mayBrevet = makeEvent({
+      id: 'b-may',
+      type: 'brevet',
+      dateStart: '2027-05-15',
+    });
+    const aprFleche = makeEvent({
+      id: 'f-apr',
+      type: 'fleche',
+      dateStart: '2027-04-10',
+    });
+    const aprFest = makeEvent({
+      id: 'fest-apr',
+      type: 'fest',
+      dateStart: '2027-04-01',
+      dateEnd: '2027-04-30',
+    });
+    const junFestOnly = makeEvent({
+      id: 'fest-jun',
+      type: 'fest',
+      dateStart: '2027-06-01',
+      dateEnd: '2027-06-30',
+    });
+
+    const groups = groupEventsByMonth([
+      mayBrevet,
+      junFestOnly,
+      aprFest,
+      aprFleche,
+    ]);
+
+    expect(groups.map((g) => g.monthKey)).toEqual([
+      '2027-04',
+      '2027-05',
+      '2027-06',
+    ]);
+    expect(groups[0].rides.map((e) => e.id)).toEqual(['f-apr']);
+    expect(groups[0].fests.map((e) => e.id)).toEqual(['fest-apr']);
+    expect(groups[0].events.length).toBe(2);
+    expect(groups[1].rides.length).toBe(1);
+    expect(groups[2].rides.length).toBe(0);
+    expect(groups[2].fests.length).toBe(1);
   });
 });

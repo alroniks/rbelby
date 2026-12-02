@@ -5,7 +5,7 @@
  * `Astro.url` inside a server island points to `/_server-islands/...`.
  */
 import { BellRing, CalendarClock } from '@lucide/astro';
-import { getSiteLinks } from '../../content.config';
+import { getSiteLinks, type SiteFlagshipSlide } from '../../content.config';
 import { useTranslatedPath, useTranslations } from '../../i18n/utils';
 import {
   getRegion,
@@ -17,12 +17,15 @@ import Button from '../Button.astro';
 import DataNotice from '../common/DataNotice.astro';
 import EmptyState from '../common/EmptyState.astro';
 import AlertsCard from './AlertsCard.astro';
+import CalendarFinder from './CalendarFinder.astro';
 import EventRow from './EventRow.astro';
 import FestTile from './FestTile.astro';
+import FlagshipSlider from './FlagshipSlider.astro';
 import MonthDivider from './MonthDivider.astro';
 import YearOverview from './YearOverview.astro';
 import {
   buildCalendarHref,
+  filterCalendarEvents,
   filtersToListEventsParams,
   formatMessage,
   formatMonthYearLong,
@@ -38,29 +41,46 @@ interface Props {
   calendarPath: string;
   retryHref: string;
   defaultSeasonYear: number;
+  flagshipSlides: SiteFlagshipSlide[];
 }
 
-const { lang, filters, calendarPath, retryHref, defaultSeasonYear } =
-  Astro.props;
+const {
+  lang,
+  filters,
+  calendarPath,
+  retryHref,
+  defaultSeasonYear,
+  flagshipSlides,
+} = Astro.props;
 
 const t = useTranslations(lang);
 const translatePath = useTranslatedPath(lang);
 const now = new Date();
 const filtered = hasActiveFilters(filters);
+const hasApiFilters = Boolean(
+  filters.month || filters.distance || filters.type
+);
 
 const [eventsResult, allEventsResult, regionResult, links] = await Promise.all([
   listEvents(filtersToListEventsParams(filters, lang)),
-  filtered ? listEvents({ locale: lang }) : Promise.resolve(null),
+  hasApiFilters ? listEvents({ locale: lang }) : Promise.resolve(null),
   getRegion({ locale: lang }),
   getSiteLinks(),
 ]);
 
 const isAvailable = eventsResult.status === 'ok';
-const events: PublicEvent[] = isAvailable ? eventsResult.data : [];
+const rawEvents: PublicEvent[] = isAvailable ? eventsResult.data : [];
 const allSeasonEvents: PublicEvent[] =
   allEventsResult && allEventsResult.status === 'ok'
     ? allEventsResult.data
-    : events;
+    : rawEvents;
+const events: PublicEvent[] = filterCalendarEvents(
+  rawEvents,
+  filters,
+  now,
+  lang,
+  t
+);
 
 const seasonYear =
   regionResult.status === 'ok' && regionResult.data.seasonYear > 0
@@ -71,6 +91,9 @@ const monthGroups = groupEventsByMonth(events);
 const overviewEvents = filters.month ? allSeasonEvents : events;
 
 const showSidebarFests = !filters.month && filters.type !== 'fest';
+const visibleMonthGroups = showSidebarFests
+  ? monthGroups.filter((group) => group.rides.length > 0)
+  : monthGroups;
 const sidebarFests = showSidebarFests
   ? allSeasonEvents.filter(
       (ev) =>
@@ -99,6 +122,12 @@ if (filters.distance) {
 }
 if (filters.type) {
   filterSummaryParts.push(typeLabelMap[filters.type]);
+}
+if (filters.weekends) {
+  filterSummaryParts.push(t('calendar.finder.weekends_only'));
+}
+if (filters.open) {
+  filterSummaryParts.push(t('calendar.finder.registration_open'));
 }
 if (filtered) {
   filterSummaryParts.push(
@@ -167,19 +196,29 @@ const itemListJsonLd =
 ---
 
 {!isAvailable ? (
-  <div class="flex flex-col gap-8 lg:flex-row lg:items-start">
-    <div class="min-w-0 flex-1">
-      <DataNotice
-        title={t('data_notice.title')}
-        body={t('data_notice.body')}
-        retryLabel={t('data_notice.retry')}
-        retryHref={retryHref}
-      />
-    </div>
-    <div class="w-full shrink-0 lg:w-[380px]">
+  <>
+    <DataNotice
+      title={t('data_notice.title')}
+      body={t('data_notice.body')}
+      retryLabel={t('data_notice.retry')}
+      retryHref={retryHref}
+    />
+
+    {flagshipSlides.length > 0 && (
+      <FlagshipSlider slides={flagshipSlides} lang={lang} />
+    )}
+
+    <CalendarFinder
+      filters={filters}
+      seasonYear={seasonYear}
+      calendarPath={calendarPath}
+      lang={lang}
+    />
+
+    <div class="w-full lg:w-[380px]">
       <AlertsCard lang={lang} />
     </div>
-  </div>
+  </>
 ) : allSeasonEvents.length === 0 && !filtered ? (
   <div class="flex flex-col gap-8 lg:flex-row lg:items-start">
     <div class="min-w-0 flex-1">
@@ -207,10 +246,23 @@ const itemListJsonLd =
   </div>
 ) : (
   <>
+    {flagshipSlides.length > 0 && (
+      <FlagshipSlider slides={flagshipSlides} lang={lang} />
+    )}
+
+    <CalendarFinder
+      filters={filters}
+      seasonYear={seasonYear}
+      calendarPath={calendarPath}
+      lang={lang}
+      matchedCount={events.length}
+      totalCount={allSeasonEvents.length}
+    />
+
     <YearOverview
       seasonYear={seasonYear}
       events={overviewEvents}
-      visibleMonthKeys={monthGroups.map((g) => g.monthKey)}
+      visibleMonthKeys={visibleMonthGroups.map((g) => g.monthKey)}
       filters={filters}
       calendarPath={calendarPath}
       lang={lang}
@@ -227,25 +279,47 @@ const itemListJsonLd =
 
     <div class="flex flex-col gap-8 lg:flex-row lg:items-start">
       <div class="flex min-w-0 flex-1 flex-col gap-7">
-        {events.length === 0 ? (
-          <EmptyState
-            title={t('calendar.empty.filtered_title')}
-            description={t('calendar.empty.filtered_body')}
-            icon={CalendarClock}
-          >
-            <Button slot="actions" variant="primary" href={calendarPath}>
-              {t('calendar.empty.filtered_cta')}
-            </Button>
-          </EmptyState>
+        {visibleMonthGroups.length === 0 ? (
+          filtered ? (
+            <EmptyState
+              title={t('calendar.empty.filtered_title')}
+              description={t('calendar.empty.filtered_body')}
+              icon={CalendarClock}
+            >
+              <Button slot="actions" variant="primary" href={calendarPath}>
+                {t('calendar.empty.filtered_cta')}
+              </Button>
+            </EmptyState>
+          ) : (
+            <EmptyState
+              title={t('calendar.empty.season_title')}
+              description={t('calendar.empty.season_body')}
+              icon={CalendarClock}
+            >
+              <Button
+                slot="actions"
+                variant="primary"
+                href={links.socials.telegram}
+                target="_blank"
+                rel="noopener noreferrer"
+                icon={BellRing}
+                iconPosition="start"
+              >
+                {t('calendar.empty.season_cta')}
+              </Button>
+            </EmptyState>
+          )
         ) : (
-          monthGroups.map((group) => (
+          visibleMonthGroups.map((group) => (
             <section
               id={`month-${group.monthKey}`}
               class="flex scroll-mt-24 flex-col gap-3.5"
             >
               <MonthDivider
                 monthKey={group.monthKey}
-                count={group.events.length}
+                count={
+                  showSidebarFests ? group.rides.length : group.events.length
+                }
                 lang={lang}
               />
 
@@ -257,7 +331,7 @@ const itemListJsonLd =
                 </div>
               )}
 
-              {group.fests.length > 0 && (
+              {!showSidebarFests && group.fests.length > 0 && (
                 <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                   {group.fests.map((ev) => (
                     <FestTile

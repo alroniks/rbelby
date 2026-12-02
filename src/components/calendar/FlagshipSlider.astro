@@ -21,7 +21,8 @@ const t = useTranslations(lang);
 const translatePath = useTranslatedPath(lang);
 
 const preparedSlides = slides.map((slide, index) => {
-  const nextSlide = slides[(index + 1) % slides.length];
+  const nextSlide =
+    slides.length > 0 ? slides[(index + 1) % slides.length] : undefined;
   return {
     ...slide,
     primaryLink: resolveSiteHref(slide.primaryHref, translatePath),
@@ -225,4 +226,22 @@ const hasMultiple = preparedSlides.length > 1;
 
   initFlagshipSliders();
   document.addEventListener('astro:page-load', initFlagshipSliders);
+
+  const win = window as unknown as Record<string, unknown>;
+  if (!win.__rbelFlagshipObserver) {
+    win.__rbelFlagshipObserver = true;
+    const observer = new MutationObserver(() => {
+      if (
+        document.querySelector(
+          '[data-flagship-slider]:not([data-flagship-bound="1"])'
+        )
+      ) {
+        initFlagshipSliders();
+      }
+    });
+    observer.observe(document.documentElement, {
+      childList: true,
+      subtree: true,
+    });
+  }
 </script>
