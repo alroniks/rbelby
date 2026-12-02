@@ -1,0 +1,18 @@
+---
+import LearnDetailPage from '../../components/learn/LearnDetailPage.astro';
+import { getLearnPages } from '../../content.config';
+
+export const prerender = true;
+
+export async function getStaticPaths() {
+  const pages = await getLearnPages('ru');
+  return pages.map(({ slug, entry }) => ({
+    params: { slug },
+    props: { slug, entry },
+  }));
+}
+
+const { slug, entry } = Astro.props;
+---
+
+<LearnDetailPage lang="ru" slug={slug} entry={entry} />

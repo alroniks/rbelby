@@ -9,7 +9,7 @@
       "primaryLabel": "Кваліфікацыйныя брэветы",
       "primaryHref": "/calendar?type=brevet",
       "secondaryLabel": "Як кваліфікавацца",
-      "secondaryHref": "/rules",
+      "secondaryHref": "/learn/awards",
       "shortLabel": "Парыж–Брэст–Парыж 2027",
       "image": "/images/rbelby/ride-1781076417211.jpg"
     },
@@ -22,7 +22,7 @@
       "primaryLabel": "Глядзець 1000+ км",
       "primaryHref": "/calendar?distance=1000",
       "secondaryLabel": "Што такое брэвет",
-      "secondaryHref": "/#how-it-works",
+      "secondaryHref": "/learn/what-is-a-brevet",
       "shortLabel": "Вакол Палесся 1000 · 7 жн",
       "image": "/images/rbelby/ride-1781078308293.jpg"
     },
@@ -35,7 +35,7 @@
       "primaryLabel": "Старты ў маі",
       "primaryHref": "/calendar?month=2027-05",
       "secondaryLabel": "Правілы ACP",
-      "secondaryHref": "/rules",
+      "secondaryHref": "/learn/rules",
       "shortLabel": "Беларускі Флэш · 29 мая",
       "image": "/images/rbelby/ride-1781078310416.jpg"
     }

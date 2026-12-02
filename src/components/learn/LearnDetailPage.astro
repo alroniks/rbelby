@@ -1,0 +1,153 @@
+---
+/**
+ * LearnDetailPage per design/rbelby.pen: `GSqXy`, `jG68h`, `VnS6W`, `E0o1N0`, `Ji21u`, `xfAzp`.
+ */
+import { render } from 'astro:content';
+import { getLearnPages, type LearnEntry } from '../../content.config';
+import { useTranslatedPath, useTranslations } from '../../i18n/utils';
+import Layout from '../../layouts/Layout.astro';
+import PageHeader from '../common/PageHeader.astro';
+import SupportCard from '../common/SupportCard.astro';
+import LearnCard from './LearnCard.astro';
+import {
+  buildLearnAlternates,
+  escapeJsonLd,
+  getMoreInLearn,
+  OG_LOCALE,
+  type LearnLocale,
+} from './learn-helpers';
+import OnThisPage from './OnThisPage.astro';
+
+interface Props {
+  lang: LearnLocale;
+  slug: string;
+  entry: LearnEntry;
+}
+
+const { lang, slug, entry } = Astro.props;
+const t = useTranslations(lang);
+const translatePath = useTranslatedPath(lang);
+
+const [{ Content, headings }, allPages] = await Promise.all([
+  render(entry),
+  getLearnPages(lang),
+]);
+
+const morePages = getMoreInLearn(allPages, slug, 3);
+const h2Headings = headings.filter((h) => h.depth === 2);
+
+const routePath = `/learn/${slug}`;
+const canonicalPath = translatePath(routePath, lang);
+const origin = Astro.site?.toString() ?? Astro.url.origin;
+const canonicalUrl = new URL(canonicalPath, origin).href;
+const alternateUrls = buildLearnAlternates(routePath, origin, translatePath);
+
+const pageTitle = entry.data.title;
+const pageDescription = entry.data.description;
+
+const articleJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: pageTitle,
+  description: pageDescription,
+  url: canonicalUrl,
+  inLanguage: lang,
+  publisher: {
+    '@type': 'Organization',
+    name: t('title'),
+    url: origin,
+  },
+};
+---
+
+<Layout title={pageTitle} description={pageDescription}>
+  <Fragment slot="head">
+    <link rel="canonical" href={canonicalUrl} />
+    {alternateUrls.map((alt) => (
+      <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />
+    ))}
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content={t('title')} />
+    <meta property="og:title" content={`${pageTitle} — ${t('title')}`} />
+    <meta property="og:description" content={pageDescription} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:locale" content={OG_LOCALE[lang]} />
+    <meta name="twitter:card" content="summary" />
+    <script
+      is:inline
+      type="application/ld+json"
+      set:html={escapeJsonLd(articleJsonLd)}
+    />
+  </Fragment>
+
+  <PageHeader
+    breadcrumbs={[
+      { label: t('nav.learn'), href: '/learn' },
+      { label: pageTitle },
+    ]}
+    title={pageTitle}
+    lead={pageDescription}
+  />
+
+  <main class="bg-surface w-full flex-1">
+    <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-8 px-4 pt-12 pb-18 sm:px-8 lg:flex-row lg:items-start lg:px-12 xl:px-[120px]">
+      <article
+        class:list={[
+          'min-w-0 flex-1 flex flex-col gap-[22px]',
+          '[&>p:first-child]:font-body [&>p:first-child]:text-text [&>p:first-child]:text-[20px] [&>p:first-child]:leading-[1.75] [&>p:first-child]:font-medium',
+          '[&>p:not(:first-child)]:font-body [&>p:not(:first-child)]:text-text-secondary [&>p:not(:first-child)]:text-[17px] [&>p:not(:first-child)]:leading-[1.75]',
+          '[&>h2]:font-heading [&>h2]:text-text [&>h2]:scroll-mt-24 [&>h2]:text-[28px] [&>h2]:leading-[1.2] [&>h2]:font-black [&>h2:not(:first-child)]:mt-2',
+          '[&>h3]:font-heading [&>h3]:text-text [&>h3]:scroll-mt-24 [&>h3]:text-[19px] [&>h3]:leading-[1.3] [&>h3]:font-extrabold',
+          '[&_strong]:text-text [&_strong]:font-semibold',
+          '[&_ul]:flex [&_ul]:list-disc [&_ul]:flex-col [&_ul]:gap-2.5 [&_ul]:pl-6',
+          '[&_ol]:flex [&_ol]:list-decimal [&_ol]:flex-col [&_ol]:gap-2.5 [&_ol]:pl-6',
+          '[&_li]:font-body [&_li]:text-text-secondary [&_li]:text-[17px] [&_li]:leading-[1.75]',
+          '[&_ul>li]:marker:text-brand-accent [&_ol>li]:marker:font-heading [&_ol>li]:marker:font-extrabold [&_ol>li]:marker:text-brand-accent',
+          '[&_li>p]:font-body [&_li>p]:text-text-secondary [&_li>p]:text-[17px] [&_li>p]:leading-[1.75]',
+          '[&_blockquote]:border-brand-ink [&_blockquote]:text-brand-ink [&_blockquote]:font-heading [&_blockquote]:border-l-4 [&_blockquote]:py-1 [&_blockquote]:pl-[22px] [&_blockquote]:text-[22px] [&_blockquote]:leading-[1.4] [&_blockquote]:font-extrabold',
+          '[&_blockquote_p]:font-heading [&_blockquote_p]:text-brand-ink [&_blockquote_p]:text-[22px] [&_blockquote_p]:leading-[1.4] [&_blockquote_p]:font-extrabold',
+          '[&_table]:border-border [&_table]:w-full [&_table]:border-separate [&_table]:border-spacing-0 [&_table]:overflow-hidden [&_table]:rounded-md [&_table]:border [&_table]:text-left',
+          '[&_thead]:bg-surface-page',
+          '[&_th]:font-body [&_th]:text-text-subtle [&_th]:px-[18px] [&_th]:py-3 [&_th]:text-[11px] [&_th]:font-bold [&_th]:tracking-[1px] [&_th]:uppercase',
+          '[&_td]:border-border [&_td]:bg-surface [&_td]:font-body [&_td]:text-text-secondary [&_td]:border-t [&_td]:px-[18px] [&_td]:py-3 [&_td]:text-[15px]',
+          '[&_tbody_td:first-child]:font-heading [&_tbody_td:first-child]:text-text [&_tbody_td:first-child]:font-extrabold',
+          '[&_a]:text-brand-accent [&_a]:font-semibold [&_a:hover]:underline',
+          '[&_code]:bg-surface-muted [&_code]:text-text [&_code]:rounded-sm [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:text-[15px] [&_code]:font-medium',
+          '[&_.learn-callout_p]:font-body [&_.learn-callout_p]:text-text [&_.learn-callout_p]:text-[15px] [&_.learn-callout_p]:leading-[1.6] [&_.learn-callout_p]:font-semibold',
+        ]}
+      >
+        <Content />
+      </article>
+
+      {(h2Headings.length > 0 || slug === 'about') && (
+        <aside class="flex w-full shrink-0 flex-col gap-4 lg:sticky lg:top-6 lg:w-[380px]">
+          <OnThisPage headings={h2Headings} label={t('learn.on_this_page')} />
+          {slug === 'about' && <SupportCard />}
+        </aside>
+      )}
+    </div>
+
+    {morePages.length > 0 && (
+      <section class="bg-brand-band w-full">
+        <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-5 px-4 pt-14 pb-22 sm:px-8 lg:px-12 xl:px-[120px]">
+          <h2 class="font-heading text-text text-[24px] leading-[1.15] font-black uppercase">
+            {t('learn.more_in_learn')}
+          </h2>
+          <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {morePages.map(({ slug: itemSlug, entry: itemEntry }) => (
+              <LearnCard
+                slug={itemSlug}
+                title={itemEntry.data.title}
+                description={itemEntry.data.description}
+                summary={itemEntry.data.summary}
+                icon={itemEntry.data.icon}
+                lang={lang}
+                headingLevel="h3"
+              />
+            ))}
+          </div>
+        </div>
+      </section>
+    )}
+  </main>
+</Layout>

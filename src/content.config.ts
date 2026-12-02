@@ -489,6 +489,89 @@ export function hashNoticeText(canonicalText: string): string {
   return `rbel-notice-dismissed:${(hash >>> 0).toString(16).padStart(8, '0')}`;
 }
 
+import { getCollection, type CollectionEntry } from 'astro:content';
+import {
+  resolveLearnPage,
+  resolveLearnPages,
+  type LearnLocale,
+} from './components/learn/learn-helpers';
+
+const learnIconSchema = z.enum([
+  'compass',
+  'scroll-text',
+  'award',
+  'life-buoy',
+  'heart',
+]);
+
+const learnSchema = z.strictObject({
+  title: z.string().trim().min(1),
+  description: z.string().trim().min(1),
+  summary: z.string().trim().min(1).optional(),
+  order: z.number().int().min(1),
+  icon: learnIconSchema,
+});
+
+const siteLearnSchema = z.strictObject({
+  lead: z.string().trim().min(1),
+  ctaTitle: z.string().trim().min(1),
+  ctaDescription: z.string().trim().min(1),
+  ctaLabel: z.string().trim().min(1),
+  ctaHref: siteHrefSchema,
+});
+
+const learn = defineCollection({
+  loader: glob({
+    pattern: '**/*.md',
+    base: './rbelby/learn',
+    generateId: ({ entry }) => entry.replace(/\\/g, '/').replace(/\.md$/i, ''),
+  }),
+  schema: learnSchema,
+});
+
+const siteLearn = defineCollection({
+  loader: glob({
+    pattern: '*/learn.json',
+    base: './rbelby/site',
+    generateId: ({ entry }) => entry.split('/')[0],
+  }),
+  schema: siteLearnSchema,
+});
+
+export type LearnIcon = z.infer<typeof learnIconSchema>;
+export type LearnFrontmatter = z.infer<typeof learnSchema>;
+export type SiteLearn = z.infer<typeof siteLearnSchema>;
+export type LearnEntry = CollectionEntry<'learn'>;
+export type ResolvedLearnEntry = {
+  slug: string;
+  locale: LearnLocale;
+  entry: LearnEntry;
+};
+
+export async function getSiteLearn(lang: LearnLocale): Promise<SiteLearn> {
+  const entry =
+    (await getEntry('siteLearn', lang)) ?? (await getEntry('siteLearn', 'ru'));
+  if (!entry) {
+    throw new Error('Missing rbelby/site/ru/learn.json entry in siteLearn.');
+  }
+  return entry.data;
+}
+
+export async function getLearnPages(
+  lang: LearnLocale
+): Promise<ResolvedLearnEntry[]> {
+  const entries = await getCollection('learn');
+  return resolveLearnPages(entries, lang);
+}
+
+export async function getLearnPage(
+  lang: LearnLocale,
+  slug: string
+): Promise<ResolvedLearnEntry | undefined> {
+  const entries = await getCollection('learn');
+  return resolveLearnPage(entries, lang, slug);
+}
+
 export const collections = {
   events,
   routes,
@@ -496,6 +579,7 @@ export const collections = {
   authors,
   journal,
   riders,
+  learn,
   siteLinks,
   siteShell,
   siteClubsWhyJoin,
@@ -503,4 +587,5 @@ export const collections = {
   siteWhyPeopleRide,
   siteHowItWorks,
   siteFlagships,
+  siteLearn,
 };

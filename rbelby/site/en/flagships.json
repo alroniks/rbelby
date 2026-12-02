@@ -9,7 +9,7 @@
       "primaryLabel": "Show qualifying brevets",
       "primaryHref": "/calendar?type=brevet",
       "secondaryLabel": "How to qualify",
-      "secondaryHref": "/rules",
+      "secondaryHref": "/learn/awards",
       "shortLabel": "Paris–Brest–Paris 2027",
       "image": "/images/rbelby/ride-1781076417211.jpg"
     },
@@ -22,7 +22,7 @@
       "primaryLabel": "Show 1000+ km rides",
       "primaryHref": "/calendar?distance=1000",
       "secondaryLabel": "What is a brevet",
-      "secondaryHref": "/#how-it-works",
+      "secondaryHref": "/learn/what-is-a-brevet",
       "shortLabel": "Around Polesie 1000 · Aug 7",
       "image": "/images/rbelby/ride-1781078308293.jpg"
     },
@@ -35,7 +35,7 @@
       "primaryLabel": "May starts",
       "primaryHref": "/calendar?month=2027-05",
       "secondaryLabel": "ACP Rules",
-      "secondaryHref": "/rules",
+      "secondaryHref": "/learn/rules",
       "shortLabel": "Belarusian Flèche · May 29",
       "image": "/images/rbelby/ride-1781078310416.jpg"
     }

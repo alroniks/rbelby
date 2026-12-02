@@ -1,0 +1,80 @@
+---
+/**
+ * LearnCard per design/rbelby.pen: `rbel.by Screen: Learn` (`scNPL`, node `G8yc0N`).
+ */
+import {
+  ArrowRight,
+  Award,
+  Compass,
+  Heart,
+  LifeBuoy,
+  ScrollText,
+} from '@lucide/astro';
+import { useTranslatedPath, useTranslations } from '../../i18n/utils';
+import type { LearnIcon, LearnLocale } from './learn-helpers';
+
+interface Props {
+  slug: string;
+  title: string;
+  description: string;
+  summary?: string;
+  icon: LearnIcon;
+  lang: LearnLocale;
+  headingLevel?: 'h2' | 'h3';
+  class?: string;
+}
+
+const {
+  slug,
+  title,
+  description,
+  summary,
+  icon,
+  lang,
+  headingLevel = 'h2',
+  class: className,
+} = Astro.props;
+
+const t = useTranslations(lang);
+const translatePath = useTranslatedPath(lang);
+const href = translatePath(`/learn/${slug}`, lang);
+const cardDescription = summary ?? description;
+const HeadingTag = headingLevel;
+
+const iconComponents = {
+  compass: Compass,
+  'scroll-text': ScrollText,
+  award: Award,
+  'life-buoy': LifeBuoy,
+  heart: Heart,
+} as const;
+
+const IconComponent = iconComponents[icon];
+---
+
+<a
+  href={href}
+  class:list={[
+    'bg-surface border-border hover:border-border-strong hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed flex flex-col justify-between gap-3 rounded-lg border-2 p-6 transition-colors',
+    className,
+  ]}
+>
+  <div class="flex flex-col gap-3">
+    <div class="bg-brand-highlight text-brand-on-highlight flex size-11 shrink-0 items-center justify-center rounded-full">
+      <IconComponent size={20} aria-hidden="true" class="shrink-0" />
+    </div>
+
+    <HeadingTag class="font-heading text-text text-[20px] leading-[1.2] font-extrabold">
+      {title}
+    </HeadingTag>
+
+    <p class="font-body text-text-muted text-[14px] leading-[1.55] font-normal">
+      {cardDescription}
+    </p>
+  </div>
+
+  <div class="font-body text-brand-accent inline-flex items-center gap-1.5 pt-1 text-[12px] font-semibold tracking-[1px] uppercase">
+    <span>{t('learn.read')}</span>
+    <ArrowRight size={14} aria-hidden="true" class="shrink-0" />
+  </div>
+</a>
