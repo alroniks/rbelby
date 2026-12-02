@@ -50,7 +50,9 @@ const clubName = event.clubInfo?.name ?? event.club;
     <span class="font-heading text-brand-accent text-[13px] leading-none font-extrabold tracking-[1px] uppercase">
       {windowLabel}
     </span>
-    <StatusChip status={state.status} label={t(`status.${state.status}`)} />
+    {state.status && (
+      <StatusChip status={state.status} label={t(`status.${state.status}`)} />
+    )}
   </div>
 
   <h3 class="font-heading text-text text-[18px] leading-[1.2] font-extrabold">

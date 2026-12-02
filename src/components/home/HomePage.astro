@@ -170,6 +170,12 @@ const jsonLdHtml = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
         festsCol.classList.toggle('lg:w-[380px]', !wideFests);
         festsCol.classList.toggle('lg:shrink-0', !wideFests);
       }
+
+      root
+        .querySelectorAll<HTMLElement>('[data-filter-trigger="fest"]')
+        .forEach((el) => {
+          el.classList.toggle('hidden', filter === 'fest');
+        });
     }
 
     const BOUND_KEY = '__rbelNextStartsBound';
@@ -180,13 +186,14 @@ const jsonLdHtml = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
         const target =
           event.target instanceof Element
             ? event.target.closest<HTMLButtonElement>(
-                '[data-next-starts] [data-filter-chip]'
+                '[data-next-starts] [data-filter-chip], [data-next-starts] [data-filter-trigger]'
               )
             : null;
         if (!target) return;
         const root = target.closest('[data-next-starts]');
         if (!root) return;
-        const filter = target.dataset.filterChip ?? 'all';
+        const filter =
+          target.dataset.filterChip ?? target.dataset.filterTrigger ?? 'all';
         applyNextStartsFilter(root, filter);
       });
     }

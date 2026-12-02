@@ -92,14 +92,18 @@ const metaParts = [
     </div>
   )}
 
-  <div class="flex shrink-0 flex-col items-end gap-1.5">
-    <StatusChip status={state.status} label={t(`status.${state.status}`)} />
-    {state.sublabel && (
-      <span class="font-body text-text-subtle text-[12px] leading-none font-medium whitespace-nowrap">
-        {state.sublabel}
-      </span>
-    )}
-  </div>
+  {(state.status || state.sublabel) && (
+    <div class="flex shrink-0 flex-col items-end gap-1.5">
+      {state.status && (
+        <StatusChip status={state.status} label={t(`status.${state.status}`)} />
+      )}
+      {state.sublabel && (
+        <span class="font-body text-text-subtle text-[12px] leading-none font-medium whitespace-nowrap">
+          {state.sublabel}
+        </span>
+      )}
+    </div>
+  )}
 
   <ChevronRight
     size={18}

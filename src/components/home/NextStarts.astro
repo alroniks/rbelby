@@ -154,13 +154,17 @@ const chips = [
             />
           ))}
 
-          <a
-            href={`${translatePath('/events')}?type=fest`}
-            class="font-body text-brand-accent hover:text-brand-accent-hover inline-flex w-fit items-center gap-1.5 rounded-[4px] py-1 text-[13px] font-semibold tracking-[1px] uppercase transition-colors"
-          >
-            <span>{t('home.fests.all')}</span>
-            <ArrowRight size={14} aria-hidden="true" class="shrink-0" />
-          </a>
+          {/* Switches to `/calendar?type=fest` in ticket 0020-01 once spec 0021 & 0020 merge. */}
+          {(festEvents.length > 3 || nonFestEvents.length > 0) && (
+            <button
+              type="button"
+              data-filter-trigger="fest"
+              class="font-body text-brand-accent hover:text-brand-accent-hover inline-flex w-fit cursor-pointer items-center gap-1.5 rounded-[4px] py-1 text-[13px] font-semibold tracking-[1px] uppercase transition-colors"
+            >
+              <span>{t('home.fests.all')}</span>
+              <ArrowRight size={14} aria-hidden="true" class="shrink-0" />
+            </button>
+          )}
         </aside>
       )}
     </div>

@@ -1,4 +1,8 @@
 import type { StatusChipState } from '../common/StatusChip.astro';
+import {
+  formatMinskShortDate,
+  resolveRegistrationWindowState,
+} from '../event/event-page';
 import type { BrevlyLocale, PublicEvent } from '../../lib/brevly';
 
 const MS_PER_DAY = 86_400_000;
@@ -96,7 +100,7 @@ export function resolveEventState(
   lang: BrevlyLocale,
   t: (key: string) => string,
   now: Date = new Date()
-): { status: StatusChipState; sublabel?: string } {
+): { status?: StatusChipState; sublabel?: string } {
   switch (event.status) {
     case 'live':
       return { status: 'live' };
@@ -110,40 +114,39 @@ export function resolveEventState(
       break;
   }
 
-  if (event.registrationOpensAt) {
-    const opensAtMs = Date.parse(event.registrationOpensAt);
-    if (Number.isFinite(opensAtMs) && opensAtMs > now.getTime()) {
-      return {
-        status: 'soon',
-        sublabel: t('home.event.opens_on').replace(
-          '{date}',
-          formatShortMonthDay(event.registrationOpensAt.slice(0, 10), lang)
-        ),
-      };
-    }
+  const regState = resolveRegistrationWindowState(event, now.getTime());
+  if (regState === 'before_open' && event.registrationOpensAt) {
+    return {
+      status: 'soon',
+      sublabel: t('home.event.opens_on').replace(
+        '{date}',
+        stripTrailingDot(
+          formatMinskShortDate(event.registrationOpensAt, lang)
+        ).toUpperCase()
+      ),
+    };
   }
 
   const startDate = parseUtcDate(event.window?.dateStart);
-  if (!startDate) {
-    return { status: 'open' };
+  let sublabel: string | undefined;
+  if (startDate) {
+    const daysUntil = Math.round(
+      (startDate.getTime() - getTodayUtcMidnight(now)) / MS_PER_DAY
+    );
+    if (daysUntil === 0) {
+      sublabel = t('home.event.today');
+    } else if (daysUntil === 1) {
+      sublabel = t('home.event.tomorrow');
+    } else if (daysUntil > 1) {
+      sublabel = t('home.event.in_days').replace('{count}', String(daysUntil));
+    }
   }
 
-  const daysUntil = Math.round(
-    (startDate.getTime() - getTodayUtcMidnight(now)) / MS_PER_DAY
-  );
-  if (daysUntil === 0) {
-    return { status: 'open', sublabel: t('home.event.today') };
+  if (regState === 'closed') {
+    return { sublabel };
   }
-  if (daysUntil === 1) {
-    return { status: 'open', sublabel: t('home.event.tomorrow') };
-  }
-  if (daysUntil > 1) {
-    return {
-      status: 'open',
-      sublabel: t('home.event.in_days').replace('{count}', String(daysUntil)),
-    };
-  }
-  return { status: 'open' };
+
+  return { status: 'open', sublabel };
 }
 
 /** Computes progress bar percentage and remaining-days copy for a fest window. */
@@ -198,14 +201,14 @@ export function getEventFilterTags(event: PublicEvent): string[] {
   }
 
   for (const km of getUniqueDistances(event)) {
-    if (event.type !== 'fleche' && km < 300) {
-      tags.add('200');
-    } else if (km === 300) {
-      tags.add('300');
-    } else if (km === 400) {
-      tags.add('400');
-    } else if (km >= 600) {
+    if (km >= 600) {
       tags.add('600+');
+    } else if (km >= 400) {
+      tags.add('400');
+    } else if (km >= 300) {
+      tags.add('300');
+    } else {
+      tags.add('200');
     }
   }
 
