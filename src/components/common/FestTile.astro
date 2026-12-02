@@ -1,18 +1,19 @@
 ---
 /**
- * FestTile per design/rbelby.pen: `Block / Event / Fest Tile` (`E4CPth`).
+ * Shared FestTile per design/rbelby.pen: `Block / Event / Fest Tile` (`E4CPth`).
  * Decision 04: fests show their date window.
+ * Passes explicit `label` to `StatusChip` so it works inside `server:defer` islands.
  */
-import type { BrevlyLocale, PublicEvent } from '../../lib/brevly';
 import { useTranslatedPath, useTranslations } from '../../i18n/utils';
-import DistanceBadge from '../common/DistanceBadge.astro';
-import StatusChip from '../common/StatusChip.astro';
+import type { BrevlyLocale, PublicEvent } from '../../lib/brevly';
+import DistanceBadge from './DistanceBadge.astro';
+import StatusChip from './StatusChip.astro';
 import {
   formatFestWindow,
   getEventDistances,
   resolveEventState,
   resolveFestProgress,
-} from './calendar-helpers';
+} from './event-helpers';
 
 interface Props {
   event: PublicEvent;
@@ -29,12 +30,13 @@ const {
   anchorId,
   class: className,
 } = Astro.props;
+
 const t = useTranslations(lang);
 const translatePath = useTranslatedPath(lang);
 
 const windowLabel = formatFestWindow(
-  event.window?.dateStart ?? '',
-  event.window?.dateEnd ?? '',
+  event.window?.dateStart,
+  event.window?.dateEnd,
   lang
 );
 const distances = getEventDistances(event);
@@ -48,7 +50,7 @@ const progress = resolveFestProgress(event, now, lang, t);
   id={anchorId}
   href={translatePath(`/events/${event.id}`)}
   class:list={[
-    'group bg-surface hover:bg-surface-hover border-border flex w-full flex-col gap-3 rounded-md border p-5 transition-colors',
+    'group bg-surface border-border hover:border-border-strong hover:bg-surface-hover active:bg-surface-hover active:inset-shadow-pressed flex w-full flex-col gap-3 rounded-md border p-5 transition-colors',
     className,
   ]}
 >
@@ -65,22 +67,31 @@ const progress = resolveFestProgress(event, now, lang, t);
     {event.name}
   </h4>
 
-  <div class="flex flex-wrap items-center gap-2">
-    {distances.map((distance) => (
-      <DistanceBadge distance={distance} />
-    ))}
-    {clubName && (
-      <span class="font-body text-text-muted text-[12px] font-medium">
-        {clubName}
-      </span>
-    )}
-  </div>
+  {(distances.length > 0 || clubName) && (
+    <div class="flex flex-wrap items-center gap-2">
+      {distances.length > 0 && (
+        <div class="flex flex-wrap items-center gap-1.5">
+          {distances.map((distance) => (
+            <DistanceBadge distance={distance} />
+          ))}
+        </div>
+      )}
+      {clubName && (
+        <span class="font-body text-text-muted text-[12px] font-medium">
+          {clubName}
+        </span>
+      )}
+    </div>
+  )}
 
   {progress.label && (
     <div class="flex flex-col gap-1.5 pt-0.5">
-      <div class="bg-surface-muted h-1.5 w-full overflow-hidden rounded-full">
+      <div
+        aria-hidden="true"
+        class="bg-surface-muted rounded-pill h-1.5 w-full overflow-hidden"
+      >
         <div
-          class="bg-brand-accent h-full rounded-full"
+          class="bg-brand-accent rounded-pill h-full"
           style={`width: ${progress.progressPct}%`}
         />
       </div>

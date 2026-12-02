@@ -1,5 +1,4 @@
-import type { StatusChipState } from '../common/StatusChip.astro';
-import type { BrevlyLocale, PublicEvent } from '../../lib/brevly';
+import type { BrevlyLocale } from '../../lib/brevly';
 
 export const INTL_LOCALE: Record<BrevlyLocale, string> = {
   ru: 'ru-RU',
@@ -71,93 +70,6 @@ export function formatShortDateBadge(
   lang: BrevlyLocale
 ): string | undefined {
   return formatShortDate(isoOrDate, lang)?.toUpperCase();
-}
-
-/** Formats weekday, day-of-month, and month parts for an event row date column. */
-export function formatEventDateParts(
-  isoDate: string | undefined,
-  lang: BrevlyLocale
-): { weekday: string; day: string; month: string } | undefined {
-  const parsed = parseUtcDate(isoDate);
-  if (!parsed) return undefined;
-  const locale = INTL_LOCALE[lang];
-  const weekday = new Intl.DateTimeFormat(locale, {
-    weekday: 'short',
-    timeZone: 'UTC',
-  })
-    .format(parsed)
-    .replace(/\./g, '')
-    .toUpperCase();
-  const day = String(parsed.getUTCDate());
-  const month = new Intl.DateTimeFormat(locale, {
-    month: 'short',
-    timeZone: 'UTC',
-  })
-    .format(parsed)
-    .replace(/\./g, '')
-    .toUpperCase();
-  return { weekday, day, month };
-}
-
-/** Formats an inclusive date window range (single date when start equals end). */
-export function formatDateWindowRange(
-  start: string,
-  end: string,
-  lang: BrevlyLocale
-): string {
-  const startLabel = formatShortDate(start, lang) ?? start;
-  if (start === end) return startLabel;
-  const endLabel = formatShortDate(end, lang) ?? end;
-  return `${startLabel} – ${endLabel}`;
-}
-
-/** Maps a Brevly PublicEvent status and registration window to a StatusChip state. */
-export function resolveEventChipStatus(
-  event: PublicEvent,
-  nowMs = Date.now()
-): StatusChipState {
-  switch (event.status) {
-    case 'cancelled':
-      return 'cancelled';
-    case 'postponed':
-      return 'postponed';
-    case 'live':
-      return 'live';
-    case 'finished':
-      return 'finished';
-    default: {
-      const opensAt = parseUtcDate(event.registrationOpensAt);
-      if (opensAt && opensAt.getTime() > nowMs) {
-        return 'soon';
-      }
-      return 'open';
-    }
-  }
-}
-
-/** Returns sorted unique rounded track distances in kilometres for an event. */
-export function getUniqueTrackDistances(event: PublicEvent): number[] {
-  const values = new Set<number>();
-  for (const track of event.tracks) {
-    if (track.distanceKm > 0) {
-      values.add(Math.round(track.distanceKm));
-    }
-  }
-  return [...values].sort((a, b) => a - b);
-}
-
-/** Formats localized finisher counts using Intl.PluralRules. */
-export function formatFinishersCount(
-  count: number,
-  lang: BrevlyLocale,
-  t: (key: string) => string
-): string {
-  const rule = new Intl.PluralRules(INTL_LOCALE[lang]).select(count);
-  const key =
-    rule === 'one' || rule === 'few' || rule === 'many'
-      ? `clubs.event.finishers_${rule}`
-      : 'clubs.event.finishers_other';
-  return t(key).replace('{count}', String(count));
 }
 
 /** Extracts 2-letter uppercase initials for a club monogram badge. */
