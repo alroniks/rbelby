@@ -25,11 +25,11 @@
 
 ## 3. Execution Tasks (The "Checklist")
 
-- [ ] Delete the vault files, collections, legacy pages, and M0-only components listed above.
-- [ ] Implement and unit-test Workers-safe 301 redirect resolver in Astro middleware (`src/middleware.ts`) across all 3 locales, verifying numeric `/events/\d+` and `/clubs/\d+` pass through untouched.
-- [ ] Club slug → Brevly ID map (filled once BY clubs are in Brevly; until then `/clubs`).
-- [ ] Remove legacy token aliases in `src/styles/global.css`, `src/components/Icon.astro`, `src/data/icons.json`, `scripts/extract-icons.ts`, `predev`/`prebuild` scripts, and `griddy-icons` from `package.json`.
-- [ ] `npm run format`, `npm run check`, `npm run tests`, and `npm run build` pass.
+- [x] Delete the vault files, collections, legacy pages, and M0-only components listed above.
+- [x] Implement and unit-test Workers-safe 301 redirect resolver in Astro middleware (`src/middleware.ts`) across all 3 locales, verifying numeric `/events/\d+` and `/clubs/\d+` pass through untouched.
+- [x] Club slug → Brevly ID map (filled once BY clubs are in Brevly; until then `/clubs`).
+- [x] Remove legacy token aliases in `src/styles/global.css`, `src/components/Icon.astro`, `src/data/icons.json`, `scripts/extract-icons.ts`, `predev`/`prebuild` scripts, and `griddy-icons` from `package.json`.
+- [x] `npm run format`, `npm run check`, `npm run tests`, and `npm run build` pass.
 
 ## 4. Drafts & Notes (Living Document)
 

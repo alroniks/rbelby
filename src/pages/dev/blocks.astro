@@ -59,7 +59,7 @@ const statuses: StatusChipState[] = [
     <Button
       slot="actions"
       variant="secondary"
-      href="/events"
+      href="/calendar"
       icon={CalendarPlus}
       iconPosition="start"
     >
@@ -87,7 +87,7 @@ const statuses: StatusChipState[] = [
           eyebrow="Season 2027"
           title="Upcoming Brevets"
           viewAllLabel="View all events"
-          viewAllHref="/events"
+          viewAllHref="/calendar"
         >
           <button
             type="button"
@@ -113,7 +113,7 @@ const statuses: StatusChipState[] = [
         <div class="bg-surface border-border rounded-md border p-4">
           <Breadcrumbs
             items={[
-              { label: 'Brevets', href: '/events' },
+              { label: 'Brevets', href: '/calendar' },
               { label: 'Minskaya Krugosvetka 200' },
             ]}
           />
@@ -205,7 +205,7 @@ const statuses: StatusChipState[] = [
           primaryHref={links.chat}
           primaryIcon={BellRing}
           secondaryLabel="See the 2026 season"
-          secondaryHref="/events"
+          secondaryHref="/calendar"
         />
       </section>
 

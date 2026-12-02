@@ -81,12 +81,8 @@ One rule set for every block (design node `U781gt`):
 ## Components
 
 - **Button** (`src/components/Button.astro`): `primary`, `secondary` and `cta-on-dark`, all 48px pill buttons. It renders `<a>` with `href`, `<button>` otherwise, and takes an optional Lucide icon component.
-- **Icons:** Lucide through `@lucide/astro`, as in the design. `@lucide/astro` 1.x omits brand icons (`Instagram`, …); render brand marks as inline 24×24 stroke SVGs matching Lucide's geometry. The old `Icon.astro` and `griddy-icons` stay until the old pages go (spec 0020).
+- **Icons:** Lucide through `@lucide/astro`, as in the design. `@lucide/astro` 1.x omits brand icons (`Instagram`, …); render brand marks as inline 24×24 stroke SVGs matching Lucide's geometry.
 
 ## Dark mode
 
 The design is light-only (Decision 12), but the site keeps its dark theme (`:root.dark`, set by the theme switch). Surfaces, text, borders, `brand-ink` and `brand-on-ink` take the design's `mode: dark` values. The other brand colours are derived to keep WCAG AA text contrast: cornflower turns light blue (`#7EB2F2`) with dark text on it, and the sand band turns a dark warm grey. Dark pine bands (`Footer`, `NoticeBar`, `CtaBand`) carry `.on-dark`, which scopes `--color-brand-ink`, `--color-brand-on-ink` and `--color-brand-on-ink-muted` back to dark pine and light foreground tokens in `:root.dark`. A designed dark mode is a later spec.
-
-## Legacy tokens
-
-`accent`, `bg`, `brand`, `complementary`, `page-bg`, `primary`, `secondary`, `charcoal` and `text-inverse` are aliases onto the new tokens, so the old pages still build. The old `surface`, `text` and `text-muted` share names with the new tokens and now take the new values. In dark mode `brand` stays dark green (`#2D6652`), because the old footer and bands put lime text on it. The aliases are removed with the old pages in spec 0020.

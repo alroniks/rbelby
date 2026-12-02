@@ -92,17 +92,6 @@
 
   /* Pressed state: soft inner shadow */
   --inset-shadow-pressed: inset 0 2px 4px #0000002e;
-
-  /* legacy, removed in 0020 */
-  --color-accent: var(--color-brand-accent);
-  --color-bg: var(--color-brand-band);
-  --color-brand: var(--color-brand-ink);
-  --color-complementary: var(--color-brand-highlight);
-  --color-page-bg: var(--color-surface);
-  --color-primary: var(--color-brand-accent);
-  --color-secondary: var(--color-brand-highlight);
-  --color-charcoal: var(--color-text);
-  --color-text-inverse: var(--color-surface);
 }
 
 /*
@@ -139,9 +128,6 @@
   --color-status-warn-bg: #3a2a0a;
   --color-status-success: #4ade80;
   --color-status-success-bg: #4ade801a;
-
-  /* legacy, removed in 0020: old pages put lime text on `brand`, so it stays dark */
-  --color-brand: #2d6652;
 }
 
 :root.dark .on-dark {
