@@ -13,8 +13,8 @@
 - **Config:** `BREVLY_API_URL` — production `https://brevly.app/api`, dev preview `https://dev.brevly.app/api`, local default production (override in `.env`; `BREVLY_FIXTURES=1` still wins in `npm run dev`).
 - **Adapter:** `@astrojs/cloudflare`; pages are prerendered by default, live routes opt out (`export const prerender = false`) and live list blocks use `server:defer` with a fallback slot. No custom caching: Brevly sends `Cache-Control: public, max-age=60, s-maxage=300, stale-while-revalidate=600`. Remove `@astrojs/node`.
 - **Deploy — one `wrangler.jsonc`, two Worker environments** (`workers_dev: false`, `preview_urls: false`):
-  - **Push to `main`:** `CLOUDFLARE_ENV=dev npm run build` + `CLOUDFLARE_ENV=dev wrangler deploy --var BREVLY_API_URL:https://dev.brevly.app/api` (`env.dev` → `rbelby-dev`) → `https://dev.rbel.by`. A `workflow_dispatch` input can deploy `dev.rbel.by` against the production API instead.
-  - **Published release:** `wrangler deploy` with the production `BREVLY_API_URL` (`rbelby`) → `https://rbel.by`. Replaces the Pages deploy hook; the Pages project is retired once `rbel.by` points at the Worker.
+  - **Push to `main`:** `CLOUDFLARE_ENV=dev npm run build` + `CLOUDFLARE_ENV=dev wrangler deploy --var BREVLY_API_URL:https://dev.brevly.app/api` (`env.dev` → `ws-rbelby-dev`) → `https://dev.rbel.by`. A `workflow_dispatch` input can deploy `dev.rbel.by` against the production API instead.
+  - **Published release:** `wrangler deploy` with the production `BREVLY_API_URL` (`ws-rbelby`) → `https://rbel.by`. Replaces the Pages deploy hook; the Pages project is retired once `rbel.by` points at the Worker.
   - **Access:** `dev.rbel.by` is closed with Cloudflare Access (operator, in the dashboard); `rbel.by` stays public.
 - **404 live island:** the 404 page gets its next-starts island (`ListEvents`) here; hero only when Brevly is unavailable.
 

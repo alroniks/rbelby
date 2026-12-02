@@ -40,8 +40,8 @@ A simplified copy of Brevly's spec-driven workflow. rbel.by is a public site wit
 
 One `wrangler.jsonc`, two Cloudflare Worker environments (spec 0031; `workers_dev: false` and `preview_urls: false`):
 
-- **Merge to `main`** → `CLOUDFLARE_ENV=dev npm run build` + `CLOUDFLARE_ENV=dev wrangler deploy --var BREVLY_API_URL:https://dev.brevly.app/api` (`rbelby-dev`) → `https://dev.rbel.by`, closed by Cloudflare Access, test data. A manual workflow run can point `dev.rbel.by` at the production API.
-- **Published release** → `wrangler deploy` (`rbelby`) → `https://rbel.by`, production API.
+- **Merge to `main`** → `CLOUDFLARE_ENV=dev npm run build` + `CLOUDFLARE_ENV=dev wrangler deploy --var BREVLY_API_URL:https://dev.brevly.app/api` (`ws-rbelby-dev`) → `https://dev.rbel.by`, closed by Cloudflare Access, test data. A manual workflow run can point `dev.rbel.by` at the production API.
+- **Published release** → `wrangler deploy` (`ws-rbelby`) → `https://rbel.by`, production API.
 
 ## Design
 
