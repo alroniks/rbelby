@@ -9,14 +9,15 @@
   ],
   "learnTitle": "О бреветах",
   "learnLinks": [
-    { "label": "Что такое бревет", "href": "/#how-it-works" },
-    { "label": "Правила", "href": "/rules" },
-    { "label": "FAQ", "href": "/faq" },
+    { "label": "Что такое бревет", "href": "/learn/what-is-a-brevet" },
+    { "label": "Правила", "href": "/learn/rules" },
+    { "label": "Награды и Суперрандоннёр", "href": "/learn/awards" },
+    { "label": "FAQ", "href": "/learn/faq" },
     { "label": "Журнал", "soon": true }
   ],
   "aboutTitle": "О нас",
   "aboutLinks": [
-    { "label": "О сообществе", "href": "/about" },
+    { "label": "О сообществе", "href": "/learn/about" },
     { "label": "info@rbel.by", "href": "mailto:info@rbel.by" },
     { "label": "Чат в Telegram", "href": "https://t.me/randonneurs_belarus" }
   ]

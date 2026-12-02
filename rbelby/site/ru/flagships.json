@@ -9,7 +9,7 @@
       "primaryLabel": "Квалификационные бреветы",
       "primaryHref": "/calendar?type=brevet",
       "secondaryLabel": "Как квалифицироваться",
-      "secondaryHref": "/rules",
+      "secondaryHref": "/learn/awards",
       "shortLabel": "Париж–Брест–Париж 2027",
       "image": "/images/rbelby/ride-1781076417211.jpg"
     },
@@ -22,7 +22,7 @@
       "primaryLabel": "Смотреть 1000+ км",
       "primaryHref": "/calendar?distance=1000",
       "secondaryLabel": "Что такое бревет",
-      "secondaryHref": "/#how-it-works",
+      "secondaryHref": "/learn/what-is-a-brevet",
       "shortLabel": "Вокруг Полесья 1000 · 7 авг",
       "image": "/images/rbelby/ride-1781078308293.jpg"
     },
@@ -35,7 +35,7 @@
       "primaryLabel": "Старты в мае",
       "primaryHref": "/calendar?month=2027-05",
       "secondaryLabel": "Правила ACP",
-      "secondaryHref": "/rules",
+      "secondaryHref": "/learn/rules",
       "shortLabel": "Белорусский Флеш · 29 мая",
       "image": "/images/rbelby/ride-1781078310416.jpg"
     }

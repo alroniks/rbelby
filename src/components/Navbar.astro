@@ -35,13 +35,8 @@ const navItems = [
   },
   {
     label: t('nav.learn'),
-    href: translatePath('/about'),
-    active:
-      canonicalPath === '/about' ||
-      canonicalPath === '/rules' ||
-      canonicalPath === '/faq' ||
-      canonicalPath === '/learn' ||
-      canonicalPath.startsWith('/learn/'),
+    href: translatePath('/learn'),
+    active: canonicalPath === '/learn' || canonicalPath.startsWith('/learn/'),
   },
 ];
 

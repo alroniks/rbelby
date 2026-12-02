@@ -26,13 +26,13 @@
 
 ## 3. Execution Tasks (The "Checklist")
 
-- [ ] `learn` collection (`order`, `icon`, `title`, `description`) and `learn.json` site config schema in `src/content.config.ts`.
-- [ ] `/learn` hub (`scNPL`) and `/learn/[slug]` detail (`GSqXy`..`Ji21u`) with sidebar `On This Page`, `More in Learn`, and `SupportCard` on `/learn/about`, across RU/BE/EN (fallback to RU).
-- [ ] Migrate About, Rules, and FAQ copy into markdown and author What is a brevet and Awards & Super Randonneur.
-- [ ] Markdown typography (`xfAzp`) including `:::tip` callout and conditional first-`<p>` lead styling.
-- [ ] BE and EN translations for all 5 Learn pages and `rbelby/site/{ru,be,en}/learn.json`.
-- [ ] Update `Navbar.astro`, `shell.json`, and `flagships.json` Learn links to `/learn` and `/learn/<slug>`.
-- [ ] `npm run format`, `npm run check`, and `npm run build` pass.
+- [x] `learn` collection (`order`, `icon`, `title`, `description`) and `learn.json` site config schema in `src/content.config.ts`.
+- [x] `/learn` hub (`scNPL`) and `/learn/[slug]` detail (`GSqXy`..`Ji21u`) with sidebar `On This Page`, `More in Learn`, and `SupportCard` on `/learn/about`, across RU/BE/EN (fallback to RU).
+- [x] Migrate About, Rules, and FAQ copy into markdown and author What is a brevet and Awards & Super Randonneur.
+- [x] Markdown typography (`xfAzp`) including `:::tip` callout and conditional first-`<p>` lead styling.
+- [x] BE and EN translations for all 5 Learn pages and `rbelby/site/{ru,be,en}/learn.json`.
+- [x] Update `Navbar.astro`, `shell.json`, and `flagships.json` Learn links to `/learn` and `/learn/<slug>`.
+- [x] `npm run format`, `npm run check`, and `npm run build` pass.
 
 ## 4. Drafts & Notes (Living Document)
 

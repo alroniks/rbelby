@@ -9,14 +9,15 @@
   ],
   "learnTitle": "Learn",
   "learnLinks": [
-    { "label": "What is a brevet", "href": "/#how-it-works" },
-    { "label": "Rules", "href": "/rules" },
-    { "label": "FAQ", "href": "/faq" },
+    { "label": "What is a brevet", "href": "/learn/what-is-a-brevet" },
+    { "label": "Rules", "href": "/learn/rules" },
+    { "label": "Awards & Super Randonneur", "href": "/learn/awards" },
+    { "label": "FAQ", "href": "/learn/faq" },
     { "label": "Journal", "soon": true }
   ],
   "aboutTitle": "About",
   "aboutLinks": [
-    { "label": "About us", "href": "/about" },
+    { "label": "About us", "href": "/learn/about" },
     { "label": "info@rbel.by", "href": "mailto:info@rbel.by" },
     { "label": "Telegram chat", "href": "https://t.me/randonneurs_belarus" }
   ]
