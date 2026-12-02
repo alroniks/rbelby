@@ -1,9 +1,9 @@
 {
-  "notice": "The 2027 season calendar is taking shape — follow club updates. [See the calendar](/events)",
+  "notice": "The 2027 season calendar is taking shape — follow club updates. [See the calendar](/calendar)",
   "mission": "Long-distance cycling in Belarus since 2010. Official representative of Audax Club Parisien.",
   "rideTitle": "Ride",
   "rideLinks": [
-    { "label": "Calendar", "href": "/events" },
+    { "label": "Calendar", "href": "/calendar" },
     { "label": "Fests & permanents", "soon": true },
     { "label": "Clubs", "href": "/clubs" }
   ],

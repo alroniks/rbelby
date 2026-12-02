@@ -14,7 +14,7 @@ interface Props {
   viewAllHref?: string;
 }
 
-const { lang, viewAllHref = '/events' } = Astro.props;
+const { lang, viewAllHref = '/calendar' } = Astro.props;
 const t = useTranslations(lang);
 
 const result = await listEvents({ activeOnly: true, locale: lang });

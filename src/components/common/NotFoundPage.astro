@@ -18,8 +18,7 @@ const { lang, searchInputId = 'not-found-search' } = Astro.props;
 const t = useTranslations(lang);
 const translatePath = useTranslatedPath(lang);
 
-// Targets `/events` until ticket 0020-01 switches internal links to `/calendar`.
-const calendarHref = translatePath('/events', lang);
+const calendarHref = translatePath('/calendar', lang);
 ---
 
 <Layout

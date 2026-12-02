@@ -95,7 +95,11 @@ const chips = allChips.filter(
     title={t('home.next_starts.empty_title')}
     description={t('home.next_starts.empty_body')}
   >
-    <Button slot="actions" variant="secondary" href={translatePath('/events')}>
+    <Button
+      slot="actions"
+      variant="secondary"
+      href={translatePath('/calendar')}
+    >
       {t('home.next_starts.view_all')}
     </Button>
   </EmptyState>
@@ -175,11 +179,10 @@ const chips = allChips.filter(
               <FestTile event={event} lang={lang} />
             ))}
 
-            {/* Switches to `/calendar?type=fest` in ticket 0020-01 once spec 0021 & 0020 merge. */}
             {filter !== 'fest' &&
               (festEvents.length > 3 || visibleNonFestEvents.length > 0) && (
                 <a
-                  href={buildNextStartsHref(pageHref, 'fest')}
+                  href={`${translatePath('/calendar')}?type=fest`}
                   class="font-body text-brand-accent hover:text-brand-accent-hover inline-flex w-fit items-center gap-1.5 rounded-[4px] py-1 text-[13px] font-semibold tracking-[1px] uppercase transition-colors"
                 >
                   <span>{t('home.fests.all')}</span>

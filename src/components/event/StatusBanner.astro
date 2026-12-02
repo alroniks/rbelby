@@ -54,7 +54,7 @@ const reason =
     ? t('event.status_banner.cancelled_fallback')
     : t('event.status_banner.postponed_fallback'));
 
-const calendarHref = translatePath('/events', locale);
+const calendarHref = translatePath('/calendar', locale);
 ---
 
 {(isCancelled || isPostponed) && (

@@ -22,12 +22,11 @@ const canonicalPath = '/' + rawSegments.join('/');
 const navItems = [
   {
     label: t('nav.brevets'),
-    href: translatePath('/events'),
+    href: translatePath('/calendar'),
     active:
-      canonicalPath === '/events' ||
-      canonicalPath.startsWith('/events/') ||
       canonicalPath === '/calendar' ||
-      canonicalPath.startsWith('/calendar/'),
+      canonicalPath.startsWith('/calendar/') ||
+      canonicalPath.startsWith('/events/'),
   },
   {
     label: t('nav.clubs'),
