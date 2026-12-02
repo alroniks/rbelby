@@ -30,7 +30,7 @@ Specs 0006–0009 are superseded by the live pages below; 0010–0016 of the old
 
 **Progress:** 8/10 specs done
 
-**Goal:** rbel.by shows what Brevly publishes (ECC's 2027 calendar first) in the new design. Launch once ECC's 2027 events are published on Brevly production (Brevly spec 0049).
+**Goal:** rbel.by shows what Brevly publishes (ECC's 2027 calendar first) in the new design. Launch once ECC's 2027 events are published on Brevly production (Brevly spec 0049); until then, `"previewMode": true` in `rbelby/site/links.json` (`0031-03`) keeps the preview banner visible on both `dev.rbel.by` and `rbel.by`.
 
 **Order (2026-11-21):** design first, API last. Build the theme and Learn pages (0019, 0025), then the live pages on sample data (0018 → 0021–0024), switch to the live API when Brevly's is ready (0031), then remove the old pages (0020). Sample data never reaches production.
 
