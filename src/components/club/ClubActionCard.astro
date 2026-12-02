@@ -1,0 +1,50 @@
+---
+/**
+ * ClubActionCard per design/rbelby.pen: `Block / Event / Action Card`
+ * Join variant (`iPiV0`, `Ge6Zo`).
+ */
+import { ArrowUpRight } from '@lucide/astro';
+import { useTranslations } from '../../i18n/utils';
+import type { BrevlyLocale, PublicClub } from '../../lib/brevly';
+import Button from '../Button.astro';
+
+interface Props {
+  club: PublicClub;
+  hasEvents: boolean;
+  lang: BrevlyLocale;
+}
+
+const { club, hasEvents, lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<section class="bg-surface border-border flex flex-col gap-4 rounded-lg border-2 p-6">
+  <h2 class="font-heading text-text text-[22px] leading-tight font-extrabold">
+    {t('clubs.detail.join.title').replace('{club}', club.name)}
+  </h2>
+
+  <p class="font-body text-text-muted text-[14px] leading-[1.55]">
+    {hasEvents
+      ? t('clubs.detail.join.body')
+      : t('clubs.detail.join.body_empty')}
+  </p>
+
+  <Button
+    variant="primary"
+    href={club.publicUrl}
+    target="_blank"
+    rel="noopener noreferrer"
+    icon={ArrowUpRight}
+    class="w-full text-[13px] tracking-[1px] uppercase"
+  >
+    {t('clubs.detail.join.cta')}
+  </Button>
+
+  <p class="font-body text-brand-accent text-center text-[13px] font-semibold">
+    {t('clubs.detail.join.open_note')}
+  </p>
+
+  <p class="font-body text-text-subtle text-center text-[11px] font-medium">
+    {t('clubs.detail.join.micro')}
+  </p>
+</section>

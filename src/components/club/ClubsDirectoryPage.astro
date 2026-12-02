@@ -1,0 +1,92 @@
+---
+/**
+ * Clubs directory shell shared by `/clubs`, `/be/clubs`, and `/en/clubs`.
+ */
+import { Plus } from '@lucide/astro';
+import { BREVLY_URLS } from '../../config';
+import { getSiteClubsWhyJoin } from '../../content.config';
+import { useTranslatedPath, useTranslations } from '../../i18n/utils';
+import Layout from '../../layouts/Layout.astro';
+import type { BrevlyLocale } from '../../lib/brevly';
+import CtaBand from '../common/CtaBand.astro';
+import PageHeader from '../common/PageHeader.astro';
+import ClubsDirectoryIsland from './ClubsDirectoryIsland.astro';
+import ClubsWhyJoin from './ClubsWhyJoin.astro';
+import { escapeJsonLd, OG_LOCALE } from './format';
+
+interface Props {
+  lang: BrevlyLocale;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const translatePath = useTranslatedPath(lang);
+
+const whyJoin = await getSiteClubsWhyJoin(lang);
+const canonicalPath = translatePath('/clubs');
+const origin = Astro.site?.toString() ?? Astro.url.origin;
+const canonicalUrl = new URL(canonicalPath, origin).href;
+const pageTitle = t('clubs.title');
+const pageDescription = t('clubs.meta_description');
+
+const collectionJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: pageTitle,
+  description: pageDescription,
+  url: canonicalUrl,
+  inLanguage: lang,
+};
+---
+
+<Layout title={pageTitle} description={pageDescription}>
+  <Fragment slot="head">
+    <link rel="canonical" href={canonicalUrl} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={t('title')} />
+    <meta property="og:title" content={`${pageTitle} — ${t('title')}`} />
+    <meta property="og:description" content={pageDescription} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:locale" content={OG_LOCALE[lang]} />
+    <meta name="twitter:card" content="summary" />
+    <script
+      is:inline
+      type="application/ld+json"
+      set:html={escapeJsonLd(collectionJsonLd)}
+    />
+  </Fragment>
+
+  <PageHeader
+    title={pageTitle}
+    lead={t('clubs.lead')}
+    breadcrumbs={[{ label: pageTitle }]}
+  />
+
+  <main class="flex w-full flex-1 flex-col">
+    <section class="bg-surface w-full">
+      <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-7 px-4 pt-10 pb-20 sm:px-8 lg:px-12 xl:px-[120px]">
+        <ClubsDirectoryIsland
+          server:defer
+          lang={lang}
+          retryHref={canonicalPath}
+        >
+          <div slot="fallback" class="min-h-24" aria-busy="true"></div>
+        </ClubsDirectoryIsland>
+      </div>
+    </section>
+
+    <ClubsWhyJoin content={whyJoin} />
+
+    <section class="bg-surface-page w-full">
+      <div class="mx-auto w-full max-w-[1440px] px-4 py-16 sm:px-8 sm:py-20 lg:px-12 xl:px-[120px]">
+        <CtaBand
+          title={t('clubs.cta.title')}
+          description={t('clubs.cta.description')}
+          actionLabel={t('clubs.cta.action')}
+          actionHref={BREVLY_URLS.home}
+          icon={Plus}
+        />
+      </div>
+    </section>
+  </main>
+</Layout>

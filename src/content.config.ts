@@ -173,6 +173,30 @@ const siteShellSchema = z.strictObject({
   aboutLinks: z.array(siteLinkItemSchema).min(1),
 });
 
+const clubsWhyJoinIconSchema = z.enum([
+  'users',
+  'map',
+  'calendar-check',
+  'compass',
+  'shield-check',
+  'award',
+  'flag',
+  'heart',
+]);
+
+const siteClubsWhyJoinReasonSchema = z.strictObject({
+  icon: clubsWhyJoinIconSchema,
+  title: z.string().trim().min(1),
+  description: z.string().trim().min(1),
+});
+
+const siteClubsWhyJoinSchema = z.strictObject({
+  eyebrow: z.string().trim().min(1),
+  title: z.string().trim().min(1),
+  note: z.string().trim().min(1),
+  reasons: z.array(siteClubsWhyJoinReasonSchema).min(1),
+});
+
 // Use glob() (not file()) for single-object JSON files in rbelby/site/:
 // file() splits top-level object keys into separate entries and swallows parse errors.
 const siteLinks = defineCollection({
@@ -189,9 +213,23 @@ const siteShell = defineCollection({
   schema: siteShellSchema,
 });
 
+const siteClubsWhyJoin = defineCollection({
+  loader: glob({
+    pattern: '*/clubs-why-join.json',
+    base: './rbelby/site',
+    generateId: ({ entry }) => entry.split('/')[0],
+  }),
+  schema: siteClubsWhyJoinSchema,
+});
+
 export type SiteLinks = z.infer<typeof siteLinksSchema>;
 export type SiteShell = z.infer<typeof siteShellSchema>;
 export type SiteLinkItem = z.infer<typeof siteLinkItemSchema>;
+export type ClubsWhyJoinIcon = z.infer<typeof clubsWhyJoinIconSchema>;
+export type SiteClubsWhyJoinReason = z.infer<
+  typeof siteClubsWhyJoinReasonSchema
+>;
+export type SiteClubsWhyJoin = z.infer<typeof siteClubsWhyJoinSchema>;
 
 export async function getSiteLinks(): Promise<SiteLinks> {
   const entry = await getEntry('siteLinks', 'links');
@@ -208,6 +246,20 @@ export async function getSiteShell(
     (await getEntry('siteShell', lang)) ?? (await getEntry('siteShell', 'ru'));
   if (!entry) {
     throw new Error('Missing rbelby/site/ru/shell.json entry in siteShell.');
+  }
+  return entry.data;
+}
+
+export async function getSiteClubsWhyJoin(
+  lang: 'ru' | 'be' | 'en'
+): Promise<SiteClubsWhyJoin> {
+  const entry =
+    (await getEntry('siteClubsWhyJoin', lang)) ??
+    (await getEntry('siteClubsWhyJoin', 'ru'));
+  if (!entry) {
+    throw new Error(
+      'Missing rbelby/site/ru/clubs-why-join.json entry in siteClubsWhyJoin.'
+    );
   }
   return entry.data;
 }
@@ -272,4 +324,5 @@ export const collections = {
   riders,
   siteLinks,
   siteShell,
+  siteClubsWhyJoin,
 };
