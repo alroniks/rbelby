@@ -246,6 +246,36 @@ const siteHowItWorksSchema = z.strictObject({
     .min(1),
 });
 
+const siteFlagshipSlideSchema = z
+  .strictObject({
+    badge: z.string().trim().min(1),
+    location: z.string().trim().min(1).optional(),
+    title: z.string().trim().min(1),
+    meta: z.string().trim().min(1),
+    lead: z.string().trim().min(1),
+    primaryLabel: z.string().trim().min(1),
+    primaryHref: siteHrefSchema,
+    secondaryLabel: z.string().trim().min(1).optional(),
+    secondaryHref: siteHrefSchema.optional(),
+    shortLabel: z.string().trim().min(1).optional(),
+    image: siteHrefSchema.optional(),
+  })
+  .superRefine((slide, ctx) => {
+    const hasSecondaryLabel = slide.secondaryLabel !== undefined;
+    const hasSecondaryHref = slide.secondaryHref !== undefined;
+    if (hasSecondaryLabel !== hasSecondaryHref) {
+      ctx.addIssue({
+        code: 'custom',
+        message:
+          'secondaryLabel and secondaryHref must both be provided or both omitted.',
+      });
+    }
+  });
+
+const siteFlagshipsSchema = z.strictObject({
+  slides: z.array(siteFlagshipSlideSchema),
+});
+
 // Use glob() (not file()) for single-object JSON files in rbelby/site/:
 // file() splits top-level object keys into separate entries and swallows parse errors.
 const siteLinks = defineCollection({
@@ -298,6 +328,15 @@ const siteHowItWorks = defineCollection({
   schema: siteHowItWorksSchema,
 });
 
+const siteFlagships = defineCollection({
+  loader: glob({
+    pattern: '*/flagships.json',
+    base: './rbelby/site',
+    generateId: ({ entry }) => entry.split('/')[0],
+  }),
+  schema: siteFlagshipsSchema,
+});
+
 export type SiteLinks = z.infer<typeof siteLinksSchema>;
 export type SiteShell = z.infer<typeof siteShellSchema>;
 export type SiteLinkItem = z.infer<typeof siteLinkItemSchema>;
@@ -311,6 +350,8 @@ export type HowItWorksIcon = z.infer<typeof howItWorksIconSchema>;
 export type SiteHome = z.infer<typeof siteHomeSchema>;
 export type SiteWhyPeopleRide = z.infer<typeof siteWhyPeopleRideSchema>;
 export type SiteHowItWorks = z.infer<typeof siteHowItWorksSchema>;
+export type SiteFlagshipSlide = z.infer<typeof siteFlagshipSlideSchema>;
+export type SiteFlagships = z.infer<typeof siteFlagshipsSchema>;
 
 export async function getSiteLinks(): Promise<SiteLinks> {
   const entry = await getEntry('siteLinks', 'links');
@@ -382,6 +423,20 @@ export async function getSiteHowItWorks(
   return entry.data;
 }
 
+export async function getSiteFlagships(
+  lang: 'ru' | 'be' | 'en'
+): Promise<SiteFlagships> {
+  const entry =
+    (await getEntry('siteFlagships', lang)) ??
+    (await getEntry('siteFlagships', 'ru'));
+  if (!entry) {
+    throw new Error(
+      'Missing rbelby/site/ru/flagships.json entry in siteFlagships.'
+    );
+  }
+  return entry.data;
+}
+
 export interface ResolvedSiteLink {
   href: string;
   target?: '_blank';
@@ -446,4 +501,5 @@ export const collections = {
   siteHome,
   siteWhyPeopleRide,
   siteHowItWorks,
+  siteFlagships,
 };

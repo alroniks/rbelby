@@ -1,0 +1,43 @@
+{
+  "slides": [
+    {
+      "badge": "Season goal · every 4 years",
+      "location": "France · Rambouillet",
+      "title": "PARIS–BREST–PARIS 2027",
+      "meta": "1200 km · 90 h limit · mid-August 2027",
+      "lead": "Qualify at home: ride a full Super Randonneur series — 200, 300, 400 and 600 km — in Belarus this season.",
+      "primaryLabel": "Show qualifying brevets",
+      "primaryHref": "/calendar?type=brevet",
+      "secondaryLabel": "How to qualify",
+      "secondaryHref": "/rules",
+      "shortLabel": "Paris–Brest–Paris 2027",
+      "image": "/images/rbelby/ride-1781076417211.jpg"
+    },
+    {
+      "badge": "Season flagship · 1000 km",
+      "location": "Pinsk · Polesie",
+      "title": "AROUND POLESIE 1000",
+      "meta": "1000 km · 75 h limit · Aug 7–10, 2027",
+      "lead": "The grand Polesie loop from Pinsk through Turov, Mozyr, Gomel and Brest for seasoned randonneurs.",
+      "primaryLabel": "Show 1000+ km rides",
+      "primaryHref": "/calendar?distance=1000",
+      "secondaryLabel": "What is a brevet",
+      "secondaryHref": "/#how-it-works",
+      "shortLabel": "Around Polesie 1000 · Aug 7",
+      "image": "/images/rbelby/ride-1781078308293.jpg"
+    },
+    {
+      "badge": "Team 24 h ride · Flèche",
+      "location": "Multi-city start · Turov",
+      "title": "BELARUSIAN FLÈCHE 2027",
+      "meta": "360+ km · teams of 3–5 · May 29–30, 2027",
+      "lead": "A 24-hour team ride on your own route from any city toward a shared finish in Turov.",
+      "primaryLabel": "May starts",
+      "primaryHref": "/calendar?month=2027-05",
+      "secondaryLabel": "ACP Rules",
+      "secondaryHref": "/rules",
+      "shortLabel": "Belarusian Flèche · May 29",
+      "image": "/images/rbelby/ride-1781078310416.jpg"
+    }
+  ]
+}

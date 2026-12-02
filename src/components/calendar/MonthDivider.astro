@@ -1,0 +1,43 @@
+---
+/**
+ * MonthDivider per design/rbelby.pen: `Block / Calendar / Month Divider` (`B6FxfU`).
+ */
+import type { BrevlyLocale } from '../../lib/brevly';
+import { useTranslations } from '../../i18n/utils';
+import {
+  formatMessage,
+  formatMonthYearLong,
+  selectPluralForm,
+} from './calendar-helpers';
+
+interface Props {
+  monthKey: string;
+  count: number;
+  lang: BrevlyLocale;
+  class?: string;
+}
+
+const { monthKey, count, lang, class: className } = Astro.props;
+const t = useTranslations(lang);
+
+const monthLabel = formatMonthYearLong(monthKey, lang);
+const countLabel = formatMessage(
+  selectPluralForm(lang, count, {
+    one: t('calendar.month_count.one'),
+    few: t('calendar.month_count.few'),
+    many: t('calendar.month_count.many'),
+    other: t('calendar.month_count.other'),
+  }),
+  { count }
+);
+---
+
+<div class:list={['flex w-full items-center gap-4', className]}>
+  <h3 class="bg-surface-muted text-text font-heading rounded-button inline-flex shrink-0 items-center px-3.5 pt-1.5 pb-1 text-[14px] leading-none font-extrabold uppercase">
+    {monthLabel}
+  </h3>
+  <div class="bg-border-strong h-px min-w-0 flex-1" aria-hidden="true" />
+  <span class="font-body text-text-subtle shrink-0 text-[12px] font-semibold">
+    {countLabel}
+  </span>
+</div>
