@@ -1,17 +1,23 @@
 ---
 /**
- * Server island loading regional clubs via `listClubs`.
+ * Server island loading regional clubs via `listClubs` and rendering the full
+ * `/clubs` body in `Pm4EK` order: Club Cards / Notice / EmptyState → `Why Join`
+ * → `Numbers & CTA` (`ClubsInNumbers` + `CtaBand`).
  * Explicit `lang` and `retryHref` props are required because `Astro.url`
  * resolves to `/_server-islands/...` inside deferred islands.
  */
-import { Calendar, Flag } from '@lucide/astro';
+import { Calendar, Flag, Plus } from '@lucide/astro';
+import { BREVLY_URLS } from '../../config';
+import { getSiteClubsWhyJoin } from '../../content.config';
 import { useTranslatedPath, useTranslations } from '../../i18n/utils';
 import { listClubs, type BrevlyLocale } from '../../lib/brevly';
 import Button from '../Button.astro';
+import CtaBand from '../common/CtaBand.astro';
 import DataNotice from '../common/DataNotice.astro';
 import EmptyState from '../common/EmptyState.astro';
 import ClubCard from './ClubCard.astro';
 import ClubsInNumbers from './ClubsInNumbers.astro';
+import ClubsWhyJoin from './ClubsWhyJoin.astro';
 
 interface Props {
   lang: BrevlyLocale;
@@ -22,39 +28,60 @@ const { lang, retryHref } = Astro.props;
 
 const t = useTranslations(lang);
 const translatePath = useTranslatedPath(lang);
-const result = await listClubs({ locale: lang });
+const [result, whyJoin] = await Promise.all([
+  listClubs({ locale: lang }),
+  getSiteClubsWhyJoin(lang),
+]);
 ---
 
-{result.status !== 'ok' ? (
-  <DataNotice
-    title={t('data_notice.title')}
-    body={t('data_notice.body')}
-    retryLabel={t('data_notice.retry')}
-    retryHref={retryHref}
-  />
-) : result.data.length === 0 ? (
-  <EmptyState
-    icon={Flag}
-    title={t('clubs.directory.empty.title')}
-    description={t('clubs.directory.empty.description')}
-  >
-    <Button
-      slot="actions"
-      variant="primary"
-      href={translatePath('/calendar')}
-      icon={Calendar}
-      iconPosition="start"
-    >
-      {t('clubs.directory.empty.see_events')}
-    </Button>
-  </EmptyState>
-) : (
-  <div class="flex flex-col gap-10">
-    <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-      {result.data.map((club) => (
-        <ClubCard club={club} lang={lang} />
-      ))}
-    </div>
-    <ClubsInNumbers clubs={result.data} lang={lang} />
+<section class="bg-surface w-full">
+  <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-7 px-4 pt-10 pb-20 sm:px-8 lg:px-12 xl:px-[120px]">
+    {result.status !== 'ok' ? (
+      <DataNotice
+        title={t('data_notice.title')}
+        body={t('data_notice.body')}
+        retryLabel={t('data_notice.retry')}
+        retryHref={retryHref}
+      />
+    ) : result.data.length === 0 ? (
+      <EmptyState
+        icon={Flag}
+        title={t('clubs.directory.empty.title')}
+        description={t('clubs.directory.empty.description')}
+      >
+        <Button
+          slot="actions"
+          variant="primary"
+          href={translatePath('/calendar')}
+          icon={Calendar}
+          iconPosition="start"
+        >
+          {t('clubs.directory.empty.see_events')}
+        </Button>
+      </EmptyState>
+    ) : (
+      <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {result.data.map((club) => (
+          <ClubCard club={club} lang={lang} />
+        ))}
+      </div>
+    )}
   </div>
-)}
+</section>
+
+<ClubsWhyJoin content={whyJoin} />
+
+<section class="bg-surface w-full">
+  <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-8 px-4 pt-16 pb-20 sm:px-8 lg:px-12 lg:pt-20 lg:pb-24 xl:px-[120px]">
+    {result.status === 'ok' && result.data.length > 0 && (
+      <ClubsInNumbers clubs={result.data} lang={lang} />
+    )}
+    <CtaBand
+      title={t('clubs.cta.title')}
+      description={t('clubs.cta.description')}
+      actionLabel={t('clubs.cta.action')}
+      actionHref={BREVLY_URLS.home}
+      icon={Plus}
+    />
+  </div>
+</section>
