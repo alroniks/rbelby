@@ -54,6 +54,10 @@ The Brevly API endpoint is configured with `BREVLY_API_URL` (defaulting to `http
 - **Cloudflare Access on `dev.rbel.by`:** Custom domains are public by default unless protected. Enable Cloudflare Access on **`dev.rbel.by`** in the Cloudflare Zero Trust dashboard while keeping `rbel.by` public.
 - **Custom domain cutover from Pages (`ws-rbelby-old`):** remove the `rbel.by` custom domain from the legacy `ws-rbelby-old` Pages project (and any leftover `rbel.by` `CNAME` record in DNS), run `npx wrangler deploy`, purge cache for `rbel.by`, verify `https://rbel.by` serves from the `ws-rbelby` Worker, then retire/delete `ws-rbelby-old`.
 
+#### Site Config & Launch Checklist
+
+- **Preview Notice (`rbelby/site/links.json`):** `"previewMode": true` keeps the non-dismissable Preview Notice visible across both `rbel.by` and `dev.rbel.by` (prerendered and on-demand pages) while test data is shown ahead of the season. When official 2027 regional data launches on Brevly production, set `"previewMode": false` in `rbelby/site/links.json` and publish a release — `rbel.by` (`https://brevly.app/api`) will hide the Preview Notice, while `dev.rbel.by` (`https://dev.brevly.app/api`) and `BREVLY_FIXTURES=1` builds continue showing it automatically.
+
 ---
 
 _Developed with ❤️ and AI coding agents._

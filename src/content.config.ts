@@ -151,6 +151,7 @@ const noticeSchema = z.string().superRefine((val, ctx) => {
 });
 
 const siteLinksSchema = z.strictObject({
+  previewMode: z.boolean(),
   noticeEnabled: z.boolean(),
   email: z.email(),
   chat: z.url(),
