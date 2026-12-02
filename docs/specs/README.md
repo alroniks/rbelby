@@ -28,7 +28,7 @@ Specs 0006–0009 are superseded by the live pages below; 0010–0016 of the old
 
 ## M1 · MVP on Brevly — Nov 2026 → Jan 2027 (ready for the 2027 season)
 
-**Progress:** 3/10 specs done
+**Progress:** 4/10 specs done
 
 **Goal:** rbel.by shows what Brevly publishes (ECC's 2027 calendar first) in the new design. Launch once ECC's 2027 events are published on Brevly production (Brevly spec 0049).
 
@@ -41,7 +41,7 @@ Specs 0006–0009 are superseded by the live pages below; 0010–0016 of the old
 | [0025](./0025-learn-pages.md)                         | Learn pages (markdown, RU/BE/EN)          | Ready                | 0019            |
 | [0018](./done/0018-brevly-client-sample-data.done.md) | Brevly client interface & sample data     | Done                 | 0017            |
 | [0021](./0021-calendar.md)                            | Calendar (list)                           | Ready                | 0018, 0019      |
-| [0022](./0022-event-page.md)                          | Event page                                | Ready                | 0018, 0019      |
+| [0022](./done/0022-event-page.done.md)                | Event page                                | Done                 | 0018, 0019      |
 | [0023](./0023-clubs.md)                               | Clubs                                     | Ready                | 0018, 0019      |
 | [0024](./0024-home-page.md)                           | Home page                                 | Ready                | 0018, 0019      |
 | [0031](./0031-live-api-runtime-deploy.md)             | Live Brevly API, Workers runtime & deploy | Blocked (Brevly API) | 0018            |

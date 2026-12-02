@@ -1,0 +1,119 @@
+---
+/**
+ * RouteNavigation per design/rbelby.pen: `Block / Event / Route & Navigation` (`YETEO`).
+ * Shows API-backed track metrics, GPX download link (verbatim `gpxUrl`), and
+ * Start/Finish desk summaries. Omits map embed, fake elevation SVG, and % paved.
+ */
+import { Download } from '@lucide/astro';
+import { getLangFromUrl, useTranslations } from '../../i18n/utils';
+import type { BrevlyLocale, Track } from '../../lib/brevly';
+import { formatNumber, interpolate } from './event-page';
+
+interface Props {
+  track: Track;
+  hasMultipleTracks?: boolean;
+  locale: BrevlyLocale;
+}
+
+const { track, hasMultipleTracks = false, locale } = Astro.props;
+const lang = getLangFromUrl(Astro.url, Astro.originPathname);
+const t = useTranslations(lang);
+
+const firstControl = track.controls[0];
+const lastControl =
+  track.controls.length >= 2
+    ? track.controls[track.controls.length - 1]
+    : undefined;
+---
+
+<section class="bg-surface border-border flex w-full flex-col gap-5 rounded-lg border-2 p-6 sm:p-7">
+  <div class="flex flex-col gap-1.5">
+    <h2 class="font-heading text-text text-[22px] leading-tight font-black uppercase sm:text-[24px]">
+      {t('event.route.title')}
+    </h2>
+    <p class="font-body text-text-muted text-[13px] leading-[1.5] font-medium">
+      {hasMultipleTracks
+        ? `${interpolate(t('event.route.track_shown'), { name: track.name })} ${t('event.route.subtitle')}`
+        : t('event.route.subtitle')}
+    </p>
+  </div>
+
+  <dl class="flex flex-wrap items-start justify-between gap-6">
+    <div class="flex flex-col gap-1">
+      <dd class="font-heading text-text text-[24px] leading-none font-black sm:text-[26px]">
+        {`${formatNumber(track.distanceKm, locale)} ${t('event.unit.km')}`}
+      </dd>
+      <dt class="font-body text-text-subtle text-[10px] leading-none font-bold tracking-[1px] uppercase">
+        {t('event.facts.distance')}
+      </dt>
+    </div>
+
+    {track.elevationM !== undefined && (
+      <div class="flex flex-col gap-1">
+        <dd class="font-heading text-text text-[24px] leading-none font-black sm:text-[26px]">
+          {`${formatNumber(track.elevationM, locale)} ${t('event.unit.m')}`}
+        </dd>
+        <dt class="font-body text-text-subtle text-[10px] leading-none font-bold tracking-[1px] uppercase">
+          {t('event.facts.climbing')}
+        </dt>
+      </div>
+    )}
+
+    {track.controls.length > 0 && (
+      <div class="flex flex-col gap-1">
+        <dd class="font-heading text-text text-[24px] leading-none font-black sm:text-[26px]">
+          {formatNumber(track.controls.length, locale)}
+        </dd>
+        <dt class="font-body text-text-subtle text-[10px] leading-none font-bold tracking-[1px] uppercase">
+          {t('event.route.checkpoints')}
+        </dt>
+      </div>
+    )}
+  </dl>
+
+  {track.gpxUrl && (
+    <div class="flex flex-wrap items-center gap-2.5">
+      <a
+        href={track.gpxUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="bg-brand-accent-tint border-brand-accent-tint-border text-brand-accent hover:bg-brand-accent hover:text-brand-on-accent rounded-button font-body inline-flex h-10 items-center justify-center gap-2 border px-4 text-[13px] font-semibold tracking-[0.6px] uppercase transition-colors"
+      >
+        <Download size={14} aria-hidden="true" class="shrink-0" />
+        <span>{t('event.route.download_gpx')}</span>
+      </a>
+    </div>
+  )}
+
+  {firstControl && lastControl && (
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div class="bg-surface-page flex flex-col gap-1.5 rounded-md p-4">
+        <p class="font-body text-brand-accent text-[10px] leading-none font-bold tracking-[1px] uppercase">
+          {t('event.route.start_point')}
+        </p>
+        <p class="font-heading text-text text-[16px] leading-snug font-extrabold">
+          {firstControl.name}
+        </p>
+        <p class="font-body text-text-muted text-[12px] font-medium">
+          {interpolate(t('event.route.window_label'), {
+            window: `${firstControl.openTimeOffset} – ${firstControl.closeTimeOffset}`,
+          })}
+        </p>
+      </div>
+
+      <div class="bg-surface-page flex flex-col gap-1.5 rounded-md p-4">
+        <p class="font-body text-brand-accent text-[10px] leading-none font-bold tracking-[1px] uppercase">
+          {t('event.route.finish_point')}
+        </p>
+        <p class="font-heading text-text text-[16px] leading-snug font-extrabold">
+          {lastControl.name}
+        </p>
+        <p class="font-body text-text-muted text-[12px] font-medium">
+          {interpolate(t('event.route.window_label'), {
+            window: `${lastControl.openTimeOffset} – ${lastControl.closeTimeOffset}`,
+          })}
+        </p>
+      </div>
+    </div>
+  )}
+</section>

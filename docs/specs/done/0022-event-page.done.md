@@ -18,15 +18,15 @@
 
 ## 3. Execution Tasks (The "Checklist")
 
-- [ ] `/events/[id]` route in all locales; `NOT_FOUND` → 404.
-- [ ] Cover, Quick Facts, About, Action Card with Register → `register_url`.
-- [ ] Control Timeline and Route & Navigation from `tracks[].controls` and `gpx_url`.
-- [ ] Fest Steps / Start Window for fests; Teams for Flèche.
-- [ ] Status Banner from `status`/`status_reason`; Announcements when present.
-- [ ] Startlist grouped by planned date.
-- [ ] Results Summary linking to results when `results_summary` is present.
-- [ ] `SportsEvent` JSON-LD, OG tags, canonical URL.
-- [ ] `npm run check` and `npm run build` pass.
+- [x] `/events/[id]` route in all locales; `NOT_FOUND` → 404.
+- [x] Cover, Quick Facts, About, Action Card with Register → `register_url`.
+- [x] Control Timeline and Route & Navigation from `tracks[].controls` and `gpx_url`.
+- [x] Fest Steps / Start Window for fests; Teams for Flèche.
+- [x] Status Banner from `status`/`status_reason`; Announcements when present.
+- [x] Startlist grouped by planned date.
+- [x] Results Summary linking to results when `results_summary` is present.
+- [x] `SportsEvent` JSON-LD, OG tags, canonical URL.
+- [x] `npm run check` and `npm run build` pass.
 
 ## 4. Drafts & Notes (Living Document)
 

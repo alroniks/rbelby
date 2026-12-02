@@ -1,0 +1,112 @@
+---
+/**
+ * TrackOptions per design/rbelby.pen: `Block / Event / Track Option` (`ukczD`).
+ * Rendered when an event offers multiple tracks; selection is URL-driven via `?track=`.
+ */
+import { Download } from '@lucide/astro';
+import { getLangFromUrl, useTranslations } from '../../i18n/utils';
+import type { BrevlyLocale, Track } from '../../lib/brevly';
+import DistanceBadge from '../common/DistanceBadge.astro';
+import { formatNumber, interpolate } from './event-page';
+
+interface Props {
+  tracks: Track[];
+  activeTrackId?: string;
+  locale: BrevlyLocale;
+}
+
+const { tracks, activeTrackId, locale } = Astro.props;
+const lang = getLangFromUrl(Astro.url, Astro.originPathname);
+const t = useTranslations(lang);
+
+function buildTrackHref(trackId: string): string {
+  const url = new URL(Astro.url);
+  url.searchParams.set('track', trackId);
+  return `${url.pathname}${url.search}#tracks`;
+}
+
+function formatTrackRouteSummary(track: Track): string | undefined {
+  if (track.controls.length < 2) return undefined;
+  const first = track.controls[0].name;
+  const last = track.controls[track.controls.length - 1].name;
+  if (track.controls.length >= 3) {
+    const mid = track.controls[Math.floor(track.controls.length / 2)].name;
+    if (mid !== first && mid !== last) {
+      return `${first} → ${mid} → ${last}`;
+    }
+  }
+  return `${first} → ${last}`;
+}
+---
+
+{tracks.length > 1 && (
+  <section id="tracks" class="flex w-full flex-col gap-3.5 scroll-mt-6">
+    <h2 class="font-heading text-text text-[22px] leading-tight font-black uppercase sm:text-[24px]">
+      {t('event.tracks.title')}
+    </h2>
+
+    <div class="grid gap-4 sm:grid-cols-2">
+      {tracks.map((track, index) => {
+        const isActive = track.id === activeTrackId;
+        const letter = String.fromCharCode(65 + index);
+        const routeSummary = formatTrackRouteSummary(track);
+        const metaParts = [
+          track.elevationM !== undefined
+            ? `${formatNumber(track.elevationM, locale)} ${t('event.unit.m')} ↑`
+            : undefined,
+          routeSummary,
+        ].filter(Boolean);
+
+        return (
+          <article
+            class:list={[
+              'bg-surface flex flex-col justify-between gap-3 rounded-md border-2 p-5 transition-colors',
+              isActive
+                ? 'border-brand-accent'
+                : 'border-border hover:border-border-strong',
+            ]}
+          >
+            <div class="flex flex-col gap-2.5">
+              <div class="flex items-center justify-between gap-3">
+                <span class="font-body text-brand-accent text-[10px] leading-none font-bold tracking-[1px] uppercase">
+                  {interpolate(t('event.tracks.option_label'), { letter })}
+                </span>
+                <DistanceBadge distance={Math.round(track.distanceKm)} />
+              </div>
+
+              <h3 class="font-heading text-text text-[20px] leading-snug font-extrabold">
+                <a
+                  href={buildTrackHref(track.id)}
+                  aria-current={isActive ? 'true' : undefined}
+                  class="hover:text-brand-accent rounded-[4px] transition-colors"
+                >
+                  {track.name}
+                </a>
+              </h3>
+
+              {metaParts.length > 0 && (
+                <p class="font-body text-text-muted text-[12px] leading-relaxed font-medium">
+                  {metaParts.join(' · ')}
+                </p>
+              )}
+            </div>
+
+            {track.gpxUrl && (
+              <div class="pt-1">
+                <a
+                  href={track.gpxUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="border-border-strong text-text hover:border-text hover:bg-surface-hover rounded-button font-body inline-flex h-[34px] items-center justify-center gap-2 border px-4 text-[13px] font-semibold tracking-[0.6px] uppercase transition-colors"
+                >
+                  <Download size={14} aria-hidden="true" class="shrink-0" />
+                  <span>GPX</span>
+                </a>
+              </div>
+            )}
+          </article>
+        );
+      })}
+    </div>
+  </section>
+)}

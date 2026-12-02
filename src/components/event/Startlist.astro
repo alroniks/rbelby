@@ -1,0 +1,107 @@
+---
+/**
+ * Startlist block: renders public rider names grouped by `plannedDate`
+ * from `ListEventStartlist`. Shows `DataNotice` if unavailable; hidden when empty.
+ */
+import { Calendar } from '@lucide/astro';
+import { getLangFromUrl, useTranslations } from '../../i18n/utils';
+import type {
+  BrevlyLocale,
+  BrevlyResult,
+  StartlistGroup,
+} from '../../lib/brevly';
+import DataNotice from '../common/DataNotice.astro';
+import {
+  formatCalendarDate,
+  formatNumber,
+  getInitials,
+  pluralizeCount,
+} from './event-page';
+
+interface Props {
+  startlist: BrevlyResult<StartlistGroup[]>;
+  locale: BrevlyLocale;
+}
+
+const { startlist, locale } = Astro.props;
+const lang = getLangFromUrl(Astro.url, Astro.originPathname);
+const t = useTranslations(lang);
+
+const isUnavailable = startlist.status === 'unavailable';
+const groups =
+  startlist.status === 'ok'
+    ? [...startlist.data]
+        .filter((group) => group.riderNames.length > 0)
+        .sort((a, b) => a.plannedDate.localeCompare(b.plannedDate))
+    : [];
+
+const totalRiders = groups.reduce((sum, g) => sum + g.riderNames.length, 0);
+const shouldRender = isUnavailable || groups.length > 0;
+---
+
+{shouldRender && (
+  <section class="bg-surface border-border flex w-full flex-col gap-5 rounded-lg border-2 p-6 sm:p-7">
+    <div class="flex flex-wrap items-baseline justify-between gap-3">
+      <div class="flex flex-col gap-1">
+        <h2 class="font-heading text-text text-[22px] leading-tight font-black uppercase sm:text-[24px]">
+          {t('event.startlist.title')}
+        </h2>
+        <p class="font-body text-text-muted text-[13px] leading-[1.5] font-medium">
+          {t('event.startlist.subtitle')}
+        </p>
+      </div>
+
+      {totalRiders > 0 && (
+        <span class="font-body text-text-muted text-[13px] font-semibold">
+          {`${formatNumber(totalRiders, locale)} ${pluralizeCount(totalRiders, locale, { one: t('event.facts.rider_one'), few: t('event.facts.rider_few'), many: t('event.facts.rider_many') })}`}
+        </span>
+      )}
+    </div>
+
+    {isUnavailable ? (
+      <DataNotice />
+    ) : (
+      <div class="divide-border flex flex-col divide-y">
+        {groups.map((group) => (
+          <div class="border-border flex flex-col gap-3 border-t pt-4 first:border-t-0 first:pt-0">
+            <div class="flex items-center justify-between gap-3">
+              <div class="inline-flex items-center gap-2">
+                <Calendar
+                  size={15}
+                  aria-hidden="true"
+                  class="text-brand-accent shrink-0"
+                />
+                <time
+                  datetime={group.plannedDate}
+                  class="font-heading text-text text-[16px] font-extrabold"
+                >
+                  {formatCalendarDate(group.plannedDate, locale, {
+                    weekday: 'short',
+                    month: 'short',
+                    day: 'numeric',
+                  })}
+                </time>
+              </div>
+              <span class="font-body text-text-subtle text-[12px] font-semibold">
+                {`${formatNumber(group.riderNames.length, locale)} ${pluralizeCount(group.riderNames.length, locale, { one: t('event.facts.rider_one'), few: t('event.facts.rider_few'), many: t('event.facts.rider_many') })}`}
+              </span>
+            </div>
+
+            <ul class="flex flex-wrap gap-2">
+              {group.riderNames.map((name) => (
+                <li class="bg-surface-page border-border inline-flex items-center gap-2 rounded-full border py-1 pr-3 pl-1">
+                  <span class="bg-surface-muted text-text-secondary font-body inline-flex size-6 items-center justify-center rounded-full text-[10px] font-bold">
+                    {getInitials(name)}
+                  </span>
+                  <span class="font-body text-text text-[13px] font-medium">
+                    {name}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    )}
+  </section>
+)}

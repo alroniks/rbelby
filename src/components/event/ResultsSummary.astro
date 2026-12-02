@@ -1,0 +1,84 @@
+---
+/**
+ * ResultsSummary per design/rbelby.pen: `Block / Results / Summary` (`JfXQ1`).
+ * Rendered only when `resultsSummary.published` is true; links to
+ * `event.publicUrl` on Brevly until Spec 0026 adds `/events/{id}/results`.
+ */
+import { ArrowUpRight } from '@lucide/astro';
+import { getLangFromUrl, useTranslations } from '../../i18n/utils';
+import type { BrevlyLocale, PublicEvent } from '../../lib/brevly';
+import { formatNumber, pluralizeCount } from './event-page';
+
+interface Props {
+  event: PublicEvent;
+  locale: BrevlyLocale;
+}
+
+const { event, locale } = Astro.props;
+const lang = getLangFromUrl(Astro.url, Astro.originPathname);
+const t = useTranslations(lang);
+
+const summary = event.resultsSummary;
+const isPublished = Boolean(summary?.published);
+const finishersCount = summary?.finishersCount ?? 0;
+
+const title =
+  finishersCount > 0
+    ? `${formatNumber(finishersCount, locale)} ${pluralizeCount(finishersCount, locale, { one: t('event.facts.finisher_one'), few: t('event.facts.finisher_few'), many: t('event.facts.finisher_many') })}`.toUpperCase()
+    : t('event.results.title_zero');
+
+const resultsHref = event.publicUrl || undefined;
+---
+
+{isPublished && summary && (
+  <section class="bg-surface border-border flex w-full flex-col gap-5 rounded-lg border-2 p-6 sm:p-7">
+    <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+      <div class="flex flex-col gap-1.5">
+        <p class="font-body text-brand-accent text-[11px] leading-none font-bold tracking-[1.2px] uppercase">
+          {t('event.results.eyebrow')}
+        </p>
+        <h2 class="font-heading text-text text-[22px] leading-tight font-black uppercase sm:text-[24px]">
+          {title}
+        </h2>
+      </div>
+
+      {resultsHref && (
+        <a
+          href={resultsHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="bg-brand-accent hover:bg-brand-accent-hover active:bg-brand-accent-hover active:inset-shadow-pressed text-brand-on-accent rounded-button font-body inline-flex h-11 w-fit shrink-0 items-center justify-center gap-2 px-5 text-[13px] font-semibold tracking-[1px] whitespace-nowrap uppercase transition-colors"
+        >
+          <span>{t('event.results.full_results')}</span>
+          <ArrowUpRight size={15} aria-hidden="true" class="shrink-0" />
+        </a>
+      )}
+    </div>
+
+    <div class="grid gap-3 sm:grid-cols-2">
+      <div class="bg-surface-page flex flex-col gap-1 rounded-md p-4">
+        <span class="font-body text-text-subtle text-[10px] leading-none font-bold tracking-[1px] uppercase">
+          {t('event.results.finished')}
+        </span>
+        <span class="font-heading text-text text-[28px] leading-tight font-black sm:text-[30px]">
+          {formatNumber(summary.finishersCount, locale)}
+        </span>
+      </div>
+
+      {event.registrationCount !== undefined && (
+        <div class="bg-surface-page flex flex-col gap-1 rounded-md p-4">
+          <span class="font-body text-text-subtle text-[10px] leading-none font-bold tracking-[1px] uppercase">
+            {t('event.facts.registered')}
+          </span>
+          <span class="font-heading text-text text-[28px] leading-tight font-black sm:text-[30px]">
+            {formatNumber(event.registrationCount, locale)}
+          </span>
+        </div>
+      )}
+    </div>
+
+    <p class="font-body text-text-subtle text-[12px] font-medium">
+      {t('event.results.note')}
+    </p>
+  </section>
+)}

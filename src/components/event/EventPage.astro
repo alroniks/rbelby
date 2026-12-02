@@ -1,0 +1,315 @@
+---
+/**
+ * EventPage orchestrator for `/events/[id]` across `ru`, `be`, and `en`.
+ * Handles `not_found` (404 view), `unavailable` (`DataNotice` in shell), and `ok`
+ * (Cover, StatusBanner, QuickFacts, Main blocks, Sidebar, SEO meta, SportsEvent JSON-LD).
+ */
+import { Search } from '@lucide/astro';
+import { useTranslatedPath, useTranslations } from '../../i18n/utils';
+import Layout from '../../layouts/Layout.astro';
+import type { BrevlyLocale } from '../../lib/brevly';
+import DataNotice from '../common/DataNotice.astro';
+import PageHeader from '../common/PageHeader.astro';
+import AboutCard from './AboutCard.astro';
+import ActionCard from './ActionCard.astro';
+import Announcements from './Announcements.astro';
+import ControlTimeline from './ControlTimeline.astro';
+import {
+  buildSportsEventJsonLd,
+  formatDistancesSummary,
+  interpolate,
+  OG_LOCALE,
+  type EventPageDataResult,
+} from './event-page';
+import EventCover from './EventCover.astro';
+import FestSteps from './FestSteps.astro';
+import FlecheTeams from './FlecheTeams.astro';
+import QuickFacts from './QuickFacts.astro';
+import ResultsSummary from './ResultsSummary.astro';
+import RouteNavigation from './RouteNavigation.astro';
+import ShareCard from './ShareCard.astro';
+import Startlist from './Startlist.astro';
+import StartWindow from './StartWindow.astro';
+import StatusBanner from './StatusBanner.astro';
+import TrackOptions from './TrackOptions.astro';
+
+interface Props {
+  locale: BrevlyLocale;
+  result: EventPageDataResult;
+}
+
+const { locale, result } = Astro.props;
+const t = useTranslations(locale);
+const translatePath = useTranslatedPath(locale);
+const calendarHref = translatePath('/events', locale);
+const origin = Astro.site?.toString() ?? Astro.url.origin;
+
+let okContext:
+  | {
+      event: Extract<EventPageDataResult, { kind: 'ok' }>['event'];
+      startlist: Extract<EventPageDataResult, { kind: 'ok' }>['startlist'];
+      flecheTeams: Extract<EventPageDataResult, { kind: 'ok' }>['flecheTeams'];
+      activeTrack: Extract<
+        EventPageDataResult,
+        { kind: 'ok' }
+      >['event']['tracks'][number];
+      canonicalUrl: string;
+      alternateUrls: Array<{ hreflang: string; href: string }>;
+      seoDescription: string;
+      jsonLdHtml: string;
+    }
+  | undefined;
+
+if (result.kind === 'ok') {
+  const { event, startlist, flecheTeams } = result;
+  const requestedTrackId = Astro.url.searchParams.get('track');
+  const activeTrack =
+    event.tracks.find((track) => track.id === requestedTrackId) ??
+    event.tracks[0];
+
+  const eventPath = `/events/${event.id}`;
+  const canonicalUrl = new URL(translatePath(eventPath, locale), origin).href;
+  const alternateUrls = [
+    {
+      hreflang: 'ru',
+      href: new URL(translatePath(eventPath, 'ru'), origin).href,
+    },
+    {
+      hreflang: 'be',
+      href: new URL(translatePath(eventPath, 'be'), origin).href,
+    },
+    {
+      hreflang: 'en',
+      href: new URL(translatePath(eventPath, 'en'), origin).href,
+    },
+    {
+      hreflang: 'x-default',
+      href: new URL(translatePath(eventPath, 'ru'), origin).href,
+    },
+  ];
+
+  const typeLabel =
+    event.type === 'fest'
+      ? t('event.cover.type_fest')
+      : event.type === 'fleche'
+        ? t('event.cover.type_fleche')
+        : t('event.cover.type_brevet');
+  const distancesLabel = formatDistancesSummary(
+    event.tracks,
+    t('event.unit.km')
+  );
+  const clubLabel = event.clubInfo?.name || event.club || t('title');
+  const seoDescription =
+    event.description?.trim() ||
+    interpolate(t('event.seo.fallback_desc'), {
+      type: typeLabel,
+      distance: distancesLabel ?? '',
+      club: clubLabel,
+    })
+      .replace(/\s+/g, ' ')
+      .trim();
+
+  const clubUrl = event.clubInfo?.id
+    ? new URL(translatePath(`/clubs/${event.clubInfo.id}`, locale), origin).href
+    : undefined;
+
+  const sportsEventJsonLd = buildSportsEventJsonLd({
+    event,
+    canonicalUrl,
+    clubUrl,
+  });
+  const jsonLdHtml = JSON.stringify(sportsEventJsonLd).replace(/</g, '\\u003c');
+
+  okContext = {
+    event,
+    startlist,
+    flecheTeams,
+    activeTrack,
+    canonicalUrl,
+    alternateUrls,
+    seoDescription,
+    jsonLdHtml,
+  };
+}
+---
+
+{result.kind === 'not_found' ? (
+  <Layout
+    title={`404 — ${t('not_found.title')}`}
+    description={t('not_found.body')}
+    noindex
+  >
+    <main class="bg-brand-band flex w-full flex-1 flex-col justify-center">
+      <section class="mx-auto flex w-full max-w-[1440px] flex-col items-center gap-5 px-4 pt-16 pb-20 text-center sm:px-8 sm:pt-[88px] sm:pb-24 lg:px-12 xl:px-[120px]">
+        <p class="font-heading text-brand-accent text-[112px] leading-[0.9] font-black select-none sm:text-[140px] lg:text-[160px]">
+          404
+        </p>
+
+        <h1 class="font-heading text-text text-[32px] leading-[1.05] font-black uppercase sm:text-[40px] lg:text-[48px] lg:leading-none">
+          {t('not_found.title')}
+        </h1>
+
+        <p class="font-body text-text-secondary max-w-[600px] text-[17px] leading-[1.6] font-normal">
+          {t('not_found.body')}
+        </p>
+
+        <div class="flex w-full max-w-[680px] flex-col items-stretch justify-center gap-3 pt-3 sm:w-auto sm:max-w-none sm:flex-row sm:items-center">
+          <form
+            action={calendarHref}
+            method="get"
+            role="search"
+            class="relative w-full sm:w-[420px]"
+          >
+            <label for="event-not-found-search" class="sr-only">
+              {t('not_found.search_label')}
+            </label>
+            <Search
+              size={16}
+              aria-hidden="true"
+              class="text-text-subtle pointer-events-none absolute top-1/2 left-5 -translate-y-1/2"
+            />
+            <input
+              id="event-not-found-search"
+              type="search"
+              name="q"
+              placeholder={t('not_found.search_placeholder')}
+              class="border-border-strong bg-surface text-text placeholder:text-text-subtle hover:border-text rounded-button font-body h-[52px] w-full appearance-none border pr-5 pl-[46px] text-[15px] font-medium transition-colors"
+            />
+          </form>
+
+          <a
+            href={calendarHref}
+            class="bg-brand-accent hover:bg-brand-accent-hover active:bg-brand-accent-hover active:inset-shadow-pressed text-brand-on-accent rounded-button font-body inline-flex h-[52px] shrink-0 items-center justify-center px-[26px] text-[14px] font-semibold tracking-[1px] whitespace-nowrap uppercase transition-colors select-none"
+          >
+            {t('not_found.open_calendar')}
+          </a>
+        </div>
+      </section>
+    </main>
+  </Layout>
+) : result.kind === 'unavailable' ? (
+  <Layout title={t('nav.brevets')} noindex>
+    <PageHeader
+      title={t('nav.brevets')}
+      breadcrumbs={[{ label: t('nav.brevets'), href: '/events' }]}
+    />
+    <main class="bg-surface-page w-full flex-1 py-10 sm:py-12">
+      <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-6 px-4 sm:px-8 lg:px-12 xl:px-[120px]">
+        <DataNotice />
+      </div>
+    </main>
+  </Layout>
+) : (
+  okContext && (
+    <Layout title={okContext.event.name} description={okContext.seoDescription}>
+      <Fragment slot="head">
+        <link rel="canonical" href={okContext.canonicalUrl} />
+        {okContext.alternateUrls.map((alt) => (
+          <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />
+        ))}
+        <meta property="og:type" content="website" />
+        <meta property="og:title" content={okContext.event.name} />
+        <meta property="og:description" content={okContext.seoDescription} />
+        <meta property="og:url" content={okContext.canonicalUrl} />
+        <meta property="og:site_name" content={t('title')} />
+        <meta property="og:locale" content={OG_LOCALE[locale]} />
+        {okContext.event.coverImageUrl && (
+          <meta property="og:image" content={okContext.event.coverImageUrl} />
+        )}
+        <meta
+          name="twitter:card"
+          content={
+            okContext.event.coverImageUrl ? 'summary_large_image' : 'summary'
+          }
+        />
+        <meta name="twitter:title" content={okContext.event.name} />
+        <meta name="twitter:description" content={okContext.seoDescription} />
+        {okContext.event.coverImageUrl && (
+          <meta name="twitter:image" content={okContext.event.coverImageUrl} />
+        )}
+        <script
+          is:inline
+          type="application/ld+json"
+          set:html={okContext.jsonLdHtml}
+        />
+      </Fragment>
+
+      <EventCover event={okContext.event} locale={locale} />
+
+      <main class="bg-surface-page w-full flex-1 pt-8 pb-20 sm:pb-24">
+        <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-8 px-4 sm:px-8 lg:px-12 xl:px-[120px]">
+          <StatusBanner event={okContext.event} locale={locale} />
+
+          <QuickFacts
+            event={okContext.event}
+            activeTrack={okContext.activeTrack}
+            locale={locale}
+          />
+
+          <div class="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
+            <div class="flex min-w-0 flex-col gap-6">
+              <Announcements
+                announcements={okContext.event.announcements}
+                locale={locale}
+              />
+
+              <ResultsSummary event={okContext.event} locale={locale} />
+
+              <AboutCard description={okContext.event.description} />
+
+              {okContext.event.type === 'fest' && <FestSteps />}
+
+              {okContext.event.type === 'fleche' && (
+                <FlecheTeams
+                  event={okContext.event}
+                  teams={okContext.flecheTeams}
+                  locale={locale}
+                />
+              )}
+
+              <TrackOptions
+                tracks={okContext.event.tracks}
+                activeTrackId={okContext.activeTrack?.id}
+                locale={locale}
+              />
+
+              {okContext.activeTrack && (
+                <ControlTimeline
+                  controls={okContext.activeTrack.controls}
+                  isFest={okContext.event.type === 'fest'}
+                  locale={locale}
+                />
+              )}
+
+              {okContext.activeTrack && (
+                <RouteNavigation
+                  track={okContext.activeTrack}
+                  hasMultipleTracks={okContext.event.tracks.length > 1}
+                  locale={locale}
+                />
+              )}
+
+              <Startlist startlist={okContext.startlist} locale={locale} />
+            </div>
+
+            <div class="flex w-full flex-col gap-4 lg:sticky lg:top-6">
+              {okContext.event.type === 'fest' && okContext.event.window && (
+                <StartWindow window={okContext.event.window} locale={locale} />
+              )}
+
+              <ActionCard event={okContext.event} locale={locale} />
+
+              {okContext.event.status !== 'cancelled' && (
+                <ShareCard
+                  event={okContext.event}
+                  canonicalUrl={okContext.canonicalUrl}
+                  locale={locale}
+                />
+              )}
+            </div>
+          </div>
+        </div>
+      </main>
+    </Layout>
+  )
+)}
