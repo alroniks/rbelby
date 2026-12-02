@@ -1,82 +1,72 @@
 ---
-import { getLangFromUrl, useTranslations } from '../../i18n/utils';
-import Icon from '../Icon.astro';
+/**
+ * HowItWorks per design/rbelby.pen: `Block / Home / How It Works` (`z6PeK`).
+ * Copy comes from `rbelby/site/{ru,be,en}/how-it-works.json` (ADR-0004).
+ */
+import type { LucideProps } from '@lucide/astro';
+import { Award, Calendar, MapPin, Send } from '@lucide/astro';
+import type { HowItWorksIcon, SiteHowItWorks } from '../../content.config';
 
-const lang = getLangFromUrl(Astro.url, Astro.originPathname);
-const t = useTranslations(lang);
+interface Props {
+  content: SiteHowItWorks;
+}
 
-const steps = [
-  {
-    number: '01',
-    icon: 'Calendar',
-    title: t('how.step1.title'),
-    desc: t('how.step1.desc'),
-  },
-  {
-    number: '02',
-    icon: 'Tool',
-    title: t('how.step2.title'),
-    desc: t('how.step2.desc'),
-  },
-  {
-    number: '03',
-    icon: 'LocationPin',
-    title: t('how.step3.title'),
-    desc: t('how.step3.desc'),
-  },
-  {
-    number: '04',
-    icon: 'Badge',
-    title: t('how.step4.title'),
-    desc: t('how.step4.desc'),
-  },
-];
+const { content } = Astro.props;
+
+const iconMap: Record<HowItWorksIcon, (props: LucideProps) => unknown> = {
+  calendar: Calendar,
+  send: Send,
+  'map-pin': MapPin,
+  award: Award,
+};
 ---
 
-<section id="how-it-works" class="bg-page-bg py-20 lg:py-24">
-  <div class="mx-auto max-w-7xl px-4 sm:px-8 lg:px-16">
-    <!-- Section Header -->
-    <div class="mx-auto mb-16 flex max-w-3xl flex-col items-center gap-4 text-center">
-      <div class="border-brand inline-flex items-center justify-center rounded-full border px-4 py-1">
-        <span class="font-heading text-brand text-[10px] font-bold tracking-widest uppercase">
-          {t('how.badge')}
-        </span>
-      </div>
+<section id="how-it-works" class="bg-brand-band w-full scroll-mt-8">
+  <div class="mx-auto flex w-full max-w-[1440px] flex-col items-center gap-12 px-4 py-16 sm:px-8 sm:py-[88px] lg:px-12 xl:px-[120px]">
+    <div class="flex flex-col items-center gap-4 text-center">
+      <span class="border-brand-ink text-brand-ink rounded-button font-body inline-flex items-center justify-center border px-3.5 py-1.5 text-[11px] leading-none font-bold tracking-[1.2px] uppercase">
+        {content.eyebrow}
+      </span>
 
-      <h2 class="font-heading text-text text-3xl font-extrabold tracking-tight uppercase md:text-4xl">
-        {t('how.title')}
+      <h2 class="font-heading text-text text-[32px] leading-[1.05] font-black uppercase sm:text-[44px]">
+        {content.title}
       </h2>
 
-      <p class="font-body text-text-muted max-w-[600px] text-base leading-relaxed">
-        {t('how.subtitle')}
+      <p class="font-body text-text-muted max-w-[620px] text-[17px] leading-[1.55]">
+        {content.lead}
       </p>
     </div>
 
-    <!-- Steps Grid -->
-    <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
-      {steps.map((step) => (
-        <div class="flex flex-col justify-start gap-8 rounded-[24px] border-0 bg-white/80 p-8">
-          {/* Top Row: Number & Icon */}
-          <div class="flex items-center justify-between">
-            <span class="font-heading text-brand/20 text-3xl leading-none font-black">
-              {step.number}
-            </span>
-            <div class="bg-page-bg border-surface text-accent flex size-12 items-center justify-center rounded-full border">
-              <Icon name={step.icon as any} class="size-5" />
+    <div class="grid w-full grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      {content.steps.map((step, index) => {
+        const Icon = iconMap[step.icon];
+        const number = String(index + 1).padStart(2, '0');
+        return (
+          <article class="bg-surface border-border flex flex-col gap-7 rounded-lg border-2 p-7">
+            <div class="flex items-center justify-between">
+              <span class="font-heading text-brand-ink/22 text-[34px] leading-none font-black">
+                {number}
+              </span>
+              <div class="bg-surface-page border-border flex size-11 shrink-0 items-center justify-center rounded-full border">
+                <Icon
+                  size={20}
+                  aria-hidden="true"
+                  class="text-brand-accent shrink-0"
+                />
+              </div>
             </div>
-          </div>
 
-          {/* Bottom Row: Title & Desc */}
-          <div class="flex flex-col gap-3">
-            <h3 class="font-heading text-text text-xl font-extrabold">
-              {step.title}
-            </h3>
-            <p class="font-body text-text-muted text-sm leading-relaxed">
-              {step.desc}
-            </p>
-          </div>
-        </div>
-      ))}
+            <div class="flex flex-col gap-2.5">
+              <h3 class="font-heading text-text text-[20px] leading-[1.2] font-extrabold">
+                {step.title}
+              </h3>
+              <p class="font-body text-text-muted text-[14px] leading-[1.55]">
+                {step.description}
+              </p>
+            </div>
+          </article>
+        );
+      })}
     </div>
   </div>
 </section>

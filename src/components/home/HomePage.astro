@@ -1,0 +1,129 @@
+---
+/**
+ * Shared localized Home page composition (`Home` `xZTq6`).
+ * Static editorial slots render from `rbelby/site/{ru,be,en}/`;
+ * live Next starts, Season Stats, and Clubs blocks render via `server:defer` islands.
+ */
+import { Send } from '@lucide/astro';
+import {
+  getSiteHome,
+  getSiteHowItWorks,
+  getSiteLinks,
+  getSiteShell,
+  getSiteWhyPeopleRide,
+} from '../../content.config';
+import {
+  getLangFromUrl,
+  useTranslatedPath,
+  useTranslations,
+} from '../../i18n/utils';
+import Layout from '../../layouts/Layout.astro';
+import CtaBand from '../common/CtaBand.astro';
+import SectionHeader from '../common/SectionHeader.astro';
+import SupportBand from '../common/SupportBand.astro';
+import ClubsSection from './ClubsSection.astro';
+import { parseNextStartsFilter } from './format';
+import Hero from './Hero.astro';
+import HowItWorks from './HowItWorks.astro';
+import NextStarts from './NextStarts.astro';
+import SeasonStats from './SeasonStats.astro';
+import WhyPeopleRide from './WhyPeopleRide.astro';
+
+const lang = getLangFromUrl(Astro.url, Astro.originPathname);
+const t = useTranslations(lang);
+const translatePath = useTranslatedPath(lang);
+const pageHref = translatePath('/');
+const filter = parseNextStartsFilter(Astro.url.searchParams);
+
+const [home, whyPeopleRide, howItWorks, links, shell] = await Promise.all([
+  getSiteHome(lang),
+  getSiteWhyPeopleRide(lang),
+  getSiteHowItWorks(lang),
+  getSiteLinks(),
+  getSiteShell(lang),
+]);
+
+const origin = Astro.site?.toString() ?? Astro.url.origin;
+const pageUrl = new URL(pageHref, origin).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      name: t('title'),
+      description: home.lead,
+      url: pageUrl,
+      inLanguage: lang,
+    },
+    {
+      '@type': 'SportsOrganization',
+      name: t('title'),
+      description: shell.mission,
+      sport: 'Randonneuring',
+      url: origin,
+      email: links.email,
+      sameAs: [
+        links.socials.telegram,
+        links.socials.instagram,
+        links.socials.strava,
+      ],
+    },
+  ],
+};
+const jsonLdHtml = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
+---
+
+<Layout description={home.lead}>
+  <link slot="head" rel="canonical" href={pageUrl} />
+
+  <main class="bg-surface w-full">
+    <Hero content={home} lang={lang} />
+
+    <section
+      id="next-starts"
+      class="mx-auto flex w-full max-w-[1440px] scroll-mt-8 flex-col gap-7 px-4 pt-14 pb-16 sm:px-8 sm:pt-[72px] sm:pb-20 lg:px-12 xl:px-[120px]"
+    >
+      <SectionHeader
+        eyebrow={t('home.next_starts.eyebrow')}
+        title={t('home.next_starts.title')}
+        viewAllLabel={t('home.next_starts.view_all')}
+        viewAllHref="/events"
+      />
+      <NextStarts
+        server:defer
+        lang={lang}
+        pageHref={pageHref}
+        filter={filter}
+      />
+    </section>
+
+    <WhyPeopleRide content={whyPeopleRide}>
+      <SeasonStats server:defer lang={lang} pageHref={pageHref} />
+    </WhyPeopleRide>
+
+    <HowItWorks content={howItWorks} />
+
+    <section class="mx-auto flex w-full max-w-[1440px] flex-col gap-9 px-4 py-16 sm:px-8 sm:py-20 lg:px-12 xl:px-[120px]">
+      <SectionHeader
+        eyebrow={t('home.clubs.eyebrow')}
+        title={t('home.clubs.title')}
+        viewAllLabel={t('home.clubs.view_all')}
+        viewAllHref="/clubs"
+      />
+      <ClubsSection server:defer lang={lang} pageHref={pageHref} />
+    </section>
+
+    <section class="mx-auto flex w-full max-w-[1440px] flex-col gap-5 px-4 py-16 sm:px-8 sm:py-[88px] lg:px-12 xl:px-[120px]">
+      <CtaBand
+        title={home.ctaTitle}
+        description={home.ctaDescription}
+        actionLabel={home.ctaLabel}
+        actionHref={home.ctaHref}
+        icon={Send}
+      />
+      <SupportBand />
+    </section>
+  </main>
+
+  <script is:inline type="application/ld+json" set:html={jsonLdHtml} />
+</Layout>

@@ -1,0 +1,194 @@
+---
+/**
+ * NextStarts `server:defer` island per spec 0024 and design `JOygt`.
+ * Uses explicit `lang`, `pageHref`, and URL-resolved `filter` because island
+ * requests run on `/_server-islands/...` (Constitution §I.5).
+ */
+import { ArrowRight } from '@lucide/astro';
+import { useTranslatedPath, useTranslations } from '../../i18n/utils';
+import { listEvents, type BrevlyLocale } from '../../lib/brevly';
+import Button from '../Button.astro';
+import DataNotice from '../common/DataNotice.astro';
+import EmptyState from '../common/EmptyState.astro';
+import EventRow from './EventRow.astro';
+import FestTile from './FestTile.astro';
+import {
+  buildNextStartsHref,
+  getEventFilterTags,
+  type NextStartsFilter,
+} from './format';
+
+interface Props {
+  lang: BrevlyLocale;
+  pageHref: string;
+  filter?: NextStartsFilter;
+}
+
+const { lang, pageHref, filter = 'all' } = Astro.props;
+const t = useTranslations(lang);
+const translatePath = useTranslatedPath(lang);
+
+const result = await listEvents({ activeOnly: true, locale: lang });
+
+const events = result.status === 'ok' ? result.data : [];
+const taggedEvents = events.map((event) => ({
+  event,
+  tags: getEventFilterTags(event),
+}));
+
+const nonFestEvents = taggedEvents.filter(({ event }) => event.type !== 'fest');
+const festEvents = taggedEvents.filter(({ event }) => event.type === 'fest');
+
+const visibleNonFestEvents =
+  filter === 'all'
+    ? nonFestEvents.slice(0, 6)
+    : nonFestEvents.filter(({ tags }) => tags.includes(filter));
+const visibleFestEvents =
+  filter === 'all'
+    ? festEvents.slice(0, 3)
+    : festEvents.filter(({ tags }) => tags.includes(filter));
+
+const countByTag = new Map<string, number>();
+for (const { tags } of taggedEvents) {
+  for (const tag of tags) {
+    countByTag.set(tag, (countByTag.get(tag) ?? 0) + 1);
+  }
+}
+
+const allChips: Array<{ id: NextStartsFilter; label: string; count: number }> =
+  [
+    {
+      id: 'all',
+      label: t('home.next_starts.filter.all'),
+      count: events.length,
+    },
+    { id: '200', label: '200', count: countByTag.get('200') ?? 0 },
+    { id: '300', label: '300', count: countByTag.get('300') ?? 0 },
+    { id: '400', label: '400', count: countByTag.get('400') ?? 0 },
+    { id: '600+', label: '600+', count: countByTag.get('600+') ?? 0 },
+    {
+      id: 'fleche',
+      label: t('home.next_starts.filter.fleche'),
+      count: countByTag.get('fleche') ?? 0,
+    },
+    {
+      id: 'fest',
+      label: t('home.next_starts.filter.fests'),
+      count: countByTag.get('fest') ?? 0,
+    },
+  ];
+
+const chips = allChips.filter(
+  (chip) => chip.id === 'all' || chip.count > 0 || chip.id === filter
+);
+---
+
+{result.status !== 'ok' ? (
+  <DataNotice
+    title={t('data_notice.title')}
+    body={t('data_notice.body')}
+    retryLabel={t('data_notice.retry')}
+    retryHref={buildNextStartsHref(pageHref, filter, false)}
+  />
+) : events.length === 0 ? (
+  <EmptyState
+    title={t('home.next_starts.empty_title')}
+    description={t('home.next_starts.empty_body')}
+  >
+    <Button slot="actions" variant="secondary" href={translatePath('/events')}>
+      {t('home.next_starts.view_all')}
+    </Button>
+  </EmptyState>
+) : (
+  <div class="flex flex-col gap-7">
+    <nav
+      aria-label={t('home.next_starts.filter_label')}
+      class="flex flex-wrap items-center gap-2.5"
+    >
+      {chips.map((chip) => {
+        const isActive = chip.id === filter;
+        return (
+          <a
+            href={buildNextStartsHref(pageHref, chip.id)}
+            aria-current={isActive ? 'true' : undefined}
+            class:list={[
+              'rounded-button font-body inline-flex h-9 items-center gap-2 px-3.5 text-[13px] font-semibold tracking-[0.8px] whitespace-nowrap uppercase transition-colors select-none',
+              isActive
+                ? 'bg-brand-ink text-brand-on-ink'
+                : 'bg-surface text-text border-border-strong hover:bg-surface-hover border',
+            ]}
+          >
+            <span>{chip.label}</span>
+            <span
+              class:list={[
+                'font-medium',
+                isActive ? 'text-brand-on-ink-muted' : 'text-text-subtle',
+              ]}
+            >
+              {chip.count}
+            </span>
+          </a>
+        );
+      })}
+    </nav>
+
+    {visibleNonFestEvents.length === 0 && visibleFestEvents.length === 0 ? (
+      <EmptyState
+        title={t('home.next_starts.empty_title')}
+        description={t('home.next_starts.empty_body')}
+      >
+        <Button
+          slot="actions"
+          variant="secondary"
+          href={buildNextStartsHref(pageHref, 'all')}
+        >
+          {t('home.next_starts.filter.all')}
+        </Button>
+      </EmptyState>
+    ) : (
+      <div class="flex flex-col gap-8 lg:flex-row lg:items-start">
+        {visibleNonFestEvents.length > 0 && (
+          <div class="bg-surface border-border min-w-0 flex-1 overflow-hidden rounded-lg border-2">
+            {visibleNonFestEvents.map(({ event }) => (
+              <EventRow event={event} lang={lang} />
+            ))}
+          </div>
+        )}
+
+        {visibleFestEvents.length > 0 && (
+          <aside
+            class:list={[
+              'flex w-full flex-col gap-3.5',
+              visibleNonFestEvents.length > 0 && 'lg:w-[380px] lg:shrink-0',
+            ]}
+          >
+            <div class="flex flex-col gap-1 py-1">
+              <p class="font-body text-brand-accent text-[11px] leading-none font-bold tracking-[1.2px] uppercase">
+                {t('home.fests.eyebrow')}
+              </p>
+              <h3 class="font-heading text-text text-[22px] leading-[1.15] font-extrabold">
+                {t('home.fests.title')}
+              </h3>
+            </div>
+
+            {visibleFestEvents.map(({ event }) => (
+              <FestTile event={event} lang={lang} />
+            ))}
+
+            {/* Switches to `/calendar?type=fest` in ticket 0020-01 once spec 0021 & 0020 merge. */}
+            {filter !== 'fest' &&
+              (festEvents.length > 3 || visibleNonFestEvents.length > 0) && (
+                <a
+                  href={buildNextStartsHref(pageHref, 'fest')}
+                  class="font-body text-brand-accent hover:text-brand-accent-hover inline-flex w-fit items-center gap-1.5 rounded-[4px] py-1 text-[13px] font-semibold tracking-[1px] uppercase transition-colors"
+                >
+                  <span>{t('home.fests.all')}</span>
+                  <ArrowRight size={14} aria-hidden="true" class="shrink-0" />
+                </a>
+              )}
+          </aside>
+        )}
+      </div>
+    )}
+  </div>
+)}

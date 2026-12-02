@@ -197,6 +197,55 @@ const siteClubsWhyJoinSchema = z.strictObject({
   reasons: z.array(siteClubsWhyJoinReasonSchema).min(1),
 });
 
+const whyPeopleRideIconSchema = z.enum(['flag', 'trophy', 'users']);
+const howItWorksIconSchema = z.enum(['calendar', 'send', 'map-pin', 'award']);
+
+const siteHomeSchema = z.strictObject({
+  seasonLabel: z.string().trim().min(1),
+  seasonState: z.string().trim().min(1).optional(),
+  seasonNote: z.string().trim().min(1).optional(),
+  title: z.string().trim().min(1),
+  lead: z.string().trim().min(1),
+  primaryLabel: z.string().trim().min(1),
+  primaryHref: siteHrefSchema,
+  secondaryLabel: z.string().trim().min(1),
+  secondaryHref: siteHrefSchema,
+  ctaTitle: z.string().trim().min(1),
+  ctaDescription: z.string().trim().min(1),
+  ctaLabel: z.string().trim().min(1),
+  ctaHref: siteHrefSchema,
+});
+
+const siteWhyPeopleRideSchema = z.strictObject({
+  eyebrow: z.string().trim().min(1),
+  title: z.string().trim().min(1),
+  lead: z.string().trim().min(1),
+  reasons: z
+    .array(
+      z.strictObject({
+        icon: whyPeopleRideIconSchema,
+        title: z.string().trim().min(1),
+        description: z.string().trim().min(1),
+      })
+    )
+    .min(1),
+});
+
+const siteHowItWorksSchema = z.strictObject({
+  eyebrow: z.string().trim().min(1),
+  title: z.string().trim().min(1),
+  lead: z.string().trim().min(1),
+  steps: z
+    .array(
+      z.strictObject({
+        icon: howItWorksIconSchema,
+        title: z.string().trim().min(1),
+        description: z.string().trim().min(1),
+      })
+    )
+    .min(1),
+});
+
 // Use glob() (not file()) for single-object JSON files in rbelby/site/:
 // file() splits top-level object keys into separate entries and swallows parse errors.
 const siteLinks = defineCollection({
@@ -222,6 +271,33 @@ const siteClubsWhyJoin = defineCollection({
   schema: siteClubsWhyJoinSchema,
 });
 
+const siteHome = defineCollection({
+  loader: glob({
+    pattern: '*/home.json',
+    base: './rbelby/site',
+    generateId: ({ entry }) => entry.split('/')[0],
+  }),
+  schema: siteHomeSchema,
+});
+
+const siteWhyPeopleRide = defineCollection({
+  loader: glob({
+    pattern: '*/why-people-ride.json',
+    base: './rbelby/site',
+    generateId: ({ entry }) => entry.split('/')[0],
+  }),
+  schema: siteWhyPeopleRideSchema,
+});
+
+const siteHowItWorks = defineCollection({
+  loader: glob({
+    pattern: '*/how-it-works.json',
+    base: './rbelby/site',
+    generateId: ({ entry }) => entry.split('/')[0],
+  }),
+  schema: siteHowItWorksSchema,
+});
+
 export type SiteLinks = z.infer<typeof siteLinksSchema>;
 export type SiteShell = z.infer<typeof siteShellSchema>;
 export type SiteLinkItem = z.infer<typeof siteLinkItemSchema>;
@@ -230,6 +306,11 @@ export type SiteClubsWhyJoinReason = z.infer<
   typeof siteClubsWhyJoinReasonSchema
 >;
 export type SiteClubsWhyJoin = z.infer<typeof siteClubsWhyJoinSchema>;
+export type WhyPeopleRideIcon = z.infer<typeof whyPeopleRideIconSchema>;
+export type HowItWorksIcon = z.infer<typeof howItWorksIconSchema>;
+export type SiteHome = z.infer<typeof siteHomeSchema>;
+export type SiteWhyPeopleRide = z.infer<typeof siteWhyPeopleRideSchema>;
+export type SiteHowItWorks = z.infer<typeof siteHowItWorksSchema>;
 
 export async function getSiteLinks(): Promise<SiteLinks> {
   const entry = await getEntry('siteLinks', 'links');
@@ -259,6 +340,43 @@ export async function getSiteClubsWhyJoin(
   if (!entry) {
     throw new Error(
       'Missing rbelby/site/ru/clubs-why-join.json entry in siteClubsWhyJoin.'
+    );
+  }
+  return entry.data;
+}
+
+export async function getSiteHome(lang: 'ru' | 'be' | 'en'): Promise<SiteHome> {
+  const entry =
+    (await getEntry('siteHome', lang)) ?? (await getEntry('siteHome', 'ru'));
+  if (!entry) {
+    throw new Error('Missing rbelby/site/ru/home.json entry in siteHome.');
+  }
+  return entry.data;
+}
+
+export async function getSiteWhyPeopleRide(
+  lang: 'ru' | 'be' | 'en'
+): Promise<SiteWhyPeopleRide> {
+  const entry =
+    (await getEntry('siteWhyPeopleRide', lang)) ??
+    (await getEntry('siteWhyPeopleRide', 'ru'));
+  if (!entry) {
+    throw new Error(
+      'Missing rbelby/site/ru/why-people-ride.json entry in siteWhyPeopleRide.'
+    );
+  }
+  return entry.data;
+}
+
+export async function getSiteHowItWorks(
+  lang: 'ru' | 'be' | 'en'
+): Promise<SiteHowItWorks> {
+  const entry =
+    (await getEntry('siteHowItWorks', lang)) ??
+    (await getEntry('siteHowItWorks', 'ru'));
+  if (!entry) {
+    throw new Error(
+      'Missing rbelby/site/ru/how-it-works.json entry in siteHowItWorks.'
     );
   }
   return entry.data;
@@ -325,4 +443,7 @@ export const collections = {
   siteLinks,
   siteShell,
   siteClubsWhyJoin,
+  siteHome,
+  siteWhyPeopleRide,
+  siteHowItWorks,
 };

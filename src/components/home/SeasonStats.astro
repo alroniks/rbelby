@@ -1,0 +1,70 @@
+---
+/**
+ * SeasonStats `server:defer` island per spec 0024 and design `yNNlS` / `jIOVb`.
+ * Shows only the counts `getRegion` returns today (`activeEventsCount`,
+ * `upcomingEventsCount`, `clubsCount`); rider/km totals wait for Brevly spec 0095.
+ */
+import { useTranslations } from '../../i18n/utils';
+import { getRegion, type BrevlyLocale } from '../../lib/brevly';
+import DataNotice from '../common/DataNotice.astro';
+
+interface Props {
+  lang: BrevlyLocale;
+  pageHref: string;
+}
+
+const { lang, pageHref } = Astro.props;
+const t = useTranslations(lang);
+const result = await getRegion({ locale: lang });
+
+const stats =
+  result.status === 'ok'
+    ? [
+        {
+          value: String(result.data.activeEventsCount),
+          label: t('home.stats.active_events'),
+        },
+        {
+          value: String(result.data.upcomingEventsCount),
+          label: t('home.stats.upcoming_events'),
+        },
+        {
+          value: String(result.data.clubsCount),
+          label: t('home.stats.clubs'),
+        },
+      ]
+    : [];
+---
+
+<div class="border-brand-on-ink/15 border-t pt-8">
+  {result.status !== 'ok' ? (
+    <DataNotice
+      title={t('data_notice.title')}
+      body={t('data_notice.body')}
+      retryLabel={t('data_notice.retry')}
+      retryHref={pageHref}
+    />
+  ) : (
+    <div class="flex flex-col gap-6 md:flex-row md:items-center md:justify-between md:gap-12">
+      <p class="font-heading text-brand-accent-on-dark shrink-0 text-[18px] leading-[1.1] font-black whitespace-pre-line uppercase sm:text-[20px]">
+        {t('home.stats.season_heading').replace(
+          '{year}',
+          String(result.data.seasonYear)
+        )}
+      </p>
+
+      <dl class="grid flex-1 grid-cols-1 gap-6 sm:grid-cols-3 md:flex md:items-center md:justify-between md:gap-8">
+        {stats.map((stat) => (
+          <div class="flex flex-col gap-1.5">
+            <dt class="font-body text-brand-accent-on-dark order-2 text-[11px] leading-none font-bold tracking-[1.2px] uppercase sm:text-[12px]">
+              {stat.label}
+            </dt>
+            <dd class="font-heading text-brand-on-ink order-1 text-[36px] leading-none font-black sm:text-[40px]">
+              {stat.value}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  )}
+</div>

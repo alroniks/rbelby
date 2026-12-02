@@ -1,0 +1,40 @@
+---
+/**
+ * ClubsSection `server:defer` island per spec 0024 and design `tzrtd`.
+ * Uses explicit `lang` and `pageHref` because island requests run on `/_server-islands/...`.
+ */
+import { useTranslations } from '../../i18n/utils';
+import { listClubs, type BrevlyLocale } from '../../lib/brevly';
+import DataNotice from '../common/DataNotice.astro';
+import EmptyState from '../common/EmptyState.astro';
+import ClubTile from './ClubTile.astro';
+
+interface Props {
+  lang: BrevlyLocale;
+  pageHref: string;
+}
+
+const { lang, pageHref } = Astro.props;
+const t = useTranslations(lang);
+const result = await listClubs({ locale: lang });
+---
+
+{result.status !== 'ok' ? (
+  <DataNotice
+    title={t('data_notice.title')}
+    body={t('data_notice.body')}
+    retryLabel={t('data_notice.retry')}
+    retryHref={pageHref}
+  />
+) : result.data.length === 0 ? (
+  <EmptyState
+    title={t('home.clubs.empty_title')}
+    description={t('home.clubs.empty_body')}
+  />
+) : (
+  <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    {result.data.map((club) => (
+      <ClubTile club={club} lang={lang} />
+    ))}
+  </div>
+)}

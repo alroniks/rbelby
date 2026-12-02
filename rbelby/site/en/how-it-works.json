@@ -1,0 +1,27 @@
+{
+  "eyebrow": "For newcomers",
+  "title": "How to start",
+  "lead": "It's not a race. It's a personal adventure against the clock — and everyone who finishes wins.",
+  "steps": [
+    {
+      "icon": "calendar",
+      "title": "Pick a 200",
+      "description": "Start with the shortest distance. No licence and no race: a 200 km brevet gives you 13.5 hours."
+    },
+    {
+      "icon": "send",
+      "title": "Register in a minute",
+      "description": "Sign in with Telegram on Brevly, choose a track and, for a fest, your date."
+    },
+    {
+      "icon": "map-pin",
+      "title": "Ride and check in",
+      "description": "Check in at every control from your phone, even offline. Self-sufficiency is the golden rule."
+    },
+    {
+      "icon": "award",
+      "title": "Get homologated",
+      "description": "Your club verifies the result and sends it to Audax Club Parisien. It stays in your ride history."
+    }
+  ]
+}
