@@ -38,7 +38,7 @@ const { result, lang } = Astro.props;
 const t = useTranslations(lang);
 const translatePath = useTranslatedPath(lang);
 
-const calendarHref = translatePath('/events');
+const calendarHref = translatePath('/calendar');
 const origin = Astro.site?.toString() ?? Astro.url.origin;
 
 function sortEventsAsc(events: PublicEvent[]): PublicEvent[] {
@@ -162,7 +162,7 @@ const sportsOrganizationJsonLd = clubData
                   clubData.club.name
                 )}
                 primaryLabel={t('clubs.detail.empty.see_events')}
-                primaryHref="/events"
+                primaryHref="/calendar"
                 primaryIcon={Calendar}
                 secondaryLabel={t('clubs.detail.empty.other_clubs')}
                 secondaryHref="/clubs"
