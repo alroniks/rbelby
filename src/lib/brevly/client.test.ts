@@ -131,7 +131,7 @@ describe('Brevly client — injected caller, locale, IDs & error mapping', () =>
     const sampleEntry = create(PublicResultEntrySchema, {
       resultId: '6100000000009',
       riderId: '8100000000009',
-      riderName: 'Ivan Ivanov',
+      riderName: 'Test Rider',
       trackId: 'trk-200',
       distanceKm: 200,
       status: 'finished',
@@ -162,7 +162,7 @@ describe('Brevly client — injected caller, locale, IDs & error mapping', () =>
           groups: [
             create(StartlistGroupSchema, {
               plannedDate: '2027-04-17',
-              riderNames: ['Ivan Ivanov'],
+              riderNames: ['Test Rider'],
             }),
           ],
         })
@@ -198,7 +198,7 @@ describe('Brevly client — injected caller, locale, IDs & error mapping', () =>
         create(GetRegionalRiderResponseSchema, {
           rider: create(PublicRegionalRiderSchema, {
             id: '8100000000009',
-            displayName: 'Ivan Ivanov',
+            displayName: 'Test Rider',
             regionCode: 'by',
             completedRidesCount: 1,
             totalDistanceKm: 200,

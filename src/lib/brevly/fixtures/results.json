@@ -7,7 +7,7 @@
         {
           "resultId": "6100000000001",
           "riderId": "8100000000001",
-          "riderName": "Алексей Брусникин",
+          "riderName": "Артём Ветрогонов",
           "clubName": "Eight Cycling Club",
           "trackId": "trk-4100000000001-200",
           "distanceKm": 200,
@@ -45,7 +45,7 @@
         {
           "resultId": "6100000000002",
           "riderId": "8100000000002",
-          "riderName": "Дарья Климова",
+          "riderName": "Дарья Луговецкая",
           "clubName": "Eight Cycling Club",
           "trackId": "trk-4100000000001-200",
           "distanceKm": 200,
@@ -81,7 +81,7 @@
         },
         {
           "resultId": "6100000000003",
-          "riderName": "Максим Савицкий",
+          "riderName": "Максим Дорожников",
           "clubName": "Eight Cycling Club",
           "trackId": "trk-4100000000001-200",
           "distanceKm": 200,
@@ -112,7 +112,7 @@
         {
           "resultId": "6100000000004",
           "riderId": "8100000000002",
-          "riderName": "Дарья Климова",
+          "riderName": "Дарья Луговецкая",
           "clubName": "Eight Cycling Club",
           "trackId": "trk-4100000000002-300",
           "distanceKm": 300,
@@ -150,7 +150,7 @@
         {
           "resultId": "6100000000005",
           "riderId": "8100000000001",
-          "riderName": "Алексей Брусникин",
+          "riderName": "Артём Ветрогонов",
           "clubName": "Eight Cycling Club",
           "trackId": "trk-4100000000002-300",
           "distanceKm": 300,
