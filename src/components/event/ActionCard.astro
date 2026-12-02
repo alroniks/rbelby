@@ -1,7 +1,9 @@
 ---
 /**
  * ActionCard per design/rbelby.pen: `Block / Event / Action Card` (`B8kguo`).
- * Guest-only lifecycle states; always links verbatim to `event.registerUrl`.
+ * Guest-only lifecycle states; open registration links verbatim to
+ * `event.registerUrl`, while pre-open, closed, live, and finished states link
+ * to `event.publicUrl` on Brevly until Spec 0026 adds `/events/{id}/results`.
  */
 import { ArrowRight, ArrowUpRight, Users } from '@lucide/astro';
 import {
@@ -15,6 +17,7 @@ import {
   formatMinskDateTime,
   formatMinskShortDate,
   interpolate,
+  resolveRegistrationWindowState,
 } from './event-page';
 
 interface Props {
@@ -28,19 +31,13 @@ const t = useTranslations(lang);
 const translatePath = useTranslatedPath(lang);
 
 const nowMs = Date.now();
-const opensAtMs = event.registrationOpensAt
-  ? Date.parse(event.registrationOpensAt)
-  : Number.NaN;
-const isBeforeOpen =
-  (event.status === 'scheduled' || event.status === 'postponed') &&
-  !Number.isNaN(opensAtMs) &&
-  opensAtMs > nowMs;
+const regState = resolveRegistrationWindowState(event, nowMs);
 
 let title = t('event.action.open_title');
 let body = t('event.action.open_body');
-let chipState: StatusChipState = 'open';
+let chipState: StatusChipState | undefined = 'open';
 let ctaLabel = t('event.action.register_on_brevly');
-let ctaHref = event.registerUrl;
+let ctaHref: string | undefined = event.registerUrl || undefined;
 let ctaExternal = true;
 let ctaIcon: 'arrow-up-right' | 'arrow-right' | 'users' = 'arrow-up-right';
 let footerLine: string | undefined = event.registrationClosesAt
@@ -48,7 +45,9 @@ let footerLine: string | undefined = event.registrationClosesAt
       datetime: formatMinskDateTime(event.registrationClosesAt, locale, true),
     })
   : undefined;
-let microLine: string | undefined = t('event.action.micro');
+let microLine: string | undefined = ctaHref
+  ? t('event.action.micro')
+  : undefined;
 
 if (event.status === 'cancelled') {
   title = t('event.action.cancelled_title');
@@ -70,24 +69,42 @@ if (event.status === 'cancelled') {
   ctaLabel = hasPublishedResults
     ? t('event.action.see_results')
     : t('event.action.open_on_brevly');
-  ctaHref = hasPublishedResults
-    ? translatePath(`/events/${event.id}/results`, locale)
-    : event.publicUrl;
-  ctaExternal = !hasPublishedResults;
-  ctaIcon = hasPublishedResults ? 'arrow-right' : 'arrow-up-right';
+  ctaHref = event.publicUrl || undefined;
+  ctaExternal = true;
+  ctaIcon = 'arrow-up-right';
   footerLine = undefined;
-  microLine = hasPublishedResults ? undefined : t('event.action.micro');
+  microLine = ctaHref ? t('event.action.micro') : undefined;
 } else if (event.status === 'live') {
   title = t('event.action.live_title');
   body = t('event.action.live_body');
   chipState = 'live';
   ctaLabel = t('event.action.open_on_brevly');
-  ctaHref = event.publicUrl || event.registerUrl;
+  ctaHref = event.publicUrl || event.registerUrl || undefined;
   ctaExternal = true;
   ctaIcon = 'arrow-up-right';
   footerLine = undefined;
-  microLine = t('event.action.micro');
-} else if (isBeforeOpen && event.registrationOpensAt) {
+  microLine = ctaHref ? t('event.action.micro') : undefined;
+} else if (
+  (event.status === 'scheduled' || event.status === 'postponed') &&
+  regState === 'closed'
+) {
+  title = t('event.action.closed_title');
+  body =
+    event.status === 'postponed'
+      ? t('event.action.postponed_body')
+      : t('event.action.closed_body');
+  chipState = event.status === 'postponed' ? 'postponed' : undefined;
+  ctaLabel = t('event.action.open_on_brevly');
+  ctaHref = event.publicUrl || undefined;
+  ctaExternal = true;
+  ctaIcon = 'arrow-up-right';
+  footerLine = undefined;
+  microLine = ctaHref ? t('event.action.micro') : undefined;
+} else if (
+  (event.status === 'scheduled' || event.status === 'postponed') &&
+  regState === 'before_open' &&
+  event.registrationOpensAt
+) {
   title = interpolate(t('event.action.soon_title'), {
     date: formatMinskShortDate(event.registrationOpensAt, locale),
   });
@@ -95,13 +112,11 @@ if (event.status === 'cancelled') {
     datetime: formatMinskDateTime(event.registrationOpensAt, locale, true),
   });
   chipState = 'soon';
-  ctaLabel =
-    event.type === 'fleche'
-      ? t('event.action.register_team')
-      : t('event.action.open_on_brevly');
-  ctaHref = event.registerUrl;
+  ctaLabel = t('event.action.open_on_brevly');
+  ctaHref = event.publicUrl || event.registerUrl || undefined;
   ctaExternal = true;
-  ctaIcon = event.type === 'fleche' ? 'users' : 'arrow-up-right';
+  ctaIcon = 'arrow-up-right';
+  microLine = ctaHref ? t('event.action.micro') : undefined;
 } else if (event.status === 'postponed') {
   title = t('event.action.open_title');
   body = t('event.action.postponed_body');
@@ -124,28 +139,30 @@ if (event.status === 'cancelled') {
     <h2 class="font-heading text-text text-[21px] leading-tight font-extrabold sm:text-[22px]">
       {title}
     </h2>
-    <StatusChip status={chipState} />
+    {chipState && <StatusChip status={chipState} />}
   </div>
 
   <p class="font-body text-text-muted text-[14px] leading-[1.55]">{body}</p>
 
-  <a
-    href={ctaHref}
-    target={ctaExternal ? '_blank' : undefined}
-    rel={ctaExternal ? 'noopener noreferrer' : undefined}
-    class="bg-brand-accent hover:bg-brand-accent-hover active:bg-brand-accent-hover active:inset-shadow-pressed text-brand-on-accent rounded-button font-body inline-flex h-12 w-full items-center justify-center gap-2 px-5 text-[13px] font-semibold tracking-[1px] whitespace-nowrap uppercase transition-colors"
-  >
-    <span>{ctaLabel}</span>
-    {ctaIcon === 'arrow-up-right' && (
-      <ArrowUpRight size={16} aria-hidden="true" class="shrink-0" />
-    )}
-    {ctaIcon === 'arrow-right' && (
-      <ArrowRight size={16} aria-hidden="true" class="shrink-0" />
-    )}
-    {ctaIcon === 'users' && (
-      <Users size={16} aria-hidden="true" class="shrink-0" />
-    )}
-  </a>
+  {ctaHref && (
+    <a
+      href={ctaHref}
+      target={ctaExternal ? '_blank' : undefined}
+      rel={ctaExternal ? 'noopener noreferrer' : undefined}
+      class="bg-brand-accent hover:bg-brand-accent-hover active:bg-brand-accent-hover active:inset-shadow-pressed text-brand-on-accent rounded-button font-body inline-flex h-12 w-full items-center justify-center gap-2 px-5 text-[13px] font-semibold tracking-[1px] whitespace-nowrap uppercase transition-colors"
+    >
+      <span>{ctaLabel}</span>
+      {ctaIcon === 'arrow-up-right' && (
+        <ArrowUpRight size={16} aria-hidden="true" class="shrink-0" />
+      )}
+      {ctaIcon === 'arrow-right' && (
+        <ArrowRight size={16} aria-hidden="true" class="shrink-0" />
+      )}
+      {ctaIcon === 'users' && (
+        <Users size={16} aria-hidden="true" class="shrink-0" />
+      )}
+    </a>
+  )}
 
   {footerLine && (
     <p class="font-body text-brand-accent text-center text-[13px] font-semibold">
@@ -153,7 +170,7 @@ if (event.status === 'cancelled') {
     </p>
   )}
 
-  {microLine && (
+  {ctaHref && microLine && (
     <p class="font-body text-text-subtle text-center text-[11px] font-medium">
       {microLine}
     </p>

@@ -12,7 +12,12 @@ import type {
   PublicFlecheTeamResult,
 } from '../../lib/brevly';
 import StatusChip, { type StatusChipState } from '../common/StatusChip.astro';
-import { formatNumber, getInitials, pluralizeCount } from './event-page';
+import {
+  formatNumber,
+  getInitials,
+  pluralizeCount,
+  resolveRegistrationWindowState,
+} from './event-page';
 
 interface Props {
   event: PublicEvent;
@@ -42,6 +47,7 @@ function mapTeamStatus(status: string): StatusChipState {
 
 const showRegisterLink =
   (event.status === 'scheduled' || event.status === 'postponed') &&
+  resolveRegistrationWindowState(event) === 'open' &&
   Boolean(event.registerUrl);
 
 const title =

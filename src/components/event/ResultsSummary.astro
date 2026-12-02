@@ -1,15 +1,11 @@
 ---
 /**
  * ResultsSummary per design/rbelby.pen: `Block / Results / Summary` (`JfXQ1`).
- * Rendered only when `resultsSummary.published` is true; shows API-backed counts
- * and links to `/events/{id}/results`.
+ * Rendered only when `resultsSummary.published` is true; links to
+ * `event.publicUrl` on Brevly until Spec 0026 adds `/events/{id}/results`.
  */
-import { ArrowRight } from '@lucide/astro';
-import {
-  getLangFromUrl,
-  useTranslatedPath,
-  useTranslations,
-} from '../../i18n/utils';
+import { ArrowUpRight } from '@lucide/astro';
+import { getLangFromUrl, useTranslations } from '../../i18n/utils';
 import type { BrevlyLocale, PublicEvent } from '../../lib/brevly';
 import { formatNumber, pluralizeCount } from './event-page';
 
@@ -21,7 +17,6 @@ interface Props {
 const { event, locale } = Astro.props;
 const lang = getLangFromUrl(Astro.url, Astro.originPathname);
 const t = useTranslations(lang);
-const translatePath = useTranslatedPath(lang);
 
 const summary = event.resultsSummary;
 const isPublished = Boolean(summary?.published);
@@ -32,7 +27,7 @@ const title =
     ? `${formatNumber(finishersCount, locale)} ${pluralizeCount(finishersCount, locale, { one: t('event.facts.finisher_one'), few: t('event.facts.finisher_few'), many: t('event.facts.finisher_many') })}`.toUpperCase()
     : t('event.results.title_zero');
 
-const resultsHref = translatePath(`/events/${event.id}/results`, locale);
+const resultsHref = event.publicUrl || undefined;
 ---
 
 {isPublished && summary && (
@@ -47,13 +42,17 @@ const resultsHref = translatePath(`/events/${event.id}/results`, locale);
         </h2>
       </div>
 
-      <a
-        href={resultsHref}
-        class="bg-brand-accent hover:bg-brand-accent-hover active:bg-brand-accent-hover active:inset-shadow-pressed text-brand-on-accent rounded-button font-body inline-flex h-11 w-fit shrink-0 items-center justify-center gap-2 px-5 text-[13px] font-semibold tracking-[1px] whitespace-nowrap uppercase transition-colors"
-      >
-        <span>{t('event.results.full_results')}</span>
-        <ArrowRight size={15} aria-hidden="true" class="shrink-0" />
-      </a>
+      {resultsHref && (
+        <a
+          href={resultsHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="bg-brand-accent hover:bg-brand-accent-hover active:bg-brand-accent-hover active:inset-shadow-pressed text-brand-on-accent rounded-button font-body inline-flex h-11 w-fit shrink-0 items-center justify-center gap-2 px-5 text-[13px] font-semibold tracking-[1px] whitespace-nowrap uppercase transition-colors"
+        >
+          <span>{t('event.results.full_results')}</span>
+          <ArrowUpRight size={15} aria-hidden="true" class="shrink-0" />
+        </a>
+      )}
     </div>
 
     <div class="grid gap-3 sm:grid-cols-2">

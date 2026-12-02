@@ -346,3 +346,25 @@ export function buildSportsEventJsonLd(params: {
 
   return jsonLd;
 }
+
+export type RegistrationWindowState = 'before_open' | 'open' | 'closed';
+
+/** Resolves whether registration has not opened yet, is open, or has passed `registrationClosesAt`. */
+export function resolveRegistrationWindowState(
+  event: Pick<PublicEvent, 'registrationOpensAt' | 'registrationClosesAt'>,
+  nowMs: number = Date.now()
+): RegistrationWindowState {
+  const closesAtMs = event.registrationClosesAt
+    ? Date.parse(event.registrationClosesAt)
+    : Number.NaN;
+  if (!Number.isNaN(closesAtMs) && closesAtMs <= nowMs) {
+    return 'closed';
+  }
+  const opensAtMs = event.registrationOpensAt
+    ? Date.parse(event.registrationOpensAt)
+    : Number.NaN;
+  if (!Number.isNaN(opensAtMs) && opensAtMs > nowMs) {
+    return 'before_open';
+  }
+  return 'open';
+}

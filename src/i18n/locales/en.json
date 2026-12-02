@@ -224,6 +224,8 @@
   "event.results.note": "Official times listed A–Z, with no speed ranking.",
   "event.action.open_title": "Registration open",
   "event.action.open_body": "Register on Brevly in a minute — registration and ride management happen there.",
+  "event.action.closed_title": "Registration closed",
+  "event.action.closed_body": "Registration for this ride has closed. Check event details and startlist updates on Brevly.",
   "event.action.fest_title": "Pick your day",
   "event.action.fest_body": "Register, choose a track and your start date. You can change the date on Brevly before you ride.",
   "event.action.fleche_title": "Bring your team",
