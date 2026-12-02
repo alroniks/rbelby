@@ -1,74 +1,15 @@
 ---
 /**
- * 404 page per design/rbelby.pen: `Edge: 404` (`p0Qir`, hero `f2cs5`).
- * Hero only; the `Next starts` island moves to spec 0031.
+ * 404 page per design/rbelby.pen: `Edge: 404` (`p0Qir`, hero `f2cs5`, island `nqnTE`).
+ * On-demand rendered on Cloudflare Workers so `/be/*` and `/en/*` unmatched URLs
+ * resolve the visitor's locale cleanly.
  */
-import { Search } from '@lucide/astro';
-import {
-  getLangFromUrl,
-  useTranslatedPath,
-  useTranslations,
-} from '../i18n/utils';
-import Layout from '../layouts/Layout.astro';
+import NotFoundPage from '../components/common/NotFoundPage.astro';
+import { getLangFromUrl } from '../i18n/utils';
+
+export const prerender = false;
 
 const lang = getLangFromUrl(Astro.url, Astro.originPathname);
-const t = useTranslations(lang);
-const translatePath = useTranslatedPath(lang);
-
-// Targets `/events` until spec 0021 replaces it with `/calendar`.
-const calendarHref = translatePath('/events');
 ---
 
-<Layout
-  title={`404 — ${t('not_found.title')}`}
-  description={t('not_found.body')}
-  noindex
->
-  <main class="bg-brand-band flex w-full flex-1 flex-col justify-center">
-    <section class="mx-auto flex w-full max-w-[1440px] flex-col items-center gap-5 px-4 pt-16 pb-20 text-center sm:px-8 sm:pt-[88px] sm:pb-24 lg:px-12 xl:px-[120px]">
-      <p class="font-heading text-brand-accent text-[112px] leading-[0.9] font-black select-none sm:text-[140px] lg:text-[160px]">
-        404
-      </p>
-
-      <h1 class="font-heading text-text text-[32px] leading-[1.05] font-black uppercase sm:text-[40px] lg:text-[48px] lg:leading-none">
-        {t('not_found.title')}
-      </h1>
-
-      <p class="font-body text-text-secondary max-w-[600px] text-[17px] leading-[1.6] font-normal">
-        {t('not_found.body')}
-      </p>
-
-      <div class="flex w-full max-w-[680px] flex-col items-stretch justify-center gap-3 pt-3 sm:w-auto sm:max-w-none sm:flex-row sm:items-center">
-        <form
-          action={calendarHref}
-          method="get"
-          role="search"
-          class="relative w-full sm:w-[420px]"
-        >
-          <label for="not-found-search" class="sr-only">
-            {t('not_found.search_label')}
-          </label>
-          <Search
-            size={16}
-            aria-hidden="true"
-            class="text-text-subtle pointer-events-none absolute top-1/2 left-5 -translate-y-1/2"
-          />
-          <input
-            id="not-found-search"
-            type="search"
-            name="q"
-            placeholder={t('not_found.search_placeholder')}
-            class="border-border-strong bg-surface text-text placeholder:text-text-subtle hover:border-text rounded-button font-body h-[52px] w-full appearance-none border pr-5 pl-[46px] text-[15px] font-medium transition-colors"
-          />
-        </form>
-
-        <a
-          href={calendarHref}
-          class="bg-brand-accent hover:bg-brand-accent-hover active:bg-brand-accent-hover active:inset-shadow-pressed text-brand-on-accent rounded-button font-body inline-flex h-[52px] shrink-0 items-center justify-center px-[26px] text-[14px] font-semibold tracking-[1px] whitespace-nowrap uppercase transition-colors select-none"
-        >
-          {t('not_found.open_calendar')}
-        </a>
-      </div>
-    </section>
-  </main>
-</Layout>
+<NotFoundPage lang={lang} />

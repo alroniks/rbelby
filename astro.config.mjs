@@ -1,23 +1,31 @@
 // @ts-check
 import { defineConfig, fontProviders } from 'astro/config';
-import node from '@astrojs/node';
+import cloudflare from '@astrojs/cloudflare';
 import sitemap from '@astrojs/sitemap';
 import { remarkModifiedTime } from './src/plugins/remark-modified-time.mjs';
 import tailwindcss from '@tailwindcss/vite';
 
+const siteUrl =
+  process.env.CLOUDFLARE_ENV === 'dev'
+    ? 'https://dev.rbel.by'
+    : 'https://rbel.by';
+
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://rbel.by',
-  adapter: node({ mode: 'standalone' }),
+  site: siteUrl,
+  adapter: cloudflare({
+    imageService: 'compile',
+  }),
+  session: false,
   integrations: [
     sitemap({
       customPages: [
-        'https://rbel.by/',
-        'https://rbel.by/be/',
-        'https://rbel.by/en/',
-        'https://rbel.by/calendar/',
-        'https://rbel.by/be/calendar/',
-        'https://rbel.by/en/calendar/',
+        `${siteUrl}/`,
+        `${siteUrl}/be/`,
+        `${siteUrl}/en/`,
+        `${siteUrl}/calendar/`,
+        `${siteUrl}/be/calendar/`,
+        `${siteUrl}/en/calendar/`,
       ],
       filter: (page) =>
         !/^\/(?:(?:be|en)\/)?(?:dev|404)(?:\/|$)/.test(new URL(page).pathname),

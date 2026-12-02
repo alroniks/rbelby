@@ -14,6 +14,7 @@ import {
   type PublicRideResult,
   type StartlistGroup,
 } from '@buf/brevlylabs_public.bufbuild_es/brevly/public/v1/public_pb.js';
+import { BREVLY_PROD_API_URL } from '../../config';
 import { createFixtureTransport } from './fixture-transport';
 import {
   REGION_CODE,
@@ -47,11 +48,17 @@ function resolveEnvValue(
   if (explicit !== undefined) {
     return explicit;
   }
+  // Check runtime process.env first (populated from Worker vars via nodejs_compat)
+  // before Vite's build-time import.meta.env.
+  const processEnvValue = process.env?.[key];
+  if (processEnvValue !== undefined) {
+    return processEnvValue;
+  }
   const metaEnv = (import.meta as { env?: Record<string, unknown> }).env;
   if (typeof metaEnv?.[key] === 'string') {
     return metaEnv[key];
   }
-  return process.env?.[key];
+  return undefined;
 }
 
 function resolveTransport(
@@ -68,15 +75,29 @@ function resolveTransport(
   if (!isProd && fixturesFlag === '1') {
     return createFixtureTransport();
   }
-  const apiUrl = resolveEnvValue(config?.apiUrl, 'BREVLY_API_URL')?.trim();
-  if (apiUrl) {
-    return createConnectTransport({
-      baseUrl: apiUrl,
-      useHttpGet: true,
-      ...(config?.fetch ? { fetch: config.fetch } : {}),
-    });
+  const rawApiUrl = resolveEnvValue(config?.apiUrl, 'BREVLY_API_URL');
+  if (rawApiUrl !== undefined && rawApiUrl.trim() === '') {
+    return undefined;
   }
-  return undefined;
+  const apiUrl = rawApiUrl?.trim() || BREVLY_PROD_API_URL;
+  // @connectrpc/connect-web defaults to `redirect: "error"`, which throws a
+  // TypeError on Cloudflare Workers unless the `fetch_redirect_error` compat
+  // flag is enabled. Rewrite `redirect: "error"` to `"manual"` so Connect's
+  // own status validation handles any unexpected 3xx without rejecting early.
+  const runtimeFetch: typeof globalThis.fetch =
+    config?.fetch ??
+    ((input, init) => {
+      if (init?.redirect === 'error') {
+        const { redirect: _redirect, ...rest } = init;
+        return globalThis.fetch(input, { ...rest, redirect: 'manual' });
+      }
+      return globalThis.fetch(input, init);
+    });
+  return createConnectTransport({
+    baseUrl: apiUrl,
+    useHttpGet: true,
+    fetch: runtimeFetch,
+  });
 }
 
 function mapError<T>(err: unknown): BrevlyResult<T> {

@@ -1,0 +1,42 @@
+---
+/**
+ * NextStarts `server:defer` island for the 404 page (`Edge: 404`, `p0Qir` / `nqnTE`).
+ * Renders up to 3 upcoming starts from Brevly, or nothing when Brevly is
+ * unavailable or has zero active events so the 404 page falls back to Hero only.
+ */
+import { useTranslations } from '../../i18n/utils';
+import { listEvents, type BrevlyLocale } from '../../lib/brevly';
+import SectionHeader from './SectionHeader.astro';
+import EventRow from '../home/EventRow.astro';
+
+interface Props {
+  lang: BrevlyLocale;
+  viewAllHref?: string;
+}
+
+const { lang, viewAllHref = '/events' } = Astro.props;
+const t = useTranslations(lang);
+
+const result = await listEvents({ activeOnly: true, locale: lang });
+const rows = result.status === 'ok' ? result.data.slice(0, 3) : [];
+---
+
+{rows.length > 0 && (
+  <section class="bg-surface w-full">
+    <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-5 px-4 pt-12 pb-16 sm:px-8 sm:pt-16 sm:pb-24 lg:px-12 xl:px-[120px]">
+      <SectionHeader
+        lang={lang}
+        eyebrow={t('not_found.next_starts.eyebrow')}
+        title={t('home.next_starts.title')}
+        viewAllLabel={t('home.next_starts.view_all')}
+        viewAllHref={viewAllHref}
+      />
+
+      <div class="bg-surface border-border overflow-hidden rounded-lg border-2">
+        {rows.map((event) => (
+          <EventRow event={event} lang={lang} />
+        ))}
+      </div>
+    </div>
+  </section>
+)}

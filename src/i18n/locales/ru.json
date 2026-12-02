@@ -135,6 +135,7 @@
   "not_found.search_label": "Поиск заездов",
   "not_found.search_placeholder": "Заезд, клуб или город",
   "not_found.open_calendar": "Открыть календарь",
+  "not_found.next_starts.eyebrow": "Или выходите на старт",
   "event.unit.km": "км",
   "event.unit.m": "м",
   "event.cover.acp_certified": "Омологация ACP",
