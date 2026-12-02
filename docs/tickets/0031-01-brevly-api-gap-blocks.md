@@ -30,7 +30,8 @@ UI blocks and fields intentionally hidden across Specs `0021`–`0024` due to up
 2. Re-enable the deferred UI blocks and fields grouped by page:
    - **Calendar (`0021`)**:
      - [ ] Text query `?q=` parameter mapped to `ListEvents`.
-     - [ ] `Weekends` and `PBP qualifiers` filter chips.
+     - [ ] `WHERE` location proximity filter (`Within 150 km of ...` once start coordinates ship).
+     - [ ] `PBP qualifiers` filter chip (if exposed as a structured field on `PublicEvent`).
      - [ ] `"Subscribe to calendar"` iCal feed link.
      - [ ] PDF schedule export.
    - **Event (`0022`)**:
@@ -39,10 +40,11 @@ UI blocks and fields intentionally hidden across Specs `0021`–`0024` due to up
      - [ ] Track time limit display.
      - [ ] Route map embed.
    - **Clubs (`0023`)**:
+     - [ ] `/clubs` `PageHeader` right-hand stats (`RIDERS`, `EVENTS`, `CITIES`).
      - [ ] `/clubs` search and city filter.
      - [ ] `Club / Card` city, members, and km metadata.
      - [ ] `Clubs / In Numbers` km chart and milestone tiles.
-     - [ ] `/clubs/[id]` club logo, `Story` description, `Riding Together`, `Season Kilometres`, `Recent Finishes`, and email/Telegram contact rows.
+     - [ ] `/clubs/[id]` `Club Stats` bar (`SEASON DISTANCE`, `MEMBERS`, `FINISHES`), club logo, `Story` description, `Riding Together`, `Season Kilometres`, `Recent Finishes`, and email/Telegram contact rows.
    - **Home (`0024`)**:
      - [ ] `Season highlights` (`Event / Card` carousel via `getRegionShowcase`, Brevly `0074`, keeping automatic list fallback).
      - [ ] Non-count `Season Stats` (`KM ridden`, `finishes`, `riders`).
@@ -61,5 +63,6 @@ UI blocks and fields intentionally hidden across Specs `0021`–`0024` due to up
 
 ## Notes
 
-- Blocked upstream on Brevly specs `0095`, `0074`, and `0024` plus Spec `0031` live transport.
+- Spec `0031` live transport is merged and deployed; this ticket stays blocked upstream on Brevly specs `0095`, `0074`, and `0024`.
+- `Weekends only` and `Registration open` chips on Calendar are computable from existing `PublicEvent` fields and moved to `0021-01`.
 - Split this draft umbrella into per-page `status: ready` tickets if upstream Brevly additions ship incrementally.
