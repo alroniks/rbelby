@@ -19,6 +19,8 @@ export interface CalendarFilters {
   month?: string;
   distance?: DistanceBand;
   type?: EventTypeFilter;
+  weekends?: boolean;
+  open?: boolean;
 }
 
 export interface EventDateParts {
@@ -114,6 +116,8 @@ export function parseCalendarFilters(
   const rawMonth = searchParams.get('month')?.trim() ?? '';
   const rawDistance = searchParams.get('distance')?.trim() ?? '';
   const rawType = searchParams.get('type')?.trim().toLowerCase() ?? '';
+  const rawWeekends = searchParams.get('weekends')?.trim() ?? '';
+  const rawOpen = searchParams.get('open')?.trim() ?? '';
 
   const filters: CalendarFilters = {};
   if (MONTH_KEY_RE.test(rawMonth)) {
@@ -125,11 +129,23 @@ export function parseCalendarFilters(
   if ((EVENT_TYPES as readonly string[]).includes(rawType)) {
     filters.type = rawType as EventTypeFilter;
   }
+  if (rawWeekends === '1') {
+    filters.weekends = true;
+  }
+  if (rawOpen === '1') {
+    filters.open = true;
+  }
   return filters;
 }
 
 export function hasActiveFilters(filters: CalendarFilters): boolean {
-  return Boolean(filters.month || filters.distance || filters.type);
+  return Boolean(
+    filters.month ||
+    filters.distance ||
+    filters.type ||
+    filters.weekends ||
+    filters.open
+  );
 }
 
 export function distanceBandToRange(band: DistanceBand): {
@@ -173,8 +189,61 @@ export function buildCalendarHref(
   if (filters.month) params.set('month', filters.month);
   if (filters.distance) params.set('distance', filters.distance);
   if (filters.type) params.set('type', filters.type);
+  if (filters.weekends) params.set('weekends', '1');
+  if (filters.open) params.set('open', '1');
   const qs = params.toString();
   return qs ? `${calendarPath}?${qs}` : calendarPath;
+}
+
+function isUtcWeekendDay(utcDay: number): boolean {
+  return utcDay === 0 || utcDay === 6;
+}
+
+export function isWeekendEvent(event: PublicEvent): boolean {
+  if (!event.window?.dateStart) return false;
+  const start = parseIsoDateUtc(event.window.dateStart);
+  if (!start) return false;
+  if (event.type !== 'fest') {
+    return isUtcWeekendDay(start.getUTCDay());
+  }
+  const end = event.window.dateEnd
+    ? parseIsoDateUtc(event.window.dateEnd)
+    : start;
+  if (!end || end.getTime() < start.getTime()) {
+    return isUtcWeekendDay(start.getUTCDay());
+  }
+  const spanDays = Math.min(
+    7,
+    Math.round((end.getTime() - start.getTime()) / MS_PER_DAY) + 1
+  );
+  const startDay = start.getUTCDay();
+  for (let i = 0; i < spanDays; i++) {
+    if (isUtcWeekendDay((startDay + i) % 7)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+export function filterCalendarEvents(
+  events: PublicEvent[],
+  filters: Pick<CalendarFilters, 'weekends' | 'open'>,
+  now: Date,
+  lang: BrevlyLocale,
+  t: (key: string) => string
+): PublicEvent[] {
+  if (!filters.weekends && !filters.open) {
+    return events;
+  }
+  return events.filter((ev) => {
+    if (filters.weekends && !isWeekendEvent(ev)) {
+      return false;
+    }
+    if (filters.open && resolveEventState(ev, now, lang, t).status !== 'open') {
+      return false;
+    }
+    return true;
+  });
 }
 
 export function getDefaultSeasonYear(now: Date = new Date()): number {

@@ -3,7 +3,13 @@
  * CalendarFinder per design/rbelby.pen: `Block / Calendar / Finder` (`a2ntkO`).
  * Plain GET form + distance chip links so filtering works without JavaScript.
  */
-import { Calendar, ChevronDown, Layers } from '@lucide/astro';
+import {
+  Calendar,
+  CalendarDays,
+  ChevronDown,
+  CircleDot,
+  Layers,
+} from '@lucide/astro';
 import type { BrevlyLocale } from '../../lib/brevly';
 import { useTranslations } from '../../i18n/utils';
 import Button from '../Button.astro';
@@ -15,6 +21,7 @@ import {
   formatMonthYearLong,
   getAcpSeasonMonths,
   hasActiveFilters,
+  selectPluralForm,
   type CalendarFilters,
 } from './calendar-helpers';
 
@@ -23,6 +30,8 @@ interface Props {
   seasonYear: number;
   calendarPath: string;
   lang: BrevlyLocale;
+  matchedCount?: number;
+  totalCount?: number;
   class?: string;
 }
 
@@ -31,6 +40,8 @@ const {
   seasonYear,
   calendarPath,
   lang,
+  matchedCount,
+  totalCount,
   class: className,
 } = Astro.props;
 const t = useTranslations(lang);
@@ -48,6 +59,26 @@ const typeLabels: Record<(typeof EVENT_TYPES)[number], string> = {
 };
 
 const activeFilters = hasActiveFilters(filters);
+const showCount = matchedCount !== undefined && totalCount !== undefined;
+const countSummary = showCount
+  ? formatMessage(
+      selectPluralForm(lang, totalCount, {
+        one: t('calendar.finder.count_one'),
+        few: t('calendar.finder.count_few'),
+        many: t('calendar.finder.count_many'),
+        other: t('calendar.finder.count_other'),
+      }),
+      { matched: matchedCount, total: totalCount }
+    )
+  : '';
+const weekendsHref = buildCalendarHref(calendarPath, {
+  ...filters,
+  weekends: filters.weekends ? undefined : true,
+});
+const openHref = buildCalendarHref(calendarPath, {
+  ...filters,
+  open: filters.open ? undefined : true,
+});
 ---
 
 <form
@@ -63,6 +94,8 @@ const activeFilters = hasActiveFilters(filters);
   {filters.distance && (
     <input type="hidden" name="distance" value={filters.distance} />
   )}
+  {filters.weekends && <input type="hidden" name="weekends" value="1" />}
+  {filters.open && <input type="hidden" name="open" value="1" />}
 
   <div class="flex flex-col gap-3 md:flex-row md:items-center">
     <div class="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-2">
@@ -125,9 +158,11 @@ const activeFilters = hasActiveFilters(filters);
       </label>
     </div>
 
-    <Button type="submit" variant="primary" class="shrink-0">
-      {t('calendar.finder.apply')}
-    </Button>
+    <noscript>
+      <Button type="submit" variant="primary" class="shrink-0">
+        {t('calendar.finder.apply')}
+      </Button>
+    </noscript>
   </div>
 
   <div class="flex flex-wrap items-center gap-2">
@@ -161,18 +196,83 @@ const activeFilters = hasActiveFilters(filters);
       );
     })}
 
-    {activeFilters && (
-      <a
-        href={calendarPath}
-        class="font-body text-brand-accent ml-auto rounded-[4px] px-1 text-[13px] font-semibold underline-offset-4 hover:underline"
-      >
-        {t('calendar.finder.reset')}
-      </a>
+    <span aria-hidden="true" class="bg-border-strong h-5 w-px shrink-0" />
+
+    <a
+      href={weekendsHref}
+      aria-current={filters.weekends ? 'true' : undefined}
+      class:list={[
+        'rounded-button font-body inline-flex h-8 items-center gap-1.5 border px-3 text-[13px] font-semibold transition-colors',
+        filters.weekends
+          ? 'bg-brand-accent-tint border-brand-accent-tint-border text-brand-accent'
+          : 'border-border-strong text-text hover:border-text hover:bg-surface-hover',
+      ]}
+    >
+      <CalendarDays
+        size={13}
+        aria-hidden="true"
+        class:list={[
+          'shrink-0',
+          filters.weekends ? 'text-brand-accent' : 'text-text-muted',
+        ]}
+      />
+      <span>{t('calendar.finder.weekends_only')}</span>
+    </a>
+
+    <a
+      href={openHref}
+      aria-current={filters.open ? 'true' : undefined}
+      class:list={[
+        'rounded-button font-body inline-flex h-8 items-center gap-1.5 border px-3 text-[13px] font-semibold transition-colors',
+        filters.open
+          ? 'bg-brand-accent-tint border-brand-accent-tint-border text-brand-accent'
+          : 'border-border-strong text-text hover:border-text hover:bg-surface-hover',
+      ]}
+    >
+      <CircleDot
+        size={13}
+        aria-hidden="true"
+        class:list={[
+          'shrink-0',
+          filters.open ? 'text-brand-accent' : 'text-text-muted',
+        ]}
+      />
+      <span>{t('calendar.finder.registration_open')}</span>
+    </a>
+
+    {(showCount || activeFilters) && (
+      <div class="ml-auto flex items-center gap-3">
+        {showCount && (
+          <span class="font-body text-text text-[13px] font-semibold">
+            {countSummary}
+          </span>
+        )}
+        {activeFilters && (
+          <a
+            href={calendarPath}
+            class="font-body text-brand-accent rounded-[4px] px-1 text-[13px] font-semibold underline-offset-4 hover:underline"
+          >
+            {t('calendar.finder.reset')}
+          </a>
+        )}
+      </div>
     )}
   </div>
 </form>
 
 <script>
+  function submitFinderForm(form: HTMLFormElement) {
+    const action = form.getAttribute('action') || window.location.pathname;
+    const params = new URLSearchParams();
+    const data = new FormData(form);
+    for (const [key, rawVal] of data.entries()) {
+      const val = String(rawVal).trim();
+      if (val) params.set(key, val);
+    }
+    const qs = params.toString();
+    window.location.assign(qs ? `${action}?${qs}` : action);
+  }
+
   function initCalendarFinder() {
     document
       .querySelectorAll<HTMLFormElement>('[data-calendar-finder]')
@@ -182,20 +282,39 @@ const activeFilters = hasActiveFilters(filters);
 
         form.addEventListener('submit', (event) => {
           event.preventDefault();
-          const action =
-            form.getAttribute('action') || window.location.pathname;
-          const params = new URLSearchParams();
-          const data = new FormData(form);
-          for (const [key, rawVal] of data.entries()) {
-            const val = String(rawVal).trim();
-            if (val) params.set(key, val);
-          }
-          const qs = params.toString();
-          window.location.assign(qs ? `${action}?${qs}` : action);
+          submitFinderForm(form);
         });
+
+        form
+          .querySelectorAll<HTMLSelectElement>(
+            'select[name="month"], select[name="type"]'
+          )
+          .forEach((select) => {
+            select.addEventListener('change', () => {
+              submitFinderForm(form);
+            });
+          });
       });
   }
 
   initCalendarFinder();
   document.addEventListener('astro:page-load', initCalendarFinder);
+
+  const win = window as unknown as Record<string, unknown>;
+  if (!win.__rbelFinderObserver) {
+    win.__rbelFinderObserver = true;
+    const observer = new MutationObserver(() => {
+      if (
+        document.querySelector(
+          '[data-calendar-finder]:not([data-finder-bound="1"])'
+        )
+      ) {
+        initCalendarFinder();
+      }
+    });
+    observer.observe(document.documentElement, {
+      childList: true,
+      subtree: true,
+    });
+  }
 </script>
