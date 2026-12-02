@@ -21,11 +21,19 @@ const lang = getLangFromUrl(Astro.url, Astro.originPathname);
 const t = useTranslations(lang);
 const fontSubset = lang === 'en' ? 'latin' : 'cyrillic';
 
-const apiUrl = import.meta.env.BREVLY_API_URL ?? process.env.BREVLY_API_URL;
-const showPreviewNotice = apiUrl !== BREVLY_PROD_API_URL;
-
 const [links, shell] = await Promise.all([getSiteLinks(), getSiteShell(lang)]);
 const ruShell = lang === 'ru' ? shell : await getSiteShell('ru');
+
+const rawApiUrl: string | undefined =
+  process.env?.BREVLY_API_URL ??
+  (typeof import.meta.env.BREVLY_API_URL === 'string'
+    ? import.meta.env.BREVLY_API_URL
+    : undefined);
+const apiUrl = rawApiUrl !== undefined ? rawApiUrl.trim() : BREVLY_PROD_API_URL;
+const isFixtures =
+  (process.env?.BREVLY_FIXTURES ?? import.meta.env.BREVLY_FIXTURES) === '1';
+const showPreviewNotice =
+  links.previewMode || isFixtures || apiUrl !== BREVLY_PROD_API_URL;
 
 const showSiteNotice = links.noticeEnabled && shell.notice.trim().length > 0;
 const siteNoticeKey = showSiteNotice
