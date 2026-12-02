@@ -1,5 +1,11 @@
 # rbelby
 
+## 0.6.0
+
+### Minor Changes
+
+- 56dc8ec: **Switch rbelby to Cloudflare Workers runtime and live Brevly public API** (#192)
+
 ## 0.5.0
 
 ### Minor Changes
