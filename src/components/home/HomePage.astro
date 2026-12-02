@@ -22,6 +22,7 @@ import CtaBand from '../common/CtaBand.astro';
 import SectionHeader from '../common/SectionHeader.astro';
 import SupportBand from '../common/SupportBand.astro';
 import ClubsSection from './ClubsSection.astro';
+import { parseNextStartsFilter } from './format';
 import Hero from './Hero.astro';
 import HowItWorks from './HowItWorks.astro';
 import NextStarts from './NextStarts.astro';
@@ -32,6 +33,7 @@ const lang = getLangFromUrl(Astro.url, Astro.originPathname);
 const t = useTranslations(lang);
 const translatePath = useTranslatedPath(lang);
 const pageHref = translatePath('/');
+const filter = parseNextStartsFilter(Astro.url.searchParams);
 
 const [home, whyPeopleRide, howItWorks, links, shell] = await Promise.all([
   getSiteHome(lang),
@@ -72,17 +74,27 @@ const jsonLdHtml = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
 ---
 
 <Layout description={home.lead}>
+  <link slot="head" rel="canonical" href={pageUrl} />
+
   <main class="bg-surface w-full">
     <Hero content={home} lang={lang} />
 
-    <section class="mx-auto flex w-full max-w-[1440px] flex-col gap-7 px-4 pt-14 pb-16 sm:px-8 sm:pt-[72px] sm:pb-20 lg:px-12 xl:px-[120px]">
+    <section
+      id="next-starts"
+      class="mx-auto flex w-full max-w-[1440px] scroll-mt-8 flex-col gap-7 px-4 pt-14 pb-16 sm:px-8 sm:pt-[72px] sm:pb-20 lg:px-12 xl:px-[120px]"
+    >
       <SectionHeader
         eyebrow={t('home.next_starts.eyebrow')}
         title={t('home.next_starts.title')}
         viewAllLabel={t('home.next_starts.view_all')}
         viewAllHref="/events"
       />
-      <NextStarts server:defer lang={lang} pageHref={pageHref} />
+      <NextStarts
+        server:defer
+        lang={lang}
+        pageHref={pageHref}
+        filter={filter}
+      />
     </section>
 
     <WhyPeopleRide content={whyPeopleRide}>
@@ -114,88 +126,4 @@ const jsonLdHtml = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
   </main>
 
   <script is:inline type="application/ld+json" set:html={jsonLdHtml} />
-  <script>
-    const ACTIVE_CHIP_CLASSES = ['bg-brand-ink', 'text-brand-on-ink'];
-    const INACTIVE_CHIP_CLASSES = [
-      'bg-surface',
-      'text-text',
-      'border-border-strong',
-      'hover:bg-surface-hover',
-      'border',
-    ];
-
-    function applyNextStartsFilter(root: Element, filter: string) {
-      const chips =
-        root.querySelectorAll<HTMLButtonElement>('[data-filter-chip]');
-      chips.forEach((chip) => {
-        const active = chip.dataset.filterChip === filter;
-        chip.setAttribute('aria-pressed', String(active));
-        chip.classList.remove(...ACTIVE_CHIP_CLASSES, ...INACTIVE_CHIP_CLASSES);
-        chip.classList.add(
-          ...(active ? ACTIVE_CHIP_CLASSES : INACTIVE_CHIP_CLASSES)
-        );
-        const countEl = chip.querySelector('[data-chip-count]');
-        if (countEl) {
-          countEl.classList.toggle('text-brand-on-ink-muted', active);
-          countEl.classList.toggle('text-text-subtle', !active);
-        }
-      });
-
-      const toggleItems = (selector: string) => {
-        let visibleCount = 0;
-        root.querySelectorAll<HTMLElement>(selector).forEach((el) => {
-          const tags = (el.dataset.tags ?? '').split(',').filter(Boolean);
-          const visible =
-            filter === 'all'
-              ? el.dataset.defaultVisible === 'true'
-              : tags.includes(filter);
-          el.classList.toggle('hidden', !visible);
-          if (visible) visibleCount++;
-        });
-        return visibleCount;
-      };
-
-      const rowsVisible = toggleItems('[data-event-row]');
-      const festsVisible = toggleItems('[data-fest-tile]');
-
-      const rowsCol = root.querySelector<HTMLElement>('[data-rows-col]');
-      const festsCol = root.querySelector<HTMLElement>('[data-fests-col]');
-
-      if (rowsCol) {
-        rowsCol.classList.toggle('hidden', rowsVisible === 0);
-      }
-      if (festsCol) {
-        festsCol.classList.toggle('hidden', festsVisible === 0);
-        const wideFests = rowsVisible === 0;
-        festsCol.classList.toggle('lg:w-[380px]', !wideFests);
-        festsCol.classList.toggle('lg:shrink-0', !wideFests);
-      }
-
-      root
-        .querySelectorAll<HTMLElement>('[data-filter-trigger="fest"]')
-        .forEach((el) => {
-          el.classList.toggle('hidden', filter === 'fest');
-        });
-    }
-
-    const BOUND_KEY = '__rbelNextStartsBound';
-    const win = window as unknown as Record<string, boolean | undefined>;
-    if (!win[BOUND_KEY]) {
-      win[BOUND_KEY] = true;
-      document.addEventListener('click', (event) => {
-        const target =
-          event.target instanceof Element
-            ? event.target.closest<HTMLButtonElement>(
-                '[data-next-starts] [data-filter-chip], [data-next-starts] [data-filter-trigger]'
-              )
-            : null;
-        if (!target) return;
-        const root = target.closest('[data-next-starts]');
-        if (!root) return;
-        const filter =
-          target.dataset.filterChip ?? target.dataset.filterTrigger ?? 'all';
-        applyNextStartsFilter(root, filter);
-      });
-    }
-  </script>
 </Layout>

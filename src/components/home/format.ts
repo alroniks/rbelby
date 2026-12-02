@@ -204,6 +204,44 @@ export function resolveFestProgress(
   };
 }
 
+export const NEXT_STARTS_FILTERS = [
+  'all',
+  '200',
+  '300',
+  '400',
+  '600+',
+  'fleche',
+  'fest',
+] as const;
+
+export type NextStartsFilter = (typeof NEXT_STARTS_FILTERS)[number];
+
+/** Parses `?filter=` from homepage search params into a canonical `NextStartsFilter`. */
+export function parseNextStartsFilter(
+  searchParams: URLSearchParams
+): NextStartsFilter {
+  const raw = searchParams.get('filter')?.trim().toLowerCase() ?? '';
+  if (raw === '600') return '600+';
+  if ((NEXT_STARTS_FILTERS as readonly string[]).includes(raw)) {
+    return raw as NextStartsFilter;
+  }
+  return 'all';
+}
+
+/** Builds a localized homepage href preserving the `NextStarts` filter in the URL. */
+export function buildNextStartsHref(
+  pageHref: string,
+  filter: NextStartsFilter,
+  includeHash = true
+): string {
+  const hash = includeHash ? '#next-starts' : '';
+  if (filter === 'all') {
+    return `${pageHref}${hash}`;
+  }
+  const params = new URLSearchParams({ filter });
+  return `${pageHref}?${params.toString()}${hash}`;
+}
+
 /** Computes quick-filter chip keys matching a Brevly `PublicEvent`. */
 export function getEventFilterTags(event: PublicEvent): string[] {
   const tags = new Set<string>();

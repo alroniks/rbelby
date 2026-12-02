@@ -7,7 +7,9 @@ import {
   type PublicEvent,
 } from '../../lib/brevly';
 import {
+  buildNextStartsHref,
   getEventFilterTags,
+  parseNextStartsFilter,
   resolveEventState,
   resolveFestProgress,
 } from './format';
@@ -207,5 +209,41 @@ describe('getEventFilterTags', () => {
     expect(
       getEventFilterTags(makeEvent({ type: 'fest', distancesKm: [200, 300] }))
     ).toEqual(['fest', '200', '300']);
+  });
+});
+
+describe('parseNextStartsFilter', () => {
+  it('normalizes valid filters, maps 600 to 600+, and defaults unknown values to all', () => {
+    expect(parseNextStartsFilter(new URLSearchParams())).toBe('all');
+    expect(parseNextStartsFilter(new URLSearchParams('filter=all'))).toBe(
+      'all'
+    );
+    expect(parseNextStartsFilter(new URLSearchParams('filter=200'))).toBe(
+      '200'
+    );
+    expect(parseNextStartsFilter(new URLSearchParams('filter=600%2B'))).toBe(
+      '600+'
+    );
+    expect(parseNextStartsFilter(new URLSearchParams('filter=%20600%20'))).toBe(
+      '600+'
+    );
+    expect(parseNextStartsFilter(new URLSearchParams('filter=FEST'))).toBe(
+      'fest'
+    );
+    expect(parseNextStartsFilter(new URLSearchParams('filter=invalid'))).toBe(
+      'all'
+    );
+  });
+});
+
+describe('buildNextStartsHref', () => {
+  it('builds localized URLs with optional #next-starts hash', () => {
+    expect(buildNextStartsHref('/', 'all')).toBe('/#next-starts');
+    expect(buildNextStartsHref('/', 'all', false)).toBe('/');
+    expect(buildNextStartsHref('/', '200')).toBe('/?filter=200#next-starts');
+    expect(buildNextStartsHref('/be', '600+')).toBe(
+      '/be?filter=600%2B#next-starts'
+    );
+    expect(buildNextStartsHref('/en', 'fest', false)).toBe('/en?filter=fest');
   });
 });

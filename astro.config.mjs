@@ -11,6 +11,11 @@ export default defineConfig({
   adapter: node({ mode: 'standalone' }),
   integrations: [
     sitemap({
+      customPages: [
+        'https://rbel.by/',
+        'https://rbel.by/be/',
+        'https://rbel.by/en/',
+      ],
       filter: (page) =>
         !/^\/(?:(?:be|en)\/)?(?:dev|404)(?:\/|$)/.test(new URL(page).pathname),
     }),

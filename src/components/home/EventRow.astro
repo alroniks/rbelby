@@ -17,11 +17,9 @@ import {
 interface Props {
   event: PublicEvent;
   lang: BrevlyLocale;
-  filterTags: string[];
-  defaultVisible?: boolean;
 }
 
-const { event, lang, filterTags, defaultVisible = true } = Astro.props;
+const { event, lang } = Astro.props;
 
 const t = useTranslations(lang);
 const translatePath = useTranslatedPath(lang);
@@ -46,13 +44,7 @@ const metaParts = [
 
 <a
   href={translatePath(`/events/${event.id}`)}
-  data-event-row
-  data-tags={filterTags.join(',')}
-  data-default-visible={defaultVisible ? 'true' : 'false'}
-  class:list={[
-    'bg-surface hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed border-border flex items-center gap-3 border-b px-4 py-4 transition-colors last:border-b-0 sm:gap-5 sm:px-5',
-    !defaultVisible && 'hidden',
-  ]}
+  class="bg-surface hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed border-border flex items-center gap-3 border-b px-4 py-4 transition-colors last:border-b-0 sm:gap-5 sm:px-5"
 >
   <div class="flex w-[52px] shrink-0 flex-col items-center text-center">
     <span class="font-body text-text-subtle text-[11px] leading-tight font-bold tracking-[1px] uppercase">

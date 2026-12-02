@@ -17,11 +17,9 @@ import {
 interface Props {
   event: PublicEvent;
   lang: BrevlyLocale;
-  filterTags: string[];
-  defaultVisible?: boolean;
 }
 
-const { event, lang, filterTags, defaultVisible = true } = Astro.props;
+const { event, lang } = Astro.props;
 
 const t = useTranslations(lang);
 const translatePath = useTranslatedPath(lang);
@@ -38,13 +36,7 @@ const clubName = event.clubInfo?.name ?? event.club;
 
 <a
   href={translatePath(`/events/${event.id}`)}
-  data-fest-tile
-  data-tags={filterTags.join(',')}
-  data-default-visible={defaultVisible ? 'true' : 'false'}
-  class:list={[
-    'bg-surface border-border hover:border-border-strong hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed flex flex-col gap-3 rounded-md border p-5 transition-colors',
-    !defaultVisible && 'hidden',
-  ]}
+  class="bg-surface border-border hover:border-border-strong hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed flex flex-col gap-3 rounded-md border p-5 transition-colors"
 >
   <div class="flex items-center justify-between gap-3">
     <span class="font-heading text-brand-accent text-[13px] leading-none font-extrabold tracking-[1px] uppercase">
