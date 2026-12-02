@@ -20,6 +20,8 @@
     "@astrojs/sitemap": "^3.7.7",
     "@buf/brevlylabs_public.bufbuild_es": "^2.17.0-20261023125823-29d607b9933f.1",
     "@bufbuild/protobuf": "^2.17.0",
+    "@connectrpc/connect": "^2.3.0",
+    "@connectrpc/connect-web": "^2.3.0",
     "@lucide/astro": "^1.83.0",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.4.13",

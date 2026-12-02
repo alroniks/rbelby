@@ -1,26 +1,10 @@
-import { create } from '@bufbuild/protobuf';
+import { createRouterTransport } from '@connectrpc/connect';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
-  ConnectCode,
-  GetClubResponseSchema,
-  GetEventResponseSchema,
-  GetRegionResponseSchema,
-  GetRegionShowcaseResponseSchema,
-  GetRegionalRiderResponseSchema,
-  GetRideResultResponseSchema,
-  ListClubsResponseSchema,
-  ListEventResultsResponseSchema,
-  ListEventStartlistResponseSchema,
-  ListEventsResponseSchema,
-  PublicClubSchema,
-  PublicClubSummarySchema,
-  PublicEventSchema,
-  PublicRegionSchema,
-  PublicRegionalRiderSchema,
-  PublicResultEntrySchema,
-  PublicRideResultSchema,
+  Code,
+  ConnectError,
+  PublicService,
   REGION_CODE,
-  StartlistGroupSchema,
   createBrevlyClient,
   getClub,
   getEvent,
@@ -32,7 +16,6 @@ import {
   listEventResults,
   listEventStartlist,
   listEvents,
-  type PublicServiceCaller,
 } from './index';
 
 describe('Brevly client — constants & production/disabled guards', () => {
@@ -44,9 +27,14 @@ describe('Brevly client — constants & production/disabled guards', () => {
     expect(REGION_CODE).toBe('by');
   });
 
-  it('returns unavailable for all 10 RPCs when fixtures are disabled', async () => {
+  it('returns unavailable for all 10 RPCs when fixtures and apiUrl are disabled', async () => {
     vi.stubEnv('BREVLY_FIXTURES', '');
-    const client = createBrevlyClient({ isProd: false, brevlyFixtures: '' });
+    vi.stubEnv('BREVLY_API_URL', '');
+    const client = createBrevlyClient({
+      isProd: false,
+      brevlyFixtures: '',
+      apiUrl: '',
+    });
 
     const results = await Promise.all([
       client.getRegion(),
@@ -68,32 +56,48 @@ describe('Brevly client — constants & production/disabled guards', () => {
 
   it('blocks fixtures in production builds even when BREVLY_FIXTURES=1 is set', async () => {
     vi.stubEnv('BREVLY_FIXTURES', '1');
+    vi.stubEnv('BREVLY_API_URL', '');
 
     const results = await Promise.all([
-      getRegion({ locale: 'ru' }, { isProd: true, brevlyFixtures: '1' }),
-      listEvents({ locale: 'ru' }, { isProd: true, brevlyFixtures: '1' }),
-      getEvent({ id: '4100000000001' }, { isProd: true, brevlyFixtures: '1' }),
+      getRegion(
+        { locale: 'ru' },
+        { isProd: true, brevlyFixtures: '1', apiUrl: '' }
+      ),
+      listEvents(
+        { locale: 'ru' },
+        { isProd: true, brevlyFixtures: '1', apiUrl: '' }
+      ),
+      getEvent(
+        { id: '4100000000001' },
+        { isProd: true, brevlyFixtures: '1', apiUrl: '' }
+      ),
       listEventStartlist(
         { id: '4100000000001' },
-        { isProd: true, brevlyFixtures: '1' }
+        { isProd: true, brevlyFixtures: '1', apiUrl: '' }
       ),
-      listClubs({ locale: 'ru' }, { isProd: true, brevlyFixtures: '1' }),
-      getClub({ id: '2100000000001' }, { isProd: true, brevlyFixtures: '1' }),
+      listClubs(
+        { locale: 'ru' },
+        { isProd: true, brevlyFixtures: '1', apiUrl: '' }
+      ),
+      getClub(
+        { id: '2100000000001' },
+        { isProd: true, brevlyFixtures: '1', apiUrl: '' }
+      ),
       listEventResults(
         { eventId: '4100000000001' },
-        { isProd: true, brevlyFixtures: '1' }
+        { isProd: true, brevlyFixtures: '1', apiUrl: '' }
       ),
       getRideResult(
         { id: '6100000000001' },
-        { isProd: true, brevlyFixtures: '1' }
+        { isProd: true, brevlyFixtures: '1', apiUrl: '' }
       ),
       getRegionalRider(
         { riderId: '8100000000001' },
-        { isProd: true, brevlyFixtures: '1' }
+        { isProd: true, brevlyFixtures: '1', apiUrl: '' }
       ),
       getRegionShowcase(
         { locale: 'ru' },
-        { isProd: true, brevlyFixtures: '1' }
+        { isProd: true, brevlyFixtures: '1', apiUrl: '' }
       ),
     ]);
 
@@ -103,23 +107,23 @@ describe('Brevly client — constants & production/disabled guards', () => {
   });
 });
 
-describe('Brevly client — injected caller, locale, IDs & error mapping', () => {
+describe('Brevly client — injected ConnectRPC transport, locale, IDs & error mapping', () => {
   it('pins regionCode="by", forwards locale, and preserves 13-digit string IDs across all 10 RPCs', async () => {
-    const sampleClub = create(PublicClubSchema, {
+    const sampleClub = {
       id: '2100000000009',
       name: 'Minsk Club',
       regionCode: 'by',
       createdAt: '2026-01-01T00:00:00Z',
       publicUrl: 'https://brevly.app/by/clubs/2100000000009',
-    });
-    const sampleClubSummary = create(PublicClubSummarySchema, {
+    };
+    const sampleClubSummary = {
       id: '2100000000009',
       name: 'Minsk Club',
       regionCode: 'by',
       eventsCount: 1,
       publicUrl: 'https://brevly.app/by/clubs/2100000000009',
-    });
-    const sampleEvent = create(PublicEventSchema, {
+    };
+    const sampleEvent = {
       id: '4100000000009',
       name: 'Test Brevet 200',
       type: 'brevet',
@@ -127,108 +131,167 @@ describe('Brevly client — injected caller, locale, IDs & error mapping', () =>
       regionCode: 'by',
       publicUrl: 'https://brevly.app/by/events/4100000000009',
       registerUrl: 'https://brevly.app/events/4100000000009/register',
-    });
-    const sampleEntry = create(PublicResultEntrySchema, {
+    };
+    const sampleEntry = {
       resultId: '6100000000009',
       riderId: '8100000000009',
       riderName: 'Test Rider',
       trackId: 'trk-200',
       distanceKm: 200,
       status: 'finished',
-    });
-
-    const caller: PublicServiceCaller = {
-      getRegion: vi.fn(async () =>
-        create(GetRegionResponseSchema, {
-          region: create(PublicRegionSchema, {
-            code: 'by',
-            name: 'Belarus',
-            seasonYear: 2027,
-            clubsCount: 1,
-            upcomingEventsCount: 1,
-            activeEventsCount: 1,
-            publicUrl: 'https://brevly.app/by',
-          }),
-        })
-      ),
-      listEvents: vi.fn(async () =>
-        create(ListEventsResponseSchema, { events: [sampleEvent] })
-      ),
-      getEvent: vi.fn(async () =>
-        create(GetEventResponseSchema, { event: sampleEvent })
-      ),
-      listEventStartlist: vi.fn(async () =>
-        create(ListEventStartlistResponseSchema, {
-          groups: [
-            create(StartlistGroupSchema, {
-              plannedDate: '2027-04-17',
-              riderNames: ['Test Rider'],
-            }),
-          ],
-        })
-      ),
-      listClubs: vi.fn(async () =>
-        create(ListClubsResponseSchema, { clubs: [sampleClubSummary] })
-      ),
-      getClub: vi.fn(async () =>
-        create(GetClubResponseSchema, {
-          club: sampleClub,
-          upcomingEvents: [sampleEvent],
-          pastEvents: [],
-        })
-      ),
-      listEventResults: vi.fn(async () =>
-        create(ListEventResultsResponseSchema, {
-          eventId: '4100000000009',
-          published: true,
-          entries: [sampleEntry],
-          flecheTeams: [],
-        })
-      ),
-      getRideResult: vi.fn(async () =>
-        create(GetRideResultResponseSchema, {
-          result: create(PublicRideResultSchema, {
-            id: '6100000000009',
-            event: sampleEvent,
-            entry: sampleEntry,
-          }),
-        })
-      ),
-      getRegionalRider: vi.fn(async () =>
-        create(GetRegionalRiderResponseSchema, {
-          rider: create(PublicRegionalRiderSchema, {
-            id: '8100000000009',
-            displayName: 'Test Rider',
-            regionCode: 'by',
-            completedRidesCount: 1,
-            totalDistanceKm: 200,
-            awards: [],
-            rides: [],
-            globalProfileUrl: 'https://brevly.app/riders/8100000000009',
-          }),
-        })
-      ),
-      getRegionShowcase: vi.fn(async () =>
-        create(GetRegionShowcaseResponseSchema, {
-          regionCode: 'by',
-          featuredEvents: [sampleEvent],
-          featuredClubs: [sampleClubSummary],
-          editorialNote: 'Season 2027',
-        })
-      ),
     };
 
-    const client = createBrevlyClient({ isProd: true, caller });
+    const recorded = {
+      getRegion: [] as Array<{ regionCode: string; locale?: string }>,
+      listEvents: [] as Array<Record<string, unknown>>,
+      getEvent: [] as Array<{ id: string; locale?: string }>,
+      listEventStartlist: [] as Array<{ id: string }>,
+      listClubs: [] as Array<{ regionCode?: string; locale?: string }>,
+      getClub: [] as Array<{
+        id: string;
+        regionCode?: string;
+        locale?: string;
+      }>,
+      listEventResults: [] as Array<{
+        eventId: string;
+        trackId?: string;
+        locale?: string;
+      }>,
+      getRideResult: [] as Array<{ id: string; locale?: string }>,
+      getRegionalRider: [] as Array<{
+        regionCode: string;
+        riderId: string;
+        locale?: string;
+      }>,
+      getRegionShowcase: [] as Array<{ regionCode: string; locale?: string }>,
+    };
+
+    const transport = createRouterTransport(({ service }) => {
+      service(PublicService, {
+        getRegion(req) {
+          recorded.getRegion.push({
+            regionCode: req.regionCode,
+            locale: req.locale,
+          });
+          return {
+            region: {
+              code: 'by',
+              name: 'Belarus',
+              seasonYear: 2027,
+              clubsCount: 1,
+              upcomingEventsCount: 1,
+              activeEventsCount: 1,
+              publicUrl: 'https://brevly.app/by',
+            },
+          };
+        },
+        listEvents(req) {
+          recorded.listEvents.push({
+            regionCode: req.regionCode,
+            clubId: req.clubId,
+            type: req.type,
+            month: req.month,
+            minDistanceKm: req.minDistanceKm,
+            maxDistanceKm: req.maxDistanceKm,
+            activeOnly: req.activeOnly,
+            locale: req.locale,
+          });
+          return { events: [sampleEvent] };
+        },
+        getEvent(req) {
+          recorded.getEvent.push({ id: req.id, locale: req.locale });
+          return { event: sampleEvent };
+        },
+        listEventStartlist(req) {
+          recorded.listEventStartlist.push({ id: req.id });
+          return {
+            groups: [{ plannedDate: '2027-04-17', riderNames: ['Test Rider'] }],
+          };
+        },
+        listClubs(req) {
+          recorded.listClubs.push({
+            regionCode: req.regionCode,
+            locale: req.locale,
+          });
+          return { clubs: [sampleClubSummary] };
+        },
+        getClub(req) {
+          recorded.getClub.push({
+            id: req.id,
+            regionCode: req.regionCode,
+            locale: req.locale,
+          });
+          return {
+            club: sampleClub,
+            upcomingEvents: [sampleEvent],
+            pastEvents: [],
+          };
+        },
+        listEventResults(req) {
+          recorded.listEventResults.push({
+            eventId: req.eventId,
+            trackId: req.trackId,
+            locale: req.locale,
+          });
+          return {
+            eventId: '4100000000009',
+            published: true,
+            entries: [sampleEntry],
+            flecheTeams: [],
+          };
+        },
+        getRideResult(req) {
+          recorded.getRideResult.push({ id: req.id, locale: req.locale });
+          return {
+            result: {
+              id: '6100000000009',
+              event: sampleEvent,
+              entry: sampleEntry,
+            },
+          };
+        },
+        getRegionalRider(req) {
+          recorded.getRegionalRider.push({
+            regionCode: req.regionCode,
+            riderId: req.riderId,
+            locale: req.locale,
+          });
+          return {
+            rider: {
+              id: '8100000000009',
+              displayName: 'Test Rider',
+              regionCode: 'by',
+              completedRidesCount: 1,
+              totalDistanceKm: 200,
+              awards: [],
+              rides: [],
+              globalProfileUrl: 'https://brevly.app/riders/8100000000009',
+            },
+          };
+        },
+        getRegionShowcase(req) {
+          recorded.getRegionShowcase.push({
+            regionCode: req.regionCode,
+            locale: req.locale,
+          });
+          return {
+            regionCode: 'by',
+            featuredEvents: [sampleEvent],
+            featuredClubs: [sampleClubSummary],
+            editorialNote: 'Season 2027',
+          };
+        },
+      });
+    });
+
+    const client = createBrevlyClient({ isProd: true, transport });
 
     const regionRes = await client.getRegion({ locale: 'be' });
     expect(regionRes).toMatchObject({
       status: 'ok',
       data: { code: 'by', seasonYear: 2027 },
     });
-    expect(caller.getRegion).toHaveBeenCalledWith({
-      regionCode: 'by',
-      locale: 'be',
-    });
+    expect(recorded.getRegion).toEqual([{ regionCode: 'by', locale: 'be' }]);
 
     const eventsRes = await client.listEvents({
       clubId: '2100000000009',
@@ -244,41 +307,35 @@ describe('Brevly client — injected caller, locale, IDs & error mapping', () =>
       expect(eventsRes.data[0].id).toBe('4100000000009');
       expect(typeof eventsRes.data[0].id).toBe('string');
     }
-    expect(caller.listEvents).toHaveBeenCalledWith({
-      regionCode: 'by',
-      clubId: '2100000000009',
-      type: 'brevet',
-      month: '2027-04',
-      minDistanceKm: 200,
-      maxDistanceKm: 400,
-      activeOnly: true,
-      locale: 'en',
-    });
+    expect(recorded.listEvents).toEqual([
+      {
+        regionCode: 'by',
+        clubId: '2100000000009',
+        type: 'brevet',
+        month: '2027-04',
+        minDistanceKm: 200,
+        maxDistanceKm: 400,
+        activeOnly: true,
+        locale: 'en',
+      },
+    ]);
 
     const eventRes = await client.getEvent({
       id: '4100000000009',
       locale: 'ru',
     });
     expect(eventRes.status).toBe('ok');
-    expect(caller.getEvent).toHaveBeenCalledWith({
-      id: '4100000000009',
-      locale: 'ru',
-    });
+    expect(recorded.getEvent).toEqual([{ id: '4100000000009', locale: 'ru' }]);
 
     const startlistRes = await client.listEventStartlist({
       id: '4100000000009',
     });
     expect(startlistRes.status).toBe('ok');
-    expect(caller.listEventStartlist).toHaveBeenCalledWith({
-      id: '4100000000009',
-    });
+    expect(recorded.listEventStartlist).toEqual([{ id: '4100000000009' }]);
 
     const clubsRes = await client.listClubs({ locale: 'be' });
     expect(clubsRes.status).toBe('ok');
-    expect(caller.listClubs).toHaveBeenCalledWith({
-      regionCode: 'by',
-      locale: 'be',
-    });
+    expect(recorded.listClubs).toEqual([{ regionCode: 'by', locale: 'be' }]);
 
     const clubRes = await client.getClub({
       id: '2100000000009',
@@ -289,11 +346,9 @@ describe('Brevly client — injected caller, locale, IDs & error mapping', () =>
       expect(clubRes.data.club.id).toBe('2100000000009');
       expect(typeof clubRes.data.club.id).toBe('string');
     }
-    expect(caller.getClub).toHaveBeenCalledWith({
-      id: '2100000000009',
-      regionCode: 'by',
-      locale: 'en',
-    });
+    expect(recorded.getClub).toEqual([
+      { id: '2100000000009', regionCode: 'by', locale: 'en' },
+    ]);
 
     const resultsRes = await client.listEventResults({
       eventId: '4100000000009',
@@ -305,11 +360,9 @@ describe('Brevly client — injected caller, locale, IDs & error mapping', () =>
       expect(resultsRes.data.eventId).toBe('4100000000009');
       expect(typeof resultsRes.data.eventId).toBe('string');
     }
-    expect(caller.listEventResults).toHaveBeenCalledWith({
-      eventId: '4100000000009',
-      trackId: 'trk-200',
-      locale: 'ru',
-    });
+    expect(recorded.listEventResults).toEqual([
+      { eventId: '4100000000009', trackId: 'trk-200', locale: 'ru' },
+    ]);
 
     const rideRes = await client.getRideResult({
       id: '6100000000009',
@@ -320,10 +373,9 @@ describe('Brevly client — injected caller, locale, IDs & error mapping', () =>
       expect(rideRes.data.id).toBe('6100000000009');
       expect(typeof rideRes.data.id).toBe('string');
     }
-    expect(caller.getRideResult).toHaveBeenCalledWith({
-      id: '6100000000009',
-      locale: 'be',
-    });
+    expect(recorded.getRideResult).toEqual([
+      { id: '6100000000009', locale: 'be' },
+    ]);
 
     const riderRes = await client.getRegionalRider({
       riderId: '8100000000009',
@@ -334,43 +386,42 @@ describe('Brevly client — injected caller, locale, IDs & error mapping', () =>
       expect(riderRes.data.id).toBe('8100000000009');
       expect(typeof riderRes.data.id).toBe('string');
     }
-    expect(caller.getRegionalRider).toHaveBeenCalledWith({
-      regionCode: 'by',
-      riderId: '8100000000009',
-      locale: 'en',
-    });
+    expect(recorded.getRegionalRider).toEqual([
+      { regionCode: 'by', riderId: '8100000000009', locale: 'en' },
+    ]);
 
     const showcaseRes = await client.getRegionShowcase({ locale: 'ru' });
     expect(showcaseRes.status).toBe('ok');
-    expect(caller.getRegionShowcase).toHaveBeenCalledWith({
-      regionCode: 'by',
-      locale: 'ru',
-    });
+    expect(recorded.getRegionShowcase).toEqual([
+      { regionCode: 'by', locale: 'ru' },
+    ]);
   });
 
   it('maps ConnectRPC Code.NotFound, missing singular responses, and non-numeric IDs to not_found', async () => {
-    const notFoundErr = Object.assign(new Error('[not_found] Missing entity'), {
-      code: ConnectCode.NotFound,
+    const transport = createRouterTransport(({ service }) => {
+      service(PublicService, {
+        getEvent() {
+          throw new ConnectError('Missing event', Code.NotFound);
+        },
+        getClub() {
+          return {};
+        },
+        getRegion() {
+          return {};
+        },
+        getRideResult() {
+          return {};
+        },
+        getRegionalRider() {
+          return {};
+        },
+        listEventStartlist() {
+          throw new ConnectError('Missing startlist', Code.NotFound);
+        },
+      });
     });
 
-    const client = createBrevlyClient({
-      caller: {
-        getEvent: vi.fn(async () => {
-          throw notFoundErr;
-        }),
-        getClub: vi.fn(async () => create(GetClubResponseSchema, {})),
-        getRegion: vi.fn(async () => create(GetRegionResponseSchema, {})),
-        getRideResult: vi.fn(async () =>
-          create(GetRideResultResponseSchema, {})
-        ),
-        getRegionalRider: vi.fn(async () =>
-          create(GetRegionalRiderResponseSchema, {})
-        ),
-        listEventStartlist: vi.fn(async () => {
-          throw notFoundErr;
-        }),
-      },
-    });
+    const client = createBrevlyClient({ transport });
 
     expect(await client.getEvent({ id: '4100000000999' })).toEqual({
       status: 'not_found',
@@ -393,25 +444,22 @@ describe('Brevly client — injected caller, locale, IDs & error mapping', () =>
     });
   });
 
-  it('maps unexpected RPC and network errors to unavailable without throwing', async () => {
-    const unavailableErr = Object.assign(
-      new Error('[unavailable] Upstream down'),
-      { code: ConnectCode.Unavailable }
-    );
-
-    const client = createBrevlyClient({
-      caller: {
-        getRegion: vi.fn(async () => {
-          throw unavailableErr;
-        }),
-        listEvents: vi.fn(async () => {
+  it('maps ConnectError(Code.Unavailable) and unexpected errors to unavailable without throwing', async () => {
+    const transport = createRouterTransport(({ service }) => {
+      service(PublicService, {
+        getRegion() {
+          throw new ConnectError('Upstream down', Code.Unavailable);
+        },
+        listEvents() {
           throw new TypeError('fetch failed');
-        }),
-        listClubs: vi.fn(async () => {
+        },
+        listClubs() {
           throw 'socket hang up';
-        }),
-      },
+        },
+      });
     });
+
+    const client = createBrevlyClient({ transport });
 
     expect(await client.getRegion()).toEqual({
       status: 'unavailable',
@@ -419,11 +467,76 @@ describe('Brevly client — injected caller, locale, IDs & error mapping', () =>
     });
     expect(await client.listEvents()).toEqual({
       status: 'unavailable',
-      reason: 'fetch failed',
+      reason: '[internal] internal error',
     });
     expect(await client.listClubs()).toEqual({
       status: 'unavailable',
-      reason: 'socket hang up',
+      reason: '[internal] internal error',
+    });
+  });
+
+  it('wires createConnectTransport with useHttpGet when apiUrl is configured in production', async () => {
+    const mockFetch = vi
+      .fn<typeof globalThis.fetch>()
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            region: {
+              code: 'by',
+              name: 'Randonneurs Belarus',
+              seasonYear: 2027,
+              clubsCount: 4,
+              upcomingEventsCount: 7,
+              activeEventsCount: 8,
+              publicUrl: 'https://brevly.app/by',
+            },
+          }),
+          {
+            status: 200,
+            headers: { 'content-type': 'application/json' },
+          }
+        )
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            code: 'not_found',
+            message: 'Event not found',
+          }),
+          {
+            status: 404,
+            headers: { 'content-type': 'application/json' },
+          }
+        )
+      )
+      .mockRejectedValueOnce(new TypeError('fetch failed'));
+
+    const client = createBrevlyClient({
+      isProd: true,
+      brevlyFixtures: '1',
+      apiUrl: 'https://brevly.app/api',
+      fetch: mockFetch,
+    });
+
+    const regionRes = await client.getRegion({ locale: 'ru' });
+    expect(regionRes).toMatchObject({
+      status: 'ok',
+      data: { code: 'by', seasonYear: 2027 },
+    });
+
+    const [firstUrl, firstInit] = mockFetch.mock.calls[0] ?? [];
+    expect(String(firstUrl)).toContain(
+      'https://brevly.app/api/brevly.public.v1.PublicService/GetRegion'
+    );
+    expect(firstInit?.method).toBe('GET');
+
+    const eventRes = await client.getEvent({ id: '4100000000999' });
+    expect(eventRes).toEqual({ status: 'not_found' });
+
+    const clubsRes = await client.listClubs();
+    expect(clubsRes).toEqual({
+      status: 'unavailable',
+      reason: '[unknown] fetch failed',
     });
   });
 });

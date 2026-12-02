@@ -1,4 +1,12 @@
 export {
+  Code,
+  ConnectError,
+  createClient,
+  type Client,
+  type Transport,
+} from '@connectrpc/connect';
+
+export {
   ControlPointSchema,
   DateWindowSchema,
   GetClubRequestSchema,
@@ -79,7 +87,7 @@ export type {
   Track,
 } from '@buf/brevlylabs_public.bufbuild_es/brevly/public/v1/public_pb.js';
 
-export { ConnectCode, REGION_CODE } from './types';
+export { REGION_CODE } from './types';
 export type {
   BrevlyClient,
   BrevlyLocale,
@@ -88,7 +96,6 @@ export type {
   ClubDetail,
   EventResults,
   ListEventsParams,
-  PublicServiceCaller,
   RegionCode,
   RegionShowcase,
 } from './types';

@@ -1,6 +1,21 @@
-import { createFixtureCaller } from './fixture-caller';
 import {
-  ConnectCode,
+  Code,
+  ConnectError,
+  createClient,
+  type Transport,
+} from '@connectrpc/connect';
+import { createConnectTransport } from '@connectrpc/connect-web';
+import {
+  PublicService,
+  type PublicClubSummary,
+  type PublicEvent,
+  type PublicRegionalRider,
+  type PublicRegion,
+  type PublicRideResult,
+  type StartlistGroup,
+} from '@buf/brevlylabs_public.bufbuild_es/brevly/public/v1/public_pb.js';
+import { createFixtureTransport } from './fixture-transport';
+import {
   REGION_CODE,
   type BrevlyClient,
   type BrevlyLocale,
@@ -9,17 +24,8 @@ import {
   type ClubDetail,
   type EventResults,
   type ListEventsParams,
-  type PublicServiceCaller,
   type RegionShowcase,
 } from './types';
-import type {
-  PublicClubSummary,
-  PublicEvent,
-  PublicRegionalRider,
-  PublicRegion,
-  PublicRideResult,
-  StartlistGroup,
-} from '@buf/brevlylabs_public.bufbuild_es/brevly/public/v1/public_pb.js';
 
 const NUMERIC_ID = /^\d+$/;
 
@@ -34,37 +40,54 @@ function resolveIsProd(config?: BrevlyRuntimeConfig): boolean {
   return process.env?.NODE_ENV === 'production';
 }
 
-function resolveFixturesFlag(config?: BrevlyRuntimeConfig): string | undefined {
-  if (config?.brevlyFixtures !== undefined) {
-    return config.brevlyFixtures;
+function resolveEnvValue(
+  explicit: string | undefined,
+  key: 'BREVLY_FIXTURES' | 'BREVLY_API_URL'
+): string | undefined {
+  if (explicit !== undefined) {
+    return explicit;
   }
   const metaEnv = (import.meta as { env?: Record<string, unknown> }).env;
-  if (typeof metaEnv?.BREVLY_FIXTURES === 'string') {
-    return metaEnv.BREVLY_FIXTURES;
+  if (typeof metaEnv?.[key] === 'string') {
+    return metaEnv[key];
   }
-  return process.env?.BREVLY_FIXTURES;
+  return process.env?.[key];
 }
 
-function isNotFoundError(err: unknown): boolean {
-  if (typeof err !== 'object' || err === null) return false;
-  const code = (err as { code?: unknown }).code;
-  return (
-    code === ConnectCode.NotFound ||
-    code === 'not_found' ||
-    code === 'NOT_FOUND'
+function resolveTransport(
+  config: BrevlyRuntimeConfig | undefined,
+  isProd: boolean
+): Transport | undefined {
+  if (config?.transport) {
+    return config.transport;
+  }
+  const fixturesFlag = resolveEnvValue(
+    config?.brevlyFixtures,
+    'BREVLY_FIXTURES'
   );
+  if (!isProd && fixturesFlag === '1') {
+    return createFixtureTransport();
+  }
+  const apiUrl = resolveEnvValue(config?.apiUrl, 'BREVLY_API_URL')?.trim();
+  if (apiUrl) {
+    return createConnectTransport({
+      baseUrl: apiUrl,
+      useHttpGet: true,
+      ...(config?.fetch ? { fetch: config.fetch } : {}),
+    });
+  }
+  return undefined;
 }
 
 function mapError<T>(err: unknown): BrevlyResult<T> {
-  if (isNotFoundError(err)) {
+  if (err instanceof ConnectError && err.code === Code.NotFound) {
     return { status: 'not_found' };
   }
-  const reason = err instanceof Error ? err.message : String(err);
-  return { status: 'unavailable', reason };
-}
-
-function unavailableResult<T>(reason: string): BrevlyResult<T> {
-  return { status: 'unavailable', reason };
+  const connectErr = ConnectError.from(err);
+  if (connectErr.code === Code.NotFound) {
+    return { status: 'not_found' };
+  }
+  return { status: 'unavailable', reason: connectErr.message };
 }
 
 function isNumericId(id: string): boolean {
@@ -74,32 +97,21 @@ function isNumericId(id: string): boolean {
 /** Creates a typed client for `brevly.public.v1.PublicService` pinned to region `by`. */
 export function createBrevlyClient(config?: BrevlyRuntimeConfig): BrevlyClient {
   const isProd = resolveIsProd(config);
-  const fixturesFlag = resolveFixturesFlag(config);
-  const activeCaller: Partial<PublicServiceCaller> | undefined =
-    config?.caller ??
-    (!isProd && fixturesFlag === '1' ? createFixtureCaller() : undefined);
+  const transport = resolveTransport(config, isProd);
+  const rpc = transport ? createClient(PublicService, transport) : undefined;
 
   const disabledReason = isProd
     ? 'Live Brevly transport is not configured'
     : 'Brevly fixtures are disabled and live transport is not configured';
 
-  async function callRpc<K extends keyof PublicServiceCaller, T>(
-    method: K,
-    invoke: (
-      fn: NonNullable<PublicServiceCaller[K]>
-    ) => Promise<BrevlyResult<T>>
+  async function callRpc<T>(
+    invoke: (client: NonNullable<typeof rpc>) => Promise<BrevlyResult<T>>
   ): Promise<BrevlyResult<T>> {
-    if (!activeCaller) {
-      return unavailableResult(disabledReason);
+    if (!rpc) {
+      return { status: 'unavailable', reason: disabledReason };
     }
-
-    const fn = activeCaller[method];
-    if (!fn) {
-      return unavailableResult(`Missing RPC handler for ${String(method)}`);
-    }
-
     try {
-      return await invoke(fn);
+      return await invoke(rpc);
     } catch (err) {
       return mapError(err);
     }
@@ -107,8 +119,8 @@ export function createBrevlyClient(config?: BrevlyRuntimeConfig): BrevlyClient {
 
   return {
     getRegion(params): Promise<BrevlyResult<PublicRegion>> {
-      return callRpc<'getRegion', PublicRegion>('getRegion', async (fn) => {
-        const res = await fn({
+      return callRpc<PublicRegion>(async (client) => {
+        const res = await client.getRegion({
           regionCode: REGION_CODE,
           ...(params?.locale !== undefined ? { locale: params.locale } : {}),
         });
@@ -118,11 +130,11 @@ export function createBrevlyClient(config?: BrevlyRuntimeConfig): BrevlyClient {
     },
 
     listEvents(params): Promise<BrevlyResult<PublicEvent[]>> {
-      return callRpc<'listEvents', PublicEvent[]>('listEvents', async (fn) => {
+      return callRpc<PublicEvent[]>(async (client) => {
         if (params?.clubId !== undefined && !isNumericId(params.clubId)) {
           return { status: 'ok', data: [] };
         }
-        const res = await fn({
+        const res = await client.listEvents({
           regionCode: REGION_CODE,
           ...(params?.clubId !== undefined ? { clubId: params.clubId } : {}),
           ...(params?.type !== undefined ? { type: params.type } : {}),
@@ -143,9 +155,9 @@ export function createBrevlyClient(config?: BrevlyRuntimeConfig): BrevlyClient {
     },
 
     getEvent(params): Promise<BrevlyResult<PublicEvent>> {
-      return callRpc<'getEvent', PublicEvent>('getEvent', async (fn) => {
+      return callRpc<PublicEvent>(async (client) => {
         if (!isNumericId(params.id)) return { status: 'not_found' };
-        const res = await fn({
+        const res = await client.getEvent({
           id: params.id,
           ...(params.locale !== undefined ? { locale: params.locale } : {}),
         });
@@ -155,33 +167,27 @@ export function createBrevlyClient(config?: BrevlyRuntimeConfig): BrevlyClient {
     },
 
     listEventStartlist(params): Promise<BrevlyResult<StartlistGroup[]>> {
-      return callRpc<'listEventStartlist', StartlistGroup[]>(
-        'listEventStartlist',
-        async (fn) => {
-          if (!isNumericId(params.id)) return { status: 'not_found' };
-          const res = await fn({ id: params.id });
-          return { status: 'ok', data: res.groups };
-        }
-      );
+      return callRpc<StartlistGroup[]>(async (client) => {
+        if (!isNumericId(params.id)) return { status: 'not_found' };
+        const res = await client.listEventStartlist({ id: params.id });
+        return { status: 'ok', data: res.groups };
+      });
     },
 
     listClubs(params): Promise<BrevlyResult<PublicClubSummary[]>> {
-      return callRpc<'listClubs', PublicClubSummary[]>(
-        'listClubs',
-        async (fn) => {
-          const res = await fn({
-            regionCode: REGION_CODE,
-            ...(params?.locale !== undefined ? { locale: params.locale } : {}),
-          });
-          return { status: 'ok', data: res.clubs };
-        }
-      );
+      return callRpc<PublicClubSummary[]>(async (client) => {
+        const res = await client.listClubs({
+          regionCode: REGION_CODE,
+          ...(params?.locale !== undefined ? { locale: params.locale } : {}),
+        });
+        return { status: 'ok', data: res.clubs };
+      });
     },
 
     getClub(params): Promise<BrevlyResult<ClubDetail>> {
-      return callRpc<'getClub', ClubDetail>('getClub', async (fn) => {
+      return callRpc<ClubDetail>(async (client) => {
         if (!isNumericId(params.id)) return { status: 'not_found' };
-        const res = await fn({
+        const res = await client.getClub({
           id: params.id,
           regionCode: REGION_CODE,
           ...(params.locale !== undefined ? { locale: params.locale } : {}),
@@ -199,82 +205,68 @@ export function createBrevlyClient(config?: BrevlyRuntimeConfig): BrevlyClient {
     },
 
     listEventResults(params): Promise<BrevlyResult<EventResults>> {
-      return callRpc<'listEventResults', EventResults>(
-        'listEventResults',
-        async (fn) => {
-          if (!isNumericId(params.eventId)) return { status: 'not_found' };
-          const res = await fn({
-            eventId: params.eventId,
-            ...(params.trackId !== undefined
-              ? { trackId: params.trackId }
-              : {}),
-            ...(params.locale !== undefined ? { locale: params.locale } : {}),
-          });
-          return {
-            status: 'ok',
-            data: {
-              eventId: res.eventId,
-              published: res.published,
-              entries: res.entries,
-              flecheTeams: res.flecheTeams,
-            },
-          };
-        }
-      );
+      return callRpc<EventResults>(async (client) => {
+        if (!isNumericId(params.eventId)) return { status: 'not_found' };
+        const res = await client.listEventResults({
+          eventId: params.eventId,
+          ...(params.trackId !== undefined ? { trackId: params.trackId } : {}),
+          ...(params.locale !== undefined ? { locale: params.locale } : {}),
+        });
+        return {
+          status: 'ok',
+          data: {
+            eventId: res.eventId,
+            published: res.published,
+            entries: res.entries,
+            flecheTeams: res.flecheTeams,
+          },
+        };
+      });
     },
 
     getRideResult(params): Promise<BrevlyResult<PublicRideResult>> {
-      return callRpc<'getRideResult', PublicRideResult>(
-        'getRideResult',
-        async (fn) => {
-          if (!isNumericId(params.id)) return { status: 'not_found' };
-          const res = await fn({
-            id: params.id,
-            ...(params.locale !== undefined ? { locale: params.locale } : {}),
-          });
-          if (!res.result) return { status: 'not_found' };
-          return { status: 'ok', data: res.result };
-        }
-      );
+      return callRpc<PublicRideResult>(async (client) => {
+        if (!isNumericId(params.id)) return { status: 'not_found' };
+        const res = await client.getRideResult({
+          id: params.id,
+          ...(params.locale !== undefined ? { locale: params.locale } : {}),
+        });
+        if (!res.result) return { status: 'not_found' };
+        return { status: 'ok', data: res.result };
+      });
     },
 
     getRegionalRider(params): Promise<BrevlyResult<PublicRegionalRider>> {
-      return callRpc<'getRegionalRider', PublicRegionalRider>(
-        'getRegionalRider',
-        async (fn) => {
-          if (!isNumericId(params.riderId)) return { status: 'not_found' };
-          const res = await fn({
-            regionCode: REGION_CODE,
-            riderId: params.riderId,
-            ...(params.locale !== undefined ? { locale: params.locale } : {}),
-          });
-          if (!res.rider) return { status: 'not_found' };
-          return { status: 'ok', data: res.rider };
-        }
-      );
+      return callRpc<PublicRegionalRider>(async (client) => {
+        if (!isNumericId(params.riderId)) return { status: 'not_found' };
+        const res = await client.getRegionalRider({
+          regionCode: REGION_CODE,
+          riderId: params.riderId,
+          ...(params.locale !== undefined ? { locale: params.locale } : {}),
+        });
+        if (!res.rider) return { status: 'not_found' };
+        return { status: 'ok', data: res.rider };
+      });
     },
 
     getRegionShowcase(params): Promise<BrevlyResult<RegionShowcase>> {
-      return callRpc<'getRegionShowcase', RegionShowcase>(
-        'getRegionShowcase',
-        async (fn) => {
-          const res = await fn({
-            regionCode: REGION_CODE,
-            ...(params?.locale !== undefined ? { locale: params.locale } : {}),
-          });
-          return {
-            status: 'ok',
-            data: {
-              regionCode: res.regionCode,
-              featuredEvents: res.featuredEvents,
-              featuredClubs: res.featuredClubs,
-              ...(res.editorialNote !== undefined
-                ? { editorialNote: res.editorialNote }
-                : {}),
-            },
-          };
-        }
-      );
+      return callRpc<RegionShowcase>(async (client) => {
+        const res = await client.getRegionShowcase({
+          regionCode: REGION_CODE,
+          ...(params?.locale !== undefined ? { locale: params.locale } : {}),
+        });
+        return {
+          status: 'ok',
+          data: {
+            regionCode: res.regionCode,
+            featuredEvents: res.featuredEvents,
+            featuredClubs: res.featuredClubs,
+            ...(res.editorialNote !== undefined
+              ? { editorialNote: res.editorialNote }
+              : {}),
+          },
+        };
+      });
     },
   };
 }
