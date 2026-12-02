@@ -3,11 +3,40 @@ import type {
   ListEventsParams,
   PublicEvent,
 } from '../../lib/brevly';
-import type { StatusChipState } from '../common/StatusChip.astro';
 import {
-  formatMinskShortDate,
-  resolveRegistrationWindowState,
-} from '../event/event-page';
+  LOCALE_TAGS,
+  formatEventStartParts,
+  formatFestWindow,
+  formatMessage,
+  formatShortDayMonth,
+  getEventDistances,
+  getEventElevationLabel,
+  getEventStartPlace,
+  getEventTypeTag,
+  parseIsoDateUtc,
+  resolveEventState,
+  resolveFestProgress,
+  selectPluralForm,
+  type EventDateParts,
+  type ResolvedEventState,
+} from '../common/event-helpers';
+
+export {
+  formatEventStartParts,
+  formatFestWindow,
+  formatMessage,
+  formatShortDayMonth,
+  getEventDistances,
+  getEventElevationLabel,
+  getEventStartPlace,
+  getEventTypeTag,
+  parseIsoDateUtc,
+  resolveEventState,
+  resolveFestProgress,
+  selectPluralForm,
+  type EventDateParts,
+  type ResolvedEventState,
+};
 
 export const DISTANCE_BANDS = ['200', '300', '400', '600', '1000'] as const;
 export type DistanceBand = (typeof DISTANCE_BANDS)[number];
@@ -21,17 +50,6 @@ export interface CalendarFilters {
   type?: EventTypeFilter;
   weekends?: boolean;
   open?: boolean;
-}
-
-export interface EventDateParts {
-  weekday: string;
-  day: string;
-  month: string;
-}
-
-export interface ResolvedEventState {
-  status?: StatusChipState;
-  subLabel?: string;
 }
 
 export interface MonthGroup {
@@ -63,7 +81,6 @@ export interface YearOverviewMonth {
 }
 
 const MONTH_KEY_RE = /^\d{4}-(0[1-9]|1[0-2])$/;
-const ISO_DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
 const MS_PER_DAY = 86_400_000;
 const MINSK_TIME_ZONE = 'Europe/Minsk';
 
@@ -74,40 +91,6 @@ function getMinskIsoDate(now: Date): string {
     day: '2-digit',
     timeZone: MINSK_TIME_ZONE,
   }).format(now);
-}
-
-function getMinskTodayUtcMs(now: Date): number {
-  return (
-    parseIsoDateUtc(getMinskIsoDate(now))?.getTime() ??
-    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())
-  );
-}
-
-const LOCALE_TAGS: Record<BrevlyLocale, string> = {
-  ru: 'ru-RU',
-  be: 'be-BY',
-  en: 'en-US',
-};
-
-export function formatMessage(
-  template: string,
-  vars: Record<string, string | number>
-): string {
-  return template.replace(/\{(\w+)\}/g, (_, key: string) =>
-    key in vars ? String(vars[key]) : `{${key}}`
-  );
-}
-
-export function selectPluralForm(
-  lang: BrevlyLocale,
-  count: number,
-  forms: { one: string; few: string; many: string; other: string }
-): string {
-  const category = new Intl.PluralRules(LOCALE_TAGS[lang]).select(count);
-  if (category === 'one') return forms.one;
-  if (category === 'few') return forms.few;
-  if (category === 'many') return forms.many;
-  return forms.other;
 }
 
 export function parseCalendarFilters(
@@ -276,23 +259,6 @@ export function getAcpSeasonMonths(seasonYear: number): string[] {
   ];
 }
 
-export function parseIsoDateUtc(isoDate: string): Date | undefined {
-  const match = ISO_DATE_RE.exec(isoDate);
-  if (!match) return undefined;
-  const year = Number(match[1]);
-  const month = Number(match[2]);
-  const day = Number(match[3]);
-  const date = new Date(Date.UTC(year, month - 1, day));
-  if (
-    date.getUTCFullYear() !== year ||
-    date.getUTCMonth() !== month - 1 ||
-    date.getUTCDate() !== day
-  ) {
-    return undefined;
-  }
-  return date;
-}
-
 function parseMonthKeyUtc(monthKey: string): Date | undefined {
   if (!MONTH_KEY_RE.test(monthKey)) return undefined;
   const [yearStr, monthStr] = monthKey.split('-');
@@ -302,10 +268,6 @@ function parseMonthKeyUtc(monthKey: string): Date | undefined {
 function capitalize(value: string): string {
   if (!value) return value;
   return value.charAt(0).toUpperCase() + value.slice(1);
-}
-
-function cleanShortMonth(value: string): string {
-  return value.replace(/\.$/, '').toUpperCase();
 }
 
 export function formatMonthYearLong(
@@ -332,244 +294,6 @@ export function formatMonthYearShort(
     timeZone: 'UTC',
   }).format(date);
   return `${capitalize(month.replace(/\.$/, ''))} ${date.getUTCFullYear()}`;
-}
-
-export function formatShortDayMonth(
-  isoDate: string,
-  lang: BrevlyLocale
-): string {
-  const date = parseIsoDateUtc(isoDate);
-  if (!date) return isoDate;
-  return new Intl.DateTimeFormat(LOCALE_TAGS[lang], {
-    day: 'numeric',
-    month: 'short',
-    timeZone: 'UTC',
-  })
-    .format(date)
-    .replace(/\.$/, '');
-}
-
-export function formatEventStartParts(
-  dateStart: string,
-  lang: BrevlyLocale
-): EventDateParts {
-  const date = parseIsoDateUtc(dateStart);
-  if (!date) {
-    return { weekday: '', day: '—', month: '' };
-  }
-  const tag = LOCALE_TAGS[lang];
-  const weekday = new Intl.DateTimeFormat(tag, {
-    weekday: 'short',
-    timeZone: 'UTC',
-  })
-    .format(date)
-    .replace(/\.$/, '')
-    .toUpperCase();
-  const month = cleanShortMonth(
-    new Intl.DateTimeFormat(tag, {
-      month: 'short',
-      timeZone: 'UTC',
-    }).format(date)
-  );
-  return {
-    weekday,
-    day: String(date.getUTCDate()),
-    month,
-  };
-}
-
-export function formatFestWindow(
-  dateStart: string,
-  dateEnd: string,
-  lang: BrevlyLocale
-): string {
-  const start = parseIsoDateUtc(dateStart);
-  const end = parseIsoDateUtc(dateEnd);
-  if (!start || !end) {
-    return dateStart || dateEnd;
-  }
-  const startLabel = formatShortDayMonth(dateStart, lang).toUpperCase();
-  if (dateStart === dateEnd) return startLabel;
-  const endLabel = formatShortDayMonth(dateEnd, lang).toUpperCase();
-  return `${startLabel} – ${endLabel}`;
-}
-
-function formatDaysUnit(days: number, lang: BrevlyLocale): string {
-  return new Intl.NumberFormat(LOCALE_TAGS[lang], {
-    style: 'unit',
-    unit: 'day',
-    unitDisplay: 'long',
-  }).format(days);
-}
-
-function formatRelativeDays(days: number, lang: BrevlyLocale): string {
-  return new Intl.RelativeTimeFormat(LOCALE_TAGS[lang], {
-    numeric: 'auto',
-  }).format(days, 'day');
-}
-
-export function resolveEventState(
-  event: PublicEvent,
-  now: Date,
-  lang: BrevlyLocale,
-  t: (key: string) => string
-): ResolvedEventState {
-  if (event.status === 'cancelled') {
-    return { status: 'cancelled' };
-  }
-  if (event.status === 'postponed') {
-    return { status: 'postponed' };
-  }
-  if (event.status === 'live') {
-    return { status: 'live', subLabel: t('calendar.row.happening_now') };
-  }
-  if (event.status === 'finished') {
-    const finishers = event.resultsSummary?.finishersCount ?? 0;
-    const subLabel =
-      event.resultsSummary?.published && finishers > 0
-        ? formatMessage(
-            selectPluralForm(lang, finishers, {
-              one: t('calendar.row.finishers_one'),
-              few: t('calendar.row.finishers_few'),
-              many: t('calendar.row.finishers_many'),
-              other: t('calendar.row.finishers_other'),
-            }),
-            { count: finishers }
-          )
-        : undefined;
-    return { status: 'finished', subLabel };
-  }
-
-  const regState = resolveRegistrationWindowState(event, now.getTime());
-  if (regState === 'before_open' && event.registrationOpensAt) {
-    return {
-      status: 'soon',
-      subLabel: formatMessage(t('calendar.row.opens_date'), {
-        date: formatMinskShortDate(event.registrationOpensAt, lang).replace(
-          /\.$/,
-          ''
-        ),
-      }),
-    };
-  }
-
-  const startDate = event.window?.dateStart
-    ? parseIsoDateUtc(event.window.dateStart)
-    : undefined;
-  const todayUtc = getMinskTodayUtcMs(now);
-  const subLabel =
-    startDate && startDate.getTime() >= todayUtc
-      ? formatRelativeDays(
-          Math.round((startDate.getTime() - todayUtc) / MS_PER_DAY),
-          lang
-        )
-      : undefined;
-
-  if (regState === 'closed') {
-    return { subLabel };
-  }
-
-  return { status: 'open', subLabel };
-}
-
-export function resolveFestProgress(
-  event: PublicEvent,
-  now: Date,
-  lang: BrevlyLocale,
-  t: (key: string) => string
-): { progressPct: number; label: string } {
-  const startDate = event.window?.dateStart
-    ? parseIsoDateUtc(event.window.dateStart)
-    : undefined;
-  const endDate = event.window?.dateEnd
-    ? parseIsoDateUtc(event.window.dateEnd)
-    : startDate;
-  if (!startDate || !endDate) {
-    return { progressPct: 0, label: '' };
-  }
-
-  const todayMs = getMinskTodayUtcMs(now);
-  const startMs = startDate.getTime();
-  const endMs = endDate.getTime();
-
-  if (todayMs < startMs) {
-    return {
-      progressPct: 0,
-      label: formatMessage(t('calendar.fest.opens_date'), {
-        date: formatShortDayMonth(event.window!.dateStart, lang),
-      }),
-    };
-  }
-
-  if (todayMs > endMs) {
-    return {
-      progressPct: 100,
-      label: t('calendar.fest.window_closed'),
-    };
-  }
-
-  const totalDays = Math.max(1, Math.round((endMs - startMs) / MS_PER_DAY) + 1);
-  const elapsedDays = Math.max(
-    1,
-    Math.round((todayMs - startMs) / MS_PER_DAY) + 1
-  );
-  const daysLeft = Math.max(1, Math.round((endMs - todayMs) / MS_PER_DAY) + 1);
-  const progressPct = Math.min(
-    100,
-    Math.max(8, Math.round((elapsedDays / totalDays) * 100))
-  );
-
-  return {
-    progressPct,
-    label: formatMessage(t('calendar.fest.days_left'), {
-      days: formatDaysUnit(daysLeft, lang),
-    }),
-  };
-}
-
-export function getEventDistances(event: PublicEvent): number[] {
-  const unique = new Set<number>();
-  for (const track of event.tracks) {
-    const km = Math.round(track.distanceKm);
-    if (km > 0) unique.add(km);
-  }
-  return [...unique].sort((a, b) => a - b);
-}
-
-export function getEventStartPlace(event: PublicEvent): string | undefined {
-  const firstControl = event.tracks[0]?.controls[0];
-  if (!firstControl || firstControl.distanceKm !== 0) return undefined;
-  const cleaned = firstControl.name
-    .replace(/\s*\((?:старт|start)\)\s*$/i, '')
-    .trim();
-  if (!cleaned || /команд/i.test(cleaned)) return undefined;
-  return cleaned;
-}
-
-export function getEventTypeTag(
-  event: PublicEvent,
-  t: (key: string) => string
-): string {
-  if (event.type === 'fleche') return t('calendar.row.type_fleche');
-  if (event.type === 'fest') return t('calendar.row.type_fest');
-  return t('calendar.row.type_brm');
-}
-
-export function getEventElevationLabel(
-  event: PublicEvent,
-  lang: BrevlyLocale,
-  t: (key: string) => string
-): string | undefined {
-  const elevations = event.tracks
-    .map((track) => track.elevationM)
-    .filter((m): m is number => typeof m === 'number' && m > 0);
-  if (elevations.length === 0) return undefined;
-  const fmt = new Intl.NumberFormat(LOCALE_TAGS[lang]);
-  const min = Math.min(...elevations);
-  const max = Math.max(...elevations);
-  const value =
-    min === max ? fmt.format(min) : `${fmt.format(min)}–${fmt.format(max)}`;
-  return formatMessage(t('calendar.row.elevation'), { m: value });
 }
 
 export function groupEventsByMonth(events: PublicEvent[]): MonthGroup[] {

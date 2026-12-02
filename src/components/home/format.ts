@@ -1,12 +1,5 @@
-import type { StatusChipState } from '../common/StatusChip.astro';
-import {
-  formatMinskShortDate,
-  resolveRegistrationWindowState,
-} from '../event/event-page';
+import { getEventDistances } from '../common/event-helpers';
 import type { BrevlyLocale, PublicEvent } from '../../lib/brevly';
-
-const MS_PER_DAY = 86_400_000;
-const MINSK_TIME_ZONE = 'Europe/Minsk';
 
 export const LOCALE_TAG: Record<BrevlyLocale, string> = {
   ru: 'ru-RU',
@@ -27,46 +20,6 @@ function stripTrailingDot(value: string): string {
   return value.replace(/\.+$/, '');
 }
 
-function getMinskTodayUtcMidnight(now: Date): number {
-  const minskIso = new Intl.DateTimeFormat('en-CA', {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    timeZone: MINSK_TIME_ZONE,
-  }).format(now);
-  return (
-    parseUtcDate(minskIso)?.getTime() ??
-    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())
-  );
-}
-
-/** Formats an ISO date into uppercase weekday, numeric day, and short month. */
-export function formatDateBadge(
-  isoDate: string | undefined,
-  lang: BrevlyLocale
-): { weekday: string; day: string; month: string } {
-  const date = parseUtcDate(isoDate);
-  if (!date) {
-    return { weekday: '—', day: '—', month: '—' };
-  }
-  const tag = LOCALE_TAG[lang];
-  const weekday = stripTrailingDot(
-    new Intl.DateTimeFormat(tag, {
-      weekday: 'short',
-      timeZone: 'UTC',
-    }).format(date)
-  ).toUpperCase();
-  const day = String(date.getUTCDate());
-  const month = stripTrailingDot(
-    new Intl.DateTimeFormat(tag, {
-      month: 'short',
-      timeZone: 'UTC',
-    }).format(date)
-  ).toUpperCase();
-
-  return { weekday, day, month };
-}
-
 /** Formats a compact uppercase month + day label (e.g. `APR 17` or `17 АПР`). */
 export function formatShortMonthDay(
   isoDate: string | undefined,
@@ -80,128 +33,6 @@ export function formatShortMonthDay(
     timeZone: 'UTC',
   }).format(date);
   return stripTrailingDot(formatted).toUpperCase();
-}
-
-/** Formats an inclusive date window (e.g. `MAY 1 – MAY 9`). */
-export function formatDateWindow(
-  start: string | undefined,
-  end: string | undefined,
-  lang: BrevlyLocale
-): string {
-  const startLabel = formatShortMonthDay(start, lang);
-  const endLabel = formatShortMonthDay(end, lang);
-  if (!end || start === end) return startLabel;
-  return `${startLabel} – ${endLabel}`;
-}
-
-/** Returns sorted unique rounded distances in km across an event's tracks. */
-export function getUniqueDistances(event: PublicEvent): number[] {
-  const unique = new Set<number>();
-  for (const track of event.tracks) {
-    const km = Math.round(track.distanceKm);
-    if (km > 0) unique.add(km);
-  }
-  return [...unique].sort((a, b) => a - b);
-}
-
-/** Maps a Brevly `PublicEvent` status + registration window to a StatusChip state and sublabel. */
-export function resolveEventState(
-  event: PublicEvent,
-  lang: BrevlyLocale,
-  t: (key: string) => string,
-  now: Date = new Date()
-): { status?: StatusChipState; sublabel?: string } {
-  switch (event.status) {
-    case 'live':
-      return { status: 'live' };
-    case 'cancelled':
-      return { status: 'cancelled' };
-    case 'postponed':
-      return { status: 'postponed' };
-    case 'finished':
-      return { status: 'finished' };
-    default:
-      break;
-  }
-
-  const regState = resolveRegistrationWindowState(event, now.getTime());
-  if (regState === 'before_open' && event.registrationOpensAt) {
-    return {
-      status: 'soon',
-      sublabel: t('home.event.opens_on').replace(
-        '{date}',
-        stripTrailingDot(
-          formatMinskShortDate(event.registrationOpensAt, lang)
-        ).toUpperCase()
-      ),
-    };
-  }
-
-  const startDate = parseUtcDate(event.window?.dateStart);
-  let sublabel: string | undefined;
-  if (startDate) {
-    const daysUntil = Math.round(
-      (startDate.getTime() - getMinskTodayUtcMidnight(now)) / MS_PER_DAY
-    );
-    if (daysUntil === 0) {
-      sublabel = t('home.event.today');
-    } else if (daysUntil === 1) {
-      sublabel = t('home.event.tomorrow');
-    } else if (daysUntil > 1) {
-      sublabel = t('home.event.in_days').replace('{count}', String(daysUntil));
-    }
-  }
-
-  if (regState === 'closed') {
-    return { sublabel };
-  }
-
-  return { status: 'open', sublabel };
-}
-
-/** Computes progress bar percentage and remaining-days copy for a fest window. */
-export function resolveFestProgress(
-  event: PublicEvent,
-  t: (key: string) => string,
-  now: Date = new Date()
-): { percent: number; label: string } {
-  const startDate = parseUtcDate(event.window?.dateStart);
-  const endDate = parseUtcDate(event.window?.dateEnd);
-  if (!startDate || !endDate) {
-    return { percent: 0, label: t('home.fests.ride_any_day') };
-  }
-
-  const todayMs = getMinskTodayUtcMidnight(now);
-  const startMs = startDate.getTime();
-  const endMs = endDate.getTime();
-
-  if (todayMs < startMs) {
-    const daysUntil = Math.max(1, Math.round((startMs - todayMs) / MS_PER_DAY));
-    return {
-      percent: 0,
-      label: t('home.fests.opens_in').replace('{count}', String(daysUntil)),
-    };
-  }
-
-  if (todayMs > endMs) {
-    return { percent: 100, label: t('home.fests.ride_any_day') };
-  }
-
-  const totalDays = Math.max(1, Math.round((endMs - startMs) / MS_PER_DAY) + 1);
-  const elapsedDays = Math.round((todayMs - startMs) / MS_PER_DAY) + 1;
-  const remainingDays = Math.max(
-    1,
-    Math.round((endMs - todayMs) / MS_PER_DAY) + 1
-  );
-  const percent = Math.min(
-    100,
-    Math.max(4, Math.round((elapsedDays / totalDays) * 100))
-  );
-
-  return {
-    percent,
-    label: t('home.fests.days_left').replace('{count}', String(remainingDays)),
-  };
 }
 
 export const NEXT_STARTS_FILTERS = [
@@ -251,7 +82,7 @@ export function getEventFilterTags(event: PublicEvent): string[] {
     tags.add('fest');
   }
 
-  for (const km of getUniqueDistances(event)) {
+  for (const km of getEventDistances(event)) {
     if (km >= 600) {
       tags.add('600+');
     } else if (km >= 400) {

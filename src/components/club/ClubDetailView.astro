@@ -16,11 +16,11 @@ import type {
 } from '../../lib/brevly';
 import DataNotice from '../common/DataNotice.astro';
 import EmptyState from '../common/EmptyState.astro';
+import EventRow from '../common/EventRow.astro';
 import NotFoundPage from '../common/NotFoundPage.astro';
 import PageHeader from '../common/PageHeader.astro';
 import ClubActionCard from './ClubActionCard.astro';
 import ClubContact from './ClubContact.astro';
-import ClubEventRow from './ClubEventRow.astro';
 import ClubHeader from './ClubHeader.astro';
 import {
   escapeJsonLd,
@@ -188,9 +188,14 @@ const sportsOrganizationJsonLd = clubData
                       </a>
                     </div>
 
-                    <div class="bg-surface border-border divide-border divide-y overflow-hidden rounded-lg border-2">
+                    <div class="bg-surface border-border overflow-hidden rounded-lg border-2">
                       {upcomingSorted.map((event) => (
-                        <ClubEventRow event={event} lang={lang} />
+                        <EventRow
+                          event={event}
+                          lang={lang}
+                          variant="club"
+                          showClub={false}
+                        />
                       ))}
                     </div>
                   </section>
@@ -202,9 +207,14 @@ const sportsOrganizationJsonLd = clubData
                       {t('clubs.detail.past_events')}
                     </h2>
 
-                    <div class="bg-surface border-border divide-border divide-y overflow-hidden rounded-lg border-2">
+                    <div class="bg-surface border-border overflow-hidden rounded-lg border-2">
                       {pastSorted.map((event) => (
-                        <ClubEventRow event={event} lang={lang} />
+                        <EventRow
+                          event={event}
+                          lang={lang}
+                          variant="club"
+                          showClub={false}
+                        />
                       ))}
                     </div>
                   </section>

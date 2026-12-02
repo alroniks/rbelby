@@ -18,8 +18,8 @@ import DataNotice from '../common/DataNotice.astro';
 import EmptyState from '../common/EmptyState.astro';
 import AlertsCard from './AlertsCard.astro';
 import CalendarFinder from './CalendarFinder.astro';
-import EventRow from './EventRow.astro';
-import FestTile from './FestTile.astro';
+import EventRow from '../common/EventRow.astro';
+import FestTile from '../common/FestTile.astro';
 import FlagshipSlider from './FlagshipSlider.astro';
 import MonthDivider from './MonthDivider.astro';
 import YearOverview from './YearOverview.astro';
@@ -324,9 +324,15 @@ const itemListJsonLd =
               />
 
               {group.rides.length > 0 && (
-                <div class="border-border overflow-hidden rounded-lg border-2">
+                <div class="bg-surface border-border overflow-hidden rounded-lg border-2">
                   {group.rides.map((ev) => (
-                    <EventRow event={ev} lang={lang} now={now} />
+                    <EventRow
+                      event={ev}
+                      lang={lang}
+                      now={now}
+                      variant="calendar"
+                      anchorId={`event-${ev.id}`}
+                    />
                   ))}
                 </div>
               )}
