@@ -845,3 +845,199 @@ describe('Brevly client — fixture mode & filtering', () => {
     );
   });
 });
+
+describe('Brevly client — Connect HTTP GET transport & env resolution', () => {
+  const originalApiUrl = process.env.BREVLY_API_URL;
+  const originalFixtures = process.env.BREVLY_FIXTURES;
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+    if (originalApiUrl === undefined) {
+      delete process.env.BREVLY_API_URL;
+    } else {
+      process.env.BREVLY_API_URL = originalApiUrl;
+    }
+    if (originalFixtures === undefined) {
+      delete process.env.BREVLY_FIXTURES;
+    } else {
+      process.env.BREVLY_FIXTURES = originalFixtures;
+    }
+  });
+
+  it('defaults to BREVLY_PROD_API_URL over Connect HTTP GET when BREVLY_API_URL is unset', async () => {
+    delete process.env.BREVLY_API_URL;
+    delete process.env.BREVLY_FIXTURES;
+
+    const seen: Array<{ url: string; method: string }> = [];
+    const mockFetch: typeof globalThis.fetch = async (input, init) => {
+      const url = typeof input === 'string' ? input : input.toString();
+      seen.push({ url, method: init?.method ?? 'GET' });
+      return new Response(
+        JSON.stringify({
+          region: {
+            code: 'by',
+            name: 'Belarus',
+            seasonYear: 2027,
+            clubsCount: 1,
+            upcomingEventsCount: 1,
+            publicUrl: 'https://brevly.app/discover/by',
+          },
+        }),
+        { status: 200, headers: { 'content-type': 'application/json' } }
+      );
+    };
+
+    const client = createBrevlyClient({ isProd: false, fetch: mockFetch });
+    const res = await client.getRegion({ locale: 'ru' });
+
+    expect(res.status).toBe('ok');
+    if (res.status === 'ok') {
+      expect(res.data.code).toBe('by');
+      expect(res.data.clubsCount).toBe(1);
+    }
+    expect(seen).toHaveLength(1);
+    expect(seen[0]?.method).toBe('GET');
+    const parsed = new URL(seen[0]!.url);
+    expect(parsed.origin + parsed.pathname).toBe(
+      'https://brevly.app/api/brevly.public.v1.PublicService/GetRegion'
+    );
+    expect(parsed.searchParams.get('connect')).toBe('v1');
+    expect(parsed.searchParams.get('encoding')).toBe('json');
+    expect(JSON.parse(parsed.searchParams.get('message') ?? '{}')).toEqual({
+      regionCode: 'by',
+      locale: 'ru',
+    });
+  });
+
+  it('uses runtime BREVLY_API_URL override when set', async () => {
+    vi.stubEnv('BREVLY_API_URL', 'https://dev.brevly.app/api');
+    delete process.env.BREVLY_FIXTURES;
+
+    const urls: string[] = [];
+    const mockFetch: typeof globalThis.fetch = async (input) => {
+      urls.push(typeof input === 'string' ? input : input.toString());
+      return new Response(JSON.stringify({ events: [] }), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      });
+    };
+
+    const client = createBrevlyClient({ isProd: true, fetch: mockFetch });
+    const res = await client.listEvents({ activeOnly: true });
+
+    expect(res).toEqual({ status: 'ok', data: [] });
+    expect(urls[0]).toMatch(
+      /^https:\/\/dev\.brevly\.app\/api\/brevly\.public\.v1\.PublicService\/ListEvents\?/
+    );
+  });
+
+  it('prefers BREVLY_FIXTURES=1 in non-prod even when BREVLY_API_URL is set, and ignores fixtures in prod', async () => {
+    vi.stubEnv('BREVLY_FIXTURES', '1');
+    vi.stubEnv('BREVLY_API_URL', 'https://dev.brevly.app/api');
+
+    const calledUrls: string[] = [];
+    const mockFetch: typeof globalThis.fetch = async (input) => {
+      calledUrls.push(typeof input === 'string' ? input : input.toString());
+      return new Response(
+        JSON.stringify({
+          region: {
+            code: 'by',
+            name: 'Live Region',
+            seasonYear: 2027,
+            clubsCount: 2,
+            upcomingEventsCount: 4,
+            publicUrl: 'https://dev.brevly.app/discover/by',
+          },
+        }),
+        { status: 200, headers: { 'content-type': 'application/json' } }
+      );
+    };
+
+    const devClient = createBrevlyClient({ isProd: false, fetch: mockFetch });
+    const devRes = await devClient.getRegion();
+    expect(devRes.status).toBe('ok');
+    expect(calledUrls).toHaveLength(0);
+
+    const prodClient = createBrevlyClient({ isProd: true, fetch: mockFetch });
+    const prodRes = await prodClient.getRegion();
+    expect(prodRes.status).toBe('ok');
+    if (prodRes.status === 'ok') {
+      expect(prodRes.data.name).toBe('Live Region');
+    }
+    expect(calledUrls).toHaveLength(1);
+    expect(calledUrls[0]).toMatch(/^https:\/\/dev\.brevly\.app\/api\//);
+  });
+
+  it('maps HTTP 404 Connect JSON errors to not_found and 503/network errors to unavailable', async () => {
+    const notFoundFetch: typeof globalThis.fetch = async () =>
+      new Response(
+        JSON.stringify({
+          code: 'not_found',
+          message: "Event '4999999999999' not found",
+        }),
+        { status: 404, headers: { 'content-type': 'application/json' } }
+      );
+
+    const client404 = createBrevlyClient({
+      isProd: true,
+      apiUrl: 'https://brevly.app/api',
+      fetch: notFoundFetch,
+    });
+    expect(await client404.getEvent({ id: '4999999999999' })).toEqual({
+      status: 'not_found',
+    });
+
+    const serverErrFetch: typeof globalThis.fetch = async () =>
+      new Response(
+        JSON.stringify({
+          code: 'unavailable',
+          message: 'upstream maintenance',
+        }),
+        { status: 503, headers: { 'content-type': 'application/json' } }
+      );
+
+    const client503 = createBrevlyClient({
+      isProd: true,
+      apiUrl: 'https://brevly.app/api',
+      fetch: serverErrFetch,
+    });
+    const res503 = await client503.listClubs();
+    expect(res503.status).toBe('unavailable');
+
+    const networkErrFetch: typeof globalThis.fetch = async () => {
+      throw new TypeError('fetch failed');
+    };
+    const clientNet = createBrevlyClient({
+      isProd: true,
+      apiUrl: 'https://brevly.app/api',
+      fetch: networkErrFetch,
+    });
+    const resNet = await clientNet.getRegion();
+    expect(resNet.status).toBe('unavailable');
+  });
+
+  it('rewrites connect-web redirect="error" to "manual" when using globalThis.fetch', async () => {
+    delete process.env.BREVLY_FIXTURES;
+    vi.stubEnv('BREVLY_API_URL', 'https://brevly.app/api');
+
+    const seenInits: Array<RequestInit | undefined> = [];
+    vi.stubGlobal(
+      'fetch',
+      async (_input: string | URL | Request, init?: RequestInit) => {
+        seenInits.push(init);
+        return new Response(JSON.stringify({ events: [] }), {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        });
+      }
+    );
+
+    const client = createBrevlyClient({ isProd: true });
+    const res = await client.listEvents();
+
+    expect(res).toEqual({ status: 'ok', data: [] });
+    expect(seenInits).toHaveLength(1);
+    expect(seenInits[0]?.redirect).toBe('manual');
+  });
+});

@@ -5,12 +5,14 @@
 import { ArrowRight } from '@lucide/astro';
 import { resolveSiteHref } from '../../content.config';
 import { getLangFromUrl, useTranslatedPath } from '../../i18n/utils';
+import type { BrevlyLocale } from '../../lib/brevly';
 
 interface Props {
   eyebrow?: string;
   title: string;
   viewAllLabel?: string;
   viewAllHref?: string;
+  lang?: BrevlyLocale;
   class?: string;
 }
 
@@ -19,10 +21,11 @@ const {
   title,
   viewAllLabel,
   viewAllHref,
+  lang: explicitLang,
   class: className,
 } = Astro.props;
 
-const lang = getLangFromUrl(Astro.url, Astro.originPathname);
+const lang = explicitLang ?? getLangFromUrl(Astro.url, Astro.originPathname);
 const translatePath = useTranslatedPath(lang);
 const resolvedViewAll = viewAllHref
   ? resolveSiteHref(viewAllHref, translatePath)

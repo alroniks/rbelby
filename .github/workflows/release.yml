@@ -12,6 +12,8 @@ jobs:
   release:
     name: Release
     runs-on: ubuntu-latest
+    outputs:
+      released: ${{ steps.tag_release.outputs.released }}
     permissions:
       contents: write
       pull-requests: write
@@ -41,6 +43,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Create Tag and GitHub Release
+        id: tag_release
         if: steps.changesets.outputs.hasChangesets == 'false'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -60,11 +63,15 @@ jobs:
 
             echo "Creating GitHub Release $TAG..."
             gh release create "$TAG" -F release-notes.md -t "$TAG"
-
-            if [ -n "${{ secrets.CLOUDFLARE_DEPLOY_HOOK }}" ]; then
-              echo "Triggering Cloudflare Deploy Hook..."
-              curl -X POST "${{ secrets.CLOUDFLARE_DEPLOY_HOOK }}"
-            fi
+            echo "released=true" >> "$GITHUB_OUTPUT"
           else
             echo "Tag $TAG already exists, skipping release."
+            echo "released=false" >> "$GITHUB_OUTPUT"
           fi
+
+  deploy:
+    name: Deploy Production
+    needs: release
+    if: needs.release.outputs.released == 'true'
+    uses: ./.github/workflows/deploy-production.yml
+    secrets: inherit

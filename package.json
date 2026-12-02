@@ -30,7 +30,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "@astrojs/node": "^11.1.14",
+    "@astrojs/cloudflare": "^14.4.10",
     "@changesets/cli": "^3.1.0",
     "@tailwindcss/typography": "^0.5.20",
     "@types/node": "^26.6.11",
@@ -39,7 +39,8 @@
     "prettier-plugin-tailwindcss": "^0.8.1",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "wrangler": "^4.170.0"
   },
   "private": true
 }

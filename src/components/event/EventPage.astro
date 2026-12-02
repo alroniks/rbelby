@@ -4,11 +4,11 @@
  * Handles `not_found` (404 view), `unavailable` (`DataNotice` in shell), and `ok`
  * (Cover, StatusBanner, QuickFacts, Main blocks, Sidebar, SEO meta, SportsEvent JSON-LD).
  */
-import { Search } from '@lucide/astro';
 import { useTranslatedPath, useTranslations } from '../../i18n/utils';
 import Layout from '../../layouts/Layout.astro';
 import type { BrevlyLocale } from '../../lib/brevly';
 import DataNotice from '../common/DataNotice.astro';
+import NotFoundPage from '../common/NotFoundPage.astro';
 import PageHeader from '../common/PageHeader.astro';
 import AboutCard from './AboutCard.astro';
 import ActionCard from './ActionCard.astro';
@@ -41,7 +41,6 @@ interface Props {
 const { locale, result } = Astro.props;
 const t = useTranslations(locale);
 const translatePath = useTranslatedPath(locale);
-const calendarHref = translatePath('/events', locale);
 const origin = Astro.site?.toString() ?? Astro.url.origin;
 
 let okContext:
@@ -134,59 +133,7 @@ if (result.kind === 'ok') {
 ---
 
 {result.kind === 'not_found' ? (
-  <Layout
-    title={`404 — ${t('not_found.title')}`}
-    description={t('not_found.body')}
-    noindex
-  >
-    <main class="bg-brand-band flex w-full flex-1 flex-col justify-center">
-      <section class="mx-auto flex w-full max-w-[1440px] flex-col items-center gap-5 px-4 pt-16 pb-20 text-center sm:px-8 sm:pt-[88px] sm:pb-24 lg:px-12 xl:px-[120px]">
-        <p class="font-heading text-brand-accent text-[112px] leading-[0.9] font-black select-none sm:text-[140px] lg:text-[160px]">
-          404
-        </p>
-
-        <h1 class="font-heading text-text text-[32px] leading-[1.05] font-black uppercase sm:text-[40px] lg:text-[48px] lg:leading-none">
-          {t('not_found.title')}
-        </h1>
-
-        <p class="font-body text-text-secondary max-w-[600px] text-[17px] leading-[1.6] font-normal">
-          {t('not_found.body')}
-        </p>
-
-        <div class="flex w-full max-w-[680px] flex-col items-stretch justify-center gap-3 pt-3 sm:w-auto sm:max-w-none sm:flex-row sm:items-center">
-          <form
-            action={calendarHref}
-            method="get"
-            role="search"
-            class="relative w-full sm:w-[420px]"
-          >
-            <label for="event-not-found-search" class="sr-only">
-              {t('not_found.search_label')}
-            </label>
-            <Search
-              size={16}
-              aria-hidden="true"
-              class="text-text-subtle pointer-events-none absolute top-1/2 left-5 -translate-y-1/2"
-            />
-            <input
-              id="event-not-found-search"
-              type="search"
-              name="q"
-              placeholder={t('not_found.search_placeholder')}
-              class="border-border-strong bg-surface text-text placeholder:text-text-subtle hover:border-text rounded-button font-body h-[52px] w-full appearance-none border pr-5 pl-[46px] text-[15px] font-medium transition-colors"
-            />
-          </form>
-
-          <a
-            href={calendarHref}
-            class="bg-brand-accent hover:bg-brand-accent-hover active:bg-brand-accent-hover active:inset-shadow-pressed text-brand-on-accent rounded-button font-body inline-flex h-[52px] shrink-0 items-center justify-center px-[26px] text-[14px] font-semibold tracking-[1px] whitespace-nowrap uppercase transition-colors select-none"
-          >
-            {t('not_found.open_calendar')}
-          </a>
-        </div>
-      </section>
-    </main>
-  </Layout>
+  <NotFoundPage lang={locale} searchInputId="event-not-found-search" />
 ) : result.kind === 'unavailable' ? (
   <Layout title={t('nav.brevets')} noindex>
     <PageHeader

@@ -135,6 +135,7 @@
   "not_found.search_label": "Search events",
   "not_found.search_placeholder": "Event, club or town",
   "not_found.open_calendar": "Open the calendar",
+  "not_found.next_starts.eyebrow": "Or ride one of these",
   "event.unit.km": "km",
   "event.unit.m": "m",
   "event.cover.acp_certified": "ACP certified",
