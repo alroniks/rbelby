@@ -41,18 +41,18 @@ Pages are prerendered by default; live data renders on demand on Cloudflare Work
 
 ### Deployment
 
-The site runs on a single **Cloudflare Worker** (`rbelby` in `wrangler.jsonc`) with Static Assets and two deployment stages:
+The site runs on Cloudflare Workers (`rbelby` for production and `env.dev` → `rbelby-dev` for dev preview in `wrangler.jsonc`) with Static Assets and `workers_dev` / `preview_urls` disabled:
 
-- **Merge to `main`** (`.github/workflows/deploy-preview.yml`) → `npx wrangler versions upload --preview-alias dev --var BREVLY_API_URL:https://dev.brevly.app/api` → `dev-rbelby.<subdomain>.workers.dev`, reading test data from `dev.brevly.app`. A manual `workflow_dispatch` trigger lets you point the `dev` alias at the production API (`https://brevly.app/api`) when verifying production data safely.
-- **Published release** (`.github/workflows/release.yml` → `.github/workflows/deploy-production.yml`) → `npx wrangler deploy --var BREVLY_API_URL:https://brevly.app/api` → `rbel.by`, reading live data from `brevly.app`.
+- **Merge to `main`** (`.github/workflows/deploy-preview.yml`) → `CLOUDFLARE_ENV=dev npm run build` + `CLOUDFLARE_ENV=dev npx wrangler deploy --var BREVLY_API_URL:https://dev.brevly.app/api` → **`https://dev.rbel.by`**, reading test data from `dev.brevly.app`. A manual `workflow_dispatch` trigger lets you point `dev.rbel.by` at the production API (`https://brevly.app/api`) when verifying production data safely.
+- **Published release** (`.github/workflows/release.yml` → `.github/workflows/deploy-production.yml`) → `npx wrangler deploy --var BREVLY_API_URL:https://brevly.app/api` → **`https://rbel.by`**, reading live data from `brevly.app`.
 
 The Brevly API endpoint is configured with `BREVLY_API_URL` (defaulting to `https://brevly.app/api`; local `npm run dev` sets `BREVLY_FIXTURES=1` so offline sample data continues to win unless disabled). Smoke test live endpoints with `node scripts/brevly-smoke.mjs [api-url]`.
 
 #### Required Secrets & Dashboard Setup
 
-- **GitHub Actions secrets:** set `CLOUDFLARE_API_TOKEN` (Workers Scripts: Edit, Workers Routes: Edit, Zone: Read/Edit for custom domains) and `CLOUDFLARE_ACCOUNT_ID` in repository secrets before running CI deploys.
-- **Cloudflare Access on preview URLs:** Workers Version URLs (`*-rbelby.<subdomain>.workers.dev`) are public by default unless protected. Enable Cloudflare Access on `*.workers.dev` preview URLs in the Cloudflare Zero Trust dashboard while keeping `rbel.by` public.
-- **Custom domain cutover from Pages (`ws-rbelby`):** remove the `rbel.by` custom domain from the legacy `ws-rbelby` Pages project (and its Pages DNS `CNAME` record if present), run `npx wrangler deploy`, verify `https://rbel.by` serves from the `rbelby` Worker, then retire/delete `ws-rbelby`.
+- **GitHub Actions secrets:** set `CLOUDFLARE_API_TOKEN` (`Workers Scripts: Edit`, `Workers Routes: Edit`, `Zone DNS: Edit` for `rbel.by`) and `CLOUDFLARE_ACCOUNT_ID` in repository secrets before running CI deploys.
+- **Cloudflare Access on `dev.rbel.by`:** Custom domains are public by default unless protected. Enable Cloudflare Access on **`dev.rbel.by`** in the Cloudflare Zero Trust dashboard while keeping `rbel.by` public.
+- **Custom domain cutover from Pages (`ws-rbelby`):** remove the `rbel.by` custom domain from the legacy `ws-rbelby` Pages project (and any leftover `rbel.by` `CNAME` record in DNS), run `npx wrangler deploy`, purge cache for `rbel.by`, verify `https://rbel.by` serves from the `rbelby` Worker, then retire/delete `ws-rbelby`.
 
 ---
 
