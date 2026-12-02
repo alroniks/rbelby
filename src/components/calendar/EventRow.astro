@@ -38,7 +38,7 @@ const metaParts = [clubName, startPlace, typeTag].filter(Boolean);
 const elevation = getEventElevationLabel(event, lang, t);
 const detailText = event.statusReason?.trim() || elevation;
 const state = resolveEventState(event, now, lang, t);
-const statusLabel = t(`status.${state.status}`);
+const statusLabel = state.status ? t(`status.${state.status}`) : undefined;
 ---
 
 <a
@@ -87,14 +87,18 @@ const statusLabel = t(`status.${state.status}`);
     </div>
   )}
 
-  <div class="ml-auto flex shrink-0 flex-col items-end gap-1.5 sm:ml-0 sm:w-[132px]">
-    <StatusChip status={state.status} label={statusLabel} />
-    {state.subLabel && (
-      <span class="font-body text-text-subtle text-right text-[12px] font-medium">
-        {state.subLabel}
-      </span>
-    )}
-  </div>
+  {(state.status || state.subLabel) && (
+    <div class="ml-auto flex shrink-0 flex-col items-end gap-1.5 sm:ml-0 sm:w-[132px]">
+      {state.status && statusLabel && (
+        <StatusChip status={state.status} label={statusLabel} />
+      )}
+      {state.subLabel && (
+        <span class="font-body text-text-subtle text-right text-[12px] font-medium">
+          {state.subLabel}
+        </span>
+      )}
+    </div>
+  )}
 
   <ChevronRight
     size={18}

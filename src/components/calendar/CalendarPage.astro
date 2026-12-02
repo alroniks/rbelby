@@ -40,6 +40,14 @@ const pageLead = formatMessage(t('calendar.lead'), {
 ---
 
 <Layout title={pageTitle} description={t('calendar.seo_description')}>
+  <link
+    slot="head"
+    rel="canonical"
+    href={
+      new URL(calendarPath, Astro.site?.toString() ?? Astro.url.origin).href
+    }
+  />
+
   <PageHeader
     title={pageTitle}
     lead={pageLead}

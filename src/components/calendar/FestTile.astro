@@ -40,7 +40,7 @@ const windowLabel = formatFestWindow(
 const distances = getEventDistances(event);
 const clubName = event.clubInfo?.name ?? event.club;
 const state = resolveEventState(event, now, lang, t);
-const statusLabel = t(`status.${state.status}`);
+const statusLabel = state.status ? t(`status.${state.status}`) : undefined;
 const progress = resolveFestProgress(event, now, lang, t);
 ---
 
@@ -56,7 +56,9 @@ const progress = resolveFestProgress(event, now, lang, t);
     <span class="font-heading text-brand-accent text-[13px] leading-none font-extrabold tracking-[1px] uppercase">
       {windowLabel}
     </span>
-    <StatusChip status={state.status} label={statusLabel} />
+    {state.status && statusLabel && (
+      <StatusChip status={state.status} label={statusLabel} />
+    )}
   </div>
 
   <h4 class="font-heading text-text group-hover:text-brand-accent text-[18px] leading-snug font-extrabold transition-colors">

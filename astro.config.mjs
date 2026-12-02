@@ -15,6 +15,9 @@ export default defineConfig({
         'https://rbel.by/',
         'https://rbel.by/be/',
         'https://rbel.by/en/',
+        'https://rbel.by/calendar/',
+        'https://rbel.by/be/calendar/',
+        'https://rbel.by/en/calendar/',
       ],
       filter: (page) =>
         !/^\/(?:(?:be|en)\/)?(?:dev|404)(?:\/|$)/.test(new URL(page).pathname),

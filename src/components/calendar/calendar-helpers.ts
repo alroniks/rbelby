@@ -4,6 +4,10 @@ import type {
   PublicEvent,
 } from '../../lib/brevly';
 import type { StatusChipState } from '../common/StatusChip.astro';
+import {
+  formatMinskShortDate,
+  resolveRegistrationWindowState,
+} from '../event/event-page';
 
 export const DISTANCE_BANDS = ['200', '300', '400', '600', '1000'] as const;
 export type DistanceBand = (typeof DISTANCE_BANDS)[number];
@@ -24,7 +28,7 @@ export interface EventDateParts {
 }
 
 export interface ResolvedEventState {
-  status: StatusChipState;
+  status?: StatusChipState;
   subLabel?: string;
 }
 
@@ -59,6 +63,23 @@ export interface YearOverviewMonth {
 const MONTH_KEY_RE = /^\d{4}-(0[1-9]|1[0-2])$/;
 const ISO_DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
 const MS_PER_DAY = 86_400_000;
+const MINSK_TIME_ZONE = 'Europe/Minsk';
+
+function getMinskIsoDate(now: Date): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    timeZone: MINSK_TIME_ZONE,
+  }).format(now);
+}
+
+function getMinskTodayUtcMs(now: Date): number {
+  return (
+    parseIsoDateUtc(getMinskIsoDate(now))?.getTime() ??
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())
+  );
+}
 
 const LOCALE_TAGS: Record<BrevlyLocale, string> = {
   ru: 'ru-RU',
@@ -157,9 +178,15 @@ export function buildCalendarHref(
 }
 
 export function getDefaultSeasonYear(now: Date = new Date()): number {
-  const year = now.getUTCFullYear();
+  const minskIso = getMinskIsoDate(now);
+  const parsedYear = Number.parseInt(minskIso.slice(0, 4), 10);
+  const parsedMonth = Number.parseInt(minskIso.slice(5, 7), 10);
+  const year = Number.isFinite(parsedYear) ? parsedYear : now.getUTCFullYear();
+  const month = Number.isFinite(parsedMonth)
+    ? parsedMonth
+    : now.getUTCMonth() + 1;
   // ACP season runs Nov 1 (year-1) – Oct 31 (year); Nov–Dec belong to next season.
-  return now.getUTCMonth() >= 10 ? year + 1 : year;
+  return month >= 11 ? year + 1 : year;
 }
 
 export function getAcpSeasonMonths(seasonYear: number): string[] {
@@ -344,16 +371,15 @@ export function resolveEventState(
     return { status: 'finished', subLabel };
   }
 
-  const nowMs = now.getTime();
-  const opensAtMs = event.registrationOpensAt
-    ? Date.parse(event.registrationOpensAt)
-    : Number.NaN;
-  if (Number.isFinite(opensAtMs) && opensAtMs > nowMs) {
-    const opensIso = new Date(opensAtMs).toISOString().slice(0, 10);
+  const regState = resolveRegistrationWindowState(event, now.getTime());
+  if (regState === 'before_open' && event.registrationOpensAt) {
     return {
       status: 'soon',
       subLabel: formatMessage(t('calendar.row.opens_date'), {
-        date: formatShortDayMonth(opensIso, lang),
+        date: formatMinskShortDate(event.registrationOpensAt, lang).replace(
+          /\.$/,
+          ''
+        ),
       }),
     };
   }
@@ -361,11 +387,7 @@ export function resolveEventState(
   const startDate = event.window?.dateStart
     ? parseIsoDateUtc(event.window.dateStart)
     : undefined;
-  const todayUtc = Date.UTC(
-    now.getUTCFullYear(),
-    now.getUTCMonth(),
-    now.getUTCDate()
-  );
+  const todayUtc = getMinskTodayUtcMs(now);
   const subLabel =
     startDate && startDate.getTime() >= todayUtc
       ? formatRelativeDays(
@@ -373,6 +395,10 @@ export function resolveEventState(
           lang
         )
       : undefined;
+
+  if (regState === 'closed') {
+    return { subLabel };
+  }
 
   return { status: 'open', subLabel };
 }
@@ -393,11 +419,7 @@ export function resolveFestProgress(
     return { progressPct: 0, label: '' };
   }
 
-  const todayMs = Date.UTC(
-    now.getUTCFullYear(),
-    now.getUTCMonth(),
-    now.getUTCDate()
-  );
+  const todayMs = getMinskTodayUtcMs(now);
   const startMs = startDate.getTime();
   const endMs = endDate.getTime();
 
@@ -418,7 +440,10 @@ export function resolveFestProgress(
   }
 
   const totalDays = Math.max(1, Math.round((endMs - startMs) / MS_PER_DAY) + 1);
-  const elapsedDays = Math.max(0, Math.round((todayMs - startMs) / MS_PER_DAY));
+  const elapsedDays = Math.max(
+    1,
+    Math.round((todayMs - startMs) / MS_PER_DAY) + 1
+  );
   const daysLeft = Math.max(1, Math.round((endMs - todayMs) / MS_PER_DAY) + 1);
   const progressPct = Math.min(
     100,
