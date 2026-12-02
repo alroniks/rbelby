@@ -1,5 +1,23 @@
 # rbelby
 
+## 0.5.0
+
+### Minor Changes
+
+- 7bd7933: **Add common blocks, flat per-locale site config, and notice bars** (#183)
+- 88339bb: **Add designed 404 page and close spec 0019** (#185)
+- 05738ef: **Add Brevly client interface, sample fixtures, and Vitest suite** (#186)
+- b7e6181: **Add clubs directory, on-demand club pages, and why-join site config** (#187)
+- 20fb4a6: **Rebuild home page with per-locale story slots and live Brevly islands** (#188)
+- 627af2e: **Add on-demand event detail page and close spec 0022** (#189)
+- 524485a: **Add live calendar page, flagship slider, finder, and month schedule** (#190)
+- 991521b: **Add Wave 2 follow-up draft review tickets for specs 0020, 0022, and 0031** (#191)
+
+### Patch Changes
+
+- b2090a2: **Align common blocks spec, ticket 0019-03, glossary, ADR-0004, and design** (#181)
+- 36bf2de: **Apply 0019-03 session retro guardrails and checks** (#184)
+
 ## 0.4.0
 
 ### Minor Changes
