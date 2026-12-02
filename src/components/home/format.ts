@@ -6,6 +6,7 @@ import {
 import type { BrevlyLocale, PublicEvent } from '../../lib/brevly';
 
 const MS_PER_DAY = 86_400_000;
+const MINSK_TIME_ZONE = 'Europe/Minsk';
 
 export const LOCALE_TAG: Record<BrevlyLocale, string> = {
   ru: 'ru-RU',
@@ -26,8 +27,17 @@ function stripTrailingDot(value: string): string {
   return value.replace(/\.+$/, '');
 }
 
-function getTodayUtcMidnight(now: Date): number {
-  return Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+function getMinskTodayUtcMidnight(now: Date): number {
+  const minskIso = new Intl.DateTimeFormat('en-CA', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    timeZone: MINSK_TIME_ZONE,
+  }).format(now);
+  return (
+    parseUtcDate(minskIso)?.getTime() ??
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())
+  );
 }
 
 /** Formats an ISO date into uppercase weekday, numeric day, and short month. */
@@ -131,7 +141,7 @@ export function resolveEventState(
   let sublabel: string | undefined;
   if (startDate) {
     const daysUntil = Math.round(
-      (startDate.getTime() - getTodayUtcMidnight(now)) / MS_PER_DAY
+      (startDate.getTime() - getMinskTodayUtcMidnight(now)) / MS_PER_DAY
     );
     if (daysUntil === 0) {
       sublabel = t('home.event.today');
@@ -161,7 +171,7 @@ export function resolveFestProgress(
     return { percent: 0, label: t('home.fests.ride_any_day') };
   }
 
-  const todayMs = getTodayUtcMidnight(now);
+  const todayMs = getMinskTodayUtcMidnight(now);
   const startMs = startDate.getTime();
   const endMs = endDate.getTime();
 
@@ -179,7 +189,10 @@ export function resolveFestProgress(
 
   const totalDays = Math.max(1, Math.round((endMs - startMs) / MS_PER_DAY) + 1);
   const elapsedDays = Math.round((todayMs - startMs) / MS_PER_DAY) + 1;
-  const remainingDays = Math.max(1, Math.round((endMs - todayMs) / MS_PER_DAY));
+  const remainingDays = Math.max(
+    1,
+    Math.round((endMs - todayMs) / MS_PER_DAY) + 1
+  );
   const percent = Math.min(
     100,
     Math.max(4, Math.round((elapsedDays / totalDays) * 100))

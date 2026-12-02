@@ -6,13 +6,20 @@ import {
   TrackSchema,
   type PublicEvent,
 } from '../../lib/brevly';
-import { getEventFilterTags, resolveEventState } from './format';
+import {
+  getEventFilterTags,
+  resolveEventState,
+  resolveFestProgress,
+} from './format';
 
 const messages: Record<string, string> = {
   'home.event.opens_on': 'opens {date}',
   'home.event.today': 'today',
   'home.event.tomorrow': 'tomorrow',
   'home.event.in_days': 'in {count} days',
+  'home.fests.opens_in': 'opens in {count} days',
+  'home.fests.days_left': '{count} days left',
+  'home.fests.ride_any_day': 'ride any day',
 };
 
 const t = (key: string): string => messages[key] ?? key;
@@ -114,7 +121,14 @@ describe('resolveEventState', () => {
       resolveEventState(event, 'en', t, new Date('2027-04-23T21:00:00Z'))
     ).toEqual({
       status: undefined,
-      sublabel: 'tomorrow',
+      sublabel: 'today',
+    });
+
+    expect(
+      resolveEventState(event, 'en', t, new Date('2027-04-23T21:30:00Z'))
+    ).toEqual({
+      status: undefined,
+      sublabel: 'today',
     });
 
     expect(
@@ -137,6 +151,30 @@ describe('resolveEventState', () => {
         status,
       });
     }
+  });
+});
+
+describe('resolveFestProgress', () => {
+  it('uses Europe/Minsk calendar day and inclusive remaining days at UTC midnight boundaries', () => {
+    const fest = makeEvent({
+      type: 'fest',
+      dateStart: '2027-04-24',
+      dateEnd: '2027-04-30',
+    });
+
+    expect(
+      resolveFestProgress(fest, t, new Date('2027-04-23T20:59:00Z'))
+    ).toEqual({
+      percent: 0,
+      label: 'opens in 1 days',
+    });
+
+    expect(
+      resolveFestProgress(fest, t, new Date('2027-04-23T21:30:00Z'))
+    ).toEqual({
+      percent: 14,
+      label: '7 days left',
+    });
   });
 });
 
