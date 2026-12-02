@@ -160,6 +160,18 @@ export function formatFinishersCount(
   return t(key).replace('{count}', String(count));
 }
 
+/** Extracts 2-letter uppercase initials for a club monogram badge. */
+export function getClubInitials(name: string): string {
+  const [first, second] = name.match(/[\p{L}\p{N}]+/gu) ?? [];
+  if (!first) return 'RB';
+  if (!second) {
+    return [...first].slice(0, 2).join('').toUpperCase();
+  }
+  const firstChar = [...first][0] ?? '';
+  const secondChar = [...second][0] ?? '';
+  return `${firstChar}${secondChar}`.toUpperCase();
+}
+
 /** Serializes JSON-LD safely for inline <script type="application/ld+json">. */
 export function escapeJsonLd(value: unknown): string {
   return JSON.stringify(value).replace(/</g, '\\u003c');
