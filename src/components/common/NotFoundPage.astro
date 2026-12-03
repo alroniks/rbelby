@@ -19,6 +19,7 @@ const t = useTranslations(lang);
 const translatePath = useTranslatedPath(lang);
 
 const calendarHref = translatePath('/calendar', lang);
+const searchHref = translatePath('/search', lang);
 ---
 
 <Layout
@@ -43,7 +44,7 @@ const calendarHref = translatePath('/calendar', lang);
 
         <div class="flex w-full max-w-[680px] flex-col items-stretch justify-center gap-3 pt-3 sm:w-auto sm:max-w-none sm:flex-row sm:items-center">
           <form
-            action={calendarHref}
+            action={searchHref}
             method="get"
             role="search"
             class="relative w-full sm:w-[420px]"
