@@ -1,10 +1,11 @@
 ---
 /**
  * ShareCard per design/rbelby.pen: `Block / Event / Share Card` (`S9Inr`).
- * Renders the gradient preview card, Telegram share link, and a progressive-enhancement
- * Copy Link button using minimal vanilla JS.
+ * Renders the gradient preview card, a 2x2 action grid (active Telegram share link
+ * and progressive-enhancement Copy Link on Row 1; disabled Story and Save image demo
+ * buttons on Row 2), and a coming-soon caption.
  */
-import { Check, Link, Send } from '@lucide/astro';
+import { Check, Download, Link, Send } from '@lucide/astro';
 import { getLangFromUrl, useTranslations } from '../../i18n/utils';
 import type { BrevlyLocale, PublicEvent } from '../../lib/brevly';
 import { formatDistancesSummary, formatEventWindow } from './event-page';
@@ -89,7 +90,44 @@ const telegramShareHref = `https://t.me/share/url?url=${encodeURIComponent(canon
       />
       <span data-copy-text>{t('event.share.copy_link')}</span>
     </button>
+
+    <button
+      type="button"
+      disabled
+      title={t('common.soon')}
+      class="border-border-strong text-text-muted rounded-button font-body inline-flex h-10 cursor-not-allowed items-center justify-center gap-2 border px-3 text-[13px] font-semibold opacity-45 select-none"
+    >
+      <svg
+        class="size-3.5 shrink-0"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <rect width="20" height="20" x="2" y="2" rx="5" ry="5"></rect>
+        <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+        <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"></line>
+      </svg>
+      <span>{t('event.share.story')}</span>
+    </button>
+
+    <button
+      type="button"
+      disabled
+      title={t('common.soon')}
+      class="border-border-strong text-text-muted rounded-button font-body inline-flex h-10 cursor-not-allowed items-center justify-center gap-2 border px-3 text-[13px] font-semibold opacity-45 select-none"
+    >
+      <Download size={14} aria-hidden="true" class="shrink-0" />
+      <span>{t('event.share.save_image')}</span>
+    </button>
   </div>
+
+  <p class="font-body text-text-subtle text-[12px] leading-[1.4] font-medium">
+    {t('event.share.soon_note')}
+  </p>
 </aside>
 
 <script>
