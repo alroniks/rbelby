@@ -134,9 +134,9 @@ if (event.status === 'cancelled') {
 }
 ---
 
-<aside class="bg-surface border-border flex w-full flex-col gap-4 rounded-lg border-2 p-6">
-  <div class="flex items-center justify-between gap-3">
-    <h2 class="font-heading text-text text-[21px] leading-tight font-extrabold sm:text-[22px]">
+<aside class="bg-surface border-border flex w-full flex-col gap-4 rounded-lg border-2 p-5 sm:p-6">
+  <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+    <h2 class="font-heading text-text min-w-0 text-[21px] leading-tight font-extrabold sm:text-[22px]">
       {title}
     </h2>
     {chipState && <StatusChip status={chipState} />}
@@ -149,7 +149,7 @@ if (event.status === 'cancelled') {
       href={ctaHref}
       target={ctaExternal ? '_blank' : undefined}
       rel={ctaExternal ? 'noopener noreferrer' : undefined}
-      class="bg-brand-accent hover:bg-brand-accent-hover active:bg-brand-accent-hover active:inset-shadow-pressed text-brand-on-accent rounded-button font-body inline-flex h-12 w-full items-center justify-center gap-2 px-5 text-[13px] font-semibold tracking-[1px] whitespace-nowrap uppercase transition-colors"
+      class="bg-brand-accent hover:bg-brand-accent-hover active:bg-brand-accent-hover active:inset-shadow-pressed text-brand-on-accent rounded-button font-body inline-flex h-auto min-h-12 w-full max-w-full items-center justify-center gap-2 px-5 py-2.5 text-center text-[13px] leading-tight font-semibold tracking-[1px] whitespace-normal uppercase transition-colors sm:h-12 sm:py-0 sm:whitespace-nowrap"
     >
       <span>{ctaLabel}</span>
       {ctaIcon === 'arrow-up-right' && (

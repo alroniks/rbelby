@@ -86,7 +86,7 @@ const lastControl =
   )}
 
   {firstControl && lastControl && (
-    <div class="grid gap-4 sm:grid-cols-2">
+    <div class="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2">
       <div class="bg-surface-page flex flex-col gap-1.5 rounded-md p-4">
         <p class="font-body text-brand-accent text-[10px] leading-none font-bold tracking-[1px] uppercase">
           {t('event.route.start_point')}

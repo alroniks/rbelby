@@ -50,7 +50,7 @@ Specs 0006–0009 are superseded by the live pages below; 0010–0016 of the old
 
 ## M2 · After the MVP — 2027
 
-**Progress:** 3/7 specs done
+**Progress:** 4/7 specs done
 
 | #                                                         | Spec                                       | Readiness                  | Depends on       |
 | --------------------------------------------------------- | ------------------------------------------ | -------------------------- | ---------------- |
@@ -60,7 +60,7 @@ Specs 0006–0009 are superseded by the live pages below; 0010–0016 of the old
 | [0029](./0029-calendar-map.md)                            | Calendar map                               | Blocked (Brevly 0095)      | 0021             |
 | [0030](./0030-public-home-cutover.md)                     | Public Home cut-over                       | Blocked (Brevly 0058/0047) | 0026             |
 | [0033](./done/0033-seo-opengraph-structured-data.done.md) | Technical SEO, OpenGraph & structured data | Done                       | 0026, 0028, 0032 |
-| [0034](./0034-mobile-responsive-polish.md)                | Mobile responsive layout & overflow fixes  | Ready                      | 0021–0028        |
+| [0034](./done/0034-mobile-responsive-polish.done.md)      | Mobile responsive layout & overflow fixes  | Done                       | 0021–0028        |
 
 ---
 

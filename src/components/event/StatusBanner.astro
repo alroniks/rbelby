@@ -101,7 +101,7 @@ const calendarHref = translatePath('/calendar', locale);
 
     <a
       href={calendarHref}
-      class="bg-surface border-border-strong text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-flex h-11 w-fit shrink-0 items-center justify-center gap-2 border px-[18px] text-[13px] font-semibold tracking-[1px] whitespace-nowrap uppercase transition-colors"
+      class="bg-surface border-border-strong text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-flex h-auto min-h-11 w-fit max-w-full shrink-0 items-center justify-center gap-2 border px-[18px] py-2.5 text-center text-[13px] leading-tight font-semibold tracking-[1px] whitespace-normal uppercase transition-colors sm:h-11 sm:py-0 sm:whitespace-nowrap"
     >
       <span>{t('event.status_banner.other_events')}</span>
       <ArrowRight size={14} aria-hidden="true" class="shrink-0" />

@@ -260,13 +260,13 @@ const learnIconComponents = {
   </section>
 
   <main class="bg-surface w-full flex-1 pt-9 pb-20 sm:pb-24">
-    <div class="mx-auto grid w-full max-w-[1440px] items-start gap-8 px-4 sm:px-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:px-12 xl:px-[120px]">
+    <div class="mx-auto grid w-full max-w-[1440px] grid-cols-[minmax(0,1fr)] items-start gap-8 px-4 sm:px-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:px-12 xl:px-[120px]">
       <div class="flex min-w-0 flex-col gap-8">
         {query === '' ? (
           <section class="flex flex-col gap-3">
-            <div class="flex items-center justify-between gap-4">
-              <div class="flex items-center gap-2.5">
-                <h2 class="font-heading text-text text-[20px] font-black tracking-[0.4px] uppercase">
+            <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+              <div class="flex min-w-0 items-center gap-2.5">
+                <h2 class="font-heading text-text min-w-0 text-[20px] leading-tight font-black tracking-[0.4px] uppercase">
                   {t('search.group.guide')}
                 </h2>
                 <span class="font-body text-text-subtle text-[13px] font-medium">
@@ -325,9 +325,9 @@ const learnIconComponents = {
               <>
                 {searchResult.displayedEvents.length > 0 && (
                   <section class="flex flex-col gap-3">
-                    <div class="flex items-center justify-between gap-4">
-                      <div class="flex items-center gap-2.5">
-                        <h2 class="font-heading text-text text-[20px] font-black tracking-[0.4px] uppercase">
+                    <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                      <div class="flex min-w-0 items-center gap-2.5">
+                        <h2 class="font-heading text-text min-w-0 text-[20px] leading-tight font-black tracking-[0.4px] uppercase">
                           {t('search.group.events')}
                         </h2>
                         <span class="font-body text-text-subtle text-[13px] font-medium">
@@ -370,9 +370,9 @@ const learnIconComponents = {
 
                 {searchResult.displayedClubs.length > 0 && (
                   <section class="flex flex-col gap-3">
-                    <div class="flex items-center justify-between gap-4">
-                      <div class="flex items-center gap-2.5">
-                        <h2 class="font-heading text-text text-[20px] font-black tracking-[0.4px] uppercase">
+                    <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                      <div class="flex min-w-0 items-center gap-2.5">
+                        <h2 class="font-heading text-text min-w-0 text-[20px] leading-tight font-black tracking-[0.4px] uppercase">
                           {t('search.group.clubs')}
                         </h2>
                         <span class="font-body text-text-subtle text-[13px] font-medium">
@@ -511,9 +511,9 @@ const learnIconComponents = {
 
                 {searchResult.displayedGuide.length > 0 && (
                   <section class="flex flex-col gap-3">
-                    <div class="flex items-center justify-between gap-4">
-                      <div class="flex items-center gap-2.5">
-                        <h2 class="font-heading text-text text-[20px] font-black tracking-[0.4px] uppercase">
+                    <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                      <div class="flex min-w-0 items-center gap-2.5">
+                        <h2 class="font-heading text-text min-w-0 text-[20px] leading-tight font-black tracking-[0.4px] uppercase">
                           {t('search.group.guide')}
                         </h2>
                         <span class="font-body text-text-subtle text-[13px] font-medium">
@@ -577,8 +577,8 @@ const learnIconComponents = {
         )}
       </div>
 
-      <aside class="flex w-full flex-col gap-4 lg:sticky lg:top-6">
-        <div class="bg-surface border-border flex flex-col gap-3 rounded-lg border-2 p-6">
+      <aside class="flex min-w-0 w-full flex-col gap-4 lg:sticky lg:top-6">
+        <div class="bg-surface border-border flex flex-col gap-3 rounded-lg border-2 p-5 sm:p-6">
           <h2 class="font-heading text-text text-[18px] leading-tight font-black uppercase">
             {t('search.tips.title')}
           </h2>
@@ -587,7 +587,7 @@ const learnIconComponents = {
           </p>
           <a
             href={calendarHref}
-            class="border-brand-accent text-brand-accent hover:bg-brand-accent-tint active:bg-brand-accent-tint active:inset-shadow-pressed rounded-button font-body inline-flex h-[42px] w-fit items-center gap-2 border px-[18px] text-[12px] font-semibold tracking-[1px] uppercase transition-colors"
+            class="border-brand-accent text-brand-accent hover:bg-brand-accent-tint active:bg-brand-accent-tint active:inset-shadow-pressed rounded-button font-body inline-flex h-auto min-h-[42px] w-fit max-w-full items-center justify-center gap-2 border px-[18px] py-2.5 text-center text-[12px] leading-tight font-semibold tracking-[1px] whitespace-normal uppercase transition-colors sm:h-[42px] sm:py-0 sm:whitespace-nowrap"
           >
             <span>{t('search.tips.cta')}</span>
             <ArrowRight size={14} aria-hidden="true" class="shrink-0" />

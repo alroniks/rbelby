@@ -142,6 +142,11 @@
 }
 
 @layer base {
+  html,
+  body {
+    overflow-x: clip;
+  }
+
   body {
     @apply bg-surface-page text-text font-body;
   }

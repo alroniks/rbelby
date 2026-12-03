@@ -21,7 +21,7 @@ const links = await getSiteLinks();
 
 <aside
   class:list={[
-    'bg-surface border-border flex w-full max-w-[380px] flex-col gap-4 rounded-lg border-2 p-6',
+    'bg-surface border-border flex w-full max-w-[380px] flex-col gap-4 rounded-lg border-2 p-5 sm:p-6',
     className,
   ]}
 >
@@ -44,7 +44,7 @@ const links = await getSiteLinks();
     href={links.tribute}
     target="_blank"
     rel="noopener noreferrer"
-    class="bg-brand-accent hover:bg-brand-accent-hover active:bg-brand-accent-hover active:inset-shadow-pressed text-brand-on-accent rounded-button font-body inline-flex h-12 w-full items-center justify-center gap-2 px-5 text-[13px] font-bold tracking-[1px] whitespace-nowrap uppercase transition-colors"
+    class="bg-brand-accent hover:bg-brand-accent-hover active:bg-brand-accent-hover active:inset-shadow-pressed text-brand-on-accent rounded-button font-body inline-flex h-auto min-h-12 w-full max-w-full items-center justify-center gap-2 px-5 py-2.5 text-center text-[13px] leading-tight font-bold tracking-[1px] whitespace-normal uppercase transition-colors sm:h-12 sm:py-0 sm:whitespace-nowrap"
   >
     <Heart size={14} aria-hidden="true" class="shrink-0" />
     <span>{t('support.card.cta')}</span>

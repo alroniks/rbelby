@@ -64,7 +64,7 @@ const shouldRender = isUnavailable || groups.length > 0;
       <div class="divide-border flex flex-col divide-y">
         {groups.map((group) => (
           <div class="border-border flex flex-col gap-3 border-t pt-4 first:border-t-0 first:pt-0">
-            <div class="flex items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
               <div class="inline-flex items-center gap-2">
                 <Calendar
                   size={15}

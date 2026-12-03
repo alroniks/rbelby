@@ -31,7 +31,7 @@ const metaParts = [distancesText, clubName, 'rbel.by'].filter(Boolean);
 const telegramShareHref = `https://t.me/share/url?url=${encodeURIComponent(canonicalUrl)}&text=${encodeURIComponent(event.name)}`;
 ---
 
-<aside class="bg-surface border-border flex w-full flex-col gap-4 rounded-lg border-2 p-6">
+<aside class="bg-surface border-border flex w-full flex-col gap-4 rounded-lg border-2 p-5 sm:p-6">
   <h2 class="font-heading text-text text-[18px] leading-tight font-black uppercase">
     {t('event.share.title')}
   </h2>
@@ -48,7 +48,7 @@ const telegramShareHref = `https://t.me/share/url?url=${encodeURIComponent(canon
           {dateText}
         </p>
       )}
-      <p class="font-heading text-brand-on-ink text-[22px] leading-none font-black uppercase sm:text-[24px]">
+      <p class="font-heading text-brand-on-ink text-[22px] leading-none font-black uppercase wrap-break-word sm:text-[24px]">
         {event.name}
       </p>
       <p class="font-body text-brand-on-ink/75 text-[12px] font-semibold">
@@ -57,12 +57,12 @@ const telegramShareHref = `https://t.me/share/url?url=${encodeURIComponent(canon
     </div>
   </div>
 
-  <div class="grid grid-cols-2 gap-2">
+  <div class="grid grid-cols-1 gap-2 min-[400px]:grid-cols-2">
     <a
       href={telegramShareHref}
       target="_blank"
       rel="noopener noreferrer"
-      class="border-border-strong text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-flex h-10 items-center justify-center gap-2 border px-3 text-[13px] font-semibold transition-colors"
+      class="border-border-strong text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-flex h-10 min-w-0 items-center justify-center gap-2 border px-3 text-[13px] font-semibold transition-colors"
     >
       <Send size={14} aria-hidden="true" class="shrink-0" />
       <span>{t('event.share.telegram')}</span>
@@ -74,7 +74,7 @@ const telegramShareHref = `https://t.me/share/url?url=${encodeURIComponent(canon
       data-copy-url={canonicalUrl}
       data-copy-label={t('event.share.copy_link')}
       data-copied-label={t('event.share.copied')}
-      class="border-border-strong text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-flex h-10 items-center justify-center gap-2 border px-3 text-[13px] font-semibold transition-colors"
+      class="border-border-strong text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-flex h-10 min-w-0 items-center justify-center gap-2 border px-3 text-[13px] font-semibold transition-colors"
     >
       <Link
         size={14}
@@ -95,7 +95,7 @@ const telegramShareHref = `https://t.me/share/url?url=${encodeURIComponent(canon
       type="button"
       disabled
       title={t('common.soon')}
-      class="border-border-strong text-text-muted rounded-button font-body inline-flex h-10 cursor-not-allowed items-center justify-center gap-2 border px-3 text-[13px] font-semibold opacity-45 select-none"
+      class="border-border-strong text-text-muted rounded-button font-body inline-flex h-10 min-w-0 cursor-not-allowed items-center justify-center gap-2 border px-3 text-[13px] font-semibold opacity-45 select-none"
     >
       <svg
         class="size-3.5 shrink-0"
@@ -118,7 +118,7 @@ const telegramShareHref = `https://t.me/share/url?url=${encodeURIComponent(canon
       type="button"
       disabled
       title={t('common.soon')}
-      class="border-border-strong text-text-muted rounded-button font-body inline-flex h-10 cursor-not-allowed items-center justify-center gap-2 border px-3 text-[13px] font-semibold opacity-45 select-none"
+      class="border-border-strong text-text-muted rounded-button font-body inline-flex h-10 min-w-0 cursor-not-allowed items-center justify-center gap-2 border px-3 text-[13px] font-semibold opacity-45 select-none"
     >
       <Download size={14} aria-hidden="true" class="shrink-0" />
       <span>{t('event.share.save_image')}</span>

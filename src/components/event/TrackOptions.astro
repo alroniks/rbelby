@@ -45,7 +45,7 @@ function formatTrackRouteSummary(track: Track): string | undefined {
       {t('event.tracks.title')}
     </h2>
 
-    <div class="grid gap-4 sm:grid-cols-2">
+    <div class="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2">
       {tracks.map((track, index) => {
         const isActive = track.id === activeTrackId;
         const letter = String.fromCharCode(65 + index);

@@ -3,6 +3,7 @@ import { defineConfig, fontProviders } from 'astro/config';
 import cloudflare from '@astrojs/cloudflare';
 import sitemap from '@astrojs/sitemap';
 import { remarkTipCallout } from './src/plugins/remark-tip-callout.mjs';
+import { remarkScrollableTables } from './src/plugins/remark-scrollable-tables.mjs';
 import tailwindcss from '@tailwindcss/vite';
 
 const siteUrl =
@@ -82,7 +83,7 @@ export default defineConfig({
     prefetchAll: true,
   },
   markdown: {
-    remarkPlugins: [remarkTipCallout],
+    remarkPlugins: [remarkTipCallout, remarkScrollableTables],
   },
   vite: {
     plugins: [tailwindcss()],
