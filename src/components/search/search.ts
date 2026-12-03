@@ -127,11 +127,22 @@ function expandTownAliases(values: Array<string | undefined>): string[] {
   return expanded;
 }
 
+function createDistanceTokenRegExp(digits: string): RegExp {
+  return new RegExp(
+    `(?<!\\d)${escapeRegExp(digits)}\\s*(?:km|км)(?![\\p{L}\\p{N}])`,
+    'iu'
+  );
+}
+
 function textMatchesToken(foldedText: string, token: string): boolean {
   if (!foldedText || !token) return false;
   if (PURE_DIGITS_RE.test(token)) {
     const pattern = new RegExp(`(?<!\\d)${escapeRegExp(token)}(?!\\d)`);
     return pattern.test(foldedText);
+  }
+  const distMatch = DISTANCE_TOKEN_RE.exec(token);
+  if (distMatch) {
+    return createDistanceTokenRegExp(distMatch[1]).test(foldedText);
   }
   return foldedText.includes(token);
 }
@@ -226,18 +237,10 @@ function findFirstTokenMatchInText(
     } else {
       const distMatch = DISTANCE_TOKEN_RE.exec(token);
       if (distMatch) {
-        const directIdx = folded.indexOf(token);
-        if (directIdx !== -1) {
-          matchIndex = directIdx;
-        } else {
-          const spaced = new RegExp(
-            `(?<!\\d)${escapeRegExp(distMatch[1])}\\s*(?:km|км)`,
-            'i'
-          ).exec(folded);
-          if (spaced) {
-            matchIndex = spaced.index;
-            matchLength = spaced[0].length;
-          }
+        const match = createDistanceTokenRegExp(distMatch[1]).exec(folded);
+        if (match) {
+          matchIndex = match.index;
+          matchLength = match[0].length;
         }
       } else {
         matchIndex = folded.indexOf(token);
@@ -390,16 +393,6 @@ export function matchDirectoryClubs(
   );
 }
 
-function guideTextMatchesToken(foldedText: string, token: string): boolean {
-  if (textMatchesToken(foldedText, token)) return true;
-  const distMatch = DISTANCE_TOKEN_RE.exec(token);
-  if (!distMatch) return false;
-  return new RegExp(
-    `(?<!\\d)${escapeRegExp(distMatch[1])}\\s*(?:km|км)`,
-    'i'
-  ).test(foldedText);
-}
-
 /** Matches localized Learn guide entries and generates plain-text context excerpts. */
 export function matchGuideEntries<T extends SearchableGuideItem>(
   pages: readonly T[],
@@ -419,7 +412,7 @@ export function matchGuideEntries<T extends SearchableGuideItem>(
     ];
 
     const matchedAll = tokens.every((token) =>
-      fields.some((field) => guideTextMatchesToken(field, token))
+      fields.some((field) => textMatchesToken(field, token))
     );
     if (!matchedAll) continue;
 

@@ -221,6 +221,35 @@ Carry *lights* and a vest.
       buildGuideExcerpt(longBody, ['nonexistent'], 'Fallback description')
     ).toBe('Fallback description');
   });
+
+  it('skips 1200km and centers excerpt on 200km or falls back when only 1200km exists', () => {
+    const longDistanceBody =
+      'Super randonnees often cover 1200km or 1200 km across multiple days with mountain passes, sleep stops, and baggage drop points along the route. Most beginners start with a 200km ride in spring before attempting longer ACP qualifiers.';
+
+    const excerptKm = buildGuideExcerpt(
+      longDistanceBody,
+      ['200km'],
+      'Fallback description'
+    );
+    expect(excerptKm).toContain('200km');
+    expect(excerptKm).not.toContain('1200km');
+
+    const excerptCyrillic = buildGuideExcerpt(
+      longDistanceBody,
+      ['200км'],
+      'Fallback description'
+    );
+    expect(excerptCyrillic).toContain('200km');
+
+    const only1200Body =
+      'This guide only discusses 1200km and 1200 km grand randonnees across Europe.';
+    expect(
+      buildGuideExcerpt(only1200Body, ['200km'], 'Fallback description')
+    ).toBe('Fallback description');
+    expect(
+      buildGuideExcerpt(only1200Body, ['200км'], 'Fallback description')
+    ).toBe('Fallback description');
+  });
 });
 
 describe('matchDirectoryEvents', () => {
@@ -277,6 +306,62 @@ describe('matchDirectoryEvents', () => {
 
     expect(matchDirectoryEvents(events, ['1200']).map((e) => e.key)).toEqual([
       'event-103',
+    ]);
+  });
+
+  it('does not match 1200km, 1200 km, 1200км, or 200kmh events when searching 200km or 200км', () => {
+    const compactEvents: DirectoryEvent[] = [
+      makeBrevlyEvent('201', 'Трансбеларусь 1200km', {
+        distancesKm: [1200],
+        clubName: 'Polotsk Randonneurs',
+        startPlace: 'Полоцк',
+      }),
+      makeExternalEvent('2027-sr-1200', 'Суперрандонне 1200км', {
+        distancesKm: [1200],
+        clubName: 'Hrodna Audax',
+        startPlace: 'Гродно',
+      }),
+      makeExternalEvent('2027-spaced-1200', 'Марафон 1200 km', {
+        distancesKm: [1200],
+        clubName: 'Brest Randonneurs',
+        startPlace: 'Брест',
+      }),
+      makeBrevlyEvent('202', 'Ветер 200kmh тест', {
+        distancesKm: [300],
+        clubName: 'Eight Cycling Club',
+        startPlace: 'Минск',
+      }),
+      makeBrevlyEvent('203', 'Весенний 200km', {
+        distancesKm: [200],
+        clubName: 'Eight Cycling Club',
+        startPlace: 'Минск',
+      }),
+      makeExternalEvent('2027-autumn-200', 'Осенний 200 км', {
+        distancesKm: [300],
+        clubName: 'Siabry Randonneurs',
+        startPlace: 'Минск',
+      }),
+      makeExternalEvent('2027-winter-200', 'Зимний 200км', {
+        distancesKm: [300],
+        clubName: 'Siabry Randonneurs',
+        startPlace: 'Минск',
+      }),
+    ];
+
+    expect(
+      matchDirectoryEvents(compactEvents, ['200km']).map((e) => e.key)
+    ).toEqual([
+      'event-203',
+      'event-ext-2027-autumn-200',
+      'event-ext-2027-winter-200',
+    ]);
+
+    expect(
+      matchDirectoryEvents(compactEvents, ['200км']).map((e) => e.key)
+    ).toEqual([
+      'event-203',
+      'event-ext-2027-autumn-200',
+      'event-ext-2027-winter-200',
     ]);
   });
 
@@ -385,6 +470,75 @@ describe('matchGuideEntries & searchSite', () => {
     const hits = matchGuideEntries(guideItems, ['self-sufficiency']);
     expect(hits.map((h) => h.item.slug)).toEqual(['rules']);
     expect(hits[0].excerpt).toContain('Self-sufficiency');
+  });
+
+  it('does not match 1200km or 1200 km guides when searching 200km or 200км', () => {
+    const distanceGuides: SearchableGuideItem[] = [
+      makeGuideItem(
+        'grand-randonnees',
+        'Grand Randonnees 1200km',
+        'Qualifying for 1200 km events.',
+        'Riders prepare for 1200km and 1200км rides across Europe.'
+      ),
+      makeGuideItem(
+        'wind-speed',
+        'Wind speed 200kmh',
+        'Weather guide.',
+        'Gusts up to 200kmh are rare.'
+      ),
+      makeGuideItem(
+        'starter-compact',
+        'Starter 200km',
+        'First brevet.',
+        'Your first 200km brevet builds confidence.'
+      ),
+      makeGuideItem(
+        'starter-spaced',
+        'Starter spaced',
+        'Distance intro.',
+        'Standard opener is 200 km or 200км.'
+      ),
+    ];
+
+    expect(
+      matchGuideEntries(distanceGuides, ['200km']).map((h) => h.item.slug)
+    ).toEqual(['starter-compact', 'starter-spaced']);
+
+    expect(
+      matchGuideEntries(distanceGuides, ['200км']).map((h) => h.item.slug)
+    ).toEqual(['starter-compact', 'starter-spaced']);
+
+    const siteResKm = searchSite({
+      query: '200km',
+      tab: 'all',
+      events: [
+        makeBrevlyEvent('301', 'Grand 1200km', { distancesKm: [1200] }),
+        makeBrevlyEvent('302', 'Spring 200km', { distancesKm: [200] }),
+      ],
+      clubs: [],
+      guide: distanceGuides,
+    });
+    expect(siteResKm.events.map((e) => e.key)).toEqual(['event-302']);
+    expect(siteResKm.guide.map((g) => g.item.slug)).toEqual([
+      'starter-compact',
+      'starter-spaced',
+    ]);
+
+    const siteResCyrillic = searchSite({
+      query: '200км',
+      tab: 'all',
+      events: [
+        makeBrevlyEvent('301', 'Grand 1200км', { distancesKm: [1200] }),
+        makeBrevlyEvent('302', 'Spring 200 км', { distancesKm: [200] }),
+      ],
+      clubs: [],
+      guide: distanceGuides,
+    });
+    expect(siteResCyrillic.events.map((e) => e.key)).toEqual(['event-302']);
+    expect(siteResCyrillic.guide.map((g) => g.item.slug)).toEqual([
+      'starter-compact',
+      'starter-spaced',
+    ]);
   });
 
   it('caps ALL results at ALL_GROUP_LIMIT while keeping full counts and uncapped dedicated tabs', () => {
