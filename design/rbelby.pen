@@ -14716,7 +14716,7 @@
                                   "fill": "$text-zinc-300",
                                   "textGrowth": "fixed-width",
                                   "width": "fill_container",
-                                  "content": "Front and rear lights required from dusk until dawn — and all night on this one.",
+                                  "content": "Front and rear lights and reflective gear are required from dusk until dawn and in poor visibility.",
                                   "lineHeight": 1.5,
                                   "fontFamily": "$font-sans",
                                   "fontSize": 14,
@@ -14812,11 +14812,500 @@
                                   "fill": "$text-zinc-300",
                                   "textGrowth": "fixed-width",
                                   "width": "fill_container",
-                                  "content": "Check in at every control within its opening and closing window above.",
+                                  "content": "Check in and record proof of passage at every control point within the official time limit.",
                                   "lineHeight": 1.5,
                                   "fontFamily": "$font-sans",
                                   "fontSize": 14,
                                   "fontWeight": "normal"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "dWiSd",
+                              "name": "Full Rules Link",
+                              "gap": 6,
+                              "padding": [
+                                4,
+                                0,
+                                0,
+                                0
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "Ov42n",
+                                  "name": "Label",
+                                  "fill": "$yellow-400",
+                                  "content": "FULL RULES",
+                                  "fontFamily": "$font-sans",
+                                  "fontSize": 12,
+                                  "fontWeight": "600",
+                                  "letterSpacing": 1
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "m3274n",
+                                  "name": "Arrow",
+                                  "width": 14,
+                                  "height": 14,
+                                  "icon": "arrow-right",
+                                  "library": "lucide",
+                                  "fill": "$yellow-400"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "OM7tW",
+                      "name": "Item · Block / Event / Startlist",
+                      "width": 788,
+                      "layout": "vertical",
+                      "gap": 14,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "Wx2la",
+                          "name": "Caption",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 4,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "fyJgI",
+                              "name": "Name",
+                              "fill": "$text-white",
+                              "content": "Block / Event / Startlist",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 16,
+                              "fontWeight": "700"
+                            },
+                            {
+                              "type": "text",
+                              "id": "iltdr",
+                              "name": "Note",
+                              "fill": "$text-zinc-400",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Grouped by planned start date from ListEventStartlist. Compact rider pills with 2-letter initials; hidden when empty.",
+                              "lineHeight": 1.45,
+                              "fontFamily": "$font-sans",
+                              "fontSize": 13,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "wfgGw",
+                          "name": "Block / Event / Startlist",
+                          "reusable": true,
+                          "width": 788,
+                          "fill": "$bg-zinc-800",
+                          "cornerRadius": "$radius-l",
+                          "stroke": "$bg-zinc-700",
+                          "strokeWidth": 2,
+                          "strokeAlignment": "inner",
+                          "layout": "vertical",
+                          "gap": 20,
+                          "padding": 28,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "IUOQ9",
+                              "name": "Head",
+                              "width": "fill_container",
+                              "justifyContent": "space_between",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "R5SnL8",
+                                  "name": "Heading",
+                                  "layout": "vertical",
+                                  "gap": 4,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "ZaMiV",
+                                      "name": "Title",
+                                      "fill": "$text-white",
+                                      "content": "STARTLIST",
+                                      "fontFamily": "$font-heading",
+                                      "fontSize": 24,
+                                      "fontWeight": "900"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "GPg2n",
+                                      "name": "Subtitle",
+                                      "fill": "$text-zinc-400",
+                                      "content": "Registered riders on Brevly, grouped by planned start date.",
+                                      "fontFamily": "$font-sans",
+                                      "fontSize": 13,
+                                      "fontWeight": "500"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "yy3TW",
+                                  "name": "Total",
+                                  "fill": "$text-zinc-400",
+                                  "content": "5 riders",
+                                  "fontFamily": "$font-sans",
+                                  "fontSize": 13,
+                                  "fontWeight": "600"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "k6YlHD",
+                              "name": "Date Group",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 10,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "l23SV",
+                                  "name": "Date Head",
+                                  "width": "fill_container",
+                                  "justifyContent": "space_between",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "AWnxk",
+                                      "name": "Date Label",
+                                      "gap": 8,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "icon",
+                                          "id": "IHQUA",
+                                          "name": "Calendar",
+                                          "width": 15,
+                                          "height": 15,
+                                          "icon": "calendar",
+                                          "library": "lucide",
+                                          "fill": "$yellow-400"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "J1wGw",
+                                          "name": "Date",
+                                          "fill": "$text-white",
+                                          "content": "Sat, Dec 19",
+                                          "fontFamily": "$font-heading",
+                                          "fontSize": 16,
+                                          "fontWeight": "800"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "x7Ckho",
+                                      "name": "Group Count",
+                                      "fill": "$text-zinc-500",
+                                      "content": "5 riders",
+                                      "fontFamily": "$font-sans",
+                                      "fontSize": 12,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "cjCxU",
+                                  "name": "Rider Pills",
+                                  "width": "fill_container",
+                                  "gap": 8,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "p54Rt",
+                                      "name": "Pill · Aleh Kavalchuk",
+                                      "fill": "$bg-zinc-900",
+                                      "cornerRadius": "$radius-pill",
+                                      "stroke": "$bg-zinc-700",
+                                      "strokeWidth": 1,
+                                      "strokeAlignment": "inner",
+                                      "gap": 8,
+                                      "padding": [
+                                        4,
+                                        12,
+                                        4,
+                                        4
+                                      ],
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "Hx2l3",
+                                          "name": "Avatar",
+                                          "width": 24,
+                                          "height": 24,
+                                          "fill": "$bg-zinc-700",
+                                          "cornerRadius": 12,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "uVG5s",
+                                              "name": "Initials",
+                                              "fill": "$text-zinc-300",
+                                              "content": "AK",
+                                              "fontFamily": "$font-sans",
+                                              "fontSize": 10,
+                                              "fontWeight": "700"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "IDPxb",
+                                          "name": "Rider Name",
+                                          "fill": "$text-white",
+                                          "content": "Aleh Kavalchuk",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 13,
+                                          "fontWeight": "500"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "jQss8",
+                                      "name": "Pill · Hanna Savitskaya",
+                                      "fill": "$bg-zinc-900",
+                                      "cornerRadius": "$radius-pill",
+                                      "stroke": "$bg-zinc-700",
+                                      "strokeWidth": 1,
+                                      "strokeAlignment": "inner",
+                                      "gap": 8,
+                                      "padding": [
+                                        4,
+                                        12,
+                                        4,
+                                        4
+                                      ],
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "N9mBh",
+                                          "name": "Avatar",
+                                          "width": 24,
+                                          "height": 24,
+                                          "fill": "$bg-zinc-700",
+                                          "cornerRadius": 12,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "l6Jmd",
+                                              "name": "Initials",
+                                              "fill": "$text-zinc-300",
+                                              "content": "HS",
+                                              "fontFamily": "$font-sans",
+                                              "fontSize": 10,
+                                              "fontWeight": "700"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "HPHhY",
+                                          "name": "Rider Name",
+                                          "fill": "$text-white",
+                                          "content": "Hanna Savitskaya",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 13,
+                                          "fontWeight": "500"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "KH17R",
+                                      "name": "Pill · Pavel Darozhka",
+                                      "fill": "$bg-zinc-900",
+                                      "cornerRadius": "$radius-pill",
+                                      "stroke": "$bg-zinc-700",
+                                      "strokeWidth": 1,
+                                      "strokeAlignment": "inner",
+                                      "gap": 8,
+                                      "padding": [
+                                        4,
+                                        12,
+                                        4,
+                                        4
+                                      ],
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "iT32v",
+                                          "name": "Avatar",
+                                          "width": 24,
+                                          "height": 24,
+                                          "fill": "$bg-zinc-700",
+                                          "cornerRadius": 12,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "O5EEf",
+                                              "name": "Initials",
+                                              "fill": "$text-zinc-300",
+                                              "content": "PD",
+                                              "fontFamily": "$font-sans",
+                                              "fontSize": 10,
+                                              "fontWeight": "700"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "w1jpb",
+                                          "name": "Rider Name",
+                                          "fill": "$text-white",
+                                          "content": "Pavel Darozhka",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 13,
+                                          "fontWeight": "500"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "w29b2",
+                                  "name": "Rider Pills 2",
+                                  "width": "fill_container",
+                                  "gap": 8,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "ASNbj",
+                                      "name": "Pill · Irina Zaitseva",
+                                      "fill": "$bg-zinc-900",
+                                      "cornerRadius": "$radius-pill",
+                                      "stroke": "$bg-zinc-700",
+                                      "strokeWidth": 1,
+                                      "strokeAlignment": "inner",
+                                      "gap": 8,
+                                      "padding": [
+                                        4,
+                                        12,
+                                        4,
+                                        4
+                                      ],
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "bPcPy",
+                                          "name": "Avatar",
+                                          "width": 24,
+                                          "height": 24,
+                                          "fill": "$bg-zinc-700",
+                                          "cornerRadius": 12,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "DFQ5j",
+                                              "name": "Initials",
+                                              "fill": "$text-zinc-300",
+                                              "content": "IZ",
+                                              "fontFamily": "$font-sans",
+                                              "fontSize": 10,
+                                              "fontWeight": "700"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "x4DNIT",
+                                          "name": "Rider Name",
+                                          "fill": "$text-white",
+                                          "content": "Irina Zaitseva",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 13,
+                                          "fontWeight": "500"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "vSCfd",
+                                      "name": "Pill · Dzmitry Hryb",
+                                      "fill": "$bg-zinc-900",
+                                      "cornerRadius": "$radius-pill",
+                                      "stroke": "$bg-zinc-700",
+                                      "strokeWidth": 1,
+                                      "strokeAlignment": "inner",
+                                      "gap": 8,
+                                      "padding": [
+                                        4,
+                                        12,
+                                        4,
+                                        4
+                                      ],
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "N3MLr",
+                                          "name": "Avatar",
+                                          "width": 24,
+                                          "height": 24,
+                                          "fill": "$bg-zinc-700",
+                                          "cornerRadius": 12,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "AnY1n",
+                                              "name": "Initials",
+                                              "fill": "$text-zinc-300",
+                                              "content": "DH",
+                                              "fontFamily": "$font-sans",
+                                              "fontSize": 10,
+                                              "fontWeight": "700"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "LgGyR",
+                                          "name": "Rider Name",
+                                          "fill": "$text-white",
+                                          "content": "Dzmitry Hryb",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 13,
+                                          "fontWeight": "500"
+                                        }
+                                      ]
+                                    }
+                                  ]
                                 }
                               ]
                             }
@@ -14996,7 +15485,7 @@
                               "fill": "$text-zinc-400",
                               "textGrowth": "fixed-width",
                               "width": "fill_container",
-                              "content": "SHARED. Brevly's share card generator, compact for the sidebar: preview + Story, Telegram, copy link, save image.",
+                              "content": "Compact sidebar share card: preview + active Telegram & Copy link on top row, disabled Story & Save image demo buttons below until poster export lands.",
                               "lineHeight": 1.45,
                               "fontFamily": "$font-sans",
                               "fontSize": 13,
@@ -15106,47 +15595,6 @@
                               "children": [
                                 {
                                   "type": "frame",
-                                  "id": "cAu0u",
-                                  "name": "Story",
-                                  "width": "fill_container",
-                                  "height": 40,
-                                  "cornerRadius": "$radius-button",
-                                  "stroke": "$bg-zinc-600",
-                                  "strokeWidth": 1,
-                                  "strokeAlignment": "inner",
-                                  "gap": 8,
-                                  "padding": [
-                                    0,
-                                    16
-                                  ],
-                                  "justifyContent": "center",
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "icon",
-                                      "id": "Bt1F7",
-                                      "name": "Icon",
-                                      "width": 14,
-                                      "height": 14,
-                                      "icon": "instagram",
-                                      "library": "lucide",
-                                      "fill": "$text-white"
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "pqbBf",
-                                      "name": "Label",
-                                      "fill": "$text-white",
-                                      "content": "Story",
-                                      "fontFamily": "$font-sans",
-                                      "fontSize": 13,
-                                      "fontWeight": "600",
-                                      "letterSpacing": 0.6
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
                                   "id": "JlkJt",
                                   "name": "Telegram",
                                   "width": "fill_container",
@@ -15185,16 +15633,7 @@
                                       "letterSpacing": 0.6
                                     }
                                   ]
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "xxCTF",
-                              "name": "Row 2",
-                              "width": "fill_container",
-                              "gap": 8,
-                              "children": [
+                                },
                                 {
                                   "type": "frame",
                                   "id": "jBz9y",
@@ -15235,11 +15674,63 @@
                                       "letterSpacing": 0.6
                                     }
                                   ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "xxCTF",
+                              "name": "Row 2",
+                              "width": "fill_container",
+                              "gap": 8,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "cAu0u",
+                                  "name": "Story",
+                                  "opacity": 0.45,
+                                  "width": "fill_container",
+                                  "height": 40,
+                                  "cornerRadius": "$radius-button",
+                                  "stroke": "$bg-zinc-600",
+                                  "strokeWidth": 1,
+                                  "strokeAlignment": "inner",
+                                  "gap": 8,
+                                  "padding": [
+                                    0,
+                                    16
+                                  ],
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "Bt1F7",
+                                      "name": "Icon",
+                                      "width": 14,
+                                      "height": 14,
+                                      "icon": "instagram",
+                                      "library": "lucide",
+                                      "fill": "$text-white"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "pqbBf",
+                                      "name": "Label",
+                                      "fill": "$text-white",
+                                      "content": "Story",
+                                      "fontFamily": "$font-sans",
+                                      "fontSize": 13,
+                                      "fontWeight": "600",
+                                      "letterSpacing": 0.6
+                                    }
+                                  ]
                                 },
                                 {
                                   "type": "frame",
                                   "id": "pAVBT",
                                   "name": "Save image",
+                                  "opacity": 0.45,
                                   "width": "fill_container",
                                   "height": 40,
                                   "cornerRadius": "$radius-button",
@@ -15278,6 +15769,18 @@
                                   ]
                                 }
                               ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "mWPSx",
+                              "name": "Soon Note",
+                              "fill": "$text-zinc-500",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Story & poster download — coming soon",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 12,
+                              "fontWeight": "500"
                             }
                           ]
                         }
@@ -32837,6 +33340,13 @@
                                   "ref": "dtDLB",
                                   "name": "Rules",
                                   "width": "fill_container"
+                                },
+                                {
+                                  "id": "VieBP",
+                                  "type": "ref",
+                                  "ref": "wfgGw",
+                                  "name": "Startlist",
+                                  "width": "fill_container"
                                 }
                               ]
                             },
@@ -47188,6 +47698,12 @@
                                           "height": 44,
                                           "fill": "$bg-zinc-700",
                                           "cornerRadius": "$radius-s",
+                                          "padding": [
+                                            "$heading-nudge",
+                                            0,
+                                            0,
+                                            0
+                                          ],
                                           "justifyContent": "center",
                                           "alignItems": "center",
                                           "children": [
@@ -47212,21 +47728,70 @@
                                           "gap": 3,
                                           "children": [
                                             {
-                                              "type": "text",
-                                              "id": "x9sprG",
-                                              "name": "Title",
-                                              "fill": "$text-white",
-                                              "content": "Naliboki Riders",
-                                              "fontFamily": "$font-heading",
-                                              "fontSize": 16,
-                                              "fontWeight": "800"
+                                              "type": "frame",
+                                              "id": "wJ8wQ",
+                                              "name": "Title Row",
+                                              "gap": 8,
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "text",
+                                                  "id": "x9sprG",
+                                                  "name": "Title",
+                                                  "fill": "$text-white",
+                                                  "content": "Naliboki Riders",
+                                                  "fontFamily": "$font-heading",
+                                                  "fontSize": 16,
+                                                  "fontWeight": "800"
+                                                },
+                                                {
+                                                  "type": "frame",
+                                                  "id": "R4k2e",
+                                                  "name": "Platform Pill",
+                                                  "fill": "$bg-zinc-700",
+                                                  "cornerRadius": "$radius-button",
+                                                  "stroke": "$bg-zinc-600",
+                                                  "strokeWidth": 1,
+                                                  "strokeAlignment": "inner",
+                                                  "gap": 5,
+                                                  "padding": [
+                                                    3,
+                                                    9
+                                                  ],
+                                                  "alignItems": "center",
+                                                  "children": [
+                                                    {
+                                                      "type": "icon",
+                                                      "id": "OBKO8",
+                                                      "name": "Platform Icon",
+                                                      "width": 11,
+                                                      "height": 11,
+                                                      "icon": "circle-check",
+                                                      "library": "lucide",
+                                                      "fill": "$green-600"
+                                                    },
+                                                    {
+                                                      "type": "text",
+                                                      "id": "OO0z4",
+                                                      "name": "Platform Label",
+                                                      "fill": "$text-white",
+                                                      "content": "ON BREVLY",
+                                                      "lineHeight": 1.1,
+                                                      "fontFamily": "$font-sans",
+                                                      "fontSize": 10,
+                                                      "fontWeight": "700",
+                                                      "letterSpacing": 0.8
+                                                    }
+                                                  ]
+                                                }
+                                              ]
                                             },
                                             {
                                               "type": "text",
                                               "id": "H4rVd",
                                               "name": "Meta",
                                               "fill": "$text-zinc-400",
-                                              "content": "Ivianiec · 3 events · 18 riders",
+                                              "content": "ACP 520001 · Minsk · 14 events",
                                               "fontFamily": "$font-sans",
                                               "fontSize": 12,
                                               "fontWeight": "500"
