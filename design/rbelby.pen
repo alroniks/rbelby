@@ -533,7 +533,7 @@
                                   "type": "frame",
                                   "id": "d8zcws",
                                   "name": "Sign In",
-                                  "height": 40,
+                                  "height": 36,
                                   "fill": {
                                     "type": "gradient",
                                     "gradientType": "linear",
@@ -557,7 +557,7 @@
                                   "gap": 8,
                                   "padding": [
                                     0,
-                                    20
+                                    16
                                   ],
                                   "alignItems": "center",
                                   "children": [
@@ -877,6 +877,7 @@
                                   "type": "frame",
                                   "id": "hLBb8",
                                   "name": "Account",
+                                  "height": 36,
                                   "cornerRadius": "$radius-button",
                                   "stroke": "$bg-zinc-700",
                                   "strokeWidth": 1,
@@ -893,10 +894,10 @@
                                       "type": "frame",
                                       "id": "oied9",
                                       "name": "Avatar",
-                                      "width": 32,
-                                      "height": 32,
+                                      "width": 28,
+                                      "height": 28,
                                       "fill": "$brand-orange-tint-bg",
-                                      "cornerRadius": 16,
+                                      "cornerRadius": 14,
                                       "justifyContent": "center",
                                       "alignItems": "center",
                                       "children": [
@@ -907,7 +908,7 @@
                                           "fill": "$yellow-400",
                                           "content": "IK",
                                           "fontFamily": "$font-sans",
-                                          "fontSize": 13,
+                                          "fontSize": 12,
                                           "fontWeight": "700"
                                         }
                                       ]
@@ -6310,72 +6311,193 @@
                         "$radius-corner-soft"
                       ],
                       "layout": "vertical",
-                      "gap": 20,
-                      "padding": 28,
+                      "gap": 18,
+                      "padding": 24,
                       "children": [
                         {
                           "type": "frame",
-                          "id": "toO1P",
-                          "name": "Head",
+                          "id": "XJFQ6",
+                          "name": "Top",
                           "width": "fill_container",
-                          "gap": 16,
-                          "alignItems": "center",
+                          "layout": "vertical",
+                          "gap": 14,
                           "children": [
                             {
                               "type": "frame",
-                              "id": "G9MAor",
-                              "name": "Logo",
-                              "width": 56,
-                              "height": 56,
-                              "fill": "$bg-zinc-800",
-                              "cornerRadius": 28,
-                              "stroke": "$bg-zinc-600",
-                              "strokeWidth": 1,
-                              "justifyContent": "center",
+                              "id": "zgc0w",
+                              "name": "Platform Row",
+                              "width": "fill_container",
+                              "height": 22,
+                              "gap": 6,
                               "alignItems": "center",
                               "children": [
                                 {
-                                  "type": "text",
-                                  "id": "Vm6CD",
-                                  "name": "Initials",
-                                  "fill": "$ink",
-                                  "content": "SR",
-                                  "fontFamily": "$font-heading",
-                                  "fontSize": 18,
-                                  "fontWeight": "900"
+                                  "type": "frame",
+                                  "id": "W9jPgA",
+                                  "name": "ACP Pill",
+                                  "fill": "$bg-zinc-800",
+                                  "cornerRadius": "$radius-button",
+                                  "stroke": "$bg-zinc-600",
+                                  "strokeWidth": 1,
+                                  "strokeAlignment": "inner",
+                                  "padding": [
+                                    4,
+                                    9
+                                  ],
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "S070bS",
+                                      "name": "ACP Label",
+                                      "fill": "$text-zinc-400",
+                                      "content": "ACP 520001",
+                                      "lineHeight": 1.1,
+                                      "fontFamily": "$font-sans",
+                                      "fontSize": 10,
+                                      "fontWeight": "700",
+                                      "letterSpacing": 0.6
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "OYCvx",
+                                  "name": "Platform Pill",
+                                  "fill": "$bg-zinc-800",
+                                  "cornerRadius": "$radius-button",
+                                  "stroke": "$bg-zinc-600",
+                                  "strokeWidth": 1,
+                                  "strokeAlignment": "inner",
+                                  "gap": 5,
+                                  "padding": [
+                                    4,
+                                    10
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "f45Ba",
+                                      "name": "Platform Icon",
+                                      "width": 11,
+                                      "height": 11,
+                                      "icon": "circle-check",
+                                      "library": "lucide",
+                                      "fill": "$green-600"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "n304N",
+                                      "name": "Platform Label",
+                                      "fill": "$text-white",
+                                      "content": "ON BREVLY",
+                                      "lineHeight": 1.1,
+                                      "fontFamily": "$font-sans",
+                                      "fontSize": 10,
+                                      "fontWeight": "700",
+                                      "letterSpacing": 0.8
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "V5rVdW",
+                                  "name": "Spacer",
+                                  "width": "fill_container",
+                                  "height": 1
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "q823j3",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "External Icon",
+                                  "enabled": false,
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "arrow-up-right",
+                                  "library": "lucide",
+                                  "fill": "$text-zinc-400"
                                 }
                               ]
                             },
                             {
                               "type": "frame",
-                              "id": "pCDzT",
-                              "name": "Name",
+                              "id": "toO1P",
+                              "name": "Head",
                               "width": "fill_container",
-                              "layout": "vertical",
-                              "gap": 4,
+                              "gap": 14,
+                              "alignItems": "center",
                               "children": [
                                 {
-                                  "type": "text",
-                                  "id": "vwSmh",
-                                  "name": "Title",
-                                  "fill": "$text-white",
-                                  "textGrowth": "fixed-width",
-                                  "width": "fill_container",
-                                  "content": "Siabry Randonneurs",
-                                  "lineHeight": 1.15,
-                                  "fontFamily": "$font-heading",
-                                  "fontSize": 20,
-                                  "fontWeight": "800"
+                                  "type": "frame",
+                                  "id": "G9MAor",
+                                  "name": "Logo",
+                                  "width": 48,
+                                  "height": 48,
+                                  "fill": "$bg-zinc-800",
+                                  "cornerRadius": 24,
+                                  "stroke": "$bg-zinc-600",
+                                  "strokeWidth": 1,
+                                  "padding": [
+                                    "$heading-nudge",
+                                    0,
+                                    0,
+                                    0
+                                  ],
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "Vm6CD",
+                                      "name": "Initials",
+                                      "fill": "$ink",
+                                      "content": "SR",
+                                      "lineHeight": 1,
+                                      "fontFamily": "$font-heading",
+                                      "fontSize": 17,
+                                      "fontWeight": "900"
+                                    }
+                                  ]
                                 },
                                 {
-                                  "type": "text",
-                                  "id": "V62MEW",
-                                  "name": "City",
-                                  "fill": "$text-zinc-400",
-                                  "content": "Minsk",
-                                  "fontFamily": "$font-sans",
-                                  "fontSize": 13,
-                                  "fontWeight": "500"
+                                  "type": "frame",
+                                  "id": "pCDzT",
+                                  "name": "Name",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": 4,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "vwSmh",
+                                      "name": "Title",
+                                      "fill": "$text-white",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "Siabry Randonneurs",
+                                      "lineHeight": 1.15,
+                                      "fontFamily": "$font-heading",
+                                      "fontSize": 20,
+                                      "fontWeight": "800"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "V62MEW",
+                                      "name": "Meta",
+                                      "fill": "$text-zinc-400",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "Minsk",
+                                      "lineHeight": 1.3,
+                                      "fontFamily": "$font-sans",
+                                      "fontSize": 13,
+                                      "fontWeight": "500"
+                                    }
+                                  ]
                                 }
                               ]
                             }
@@ -6394,12 +6516,13 @@
                           "id": "nhfge",
                           "name": "Stats",
                           "width": "fill_container",
-                          "justifyContent": "space_between",
+                          "gap": 16,
                           "children": [
                             {
                               "type": "frame",
                               "id": "nHODB",
                               "name": "EVENTS",
+                              "width": "fill_container",
                               "layout": "vertical",
                               "gap": 4,
                               "children": [
@@ -6409,6 +6532,7 @@
                                   "name": "Value",
                                   "fill": "$text-white",
                                   "content": "9",
+                                  "lineHeight": 1.1,
                                   "fontFamily": "$font-heading",
                                   "fontSize": 26,
                                   "fontWeight": "900"
@@ -6430,6 +6554,7 @@
                               "type": "frame",
                               "id": "uSDFV",
                               "name": "RIDERS",
+                              "width": "fill_container",
                               "layout": "vertical",
                               "gap": 4,
                               "children": [
@@ -6439,6 +6564,7 @@
                                   "name": "Value",
                                   "fill": "$text-white",
                                   "content": "128",
+                                  "lineHeight": 1.1,
                                   "fontFamily": "$font-heading",
                                   "fontSize": 26,
                                   "fontWeight": "900"
@@ -6460,6 +6586,7 @@
                               "type": "frame",
                               "id": "yBODL",
                               "name": "KM IN 2026",
+                              "width": "fill_container",
                               "layout": "vertical",
                               "gap": 4,
                               "children": [
@@ -6469,6 +6596,7 @@
                                   "name": "Value",
                                   "fill": "$text-white",
                                   "content": "61K",
+                                  "lineHeight": 1.1,
                                   "fontFamily": "$font-heading",
                                   "fontSize": 26,
                                   "fontWeight": "900"
@@ -6536,6 +6664,8 @@
                                 4,
                                 10
                               ],
+                              "justifyContent": "center",
+                              "alignItems": "center",
                               "children": [
                                 {
                                   "type": "text",
@@ -6543,6 +6673,7 @@
                                   "name": "Label",
                                   "fill": "$on-accent",
                                   "content": "DEC 19",
+                                  "lineHeight": 1.2,
                                   "fontFamily": "$font-sans",
                                   "fontSize": 11,
                                   "fontWeight": "700",
@@ -6589,7 +6720,7 @@
                           "fill": "$text-zinc-400",
                           "textGrowth": "fixed-width",
                           "width": "fill_container",
-                          "content": "Status uses Brevly's single vocabulary: Open = accent (an action is possible), Soon = neutral, Registered = green (approved state, from the session).",
+                          "content": "Status uses Brevly's single vocabulary: Open = accent (an action is possible), Soon = neutral, Registered / Finished = green. Rides organized outside Brevly carry no platform badge and show arrow-up-right when a link exists.",
                           "lineHeight": 1.45,
                           "fontFamily": "$font-sans",
                           "fontSize": 13,
@@ -6783,8 +6914,193 @@
                               "letterSpacing": 1
                             }
                           ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "jDFhr",
+                          "name": "State · FINISHED",
+                          "fill": "$brand-green-tint-bg",
+                          "cornerRadius": "$radius-button",
+                          "gap": 6,
+                          "padding": [
+                            4,
+                            10
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "zP7Bi",
+                              "name": "Icon",
+                              "width": 12,
+                              "height": 12,
+                              "icon": "circle-check",
+                              "library": "lucide",
+                              "fill": "$green-600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "v0rla",
+                              "name": "Label",
+                              "fill": "$green-600",
+                              "content": "FINISHED",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 11,
+                              "fontWeight": "700",
+                              "letterSpacing": 1
+                            }
+                          ]
                         }
                       ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "mDtAc",
+                  "name": "Item · Club card · platform states",
+                  "width": 420,
+                  "layout": "vertical",
+                  "gap": 14,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "YMQdv",
+                      "name": "Caption",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "e2LWiH",
+                          "name": "Name",
+                          "fill": "$text-white",
+                          "content": "Club card · platform states",
+                          "fontFamily": "$font-sans",
+                          "fontSize": 16,
+                          "fontWeight": "700"
+                        },
+                        {
+                          "type": "text",
+                          "id": "E7F1I0",
+                          "name": "Note",
+                          "fill": "$text-zinc-400",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Clubs sort strictly by ACP code (520xxx). Clubs managed on Brevly show the ON BREVLY pill; other clubs carry no platform badge and open in a new tab (arrow-up-right) when linked or render as static cards when unlinked.",
+                          "lineHeight": 1.45,
+                          "fontFamily": "$font-sans",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "R5dSM",
+                      "type": "ref",
+                      "ref": "hvgxD",
+                      "name": "Card · On Brevly",
+                      "descendants": {
+                        "S070bS": {
+                          "content": "ACP 520001"
+                        },
+                        "Vm6CD": {
+                          "content": "EC"
+                        },
+                        "vwSmh": {
+                          "content": "Endurance Cycling Club"
+                        },
+                        "V62MEW": {
+                          "content": "Minsk"
+                        },
+                        "VEwAW": {
+                          "content": "Next: Naliboki Night 300"
+                        },
+                        "ar8np": {
+                          "content": "NOV 7"
+                        }
+                      }
+                    },
+                    {
+                      "id": "yhKjo",
+                      "type": "ref",
+                      "ref": "hvgxD",
+                      "name": "Card · External linked",
+                      "descendants": {
+                        "S070bS": {
+                          "content": "ACP 520002"
+                        },
+                        "OYCvx": {
+                          "enabled": false
+                        },
+                        "f45Ba": {
+                          "icon": "globe",
+                          "fill": "$text-zinc-400"
+                        },
+                        "n304N": {
+                          "content": "EXTERNAL",
+                          "fill": "$text-zinc-400"
+                        },
+                        "q823j3": {
+                          "enabled": true
+                        },
+                        "Vm6CD": {
+                          "content": "SR"
+                        },
+                        "vwSmh": {
+                          "content": "Siabry Randonneurs"
+                        },
+                        "V62MEW": {
+                          "content": "Minsk"
+                        },
+                        "VEwAW": {
+                          "content": "Next: Spring Brevet 200"
+                        },
+                        "ar8np": {
+                          "content": "APR 17"
+                        }
+                      }
+                    },
+                    {
+                      "id": "V2hlR",
+                      "type": "ref",
+                      "ref": "hvgxD",
+                      "name": "Card · External unlinked",
+                      "descendants": {
+                        "S070bS": {
+                          "content": "ACP 520004"
+                        },
+                        "OYCvx": {
+                          "enabled": false
+                        },
+                        "f45Ba": {
+                          "icon": "globe",
+                          "fill": "$text-zinc-400"
+                        },
+                        "n304N": {
+                          "content": "EXTERNAL",
+                          "fill": "$text-zinc-400"
+                        },
+                        "q823j3": {
+                          "enabled": false
+                        },
+                        "Vm6CD": {
+                          "content": "HA"
+                        },
+                        "vwSmh": {
+                          "content": "Hrodna Audax"
+                        },
+                        "V62MEW": {
+                          "content": "Hrodna"
+                        },
+                        "VEwAW": {
+                          "content": "Next: Neman Loop 300"
+                        },
+                        "ar8np": {
+                          "content": "MAY 8"
+                        }
+                      }
                     }
                   ]
                 }
@@ -7005,7 +7321,7 @@
                             "bottom": 1
                           },
                           "strokeAlignment": "inner",
-                          "gap": 20,
+                          "gap": 16,
                           "padding": [
                             16,
                             20
@@ -7016,7 +7332,7 @@
                               "type": "frame",
                               "id": "P7GUlV",
                               "name": "Date",
-                              "width": 52,
+                              "width": 48,
                               "layout": "vertical",
                               "alignItems": "center",
                               "children": [
@@ -7115,6 +7431,8 @@
                                   "id": "Ys9lJ",
                                   "name": "Meta",
                                   "fill": "$text-zinc-400",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
                                   "content": "Hrodna Audax · Hrodna · BRM",
                                   "fontFamily": "$font-sans",
                                   "fontSize": 13,
@@ -7139,7 +7457,10 @@
                               "type": "frame",
                               "id": "P6xfU",
                               "name": "Distances",
+                              "width": 82,
                               "gap": 6,
+                              "justifyContent": "end",
+                              "alignItems": "center",
                               "children": [
                                 {
                                   "id": "nHcOM",
@@ -7153,23 +7474,35 @@
                               "type": "frame",
                               "id": "mhUas",
                               "name": "State",
-                              "width": 120,
-                              "layout": "vertical",
-                              "gap": 6,
-                              "alignItems": "end",
+                              "gap": 12,
+                              "alignItems": "center",
                               "children": [
                                 {
-                                  "id": "y3Nhn",
-                                  "type": "ref",
-                                  "ref": "tbgYa",
-                                  "name": "Status"
+                                  "type": "frame",
+                                  "id": "U2ac5",
+                                  "name": "Status Slot",
+                                  "width": 124,
+                                  "height": 22,
+                                  "justifyContent": "end",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "id": "y3Nhn",
+                                      "type": "ref",
+                                      "ref": "tbgYa",
+                                      "name": "Status"
+                                    }
+                                  ]
                                 },
                                 {
                                   "type": "text",
                                   "id": "axjIH",
                                   "name": "Countdown",
                                   "fill": "$text-zinc-500",
+                                  "textGrowth": "fixed-width",
+                                  "width": 84,
                                   "content": "in 8 days",
+                                  "textAlign": "right",
                                   "fontFamily": "$font-sans",
                                   "fontSize": 12,
                                   "fontWeight": "500"
@@ -7177,14 +7510,226 @@
                               ]
                             },
                             {
-                              "type": "icon",
-                              "id": "JHPKC",
-                              "name": "Chevron",
+                              "type": "frame",
+                              "id": "y1tLRm",
+                              "name": "Action Slot",
                               "width": 18,
                               "height": 18,
-                              "icon": "chevron-right",
-                              "library": "lucide",
-                              "fill": "$text-zinc-500"
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "JHPKC",
+                                  "name": "Chevron",
+                                  "width": 18,
+                                  "height": 18,
+                                  "icon": "chevron-right",
+                                  "library": "lucide",
+                                  "fill": "$text-zinc-500"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "FdELV",
+                      "name": "Item · Event row · external states",
+                      "width": 788,
+                      "layout": "vertical",
+                      "gap": 14,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "HQFGc",
+                          "name": "Caption",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 4,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "J5Zgs",
+                              "name": "Name",
+                              "fill": "$text-white",
+                              "content": "Event row · external states",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 16,
+                              "fontWeight": "700"
+                            },
+                            {
+                              "type": "text",
+                              "id": "s55iWG",
+                              "name": "Note",
+                              "fill": "$text-zinc-400",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Non-Brevly ACP rides in the national calendar carry no platform badge and have no internal rbel.by page. Announcement or protocol links open in a new tab (arrow-up-right); unlinked rides render as static rows.",
+                              "lineHeight": 1.45,
+                              "fontFamily": "$font-sans",
+                              "fontSize": 13,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "c75kYs",
+                          "name": "Rows",
+                          "clip": true,
+                          "width": 788,
+                          "fill": "$bg-zinc-800",
+                          "cornerRadius": "$radius-m",
+                          "stroke": "$bg-zinc-700",
+                          "strokeWidth": 1,
+                          "strokeAlignment": "inner",
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "id": "k6z3C",
+                              "type": "ref",
+                              "ref": "EeBRi",
+                              "name": "Row · External announcement linked",
+                              "width": "fill_container",
+                              "descendants": {
+                                "v6c0L": {
+                                  "content": "SAT"
+                                },
+                                "U2K04": {
+                                  "content": "17"
+                                },
+                                "fZrVx": {
+                                  "content": "APR"
+                                },
+                                "aWLvQ": {
+                                  "content": "Spring Brevet 200"
+                                },
+                                "Ys9lJ": {
+                                  "content": "Siabry Randonneurs · Minsk · BRM"
+                                },
+                                "nHcOM/b9Iyy": {
+                                  "content": "200 KM"
+                                },
+                                "y3Nhn": {
+                                  "fill": "$bg-zinc-700",
+                                  "stroke": "$bg-zinc-600",
+                                  "strokeWidth": 1,
+                                  "strokeAlignment": "inner",
+                                  "enabled": false
+                                },
+                                "y3Nhn/nMAes": {
+                                  "icon": "globe",
+                                  "fill": "$text-zinc-400"
+                                },
+                                "y3Nhn/tZs8O": {
+                                  "content": "EXTERNAL",
+                                  "fill": "$text-zinc-400"
+                                },
+                                "axjIH": {
+                                  "content": "in 12 days"
+                                },
+                                "JHPKC": {
+                                  "icon": "arrow-up-right",
+                                  "fill": "$text-zinc-400"
+                                }
+                              }
+                            },
+                            {
+                              "id": "wv4pR",
+                              "type": "ref",
+                              "ref": "EeBRi",
+                              "name": "Row · External scheduled (no link yet)",
+                              "width": "fill_container",
+                              "descendants": {
+                                "v6c0L": {
+                                  "content": "SAT"
+                                },
+                                "U2K04": {
+                                  "content": "08"
+                                },
+                                "fZrVx": {
+                                  "content": "MAY"
+                                },
+                                "aWLvQ": {
+                                  "content": "Neman Loop 300"
+                                },
+                                "Ys9lJ": {
+                                  "content": "Hrodna Audax · Hrodna · BRM"
+                                },
+                                "nHcOM/b9Iyy": {
+                                  "content": "300 KM"
+                                },
+                                "y3Nhn": {
+                                  "fill": "$bg-zinc-700",
+                                  "stroke": "$bg-zinc-600",
+                                  "strokeWidth": 1,
+                                  "strokeAlignment": "inner",
+                                  "enabled": false
+                                },
+                                "y3Nhn/nMAes": {
+                                  "icon": "globe",
+                                  "fill": "$text-zinc-400"
+                                },
+                                "y3Nhn/tZs8O": {
+                                  "content": "EXTERNAL",
+                                  "fill": "$text-zinc-400"
+                                },
+                                "axjIH": {
+                                  "content": "in 33 days"
+                                },
+                                "JHPKC": {
+                                  "enabled": false
+                                }
+                              }
+                            },
+                            {
+                              "id": "zswQf",
+                              "type": "ref",
+                              "ref": "EeBRi",
+                              "name": "Row · External finished with protocol",
+                              "width": "fill_container",
+                              "strokeWidth": 0,
+                              "descendants": {
+                                "v6c0L": {
+                                  "content": "SUN"
+                                },
+                                "U2K04": {
+                                  "content": "04"
+                                },
+                                "fZrVx": {
+                                  "content": "APR"
+                                },
+                                "aWLvQ": {
+                                  "content": "Polesie Opener 200"
+                                },
+                                "Ys9lJ": {
+                                  "content": "Gomel Brevet Club · Gomel · BRM"
+                                },
+                                "nHcOM/b9Iyy": {
+                                  "content": "200 KM"
+                                },
+                                "y3Nhn": {
+                                  "fill": "$brand-green-tint-bg"
+                                },
+                                "y3Nhn/nMAes": {
+                                  "icon": "circle-check",
+                                  "fill": "$green-600"
+                                },
+                                "y3Nhn/tZs8O": {
+                                  "content": "FINISHED",
+                                  "fill": "$green-600"
+                                },
+                                "axjIH": {
+                                  "content": "Results"
+                                },
+                                "JHPKC": {
+                                  "icon": "arrow-up-right",
+                                  "fill": "$text-zinc-400"
+                                }
+                              }
                             }
                           ]
                         }
@@ -7393,6 +7938,93 @@
                     },
                     {
                       "type": "frame",
+                      "id": "hnnzt",
+                      "name": "Item · Fest tile · external state",
+                      "width": 380,
+                      "layout": "vertical",
+                      "gap": 14,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "fXOrH",
+                          "name": "Caption",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 4,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "oaOaK",
+                              "name": "Name",
+                              "fill": "$text-white",
+                              "content": "Fest tile · external state",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 16,
+                              "fontWeight": "700"
+                            },
+                            {
+                              "type": "text",
+                              "id": "uyQx4",
+                              "name": "Note",
+                              "fill": "$text-zinc-400",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Multi-day permanent or fest run outside Brevly. Carries no platform badge; whole tile opens the announcement or protocol link in a new tab (or stays static without a link).",
+                              "lineHeight": 1.45,
+                              "fontFamily": "$font-sans",
+                              "fontSize": 13,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "id": "G3Vjbe",
+                          "type": "ref",
+                          "ref": "E4CPth",
+                          "name": "Fest · External linked",
+                          "descendants": {
+                            "AfNcK": {
+                              "content": "MAY 1 – OCT 31"
+                            },
+                            "vc7nT": {
+                              "fill": "$bg-zinc-700",
+                              "stroke": "$bg-zinc-600",
+                              "strokeWidth": 1,
+                              "strokeAlignment": "inner",
+                              "enabled": false
+                            },
+                            "vc7nT/nMAes": {
+                              "icon": "globe",
+                              "fill": "$text-zinc-400"
+                            },
+                            "vc7nT/tZs8O": {
+                              "content": "EXTERNAL",
+                              "fill": "$text-zinc-400"
+                            },
+                            "Te22t": {
+                              "content": "Brest Fortress Permanent"
+                            },
+                            "lw5sN/b9Iyy": {
+                              "content": "300 KM"
+                            },
+                            "zOdjv": {
+                              "enabled": false
+                            },
+                            "r8ZSnn": {
+                              "content": "Brest Randonneurs"
+                            },
+                            "w5bbAY": {
+                              "width": 80
+                            },
+                            "A6TpP": {
+                              "content": "ride window · club announcement ↗"
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
                       "id": "ECGoq",
                       "name": "Item · Block / Event / Next Ride Banner",
                       "width": 788,
@@ -7505,14 +8137,30 @@
                               ]
                             },
                             {
-                              "type": "text",
-                              "id": "ozJLJ",
-                              "name": "Countdown",
-                              "fill": "$text-white",
-                              "content": "64 days",
-                              "fontFamily": "$font-heading",
-                              "fontSize": 22,
-                              "fontWeight": "900"
+                              "type": "frame",
+                              "id": "dDzj0",
+                              "name": "Countdown Nudge",
+                              "padding": [
+                                "$heading-nudge",
+                                0,
+                                0,
+                                0
+                              ],
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "ozJLJ",
+                                  "name": "Countdown",
+                                  "fill": "$text-white",
+                                  "content": "64 days",
+                                  "lineHeight": 1,
+                                  "fontFamily": "$font-heading",
+                                  "fontSize": 22,
+                                  "fontWeight": "900"
+                                }
+                              ]
                             },
                             {
                               "type": "frame",
@@ -7612,113 +8260,376 @@
                             "$radius-corner-soft",
                             "$radius-corner-soft"
                           ],
-                          "gap": 16,
+                          "layout": "vertical",
+                          "gap": 12,
                           "padding": 20,
-                          "alignItems": "center",
                           "children": [
                             {
                               "type": "frame",
-                              "id": "T2frG1",
-                              "name": "Logo",
-                              "width": 48,
-                              "height": 48,
-                              "fill": "$bg-zinc-800",
-                              "cornerRadius": 24,
-                              "stroke": "$bg-zinc-600",
-                              "strokeWidth": 1,
-                              "justifyContent": "center",
+                              "id": "PIOV6",
+                              "name": "Platform Row",
+                              "width": "fill_container",
+                              "height": 22,
+                              "gap": 6,
                               "alignItems": "center",
                               "children": [
                                 {
-                                  "type": "text",
-                                  "id": "t2piC",
-                                  "name": "Initials",
-                                  "fill": "$ink",
-                                  "content": "MC",
-                                  "fontFamily": "$font-heading",
-                                  "fontSize": 16,
-                                  "fontWeight": "900"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "gbRRm",
-                              "name": "Text",
-                              "width": "fill_container",
-                              "layout": "vertical",
-                              "gap": 4,
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "kveaq",
-                                  "name": "Name",
-                                  "fill": "$text-white",
-                                  "textGrowth": "fixed-width",
-                                  "width": "fill_container",
-                                  "content": "Minsk Cycling Club",
-                                  "fontFamily": "$font-heading",
-                                  "fontSize": 17,
-                                  "fontWeight": "800"
-                                },
-                                {
-                                  "type": "text",
-                                  "id": "Dpnww",
-                                  "name": "Meta",
-                                  "fill": "$text-zinc-400",
-                                  "content": "Minsk · 14 events · 210 riders",
-                                  "fontFamily": "$font-sans",
-                                  "fontSize": 12,
-                                  "fontWeight": "500"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "B7CVBQ",
-                              "name": "Next",
-                              "layout": "vertical",
-                              "gap": 4,
-                              "alignItems": "end",
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "G5obc",
-                                  "name": "Label",
-                                  "fill": "$text-zinc-500",
-                                  "content": "NEXT",
-                                  "fontFamily": "$font-sans",
-                                  "fontSize": 10,
-                                  "fontWeight": "700",
-                                  "letterSpacing": 1
-                                },
-                                {
                                   "type": "frame",
-                                  "id": "C2OBO",
-                                  "name": "Date",
-                                  "fill": "$yellow-400",
+                                  "id": "ulPxo",
+                                  "name": "ACP Pill",
+                                  "fill": "$bg-zinc-800",
                                   "cornerRadius": "$radius-button",
+                                  "stroke": "$bg-zinc-600",
+                                  "strokeWidth": 1,
+                                  "strokeAlignment": "inner",
                                   "padding": [
-                                    3,
+                                    4,
                                     9
                                   ],
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
                                   "children": [
                                     {
                                       "type": "text",
-                                      "id": "iQyyQ",
-                                      "name": "Label",
-                                      "fill": "$on-accent",
-                                      "content": "NOV 7",
+                                      "id": "INU0J",
+                                      "name": "ACP Label",
+                                      "fill": "$text-zinc-400",
+                                      "content": "ACP 520001",
+                                      "lineHeight": 1.1,
                                       "fontFamily": "$font-sans",
-                                      "fontSize": 11,
+                                      "fontSize": 10,
+                                      "fontWeight": "700",
+                                      "letterSpacing": 0.6
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "SPKq9",
+                                  "name": "Platform Pill",
+                                  "fill": "$bg-zinc-800",
+                                  "cornerRadius": "$radius-button",
+                                  "stroke": "$bg-zinc-600",
+                                  "strokeWidth": 1,
+                                  "strokeAlignment": "inner",
+                                  "gap": 5,
+                                  "padding": [
+                                    4,
+                                    10
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "codrO",
+                                      "name": "Platform Icon",
+                                      "width": 11,
+                                      "height": 11,
+                                      "icon": "circle-check",
+                                      "library": "lucide",
+                                      "fill": "$green-600"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "zGqUF",
+                                      "name": "Platform Label",
+                                      "fill": "$text-white",
+                                      "content": "ON BREVLY",
+                                      "lineHeight": 1.1,
+                                      "fontFamily": "$font-sans",
+                                      "fontSize": 10,
+                                      "fontWeight": "700",
+                                      "letterSpacing": 0.8
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "bXSmu",
+                                  "name": "Spacer",
+                                  "width": "fill_container",
+                                  "height": 1
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "qGqgD",
+                                  "name": "Meta",
+                                  "fill": "$text-zinc-400",
+                                  "content": "14 events",
+                                  "lineHeight": 1.3,
+                                  "fontFamily": "$font-sans",
+                                  "fontSize": 12,
+                                  "fontWeight": "500"
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "Iqw4k",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "External Icon",
+                                  "enabled": false,
+                                  "width": 15,
+                                  "height": 15,
+                                  "icon": "arrow-up-right",
+                                  "library": "lucide",
+                                  "fill": "$text-zinc-400"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "pATIJ",
+                              "name": "Head",
+                              "width": "fill_container",
+                              "gap": 14,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "T2frG1",
+                                  "name": "Logo",
+                                  "width": 48,
+                                  "height": 48,
+                                  "fill": "$bg-zinc-800",
+                                  "cornerRadius": 24,
+                                  "stroke": "$bg-zinc-600",
+                                  "strokeWidth": 1,
+                                  "padding": [
+                                    "$heading-nudge",
+                                    0,
+                                    0,
+                                    0
+                                  ],
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "t2piC",
+                                      "name": "Initials",
+                                      "fill": "$ink",
+                                      "content": "MC",
+                                      "lineHeight": 1,
+                                      "fontFamily": "$font-heading",
+                                      "fontSize": 17,
+                                      "fontWeight": "900"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "gbRRm",
+                                  "name": "Text",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": 4,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "kveaq",
+                                      "name": "Name",
+                                      "fill": "$text-white",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "Minsk Cycling Club",
+                                      "lineHeight": 1.2,
+                                      "fontFamily": "$font-heading",
+                                      "fontSize": 17,
+                                      "fontWeight": "800"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "B7CVBQ",
+                                  "name": "Next",
+                                  "layout": "vertical",
+                                  "gap": 4,
+                                  "alignItems": "end",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "G5obc",
+                                      "name": "Label",
+                                      "fill": "$text-zinc-500",
+                                      "content": "NEXT",
+                                      "fontFamily": "$font-sans",
+                                      "fontSize": 10,
                                       "fontWeight": "700",
                                       "letterSpacing": 1
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "C2OBO",
+                                      "name": "Date",
+                                      "fill": "$yellow-400",
+                                      "cornerRadius": "$radius-button",
+                                      "padding": [
+                                        4,
+                                        10
+                                      ],
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "iQyyQ",
+                                          "name": "Label",
+                                          "fill": "$on-accent",
+                                          "content": "NOV 7",
+                                          "lineHeight": 1.2,
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 11,
+                                          "fontWeight": "700",
+                                          "letterSpacing": 1
+                                        }
+                                      ]
                                     }
                                   ]
                                 }
                               ]
                             }
                           ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "yy7MA",
+                      "name": "Item · Club tile · platform states",
+                      "width": 384,
+                      "layout": "vertical",
+                      "gap": 14,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "HfzqC",
+                          "name": "Caption",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 4,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "HpR8k",
+                              "name": "Name",
+                              "fill": "$text-white",
+                              "content": "Club tile · platform states",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 16,
+                              "fontWeight": "700"
+                            },
+                            {
+                              "type": "text",
+                              "id": "jsh3B",
+                              "name": "Note",
+                              "fill": "$text-zinc-400",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Compact club tile on Home sorted by ACP code: ON BREVLY badge (internal link), linked outside Brevly (arrow-up-right, no badge), and unlinked (static, no badge).",
+                              "lineHeight": 1.45,
+                              "fontFamily": "$font-sans",
+                              "fontSize": 13,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "id": "Zedvv",
+                          "type": "ref",
+                          "ref": "zRlmZ",
+                          "name": "Tile · On Brevly",
+                          "descendants": {
+                            "INU0J": {
+                              "content": "ACP 520001"
+                            },
+                            "qGqgD": {
+                              "content": "14 events"
+                            },
+                            "t2piC": {
+                              "content": "EC"
+                            },
+                            "kveaq": {
+                              "content": "Endurance Cycling Club"
+                            },
+                            "iQyyQ": {
+                              "content": "NOV 7"
+                            }
+                          }
+                        },
+                        {
+                          "id": "tanPX",
+                          "type": "ref",
+                          "ref": "zRlmZ",
+                          "name": "Tile · External linked",
+                          "descendants": {
+                            "INU0J": {
+                              "content": "ACP 520002"
+                            },
+                            "SPKq9": {
+                              "enabled": false
+                            },
+                            "codrO": {
+                              "icon": "globe",
+                              "fill": "$text-zinc-400"
+                            },
+                            "zGqUF": {
+                              "content": "EXTERNAL",
+                              "fill": "$text-zinc-400"
+                            },
+                            "qGqgD": {
+                              "content": "9 events"
+                            },
+                            "Iqw4k": {
+                              "enabled": true
+                            },
+                            "t2piC": {
+                              "content": "SR"
+                            },
+                            "kveaq": {
+                              "content": "Siabry Randonneurs"
+                            },
+                            "iQyyQ": {
+                              "content": "APR 17"
+                            }
+                          }
+                        },
+                        {
+                          "id": "xz5Ap",
+                          "type": "ref",
+                          "ref": "zRlmZ",
+                          "name": "Tile · External unlinked",
+                          "descendants": {
+                            "INU0J": {
+                              "content": "ACP 520004"
+                            },
+                            "SPKq9": {
+                              "enabled": false
+                            },
+                            "codrO": {
+                              "icon": "globe",
+                              "fill": "$text-zinc-400"
+                            },
+                            "zGqUF": {
+                              "content": "EXTERNAL",
+                              "fill": "$text-zinc-400"
+                            },
+                            "qGqgD": {
+                              "content": "6 events"
+                            },
+                            "Iqw4k": {
+                              "enabled": false
+                            },
+                            "t2piC": {
+                              "content": "HA"
+                            },
+                            "kveaq": {
+                              "content": "Hrodna Audax"
+                            },
+                            "iQyyQ": {
+                              "content": "MAY 8"
+                            }
+                          }
                         }
                       ]
                     }
@@ -8093,7 +9004,7 @@
                                   "id": "SOS4L",
                                   "name": "Value",
                                   "fill": "$on-ink",
-                                  "content": "412,800",
+                                  "content": "412K",
                                   "fontFamily": "$font-heading",
                                   "fontSize": 44,
                                   "fontWeight": "900"
@@ -8628,7 +9539,7 @@
                                       "id": "NJa97",
                                       "name": "Value",
                                       "fill": "$on-ink",
-                                      "content": "412,800",
+                                      "content": "412K",
                                       "fontFamily": "$font-heading",
                                       "fontSize": 40,
                                       "fontWeight": "900"
@@ -19280,6 +20191,12 @@
                               "stroke": "#2E7D5B",
                               "strokeWidth": 4,
                               "strokeAlignment": "inner",
+                              "padding": [
+                                4,
+                                0,
+                                0,
+                                0
+                              ],
                               "justifyContent": "center",
                               "alignItems": "center",
                               "children": [
@@ -19289,6 +20206,7 @@
                                   "name": "Initials",
                                   "fill": "$ink",
                                   "content": "SR",
+                                  "lineHeight": 1,
                                   "fontFamily": "$font-heading",
                                   "fontSize": 36,
                                   "fontWeight": "900"
@@ -28797,14 +29715,20 @@
                               "name": "Minsk Cycling Club",
                               "width": "fill_container",
                               "descendants": {
+                                "INU0J": {
+                                  "content": "ACP 520001"
+                                },
+                                "qGqgD": {
+                                  "content": "14 events"
+                                },
+                                "Iqw4k": {
+                                  "enabled": false
+                                },
                                 "t2piC": {
-                                  "content": "MC"
+                                  "content": "EC"
                                 },
                                 "kveaq": {
-                                  "content": "Minsk Cycling Club"
-                                },
-                                "Dpnww": {
-                                  "content": "Minsk · 14 events · 210 riders"
+                                  "content": "Endurance Cycling Club"
                                 },
                                 "iQyyQ": {
                                   "content": "NOV 7"
@@ -28818,14 +29742,31 @@
                               "name": "Siabry Randonneurs",
                               "width": "fill_container",
                               "descendants": {
+                                "INU0J": {
+                                  "content": "ACP 520002"
+                                },
+                                "SPKq9": {
+                                  "enabled": false
+                                },
+                                "codrO": {
+                                  "icon": "globe",
+                                  "fill": "$text-zinc-400"
+                                },
+                                "zGqUF": {
+                                  "content": "EXTERNAL",
+                                  "fill": "$text-zinc-400"
+                                },
+                                "qGqgD": {
+                                  "content": "9 events"
+                                },
+                                "Iqw4k": {
+                                  "enabled": true
+                                },
                                 "t2piC": {
                                   "content": "SR"
                                 },
                                 "kveaq": {
                                   "content": "Siabry Randonneurs"
-                                },
-                                "Dpnww": {
-                                  "content": "Minsk · 9 events · 128 riders"
                                 },
                                 "iQyyQ": {
                                   "content": "DEC 19"
@@ -28839,14 +29780,31 @@
                               "name": "Gomel Brevet Club",
                               "width": "fill_container",
                               "descendants": {
+                                "INU0J": {
+                                  "content": "ACP 520003"
+                                },
+                                "SPKq9": {
+                                  "enabled": false
+                                },
+                                "codrO": {
+                                  "icon": "globe",
+                                  "fill": "$text-zinc-400"
+                                },
+                                "zGqUF": {
+                                  "content": "EXTERNAL",
+                                  "fill": "$text-zinc-400"
+                                },
+                                "qGqgD": {
+                                  "content": "7 events"
+                                },
+                                "Iqw4k": {
+                                  "enabled": true
+                                },
                                 "t2piC": {
                                   "content": "GB"
                                 },
                                 "kveaq": {
                                   "content": "Gomel Brevet Club"
-                                },
-                                "Dpnww": {
-                                  "content": "Gomel · 7 events · 64 riders"
                                 },
                                 "iQyyQ": {
                                   "content": "NOV 21"
@@ -28869,14 +29827,31 @@
                               "name": "Hrodna Audax",
                               "width": "fill_container",
                               "descendants": {
+                                "INU0J": {
+                                  "content": "ACP 520004"
+                                },
+                                "SPKq9": {
+                                  "enabled": false
+                                },
+                                "codrO": {
+                                  "icon": "globe",
+                                  "fill": "$text-zinc-400"
+                                },
+                                "zGqUF": {
+                                  "content": "EXTERNAL",
+                                  "fill": "$text-zinc-400"
+                                },
+                                "qGqgD": {
+                                  "content": "6 events"
+                                },
+                                "Iqw4k": {
+                                  "enabled": false
+                                },
                                 "t2piC": {
                                   "content": "HA"
                                 },
                                 "kveaq": {
                                   "content": "Hrodna Audax"
-                                },
-                                "Dpnww": {
-                                  "content": "Hrodna · 6 events · 52 riders"
                                 },
                                 "iQyyQ": {
                                   "content": "OCT 24"
@@ -28890,14 +29865,31 @@
                               "name": "Brest Randonneurs",
                               "width": "fill_container",
                               "descendants": {
+                                "INU0J": {
+                                  "content": "ACP 520005"
+                                },
+                                "SPKq9": {
+                                  "enabled": false
+                                },
+                                "codrO": {
+                                  "icon": "globe",
+                                  "fill": "$text-zinc-400"
+                                },
+                                "zGqUF": {
+                                  "content": "EXTERNAL",
+                                  "fill": "$text-zinc-400"
+                                },
+                                "qGqgD": {
+                                  "content": "5 events"
+                                },
+                                "Iqw4k": {
+                                  "enabled": true
+                                },
                                 "t2piC": {
                                   "content": "BR"
                                 },
                                 "kveaq": {
                                   "content": "Brest Randonneurs"
-                                },
-                                "Dpnww": {
-                                  "content": "Brest · 5 events · 47 riders"
                                 },
                                 "iQyyQ": {
                                   "content": "OPEN FEST"
@@ -28911,14 +29903,31 @@
                               "name": "Viciebsk Riders",
                               "width": "fill_container",
                               "descendants": {
+                                "INU0J": {
+                                  "content": "ACP 520006"
+                                },
+                                "SPKq9": {
+                                  "enabled": false
+                                },
+                                "codrO": {
+                                  "icon": "globe",
+                                  "fill": "$text-zinc-400"
+                                },
+                                "zGqUF": {
+                                  "content": "EXTERNAL",
+                                  "fill": "$text-zinc-400"
+                                },
+                                "qGqgD": {
+                                  "content": "3 events"
+                                },
+                                "Iqw4k": {
+                                  "enabled": false
+                                },
                                 "t2piC": {
                                   "content": "VR"
                                 },
                                 "kveaq": {
                                   "content": "Viciebsk Riders"
-                                },
-                                "Dpnww": {
-                                  "content": "Viciebsk · 3 events · 29 riders"
                                 },
                                 "iQyyQ": {
                                   "content": "APR 10"
@@ -29175,13 +30184,6 @@
                           "type": "ref",
                           "ref": "l9jKmf",
                           "name": "Flagship Slider",
-                          "width": "fill_container"
-                        },
-                        {
-                          "id": "ZpFoQ",
-                          "type": "ref",
-                          "ref": "a2ntkO",
-                          "name": "Finder",
                           "width": "fill_container"
                         },
                         {
@@ -29573,6 +30575,13 @@
                               "fontWeight": "700"
                             }
                           }
+                        },
+                        {
+                          "id": "ZpFoQ",
+                          "type": "ref",
+                          "ref": "a2ntkO",
+                          "name": "Finder",
+                          "width": "fill_container"
                         },
                         {
                           "type": "frame",
@@ -36408,7 +37417,7 @@
                                   "id": "ai5wm",
                                   "name": "Label",
                                   "fill": "$text-white",
-                                  "content": "Next start",
+                                  "content": "ACP code",
                                   "fontFamily": "$font-sans",
                                   "fontSize": 13,
                                   "fontWeight": "600"
@@ -36441,11 +37450,17 @@
                               "name": "Minsk Cycling Club",
                               "width": "fill_container",
                               "descendants": {
+                                "S070bS": {
+                                  "content": "ACP 520001"
+                                },
+                                "q823j3": {
+                                  "enabled": false
+                                },
                                 "Vm6CD": {
-                                  "content": "MC"
+                                  "content": "EC"
                                 },
                                 "vwSmh": {
-                                  "content": "Minsk Cycling Club"
+                                  "content": "Endurance Cycling Club"
                                 },
                                 "V62MEW": {
                                   "content": "Minsk"
@@ -36474,6 +37489,23 @@
                               "name": "Siabry Randonneurs",
                               "width": "fill_container",
                               "descendants": {
+                                "S070bS": {
+                                  "content": "ACP 520002"
+                                },
+                                "OYCvx": {
+                                  "enabled": false
+                                },
+                                "f45Ba": {
+                                  "icon": "globe",
+                                  "fill": "$text-zinc-400"
+                                },
+                                "n304N": {
+                                  "content": "EXTERNAL",
+                                  "fill": "$text-zinc-400"
+                                },
+                                "q823j3": {
+                                  "enabled": true
+                                },
                                 "Vm6CD": {
                                   "content": "SR"
                                 },
@@ -36507,6 +37539,23 @@
                               "name": "Gomel Brevet Club",
                               "width": "fill_container",
                               "descendants": {
+                                "S070bS": {
+                                  "content": "ACP 520003"
+                                },
+                                "OYCvx": {
+                                  "enabled": false
+                                },
+                                "f45Ba": {
+                                  "icon": "globe",
+                                  "fill": "$text-zinc-400"
+                                },
+                                "n304N": {
+                                  "content": "EXTERNAL",
+                                  "fill": "$text-zinc-400"
+                                },
+                                "q823j3": {
+                                  "enabled": true
+                                },
                                 "Vm6CD": {
                                   "content": "GB"
                                 },
@@ -36549,6 +37598,23 @@
                               "name": "Hrodna Audax",
                               "width": "fill_container",
                               "descendants": {
+                                "S070bS": {
+                                  "content": "ACP 520004"
+                                },
+                                "OYCvx": {
+                                  "enabled": false
+                                },
+                                "f45Ba": {
+                                  "icon": "globe",
+                                  "fill": "$text-zinc-400"
+                                },
+                                "n304N": {
+                                  "content": "EXTERNAL",
+                                  "fill": "$text-zinc-400"
+                                },
+                                "q823j3": {
+                                  "enabled": false
+                                },
                                 "Vm6CD": {
                                   "content": "HA"
                                 },
@@ -36582,6 +37648,23 @@
                               "name": "Brest Randonneurs",
                               "width": "fill_container",
                               "descendants": {
+                                "S070bS": {
+                                  "content": "ACP 520005"
+                                },
+                                "OYCvx": {
+                                  "enabled": false
+                                },
+                                "f45Ba": {
+                                  "icon": "globe",
+                                  "fill": "$text-zinc-400"
+                                },
+                                "n304N": {
+                                  "content": "EXTERNAL",
+                                  "fill": "$text-zinc-400"
+                                },
+                                "q823j3": {
+                                  "enabled": true
+                                },
                                 "Vm6CD": {
                                   "content": "BR"
                                 },
@@ -36615,6 +37698,23 @@
                               "name": "Viciebsk Riders",
                               "width": "fill_container",
                               "descendants": {
+                                "S070bS": {
+                                  "content": "ACP 520006"
+                                },
+                                "OYCvx": {
+                                  "enabled": false
+                                },
+                                "f45Ba": {
+                                  "icon": "globe",
+                                  "fill": "$text-zinc-400"
+                                },
+                                "n304N": {
+                                  "content": "EXTERNAL",
+                                  "fill": "$text-zinc-400"
+                                },
+                                "q823j3": {
+                                  "enabled": false
+                                },
                                 "Vm6CD": {
                                   "content": "VR"
                                 },
@@ -37531,14 +38631,17 @@
                                   "name": "Club",
                                   "width": "fill_container",
                                   "descendants": {
+                                    "INU0J": {
+                                      "content": "ACP 520002"
+                                    },
+                                    "qGqgD": {
+                                      "content": "Since 2023"
+                                    },
                                     "t2piC": {
                                       "content": "SR"
                                     },
                                     "kveaq": {
                                       "content": "Siabry Randonneurs"
-                                    },
-                                    "Dpnww": {
-                                      "content": "Member since 2023"
                                     },
                                     "G5obc": {
                                       "content": "NEXT"
@@ -47094,13 +48197,6 @@
                           "width": "fill_container"
                         },
                         {
-                          "id": "Nkpf2",
-                          "type": "ref",
-                          "ref": "a2ntkO",
-                          "name": "Finder",
-                          "width": "fill_container"
-                        },
-                        {
                           "id": "gP3hb",
                           "type": "ref",
                           "ref": "G0Atj",
@@ -47489,6 +48585,13 @@
                               "fontWeight": "700"
                             }
                           }
+                        },
+                        {
+                          "id": "Nkpf2",
+                          "type": "ref",
+                          "ref": "a2ntkO",
+                          "name": "Finder",
+                          "width": "fill_container"
                         },
                         {
                           "type": "frame",
@@ -74380,6 +75483,63 @@
                           "textGrowth": "fixed-width",
                           "width": "fill_container",
                           "content": "Forked from Brevly's public blocks on 2026-10-30. Block and token names match brevly.pen, so a block can be copied across when either side changes. Light mode only for now.",
+                          "lineHeight": 1.55,
+                          "fontFamily": "$font-sans",
+                          "fontSize": 15,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "CXyP2",
+                  "name": "Row 4",
+                  "width": "fill_container",
+                  "gap": 24,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "SYCB9",
+                      "name": "13 · Full national calendar & clubs",
+                      "width": 882,
+                      "fill": "$bg-zinc-800",
+                      "cornerRadius": "$radius-l",
+                      "stroke": "$bg-zinc-600",
+                      "strokeWidth": 1,
+                      "layout": "vertical",
+                      "gap": 12,
+                      "padding": 28,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "hkUJc",
+                          "name": "Num",
+                          "fill": "$rb-pine",
+                          "content": "13",
+                          "fontFamily": "$rb-font-heading",
+                          "fontSize": 32,
+                          "fontWeight": "900"
+                        },
+                        {
+                          "type": "text",
+                          "id": "q7atb",
+                          "name": "Title",
+                          "fill": "$text-white",
+                          "content": "Full national calendar & clubs",
+                          "fontFamily": "$font-sans",
+                          "fontSize": 20,
+                          "fontWeight": "700"
+                        },
+                        {
+                          "type": "text",
+                          "id": "oevwl",
+                          "name": "Body",
+                          "fill": "$text-zinc-400",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Non-Brevly Belarusian ACP clubs and rides live in rbelby/data/ so rbel.by shows the whole national calendar. Clubs sort strictly by ACP code (520xxx); only clubs managed on Brevly show the ON BREVLY pill. External items never get rbel.by detail pages: they open announcement or protocol links in a new tab (arrow-up-right) or stay static.",
                           "lineHeight": 1.55,
                           "fontFamily": "$font-sans",
                           "fontSize": 15,

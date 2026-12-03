@@ -28,24 +28,25 @@ Specs 0006–0009 are superseded by the live pages below; 0010–0016 of the old
 
 ## M1 · MVP on Brevly — Nov 2026 → Jan 2027 (ready for the 2027 season)
 
-**Progress:** 10/10 specs done
+**Progress:** 10/11 specs done
 
 **Goal:** rbel.by shows what Brevly publishes (ECC's 2027 calendar first) in the new design. Launch once ECC's 2027 events are published on Brevly production (Brevly spec 0049); until then, `"previewMode": true` in `rbelby/site/links.json` (`0031-03`) keeps the preview banner visible on both `dev.rbel.by` and `rbel.by`.
 
 **Order (2026-11-21):** design first, API last. Build the theme and Learn pages (0019, 0025), then the live pages on sample data (0018 → 0021–0024), switch to the live API when Brevly's is ready (0031), then remove the old pages (0020). Sample data never reaches production.
 
-| #                                                     | Spec                                      | Readiness | Depends on      |
-| ----------------------------------------------------- | ----------------------------------------- | --------- | --------------- |
-| [0017](./done/0017-workflow-quality.done.md)          | Workflow & quality baseline               | Done      | —               |
-| [0019](./done/0019-brand-theme-common-blocks.done.md) | Brand theme, common blocks & site config  | Done      | 0017            |
-| [0025](./done/0025-learn-pages.done.md)               | Learn pages (markdown, RU/BE/EN)          | Done      | 0019            |
-| [0018](./done/0018-brevly-client-sample-data.done.md) | Brevly client interface & sample data     | Done      | 0017            |
-| [0021](./done/0021-calendar.done.md)                  | Calendar (list)                           | Done      | 0018, 0019      |
-| [0022](./done/0022-event-page.done.md)                | Event page                                | Done      | 0018, 0019      |
-| [0023](./done/0023-clubs.done.md)                     | Clubs                                     | Done      | 0018, 0019      |
-| [0024](./done/0024-home-page.done.md)                 | Home page                                 | Done      | 0018, 0019      |
-| [0031](./done/0031-live-api-runtime-deploy.done.md)   | Live Brevly API, Workers runtime & deploy | Done      | 0018            |
-| [0020](./done/0020-vault-cleanup-redirects.done.md)   | Vault cleanup & redirects                 | Done      | 0021–0025, 0031 |
+| #                                                       | Spec                                                 | Readiness | Depends on             |
+| ------------------------------------------------------- | ---------------------------------------------------- | --------- | ---------------------- |
+| [0017](./done/0017-workflow-quality.done.md)            | Workflow & quality baseline                          | Done      | —                      |
+| [0019](./done/0019-brand-theme-common-blocks.done.md)   | Brand theme, common blocks & site config             | Done      | 0017                   |
+| [0025](./done/0025-learn-pages.done.md)                 | Learn pages (markdown, RU/BE/EN)                     | Done      | 0019                   |
+| [0018](./done/0018-brevly-client-sample-data.done.md)   | Brevly client interface & sample data                | Done      | 0017                   |
+| [0021](./done/0021-calendar.done.md)                    | Calendar (list)                                      | Done      | 0018, 0019             |
+| [0022](./done/0022-event-page.done.md)                  | Event page                                           | Done      | 0018, 0019             |
+| [0023](./done/0023-clubs.done.md)                       | Clubs                                                | Done      | 0018, 0019             |
+| [0024](./done/0024-home-page.done.md)                   | Home page                                            | Done      | 0018, 0019             |
+| [0031](./done/0031-live-api-runtime-deploy.done.md)     | Live Brevly API, Workers runtime & deploy            | Done      | 0018                   |
+| [0020](./done/0020-vault-cleanup-redirects.done.md)     | Vault cleanup & redirects                            | Done      | 0021–0025, 0031        |
+| [0032](./0032-external-calendar-clubs-and-rpc-cache.md) | External national calendar, clubs & Worker RPC cache | Ready     | 0021, 0023, 0024, 0031 |
 
 ## M2 · After the MVP — 2027
 
@@ -63,4 +64,4 @@ Specs 0006–0009 are superseded by the live pages below; 0010–0016 of the old
 
 ## Requests to Brevly
 
-Fields the design needs that `brevly.public.v1` doesn't return yet are collected in Brevly spec `0095-public-api-additions-rbelby.md`. Affected blocks stay hidden until then: start coordinates (map), club logo/description, track time limit/map embed, region and club stats, iCal feed, text query, locale in Public Home templates.
+Fields the design needs that `brevly.public.v1` doesn't return yet are collected in Brevly spec `0095-public-api-additions-rbelby.md`. Affected blocks stay hidden until then: start coordinates (map), club logo/description, track time limit/map embed, region and club stats, iCal feed, text query, locale in Public Home templates, plus `optional string code` on `PublicClubSummary` (`ListClubs`) for ACP-code sorting and deduplication without per-club `GetClub` hydration (spec [0032](./0032-external-calendar-clubs-and-rpc-cache.md)).

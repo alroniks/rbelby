@@ -6,7 +6,7 @@ This document is the **ultimate source of truth** for the core principles, archi
 
 ### 1. Content as Data (Brevly + Obsidian Vault)
 
-Per [ADR-0003](adr/0003-live-data-from-brevly.md), event data (regions, clubs, events, tracks, startlists, results, riders) MUST come live from Brevly's public read API (`brevly.public.v1`) through the single client in `src/lib/brevly/`. Editorial content (journal, Learn pages, authors, site config) MUST live in the `rbelby/` markdown/json directory. The Astro website is a presentation layer for both. No content should be hardcoded in the UI components. Registration and every account action link to brevly.app.
+Per [ADR-0003](adr/0003-live-data-from-brevly.md) and [ADR-0005](adr/0005-external-directory-supplement-and-rpc-cache.md), live event data (regions, Brevly-hosted clubs, events, tracks, startlists, results, riders) MUST come from Brevly's public read API (`brevly.public.v1`) through the single client in `src/lib/brevly/`. Non-Brevly Belarusian ACP clubs and rides are supplemented in `rbelby/data/external-clubs.json` and `rbelby/data/external-events.json` for list and count views only, without internal `/clubs/[id]` or `/events/[id]` detail pages. Editorial content (journal, Learn pages, authors, site config) MUST live in the `rbelby/` markdown/json directory. The Astro website is a presentation layer for both. No content should be hardcoded in the UI components. Registration and every account action link to brevly.app.
 
 ### 2. Internationalization (i18n)
 
@@ -22,14 +22,14 @@ Use Tailwind CSS 4 utility classes. Avoid global CSS where possible. **React (`.
 
 ### 5. Server-Rendered, Cached, Minimal JS
 
-Pages are prerendered by default; detail pages with live data render on demand on Cloudflare Workers, and live parts of list pages are `server:defer` islands. Filters and state live in the URL and are resolved server-side. Keep client-side JavaScript to an absolute minimum to ensure fast load times and better search engine indexing. If Brevly is unavailable, live sections degrade to a notice, never a broken page.
+Pages are prerendered by default; detail pages with live data render on demand on Cloudflare Workers, and live parts of list pages are `server:defer` islands. Filters and state live in the URL and are resolved server-side. Brevly GET RPC responses are cached in the Worker Cache API (`15 min` for list/region RPCs and `2 min` for detail/startlist/result RPCs, with stale-if-error fallback per [ADR-0005](adr/0005-external-directory-supplement-and-rpc-cache.md)). Keep client-side JavaScript to an absolute minimum to ensure fast load times and better search engine indexing. On a cold cache miss when Brevly is unavailable, live sections show `DataNotice` above any external directory entries, never a broken page.
 
 ## II. The Data Pipeline & Architecture
 
 Two sources feed one Astro site:
 
-1. **Live data (Brevly)**: Club organizers manage events in Brevly. `src/lib/brevly/` wraps the generated ConnectRPC client for `buf.build/brevlylabs/public`; pages call it, never `fetch` directly. Brevly's numeric public IDs are the URLs (`/events/{id}`, `/clubs/{id}`).
-2. **Editorial data (Obsidian Vault)**: Writers add markdown (Journal, Learn) or JSON (`rbelby/data/authors.json`, flat per-locale site config in `rbelby/site/` per [ADR-0004](adr/0004-flat-per-locale-site-config.md)) to `rbelby/`. `src/content.config.ts` maps it to collections validated with `zod` at build time.
+1. **Live data (Brevly)**: Club organizers manage events in Brevly. `src/lib/brevly/` wraps the generated ConnectRPC client for `buf.build/brevlylabs/public` with Worker Cache API edge caching; pages read via it (or `src/lib/directory/` where merged with external records), never `fetch` directly. Brevly's numeric public IDs are the URLs (`/events/{id}`, `/clubs/{id}`).
+2. **Editorial & external directory data (Obsidian Vault)**: Writers add markdown (Journal, Learn) or JSON (`rbelby/data/authors.json`, `rbelby/data/external-clubs.json`, `rbelby/data/external-events.json`, flat per-locale site config in `rbelby/site/` per [ADR-0004](adr/0004-flat-per-locale-site-config.md) and [ADR-0005](adr/0005-external-directory-supplement-and-rpc-cache.md)) to `rbelby/`. `src/content.config.ts` maps it to collections validated with `zod` at build time.
 3. **Rendering**: Astro on Cloudflare Workers (`@astrojs/cloudflare`); editorial routes are prerendered, live detail routes render on request, live list blocks are server islands. State is URL-driven and server-rendered.
 
 ## III. Tech Stack
