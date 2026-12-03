@@ -14,10 +14,10 @@
 
 ## 3. Execution Tasks (The "Checklist")
 
-- [ ] `/events/[id]/results`: toolbar, A–Z table, pagination, Flèche team rows.
-- [ ] `/results/[id]`: hero, splits, homologation number, share image.
-- [ ] `/riders/[id]`: header, season story, ride history, awards, seasons, global profile link; private-profile state.
-- [ ] `npm run check` and `npm run build` pass.
+- [x] `/events/[id]/results`: toolbar, A–Z table, pagination, Flèche team rows.
+- [x] `/results/[id]`: hero, splits, homologation number, share image.
+- [x] `/riders/[id]`: header, season story, ride history, awards, seasons, global profile link; private-profile state.
+- [x] `npm run check` and `npm run build` pass.
 
 ## 4. Drafts & Notes (Living Document)
 

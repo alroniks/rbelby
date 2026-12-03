@@ -1,0 +1,30 @@
+---
+export const prerender = false;
+
+import RideResultPage from '../../../components/results/RideResultPage.astro';
+import { getRideResult } from '../../../lib/brevly';
+import { listDirectoryEvents } from '../../../lib/directory';
+
+const id = Astro.params.id ?? '';
+const now = new Date();
+
+const [rideResult, upcomingResult] = await Promise.all([
+  getRideResult({ id, locale: 'be' }),
+  listDirectoryEvents({ activeOnly: true, locale: 'be', now }),
+]);
+
+if (
+  rideResult.status === 'not_found' ||
+  (rideResult.status === 'ok' &&
+    (!rideResult.data.entry || !rideResult.data.event))
+) {
+  Astro.response.status = 404;
+}
+---
+
+<RideResultPage
+  locale="be"
+  rideResult={rideResult}
+  upcomingEvents={upcomingResult.data}
+  now={now}
+/>

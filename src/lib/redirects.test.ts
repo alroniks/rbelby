@@ -38,11 +38,20 @@ describe('resolveLegacyRedirect', () => {
       ).toBe(`${prefix}/calendar`);
     });
 
-    it('passes through numeric /events/<id> to EventPage', () => {
+    it('passes through numeric /events/<id> and /events/<id>/results', () => {
       expect(resolveLegacyRedirect(`${prefix}/events/42`)).toBeNull();
       expect(
         resolveLegacyRedirect(`${prefix}/events/4395835274412/`)
       ).toBeNull();
+      expect(resolveLegacyRedirect(`${prefix}/events/42/results`)).toBeNull();
+      expect(
+        resolveLegacyRedirect(`${prefix}/events/4395835274412/results/`)
+      ).toBeNull();
+      expect(
+        resolveLegacyRedirect(
+          `${prefix}/events/minskaya-krugosvetka-2026/results`
+        )
+      ).toBe(`${prefix}/calendar`);
     });
 
     it('redirects /routes and /routes/* to calendar', () => {
@@ -80,7 +89,13 @@ describe('resolveLegacyRedirect', () => {
       );
     });
 
-    it('redirects /riders and /riders/* to localized home', () => {
+    it('passes through numeric /riders/<id> and redirects /riders and legacy rider slugs to localized home', () => {
+      expect(
+        resolveLegacyRedirect(`${prefix}/riders/8100000000001`)
+      ).toBeNull();
+      expect(
+        resolveLegacyRedirect(`${prefix}/riders/8100000000001/`)
+      ).toBeNull();
       expect(resolveLegacyRedirect(`${prefix}/riders`)).toBe(`${prefix}/`);
       expect(resolveLegacyRedirect(`${prefix}/riders/`)).toBe(`${prefix}/`);
       expect(resolveLegacyRedirect(`${prefix}/riders/ivan-ivanov`)).toBe(

@@ -11,6 +11,7 @@ const STATIC_OR_INTERNAL_PREFIX =
   /^\/(?:_astro|_server-islands|_image|images|favicon)(?:\/|$|\.)/;
 const LOCALE_PREFIX = /^\/(be|en)(?=\/|$)(.*)$/;
 const NUMERIC_ID = /^\d+$/;
+const NUMERIC_EVENT_SUBPATH = /^\d+(?:\/results)?$/;
 
 const LEARN_SLUG_REDIRECTS = new Set(['about', 'rules', 'faq']);
 
@@ -46,7 +47,7 @@ export function resolveLegacyRedirect(
   }
   if (subpath.startsWith('/events/')) {
     const rest = subpath.slice('/events/'.length);
-    return NUMERIC_ID.test(rest) ? null : `${prefix}/calendar`;
+    return NUMERIC_EVENT_SUBPATH.test(rest) ? null : `${prefix}/calendar`;
   }
 
   if (subpath === '/routes' || subpath.startsWith('/routes/')) {
@@ -67,8 +68,12 @@ export function resolveLegacyRedirect(
     return null;
   }
 
-  if (subpath === '/riders' || subpath.startsWith('/riders/')) {
+  if (subpath === '/riders') {
     return `${prefix}/`;
+  }
+  if (subpath.startsWith('/riders/')) {
+    const rest = subpath.slice('/riders/'.length);
+    return NUMERIC_ID.test(rest) ? null : `${prefix}/`;
   }
 
   if (subpath === '/journal' || subpath.startsWith('/journal/')) {

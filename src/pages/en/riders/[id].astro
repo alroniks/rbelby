@@ -1,0 +1,15 @@
+---
+export const prerender = false;
+
+import RiderPage from '../../../components/rider/RiderPage.astro';
+import { getRegionalRider } from '../../../lib/brevly';
+
+const riderId = Astro.params.id ?? '';
+const riderResult = await getRegionalRider({ riderId, locale: 'en' });
+
+if (riderResult.status === 'not_found') {
+  Astro.response.status = 404;
+}
+---
+
+<RiderPage locale="en" riderResult={riderResult} />
