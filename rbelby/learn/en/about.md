@@ -1,31 +1,25 @@
 ---
 title: About us
-description: Randonneurs Belarus — the community behind rbel.by since 2010.
-summary: Randonneurs Belarus since 2010.
+description: rbel.by is the calendar of ACP brevets in Belarus.
+summary: What rbel.by is and who it's for.
 order: 5
 icon: heart
 ---
 
-It's not just about the distance. It's about discovering our country, its roads, the people beside you, and the quiet confidence to keep pedalling further than seemed possible yesterday.
+rbel.by is the calendar of ACP brevets in Belarus. Every start in the country is listed here, with guides for anyone new to long rides.
 
-## How it started
-
-Before GPS bike computers and ultralight bikepacking bags, a 200 km brevet meant a paper cue sheet, a cardboard brevet card for stamps, and a lot of trust in the open road. A small group of enthusiasts rode the first official ACP-homologated brevets in Belarus in 2010. Since then, the community has grown into a nationwide network of regional clubs.
-
-> We didn't ride to win. We rode to prove the body can outlast the setting sun.
+<!-- History: add the facts confirmed by riders in the chat. -->
 
 ## The spirit of randonneuring
 
-- Self-sufficiency — no team cars, just you, your bike and your preparation.
-- Endurance — distances that once felt impossible, taken one control at a time.
-- Camaraderie — everyone rides at their own pace, yet we look out for each other on the road and at the finish.
+- **Self-sufficiency.** No support cars. Just you, your bike and what you packed.
+- **Endurance.** Distances that once felt impossible, one control at a time.
+- **Company.** Everyone rides at their own pace, and riders look out for each other.
 
-## Regional clubs & open platform
+## Clubs and Brevly
 
-- Regional [clubs across Belarus](/en/clubs) organize brevets, fests, and team Flèche rides, and every start is open to riders of any club.
-- Regional ACP coordination maintains the shared season calendar, verifies control logs, and submits finishes for homologation.
-- The open-source rbel.by portal connects regional editorial guides with live calendars, registration, check-ins, and results powered by [Brevly](https://brevly.app).
+- [Clubs across Belarus](/en/clubs) organize brevets, fests and Flèche rides. Every start is open to riders of any club.
+- The organizer of each ride checks the results. If a rider asked for homologation, the result goes to Audax Club Parisien.
+- Many clubs run registration, check-ins and results on [Brevly](https://brevly.app). The calendar here shows their rides live, along with rides from clubs that don't use it.
 
-:::tip
-The live calendar, registration and results here come from Brevly, the platform the clubs use. These Learn guides and community pages are maintained by the riders on rbel.by.
-:::
+Questions or corrections? Write to [info@rbel.by](mailto:info@rbel.by).

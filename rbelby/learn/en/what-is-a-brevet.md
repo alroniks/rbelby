@@ -1,24 +1,24 @@
 ---
 title: What is a brevet
-description: A timed long-distance ride with controls along the way. Not a race — everyone who finishes in time is a randonneur.
+description: A long ride on a set route with controls and a time limit. Not a race. Everyone who finishes in time is a randonneur.
 summary: Distances, time limits and how a ride works.
 order: 1
 icon: compass
 ---
 
-A brevet is a ride of 200, 300, 400, 600, 1000 or 1200 km on a set route, within a time limit. Riders check in at controls along the way, and every finish is recorded by Audax Club Parisien (ACP) in France — the home of randonneuring since 1921.
+A brevet is a ride of 200, 300, 400, 600, 1000 or 1200 km on a set route within a time limit. You check in at controls along the way. Brevets follow the rules of Audax Club Parisien (ACP), the French club that has run them since 1921.
 
 ## Not a race
 
-There are no winners and no places. You ride at your own pace, alone or with others, and everyone who finishes inside the limit gets the same official homologation. The fastest rider and the last finisher are both randonneurs.
+There are no winners and no places. You ride at your own pace, alone or with others. The first rider in and the last one inside the limit get the same result.
 
 :::tip
-Self-sufficiency is the golden rule: no support cars between controls. Carry what you need, or buy it on the way.
+Self-sufficiency is the main rule. There are no support cars between controls. Carry what you need or buy it on the way.
 :::
 
 ## Distances and time limits
 
-Official ACP rules set the same time limits for every distance worldwide, calculated with stops for food, rest, and sleep in mind.
+ACP sets the same limits for every country. They leave room for food, rest and sleep.
 
 | Distance | Time limit | Average you need |
 | -------- | ---------- | ---------------- |
@@ -31,13 +31,17 @@ Official ACP rules set the same time limits for every distance worldwide, calcul
 
 ## How a ride works
 
-1. Register on Brevly — signing in with Telegram takes about a minute.
-2. Download the verified GPX track, pick up your brevet card at the start, and roll out in the start window (or on your chosen day during a fest).
-3. Check in at every control in order — in the Brevly bot or by SMS, even without mobile data.
-4. Finish inside the limit. The club checks your ride and submits it to ACP for homologation.
+1. Find a brevet in the calendar and register before the start. If you want ACP homologation, ask for it and pay a small fee when you register.
+2. Load the GPX track and start inside the start window. On a fest, you pick your own day inside the window.
+3. Check in at every control in order. The event page says how. Some organizers also ask for a photo at a control.
+4. Finish inside the time limit. The organizer checks your ride and publishes the result. If you asked for homologation, it goes to ACP.
+
+:::tip
+**Easier with Brevly.** Many clubs run their rides on Brevly. You sign in with Telegram, register in a minute, get the GPX and control times on the event page, check in from your phone, and see your results in one place.
+:::
 
 ## Your first 200
 
-Pick a 200 km brevet close to home, ideally in spring or summer. Ride with someone who has done it before — every club in the region has riders happy to share the road and pacing tips.
+Pick a 200 km brevet close to home, ideally in late spring or summer when the nights are short. Riding with someone who has done it before helps. Ask in the riders' chat if you want company.
 
 [Find a 200 in the calendar](/en/calendar)

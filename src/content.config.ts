@@ -96,6 +96,7 @@ const siteLinksSchema = z.strictObject({
   noticeEnabled: z.boolean(),
   email: z.email(),
   chat: z.url(),
+  channel: z.url(),
   tribute: z.url(),
   socials: z.strictObject({
     telegram: z.url(),

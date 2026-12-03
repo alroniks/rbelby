@@ -10,36 +10,40 @@ icon: life-buoy
 
 ### Do I need a special bike?
 
-No. Any human-powered bicycle propelled solely by the rider is allowed — road, gravel, touring, recumbent or tandem. It needs working lights and brakes, and it should be comfortable for many hours in the saddle.
+No. Any bike moved only by your own legs is allowed. Road, gravel, touring, recumbent or tandem all work. It needs working brakes and lights, and it should be comfortable for many hours in the saddle.
 
 ### What should I carry?
 
-A spare tube, tire levers, pump and basic multi-tool, food and water between controls, a rain or wind layer for changing weather, and a charged phone with the route and a power bank.
+A spare tube, tire levers, a pump and a multi-tool. Food and water for the stretch between controls. A rain or wind layer. A charged phone with the route, and a power bank.
 
 ### What lights are required?
 
-A steady white front light and a red rear light mounted directly on the bike. You also need a reflective vest or sash for night riding and low-visibility conditions.
+A white front light and a red rear light, both fixed to the bike. After dark and in poor visibility you also need reflective clothing or a vest.
 
 ## Rules & limits
 
 ### What if I miss the time limit?
 
-You can still finish the route at your own pace, but the ride is recorded as OTL (Over Time Limit) and will not be homologated by ACP. On a brevet, finishing inside the time window is the only clock that matters.
+You can still finish the route, but the ride is recorded as OTL (over time limit). It doesn't count as a finished brevet and can't be homologated.
+
+### Do I need homologation?
+
+No. Every finisher gets a result from the organizer. Homologation adds your ride to the ACP records and counts toward ACP awards like Super Randonneur. If you want it, ask for it and pay a small fee before the start.
 
 ### Can I leave the route?
 
-Yes — for food, a bike shop, or sleep. Return to the exact point where you left the route before continuing.
+Yes, for food, a bike shop or sleep. Come back to the point where you left the route before you continue.
 
 ### Can friends drive alongside me?
 
-No. Follow cars and personal support on the road are strictly prohibited under ACP rules. Friends may meet and support you only at an official control point.
+No. ACP rules don't allow support cars or personal support on the road. Friends can meet you at a control.
 
 ## Navigation & support
 
 ### How do I navigate? Will there be route signs?
 
-The route is not marked on the road. Most riders load the verified GPX from the event page into a bike computer or phone navigation app and keep the cue sheet handy.
+The route is not marked on the road. Most riders load the GPX from the event page into a bike computer or a phone app. Some organizers also give a cue sheet.
 
 ### Is there support on the road?
 
-There are no sag wagons or aid stations between controls. You plan your own stops and resupply at shops, petrol stations, and cafés along the way, like any self-supported traveller.
+There are no sag wagons or food stops between controls. You plan your own stops and buy what you need at shops, petrol stations and cafés along the way.
