@@ -1,5 +1,6 @@
 import { getEventDistances } from '../common/event-helpers';
 import type { BrevlyLocale, PublicEvent } from '../../lib/brevly';
+import type { DirectoryEvent } from '../../lib/directory/types';
 
 export const LOCALE_TAG: Record<BrevlyLocale, string> = {
   ru: 'ru-RU',
@@ -73,8 +74,10 @@ export function buildNextStartsHref(
   return `${pageHref}?${params.toString()}${hash}`;
 }
 
-/** Computes quick-filter chip keys matching a Brevly `PublicEvent`. */
-export function getEventFilterTags(event: PublicEvent): string[] {
+/** Computes quick-filter chip keys matching a Brevly or external `DirectoryEvent`. */
+export function getEventFilterTags(
+  event: PublicEvent | DirectoryEvent
+): string[] {
   const tags = new Set<string>();
   if (event.type === 'fleche') {
     tags.add('fleche');

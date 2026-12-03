@@ -1,10 +1,12 @@
 ---
 /**
- * ClubsSection `server:defer` island per spec 0024 and design `tzrtd`.
+ * ClubsSection `server:defer` island per spec 0024, spec 0032, and design `tzrtd`.
  * Uses explicit `lang` and `pageHref` because island requests run on `/_server-islands/...`.
  */
 import { useTranslations } from '../../i18n/utils';
-import { listClubs, type BrevlyLocale } from '../../lib/brevly';
+import { getRegion, type BrevlyLocale } from '../../lib/brevly';
+import { listDirectoryClubs } from '../../lib/directory';
+import { getDefaultSeasonYear } from '../calendar/calendar-helpers';
 import DataNotice from '../common/DataNotice.astro';
 import EmptyState from '../common/EmptyState.astro';
 import ClubTile from './ClubTile.astro';
@@ -16,25 +18,43 @@ interface Props {
 
 const { lang, pageHref } = Astro.props;
 const t = useTranslations(lang);
-const result = await listClubs({ locale: lang });
+const now = new Date();
+const regionResult = await getRegion({ locale: lang });
+const seasonYear =
+  regionResult.status === 'ok' && regionResult.data.seasonYear > 0
+    ? regionResult.data.seasonYear
+    : getDefaultSeasonYear(now);
+const result = await listDirectoryClubs({ locale: lang, seasonYear, now });
 ---
 
-{result.status !== 'ok' ? (
-  <DataNotice
-    title={t('data_notice.title')}
-    body={t('data_notice.body')}
-    retryLabel={t('data_notice.retry')}
-    retryHref={pageHref}
-  />
-) : result.data.length === 0 ? (
-  <EmptyState
-    title={t('home.clubs.empty_title')}
-    description={t('home.clubs.empty_body')}
-  />
+{result.data.length === 0 ? (
+  !result.brevlyAvailable ? (
+    <DataNotice
+      title={t('data_notice.title')}
+      body={t('data_notice.body')}
+      retryLabel={t('data_notice.retry')}
+      retryHref={pageHref}
+    />
+  ) : (
+    <EmptyState
+      title={t('home.clubs.empty_title')}
+      description={t('home.clubs.empty_body')}
+    />
+  )
 ) : (
-  <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-    {result.data.map((club) => (
-      <ClubTile club={club} lang={lang} />
-    ))}
+  <div class="flex flex-col gap-6">
+    {!result.brevlyAvailable && (
+      <DataNotice
+        title={t('data_notice.title')}
+        body={t('data_notice.body')}
+        retryLabel={t('data_notice.retry')}
+        retryHref={pageHref}
+      />
+    )}
+    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {result.data.map((club) => (
+        <ClubTile club={club} lang={lang} />
+      ))}
+    </div>
   </div>
 )}

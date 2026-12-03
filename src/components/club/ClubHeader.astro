@@ -6,7 +6,7 @@
 import { useTranslations } from '../../i18n/utils';
 import type { BrevlyLocale, PublicClub } from '../../lib/brevly';
 import Breadcrumbs from '../common/Breadcrumbs.astro';
-import { extractFoundingInfo, formatAcpCode } from './format';
+import { extractFoundingInfo, formatAcpCode, getClubInitials } from './format';
 
 interface Props {
   club: PublicClub;
@@ -21,6 +21,7 @@ const t = useTranslations(lang);
 const acpCode = formatAcpCode(club.code, club.regionCode);
 const founding = extractFoundingInfo(club.createdAt);
 const hasTags = Boolean(acpCode || founding.year);
+const initials = getClubInitials(club.name);
 ---
 
 <section class="bg-brand-band w-full">
@@ -30,7 +31,7 @@ const hasTags = Boolean(acpCode || founding.year);
     />
 
     <div class="flex flex-col gap-6 sm:flex-row sm:items-center sm:gap-8">
-      {logoUrl && (
+      {logoUrl ? (
         <img
           src={logoUrl}
           alt={club.name}
@@ -38,6 +39,15 @@ const hasTags = Boolean(acpCode || founding.year);
           height="112"
           class="bg-surface border-brand-ink size-28 shrink-0 rounded-full border-4 object-cover"
         />
+      ) : (
+        <div
+          aria-hidden="true"
+          class="bg-surface border-brand-ink flex size-28 shrink-0 items-center justify-center rounded-full border-4 pt-0.5"
+        >
+          <span class="font-heading text-brand-ink text-[36px] leading-none font-black">
+            {initials}
+          </span>
+        </div>
       )}
 
       <div class="flex min-w-0 flex-1 flex-col gap-3">

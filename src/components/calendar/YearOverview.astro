@@ -2,8 +2,10 @@
 /**
  * YearOverview per design/rbelby.pen: `Calendar / Year Overview` (`G0Atj` / `i9inG`).
  * Shows the 12-month ACP season grid with per-month event counts and day anchors.
+ * Brevly event days link to `/events/{id}`; external event days scroll/jump to `#event-ext-{slug}`.
  */
 import type { BrevlyLocale, PublicEvent } from '../../lib/brevly';
+import type { DirectoryEvent } from '../../lib/directory/types';
 import { useTranslatedPath, useTranslations } from '../../i18n/utils';
 import {
   buildCalendarHref,
@@ -14,8 +16,9 @@ import {
 
 interface Props {
   seasonYear: number;
-  events: PublicEvent[];
+  events: ReadonlyArray<PublicEvent | DirectoryEvent>;
   visibleMonthKeys: string[];
+  renderedEventKeys?: string[];
   filters: CalendarFilters;
   calendarPath: string;
   lang: BrevlyLocale;
@@ -26,6 +29,7 @@ const {
   seasonYear,
   events,
   visibleMonthKeys,
+  renderedEventKeys,
   filters,
   calendarPath,
   lang,
@@ -37,6 +41,7 @@ const translatePath = useTranslatedPath(lang);
 
 const months = buildYearOverviewData(seasonYear, events, lang);
 const visibleSet = new Set(visibleMonthKeys);
+const renderedSet = renderedEventKeys ? new Set(renderedEventKeys) : undefined;
 ---
 
 <section
@@ -63,21 +68,21 @@ const visibleSet = new Set(visibleMonthKeys);
         <span
           aria-hidden="true"
           class="bg-surface-muted border-border-strong inline-block size-3 rounded-[3px] border"
-        />
+        ></span>
         <span>{t('calendar.overview.legend_weekend')}</span>
       </span>
       <span class="font-body text-text-muted inline-flex items-center gap-1.5 text-[11px]">
         <span
           aria-hidden="true"
           class="bg-brand-accent-tint border-brand-accent-tint-border inline-block size-3 rounded-[3px] border"
-        />
+        ></span>
         <span>{t('calendar.overview.legend_brevet')}</span>
       </span>
       <span class="font-body text-text-muted inline-flex items-center gap-1.5 text-[11px]">
         <span
           aria-hidden="true"
           class="bg-brand-accent inline-block size-3 rounded-[3px]"
-        />
+        ></span>
         <span>{t('calendar.overview.legend_fest')}</span>
       </span>
     </div>
@@ -148,9 +153,25 @@ const visibleSet = new Set(visibleMonthKeys);
                 cell.kind === 'weekday' && 'text-text-muted rounded-[4px]',
               ];
 
-              return cell.firstEventId ? (
+              const target = cell.firstEventTarget;
+              let cellHref: string | undefined;
+              if (target?.kind === 'internal') {
+                cellHref = translatePath(`/events/${target.id}`);
+              } else if (target?.kind === 'anchor') {
+                const inDom = renderedSet
+                  ? renderedSet.has(target.anchorId)
+                  : (!filters.month || filters.month === month.monthKey) &&
+                    visibleSet.has(month.monthKey);
+                cellHref = inDom
+                  ? `#${target.anchorId}`
+                  : `${buildCalendarHref(calendarPath, {
+                      month: target.startMonthKey || month.monthKey,
+                    })}#${target.anchorId}`;
+              }
+
+              return cellHref ? (
                 <a
-                  href={translatePath(`/events/${cell.firstEventId}`)}
+                  href={cellHref}
                   title={titleText}
                   class:list={[cellClasses, 'hover:opacity-85']}
                 >

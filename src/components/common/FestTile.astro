@@ -1,22 +1,27 @@
 ---
 /**
- * Shared FestTile per design/rbelby.pen: `Block / Event / Fest Tile` (`E4CPth`).
+ * Shared FestTile per design/rbelby.pen: `Block / Event / Fest Tile` (`E4CPth`)
+ * and `Item · Fest tile · external state` (`hnnzt`).
  * Decision 04: fests show their date window.
- * Passes explicit `label` to `StatusChip` so it works inside `server:defer` islands.
+ * External active fests omit `StatusChip` and carry no `EXTERNAL` badge.
  */
 import { useTranslatedPath, useTranslations } from '../../i18n/utils';
 import type { BrevlyLocale, PublicEvent } from '../../lib/brevly';
+import {
+  resolveDirectoryEventPresentation,
+  type DirectoryEvent,
+} from '../../lib/directory';
 import DistanceBadge from './DistanceBadge.astro';
 import StatusChip from './StatusChip.astro';
 import {
   formatFestWindow,
   getEventDistances,
-  resolveEventState,
   resolveFestProgress,
+  toDirectoryEvent,
 } from './event-helpers';
 
 interface Props {
-  event: PublicEvent;
+  event: PublicEvent | DirectoryEvent;
   lang: BrevlyLocale;
   now?: Date;
   anchorId?: string;
@@ -33,24 +38,55 @@ const {
 
 const t = useTranslations(lang);
 const translatePath = useTranslatedPath(lang);
+const dirEvent = toDirectoryEvent(event);
 
 const windowLabel = formatFestWindow(
-  event.window?.dateStart,
-  event.window?.dateEnd,
+  dirEvent.dateStart,
+  dirEvent.dateEnd,
   lang
 );
-const distances = getEventDistances(event);
-const clubName = event.clubInfo?.name ?? event.club;
-const state = resolveEventState(event, now, lang, t);
-const statusLabel = state.status ? t(`status.${state.status}`) : undefined;
-const progress = resolveFestProgress(event, now, lang, t);
+const distances = getEventDistances(dirEvent);
+const clubName = dirEvent.clubName;
+
+const presentation = resolveDirectoryEventPresentation(dirEvent, now, lang, t);
+const statusLabel = presentation.status
+  ? t(`status.${presentation.status}`)
+  : undefined;
+
+const progress = resolveFestProgress(dirEvent, now, lang, t);
+const externalCue =
+  dirEvent.source === 'external' && presentation.actionKind === 'external'
+    ? dirEvent.resultsUrl
+      ? t('calendar.fest.external_results')
+      : t('calendar.fest.external_announcement')
+    : undefined;
+const progressLabel =
+  progress.label && externalCue
+    ? `${progress.label} · ${externalCue} ↗`
+    : progress.label;
+
+const isInteractive =
+  presentation.actionKind !== 'none' && Boolean(presentation.href);
+const Element = isInteractive ? 'a' : 'div';
+const elementProps: Record<string, unknown> = isInteractive
+  ? presentation.actionKind === 'external'
+    ? {
+        href: presentation.href,
+        target: '_blank',
+        rel: 'noopener noreferrer',
+      }
+    : { href: translatePath(presentation.href!) }
+  : {};
 ---
 
-<a
+<Element
   id={anchorId}
-  href={translatePath(`/events/${event.id}`)}
+  {...elementProps}
   class:list={[
-    'group bg-surface border-border hover:border-border-strong hover:bg-surface-hover active:bg-surface-hover active:inset-shadow-pressed flex w-full flex-col gap-3 rounded-md border p-5 transition-colors',
+    'bg-surface border-border flex w-full flex-col gap-3 rounded-md border p-5',
+    anchorId && 'scroll-mt-24',
+    isInteractive &&
+      'group hover:border-border-strong hover:bg-surface-hover active:bg-surface-hover active:inset-shadow-pressed transition-colors',
     className,
   ]}
 >
@@ -58,13 +94,18 @@ const progress = resolveFestProgress(event, now, lang, t);
     <span class="font-heading text-brand-accent text-[13px] leading-none font-extrabold tracking-[1px] uppercase">
       {windowLabel}
     </span>
-    {state.status && statusLabel && (
-      <StatusChip status={state.status} label={statusLabel} />
+    {presentation.status && statusLabel && (
+      <StatusChip status={presentation.status} label={statusLabel} />
     )}
   </div>
 
-  <h4 class="font-heading text-text group-hover:text-brand-accent text-[18px] leading-snug font-extrabold transition-colors">
-    {event.name}
+  <h4
+    class:list={[
+      'font-heading text-text text-[18px] leading-snug font-extrabold',
+      isInteractive && 'group-hover:text-brand-accent transition-colors',
+    ]}
+  >
+    {dirEvent.name}
   </h4>
 
   {(distances.length > 0 || clubName) && (
@@ -84,7 +125,7 @@ const progress = resolveFestProgress(event, now, lang, t);
     </div>
   )}
 
-  {progress.label && (
+  {progressLabel && (
     <div class="flex flex-col gap-1.5 pt-0.5">
       <div
         aria-hidden="true"
@@ -96,8 +137,8 @@ const progress = resolveFestProgress(event, now, lang, t);
         />
       </div>
       <span class="font-body text-text-subtle text-[12px] font-medium">
-        {progress.label}
+        {progressLabel}
       </span>
     </div>
   )}
-</a>
+</Element>

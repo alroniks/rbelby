@@ -1,12 +1,13 @@
 ---
 /**
- * NextStarts `server:defer` island per spec 0024 and design `JOygt`.
+ * NextStarts `server:defer` island per spec 0024, spec 0032, and design `JOygt`.
  * Uses explicit `lang`, `pageHref`, and URL-resolved `filter` because island
  * requests run on `/_server-islands/...` (Constitution §I.5).
  */
 import { ArrowRight } from '@lucide/astro';
 import { useTranslatedPath, useTranslations } from '../../i18n/utils';
-import { listEvents, type BrevlyLocale } from '../../lib/brevly';
+import type { BrevlyLocale } from '../../lib/brevly';
+import { listDirectoryEvents } from '../../lib/directory';
 import Button from '../Button.astro';
 import DataNotice from '../common/DataNotice.astro';
 import EmptyState from '../common/EmptyState.astro';
@@ -27,10 +28,15 @@ interface Props {
 const { lang, pageHref, filter = 'all' } = Astro.props;
 const t = useTranslations(lang);
 const translatePath = useTranslatedPath(lang);
+const now = new Date();
 
-const result = await listEvents({ activeOnly: true, locale: lang });
+const result = await listDirectoryEvents({
+  activeOnly: true,
+  locale: lang,
+  now,
+});
 
-const events = result.status === 'ok' ? result.data : [];
+const events = result.data;
 const taggedEvents = events.map((event) => ({
   event,
   tags: getEventFilterTags(event),
@@ -83,28 +89,39 @@ const chips = allChips.filter(
 );
 ---
 
-{result.status !== 'ok' ? (
-  <DataNotice
-    title={t('data_notice.title')}
-    body={t('data_notice.body')}
-    retryLabel={t('data_notice.retry')}
-    retryHref={buildNextStartsHref(pageHref, filter, false)}
-  />
-) : events.length === 0 ? (
-  <EmptyState
-    title={t('home.next_starts.empty_title')}
-    description={t('home.next_starts.empty_body')}
-  >
-    <Button
-      slot="actions"
-      variant="secondary"
-      href={translatePath('/calendar')}
+{events.length === 0 ? (
+  !result.brevlyAvailable ? (
+    <DataNotice
+      title={t('data_notice.title')}
+      body={t('data_notice.body')}
+      retryLabel={t('data_notice.retry')}
+      retryHref={buildNextStartsHref(pageHref, filter, false)}
+    />
+  ) : (
+    <EmptyState
+      title={t('home.next_starts.empty_title')}
+      description={t('home.next_starts.empty_body')}
     >
-      {t('home.next_starts.view_all')}
-    </Button>
-  </EmptyState>
+      <Button
+        slot="actions"
+        variant="secondary"
+        href={translatePath('/calendar')}
+      >
+        {t('home.next_starts.view_all')}
+      </Button>
+    </EmptyState>
+  )
 ) : (
   <div class="flex flex-col gap-7">
+    {!result.brevlyAvailable && (
+      <DataNotice
+        title={t('data_notice.title')}
+        body={t('data_notice.body')}
+        retryLabel={t('data_notice.retry')}
+        retryHref={buildNextStartsHref(pageHref, filter, false)}
+      />
+    )}
+
     <nav
       aria-label={t('home.next_starts.filter_label')}
       class="flex flex-wrap items-center gap-2.5"
@@ -154,7 +171,7 @@ const chips = allChips.filter(
         {visibleNonFestEvents.length > 0 && (
           <div class="bg-surface border-border min-w-0 flex-1 overflow-hidden rounded-lg border-2">
             {visibleNonFestEvents.map(({ event }) => (
-              <EventRow event={event} lang={lang} />
+              <EventRow event={event} lang={lang} now={now} />
             ))}
           </div>
         )}
@@ -176,7 +193,7 @@ const chips = allChips.filter(
             </div>
 
             {visibleFestEvents.map(({ event }) => (
-              <FestTile event={event} lang={lang} />
+              <FestTile event={event} lang={lang} now={now} />
             ))}
 
             {filter !== 'fest' &&

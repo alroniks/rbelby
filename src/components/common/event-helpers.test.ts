@@ -9,6 +9,7 @@ import {
   TrackSchema,
   type PublicEvent,
 } from '../../lib/brevly';
+import type { ExternalDirectoryEvent } from '../../lib/directory/types';
 import {
   buildEventRowMeta,
   formatEventStartParts,
@@ -18,6 +19,7 @@ import {
   getEventStartPlace,
   resolveEventState,
   resolveFestProgress,
+  toDirectoryEvent,
 } from './event-helpers';
 
 const messages: Record<string, string> = {
@@ -491,6 +493,86 @@ describe('resolveFestProgress', () => {
     ).toEqual({
       progressPct: 0,
       label: '',
+    });
+  });
+});
+
+describe('DirectoryEvent adapter helpers', () => {
+  const externalRide: ExternalDirectoryEvent = {
+    source: 'external',
+    key: 'event-ext-spring-200',
+    slug: 'spring-200',
+    seasonYear: 2027,
+    name: 'Весенний 200',
+    type: 'brevet',
+    dateStart: '2027-04-17',
+    dateEnd: '2027-04-17',
+    distancesKm: [200, 300],
+    startPlace: 'Minsk',
+    elevationM: 1320,
+    clubName: 'Siabry Randonneurs',
+    clubAcpCode: '520002',
+    status: 'scheduled',
+  };
+
+  const externalFest: ExternalDirectoryEvent = {
+    source: 'external',
+    key: 'event-ext-summer-fest',
+    slug: 'summer-fest',
+    seasonYear: 2027,
+    name: 'Summer Fest',
+    type: 'fest',
+    dateStart: '2027-06-01',
+    dateEnd: '2027-08-31',
+    distancesKm: [200],
+    clubName: 'Siabry Randonneurs',
+    clubAcpCode: '520002',
+    status: 'scheduled',
+  };
+
+  it('normalizes PublicEvent via toDirectoryEvent and preserves ExternalDirectoryEvent fields', () => {
+    const wrapped = toDirectoryEvent(
+      makeEvent({
+        id: 'ev-99',
+        clubName: 'Minsk CC',
+        tracks: [{ distanceKm: 300, elevationM: 1850 }],
+      })
+    );
+    expect(wrapped.source).toBe('brevly');
+    expect(wrapped.key).toBe('event-ev-99');
+    expect(wrapped.distancesKm).toEqual([300]);
+    expect(getEventElevationLabel(wrapped, 'en', t)).toBe('1,850 m ↑');
+
+    expect(toDirectoryEvent(externalRide)).toBe(externalRide);
+    expect(getEventDistances(externalRide)).toEqual([200, 300]);
+    expect(getEventStartPlace(externalRide)).toBe('Minsk');
+    expect(getEventElevationLabel(externalRide, 'en', t)).toBe('1,320 m ↑');
+    expect(getEventElevationLabel(externalFest, 'en', t)).toBeUndefined();
+  });
+
+  it('builds EventRow metadata and FestProgress for external directory events', () => {
+    expect(
+      buildEventRowMeta(externalRide, { lang: 'en', t, variant: 'calendar' })
+    ).toEqual(['Siabry Randonneurs', 'Minsk', 'BRM']);
+
+    expect(
+      buildEventRowMeta(externalRide, { lang: 'en', t, variant: 'home' })
+    ).toEqual(['Siabry Randonneurs', 'Minsk', 'BRM']);
+
+    expect(
+      buildEventRowMeta(externalFest, { lang: 'en', t, variant: 'club' })
+    ).toEqual(['Fest', 'window Jun 1 – Aug 31']);
+
+    expect(
+      resolveFestProgress(
+        externalFest,
+        new Date('2027-06-01T10:00:00Z'),
+        'en',
+        t
+      )
+    ).toEqual({
+      progressPct: 8,
+      label: '92 days left · ride any day',
     });
   });
 });

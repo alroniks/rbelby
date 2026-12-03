@@ -1,32 +1,32 @@
 ---
 /**
- * Live schedule `server:defer` island for the Calendar page (ADR-0003).
+ * Live schedule `server:defer` island for the Calendar page (ADR-0003, ADR-0005).
+ * Fetches `listDirectoryEvents` once alongside `getRegion` and filters in memory.
+ * Renders `FlagshipSlider` -> `YearOverview` -> `CalendarFinder` -> Results (`ocjTT` / `VKWxg`).
  * Receives explicit `lang`, `calendarPath`, and `retryHref` props because
  * `Astro.url` inside a server island points to `/_server-islands/...`.
  */
 import { BellRing, CalendarClock } from '@lucide/astro';
 import { getSiteLinks, type SiteFlagshipSlide } from '../../content.config';
 import { useTranslatedPath, useTranslations } from '../../i18n/utils';
+import { getRegion, type BrevlyLocale } from '../../lib/brevly';
 import {
-  getRegion,
-  listEvents,
-  type BrevlyLocale,
-  type PublicEvent,
-} from '../../lib/brevly';
+  filterDirectoryEvents,
+  listDirectoryEvents,
+  resolveDirectoryEventPresentation,
+} from '../../lib/directory';
 import Button from '../Button.astro';
 import DataNotice from '../common/DataNotice.astro';
 import EmptyState from '../common/EmptyState.astro';
-import AlertsCard from './AlertsCard.astro';
-import CalendarFinder from './CalendarFinder.astro';
 import EventRow from '../common/EventRow.astro';
 import FestTile from '../common/FestTile.astro';
+import AlertsCard from './AlertsCard.astro';
+import CalendarFinder from './CalendarFinder.astro';
 import FlagshipSlider from './FlagshipSlider.astro';
 import MonthDivider from './MonthDivider.astro';
 import YearOverview from './YearOverview.astro';
 import {
   buildCalendarHref,
-  filterCalendarEvents,
-  filtersToListEventsParams,
   formatMessage,
   formatMonthYearLong,
   groupEventsByMonth,
@@ -57,35 +57,23 @@ const t = useTranslations(lang);
 const translatePath = useTranslatedPath(lang);
 const now = new Date();
 const filtered = hasActiveFilters(filters);
-const hasApiFilters = Boolean(
-  filters.month || filters.distance || filters.type
-);
 
-const [eventsResult, allEventsResult, regionResult, links] = await Promise.all([
-  listEvents(filtersToListEventsParams(filters, lang)),
-  hasApiFilters ? listEvents({ locale: lang }) : Promise.resolve(null),
+const [eventsResult, regionResult, links] = await Promise.all([
+  listDirectoryEvents({ locale: lang, now }),
   getRegion({ locale: lang }),
   getSiteLinks(),
 ]);
-
-const isAvailable = eventsResult.status === 'ok';
-const rawEvents: PublicEvent[] = isAvailable ? eventsResult.data : [];
-const allSeasonEvents: PublicEvent[] =
-  allEventsResult && allEventsResult.status === 'ok'
-    ? allEventsResult.data
-    : rawEvents;
-const events: PublicEvent[] = filterCalendarEvents(
-  rawEvents,
-  filters,
-  now,
-  lang,
-  t
-);
 
 const seasonYear =
   regionResult.status === 'ok' && regionResult.data.seasonYear > 0
     ? regionResult.data.seasonYear
     : defaultSeasonYear;
+
+const brevlyAvailable = eventsResult.brevlyAvailable;
+const allSeasonEvents = eventsResult.data.filter(
+  (ev) => ev.source === 'brevly' || ev.seasonYear === seasonYear
+);
+const events = filterDirectoryEvents(allSeasonEvents, filters, now, lang, t);
 
 const monthGroups = groupEventsByMonth(events);
 const overviewEvents = filters.month ? allSeasonEvents : events;
@@ -95,13 +83,24 @@ const visibleMonthGroups = showSidebarFests
   ? monthGroups.filter((group) => group.rides.length > 0)
   : monthGroups;
 const sidebarFests = showSidebarFests
-  ? allSeasonEvents.filter(
-      (ev) =>
-        ev.type === 'fest' &&
-        ev.status !== 'finished' &&
-        ev.status !== 'cancelled'
-    )
+  ? allSeasonEvents.filter((ev) => {
+      if (ev.type !== 'fest') return false;
+      const presentation = resolveDirectoryEventPresentation(ev, now, lang, t);
+      return (
+        presentation.status !== 'finished' &&
+        presentation.status !== 'cancelled' &&
+        presentation.status !== 'postponed'
+      );
+    })
   : [];
+
+const renderedEventKeys = [
+  ...visibleMonthGroups.flatMap((group) => [
+    ...group.rides.map((ev) => ev.key),
+    ...(!showSidebarFests ? group.fests.map((ev) => ev.key) : []),
+  ]),
+  ...sidebarFests.map((ev) => ev.key),
+];
 
 const typeLabelMap: Record<NonNullable<CalendarFilters['type']>, string> = {
   brevet: t('calendar.finder.type_brevet'),
@@ -162,8 +161,22 @@ const resultsSubtitle = filtered
   : t('calendar.results.season_sub');
 
 const origin = Astro.site?.toString() ?? Astro.url.origin;
+const linkedListItems = events
+  .map((ev) => {
+    const presentation = resolveDirectoryEventPresentation(ev, now, lang, t);
+    if (presentation.actionKind === 'none' || !presentation.href) {
+      return null;
+    }
+    const url =
+      presentation.actionKind === 'internal'
+        ? new URL(translatePath(presentation.href), origin).toString()
+        : presentation.href;
+    return { ev, url };
+  })
+  .filter((entry): entry is NonNullable<typeof entry> => entry !== null);
+
 const itemListJsonLd =
-  isAvailable && events.length > 0
+  linkedListItems.length > 0
     ? JSON.stringify({
         '@context': 'https://schema.org',
         '@type': 'ItemList',
@@ -172,20 +185,20 @@ const itemListJsonLd =
           buildCalendarHref(calendarPath, filters),
           origin
         ).toString(),
-        itemListElement: events.map((ev, index) => ({
+        itemListElement: linkedListItems.map(({ ev, url }, index) => ({
           '@type': 'ListItem',
           position: index + 1,
           item: {
             '@type': 'SportsEvent',
             name: ev.name,
-            url: new URL(translatePath(`/events/${ev.id}`), origin).toString(),
-            ...(ev.window?.dateStart ? { startDate: ev.window.dateStart } : {}),
-            ...(ev.window?.dateEnd ? { endDate: ev.window.dateEnd } : {}),
-            ...(ev.clubInfo?.name || ev.club
+            url,
+            ...(ev.dateStart ? { startDate: ev.dateStart } : {}),
+            ...(ev.dateEnd ? { endDate: ev.dateEnd } : {}),
+            ...(ev.clubName
               ? {
                   organizer: {
                     '@type': 'Organization',
-                    name: ev.clubInfo?.name ?? ev.club,
+                    name: ev.clubName,
                   },
                 }
               : {}),
@@ -195,7 +208,7 @@ const itemListJsonLd =
     : null;
 ---
 
-{!isAvailable ? (
+{!brevlyAvailable && allSeasonEvents.length === 0 ? (
   <>
     <DataNotice
       title={t('data_notice.title')}
@@ -208,6 +221,16 @@ const itemListJsonLd =
       <FlagshipSlider slides={flagshipSlides} lang={lang} />
     )}
 
+    <YearOverview
+      seasonYear={seasonYear}
+      events={overviewEvents}
+      visibleMonthKeys={visibleMonthGroups.map((g) => g.monthKey)}
+      renderedEventKeys={renderedEventKeys}
+      filters={filters}
+      calendarPath={calendarPath}
+      lang={lang}
+    />
+
     <CalendarFinder
       filters={filters}
       seasonYear={seasonYear}
@@ -219,7 +242,7 @@ const itemListJsonLd =
       <AlertsCard lang={lang} />
     </div>
   </>
-) : allSeasonEvents.length === 0 && !filtered ? (
+) : brevlyAvailable && allSeasonEvents.length === 0 && !filtered ? (
   <div class="flex flex-col gap-8 lg:flex-row lg:items-start">
     <div class="min-w-0 flex-1">
       <EmptyState
@@ -246,9 +269,28 @@ const itemListJsonLd =
   </div>
 ) : (
   <>
+    {!brevlyAvailable && (
+      <DataNotice
+        title={t('data_notice.title')}
+        body={t('data_notice.body')}
+        retryLabel={t('data_notice.retry')}
+        retryHref={retryHref}
+      />
+    )}
+
     {flagshipSlides.length > 0 && (
       <FlagshipSlider slides={flagshipSlides} lang={lang} />
     )}
+
+    <YearOverview
+      seasonYear={seasonYear}
+      events={overviewEvents}
+      visibleMonthKeys={visibleMonthGroups.map((g) => g.monthKey)}
+      renderedEventKeys={renderedEventKeys}
+      filters={filters}
+      calendarPath={calendarPath}
+      lang={lang}
+    />
 
     <CalendarFinder
       filters={filters}
@@ -257,15 +299,6 @@ const itemListJsonLd =
       lang={lang}
       matchedCount={events.length}
       totalCount={allSeasonEvents.length}
-    />
-
-    <YearOverview
-      seasonYear={seasonYear}
-      events={overviewEvents}
-      visibleMonthKeys={visibleMonthGroups.map((g) => g.monthKey)}
-      filters={filters}
-      calendarPath={calendarPath}
-      lang={lang}
     />
 
     <div class="flex flex-col gap-1.5 pt-2">
@@ -331,7 +364,7 @@ const itemListJsonLd =
                       lang={lang}
                       now={now}
                       variant="calendar"
-                      anchorId={`event-${ev.id}`}
+                      anchorId={ev.key}
                     />
                   ))}
                 </div>
@@ -344,7 +377,7 @@ const itemListJsonLd =
                       event={ev}
                       lang={lang}
                       now={now}
-                      anchorId={`event-${ev.id}`}
+                      anchorId={ev.key}
                     />
                   ))}
                 </div>
@@ -367,7 +400,12 @@ const itemListJsonLd =
             </div>
 
             {sidebarFests.map((fest) => (
-              <FestTile event={fest} lang={lang} now={now} />
+              <FestTile
+                event={fest}
+                lang={lang}
+                now={now}
+                anchorId={fest.key}
+              />
             ))}
 
             <div class="h-3" aria-hidden="true" />
