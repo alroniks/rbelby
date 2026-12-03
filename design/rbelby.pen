@@ -82299,6 +82299,317 @@
               ]
             }
           ]
+        },
+        {
+          "type": "frame",
+          "id": "MUvNo",
+          "name": "Blocks · OpenGraph & Social",
+          "width": 3600,
+          "fill": "$surface",
+          "cornerRadius": "$radius-l",
+          "layout": "vertical",
+          "gap": 24,
+          "padding": 40,
+          "children": [
+            {
+              "type": "text",
+              "id": "B2mZEJ",
+              "name": "Title",
+              "fill": "$text",
+              "content": "OPENGRAPH & SOCIAL PREVIEW",
+              "fontFamily": "$font-heading",
+              "fontSize": 24,
+              "fontWeight": "900"
+            },
+            {
+              "type": "text",
+              "id": "ARnK2",
+              "name": "Subtitle",
+              "fill": "$text-muted",
+              "content": "1200×630 OpenGraph default card exported to public/og-default.png",
+              "fontFamily": "$font-sans",
+              "fontSize": 14,
+              "fontWeight": "500"
+            },
+            {
+              "type": "frame",
+              "id": "hFMES",
+              "name": "Cards Row",
+              "width": "fill_container",
+              "gap": 32,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "AFjW5",
+                  "name": "Block / Brand / OpenGraph Default",
+                  "reusable": true,
+                  "clip": true,
+                  "width": 1200,
+                  "height": 630,
+                  "fill": "$section-band",
+                  "layout": "vertical",
+                  "justifyContent": "space_between",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "M0RofT",
+                      "name": "Main",
+                      "width": "fill_container",
+                      "height": "fill_container",
+                      "layout": "vertical",
+                      "padding": [
+                        56,
+                        80,
+                        64,
+                        80
+                      ],
+                      "justifyContent": "space_between",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "wCwJu",
+                          "name": "Top Bar",
+                          "width": "fill_container",
+                          "justifyContent": "space_between",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "GHWxJ",
+                              "name": "Logo",
+                              "gap": 14,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "c72ht",
+                                  "name": "Plate",
+                                  "width": 66,
+                                  "height": 50,
+                                  "fill": {
+                                    "type": "image",
+                                    "enabled": true,
+                                    "url": "rbel-icon.png",
+                                    "mode": "contain"
+                                  }
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "x2o6ZW",
+                                  "name": "Wordmark",
+                                  "fill": "$ink",
+                                  "content": "Беларускія\nРанданёры",
+                                  "lineHeight": 0.96,
+                                  "fontFamily": "$font-heading",
+                                  "fontSize": 23,
+                                  "fontWeight": "900",
+                                  "letterSpacing": 0.2
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "iF6wf",
+                              "name": "Domain Pill",
+                              "fill": "$surface",
+                              "cornerRadius": "$radius-button",
+                              "stroke": "$border-strong",
+                              "strokeWidth": 1.5,
+                              "strokeAlignment": "inner",
+                              "gap": 8,
+                              "padding": [
+                                11,
+                                24
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "Qv88x",
+                                  "name": "Globe",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "globe",
+                                  "library": "lucide",
+                                  "fill": "$brand-accent"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "hosO8",
+                                  "name": "URL",
+                                  "fill": "$text",
+                                  "content": "rbel.by",
+                                  "fontFamily": "$font-sans",
+                                  "fontSize": 18,
+                                  "fontWeight": "700",
+                                  "letterSpacing": 0.3
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "A226q",
+                          "name": "Hero Content",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 24,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "IXW50",
+                              "name": "Title",
+                              "fill": "$text",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "ВЕЛАМАРАФОНЫ\nІ БРЭВЕТЫ",
+                              "lineHeight": 1,
+                              "fontFamily": "$font-heading",
+                              "fontSize": 84,
+                              "fontWeight": "900",
+                              "letterSpacing": -1.2
+                            },
+                            {
+                              "type": "text",
+                              "id": "cb9RI",
+                              "name": "Lead",
+                              "fill": "$text-secondary",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Самастойныя заезды на доўгія дыстанцыі для раварыстаў Беларусі.\nКаляндар стартаў, клубы і вынікі ў адным месцы.",
+                              "lineHeight": 1.45,
+                              "fontFamily": "$font-sans",
+                              "fontSize": 26,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Ju6MY",
+                      "name": "Bottom Band",
+                      "width": "fill_container",
+                      "fill": "$ink",
+                      "padding": [
+                        24,
+                        80,
+                        22,
+                        80
+                      ],
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "kGHkQ",
+                          "name": "Tagline",
+                          "fill": "$eyebrow-on-dark",
+                          "content": "ПЕРАМАГАЕ КОЖНЫ, ХТО СВОЕЧАСОВА ДАЕХАЎ ДА ФІНІШУ",
+                          "fontFamily": "$font-heading",
+                          "fontSize": 16,
+                          "fontWeight": "800",
+                          "letterSpacing": 1.4
+                        },
+                        {
+                          "type": "frame",
+                          "id": "oGEiN",
+                          "name": "Powered By",
+                          "gap": 12,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "f7tme",
+                              "name": "Label",
+                              "fill": "$on-ink-muted",
+                              "content": "Powered by",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 14,
+                              "fontWeight": "500"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "A5sMsA",
+                              "name": "Brevly Mark",
+                              "width": 78,
+                              "height": 25,
+                              "children": [
+                                {
+                                  "id": "lxJZ2",
+                                  "type": "ref",
+                                  "ref": "lkLrw",
+                                  "name": "Wordmark",
+                                  "width": "fill_container",
+                                  "height": "fill_container",
+                                  "descendants": {
+                                    "nco5G": {
+                                      "fill": "#FFFFFF"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "SYwWn",
+                  "type": "ref",
+                  "ref": "AFjW5",
+                  "name": "Block / Brand / OpenGraph Default · RU",
+                  "descendants": {
+                    "x2o6ZW": {
+                      "content": "Беларускія\nРанданёры"
+                    },
+                    "IXW50": {
+                      "content": "ВЕЛОМАРАФОНЫ\nИ БРЕВЕТЫ"
+                    },
+                    "cb9RI": {
+                      "content": "Самостоятельные заезды на длинные дистанции по Беларуси.\nКалендарь стартов, клубы и результаты в одном месте."
+                    },
+                    "kGHkQ": {
+                      "content": "ПОБЕЖДАЕТ КАЖДЫЙ, КТО ВОВРЕМЯ ДОЕХАЛ ДО ФИНИША"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "HwXkR",
+              "name": "Cards Row 2",
+              "width": "fill_container",
+              "gap": 32,
+              "children": [
+                {
+                  "id": "G59qUU",
+                  "type": "ref",
+                  "ref": "AFjW5",
+                  "name": "Block / Brand / OpenGraph Default · EN",
+                  "descendants": {
+                    "x2o6ZW": {
+                      "content": "Беларускія\nРанданёры"
+                    },
+                    "IXW50": {
+                      "content": "LONG-DISTANCE\nRIDES & BREVETS"
+                    },
+                    "cb9RI": {
+                      "content": "Self-supported long-distance rides for cyclists across Belarus.\nRide calendar, clubs, and results in one place."
+                    },
+                    "kGHkQ": {
+                      "content": "EVERYONE WHO FINISHES IN TIME WINS"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
         }
       ]
     },
