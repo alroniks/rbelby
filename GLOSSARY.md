@@ -47,3 +47,11 @@ _Avoid_: Staging banner, dev warning
 **Data Notice**:
 An inline warning shown inside a live section when Brevly's public data is temporarily unavailable.
 _Avoid_: Error page, skeleton, stale-cache banner
+
+**External Club**:
+An active Belarusian ACP club that does not manage its rides on Brevly yet, listed in `rbelby/data/external-clubs.json` for neutral `/clubs` and Home visibility without an internal `rbel.by/clubs/{id}` page. Internal data-pipeline term only: in the UI, only Brevly-managed clubs carry the `ON BREVLY` label, while External Clubs carry no platform badge.
+_Avoid_: `"External"` UI badge, inactive club, partner club, shadow club
+
+**External Event**:
+A brevet, flèche, or fest organized by an External Club outside Brevly, listed in `rbelby/data/external-events.json` so `rbel.by` shows the complete national calendar and links out to announcement or protocol pages without creating an internal `rbel.by/events/{id}` stub page. In the UI it carries no platform badge — only standard ride state (`FINISHED`, `CANCELLED`, `POSTPONED`) when applicable and `arrow-up-right` when linked.
+_Avoid_: `"External"` UI badge, unofficial ride, imported draft, placeholder event

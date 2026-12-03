@@ -47,7 +47,7 @@ UI blocks and fields intentionally hidden across Specs `0021`–`0024` due to up
      - [ ] `/clubs/[id]` `Club Stats` bar (`SEASON DISTANCE`, `MEMBERS`, `FINISHES`), club logo, `Story` description, `Riding Together`, `Season Kilometres`, `Recent Finishes`, and email/Telegram contact rows.
    - **Home (`0024`)**:
      - [ ] `Season highlights` (`Event / Card` carousel via `getRegionShowcase`, Brevly `0074`, keeping automatic list fallback).
-     - [ ] Non-count `Season Stats` (`KM ridden`, `finishes`, `riders`).
+     - [ ] Non-count `Season Stats` (`KM ridden` in compact `K` notation per `yNNlS` `SOS4L`, e.g. `412K`, plus `finishes` and `riders`).
      - [ ] Live hero season counts.
      - [ ] Club tile `city` and `riders` metadata.
 
@@ -65,4 +65,5 @@ UI blocks and fields intentionally hidden across Specs `0021`–`0024` due to up
 
 - Spec `0031` live transport is merged and deployed; this ticket stays blocked upstream on Brevly specs `0095`, `0074`, and `0024`.
 - `Weekends only` and `Registration open` chips on Calendar are computable from existing `PublicEvent` fields and moved to `0021-01`.
+- When signed-in session UI lands (Decision 07), align `Nav · Signed in` (`GBR5A`) `Account` control to `36px` (`h-9`) matching `SldPJ` Sign In and `Next Ride Banner` (`DXOI1` `dDzj0`) countdown to optical vertical centering (`heading-nudge`).
 - Split this draft umbrella into per-page `status: ready` tickets if upstream Brevly additions ship incrementally.
