@@ -1,0 +1,613 @@
+---
+/**
+ * Unified server-rendered site search (`e3N9HK`) across events, clubs, and Learn guides.
+ * Executes directory RPCs only when `query !== ''`; empty queries show quick suggestion
+ * chips and all localized Guide links without triggering Brevly directory calls.
+ */
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Award,
+  Calendar,
+  ChevronRight,
+  CircleCheck,
+  Compass,
+  Heart,
+  LifeBuoy,
+  ScrollText,
+  Search,
+  X,
+} from '@lucide/astro';
+import { getLearnPages } from '../../content.config';
+import { useTranslatedPath, useTranslations } from '../../i18n/utils';
+import Layout from '../../layouts/Layout.astro';
+import type { BrevlyLocale } from '../../lib/brevly';
+import { listDirectoryClubs, listDirectoryEvents } from '../../lib/directory';
+import AlertsCard from '../calendar/AlertsCard.astro';
+import { getDefaultSeasonYear } from '../calendar/calendar-helpers';
+import { getClubInitials, OG_LOCALE } from '../club/format';
+import DataNotice from '../common/DataNotice.astro';
+import EmptyState from '../common/EmptyState.astro';
+import EventRow from '../common/EventRow.astro';
+import { formatMessage, selectPluralForm } from '../common/event-helpers';
+import { buildLearnAlternates } from '../learn/learn-helpers';
+import {
+  ALL_GROUP_LIMIT,
+  buildSearchHref,
+  normalizeQuery,
+  parseSearchTab,
+  searchSite,
+  type SearchTab,
+} from './search';
+
+interface Props {
+  locale: BrevlyLocale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const translatePath = useTranslatedPath(locale);
+
+const rawQuery = Astro.url.searchParams.get('q');
+const query = normalizeQuery(rawQuery);
+const activeTab = parseSearchTab(Astro.url.searchParams.get('tab'));
+const hasSearchParams =
+  Astro.url.searchParams.has('q') || Astro.url.searchParams.has('tab');
+
+const baseSearchPath = translatePath('/search', locale);
+const calendarHref = translatePath('/calendar', locale);
+const origin = Astro.site?.toString() ?? Astro.url.origin;
+const canonicalUrl = new URL(baseSearchPath, origin).href;
+const alternateUrls = buildLearnAlternates('/search', origin, translatePath);
+
+const now = new Date();
+const learnPages = await getLearnPages(locale);
+
+let eventsResult: Awaited<ReturnType<typeof listDirectoryEvents>> | undefined;
+let clubsResult: Awaited<ReturnType<typeof listDirectoryClubs>> | undefined;
+
+if (query !== '') {
+  [eventsResult, clubsResult] = await Promise.all([
+    listDirectoryEvents({ locale, now }),
+    listDirectoryClubs({
+      locale,
+      seasonYear: getDefaultSeasonYear(now),
+      now,
+    }),
+  ]);
+}
+
+const brevlyAvailable =
+  query === ''
+    ? true
+    : Boolean(eventsResult?.brevlyAvailable && clubsResult?.brevlyAvailable);
+
+const searchResult = searchSite({
+  query,
+  tab: activeTab,
+  events: eventsResult?.data ?? [],
+  clubs: clubsResult?.data ?? [],
+  guide: learnPages,
+});
+
+const hasNoResults =
+  query !== '' &&
+  searchResult.displayedEvents.length === 0 &&
+  searchResult.displayedClubs.length === 0 &&
+  searchResult.displayedGuide.length === 0;
+
+const pageTitle = query
+  ? formatMessage(t('search.meta_title_query'), { query })
+  : t('search.title');
+const pageDescription = t('search.meta_description');
+
+const countSummary = query
+  ? formatMessage(
+      selectPluralForm(locale, searchResult.totalCount, {
+        one: t('search.count_one'),
+        few: t('search.count_few'),
+        many: t('search.count_many'),
+        other: t('search.count_other'),
+      }),
+      { count: searchResult.totalCount, query }
+    )
+  : '';
+
+const tabs: Array<{ id: SearchTab; label: string; count: number }> = [
+  { id: 'all', label: t('search.tab.all'), count: searchResult.totalCount },
+  {
+    id: 'events',
+    label: t('search.tab.events'),
+    count: searchResult.eventsTotal,
+  },
+  {
+    id: 'clubs',
+    label: t('search.tab.clubs'),
+    count: searchResult.clubsTotal,
+  },
+  {
+    id: 'guide',
+    label: t('search.tab.guide'),
+    count: searchResult.guideTotal,
+  },
+];
+
+const suggestionChips = [
+  t('search.suggest.200'),
+  t('search.suggest.300'),
+  t('search.suggest.fest'),
+  t('search.suggest.minsk'),
+  t('search.suggest.rules'),
+];
+
+const learnIconComponents = {
+  compass: Compass,
+  'scroll-text': ScrollText,
+  award: Award,
+  'life-buoy': LifeBuoy,
+  heart: Heart,
+} as const;
+---
+
+<Layout
+  title={pageTitle}
+  description={pageDescription}
+  noindex={hasSearchParams}
+>
+  {!hasSearchParams && (
+    <Fragment slot="head">
+      <link rel="canonical" href={canonicalUrl} />
+      {alternateUrls.map((alt) => (
+        <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />
+      ))}
+      <meta property="og:type" content="website" />
+      <meta property="og:site_name" content={t('title')} />
+      <meta property="og:title" content={`${pageTitle} — ${t('title')}`} />
+      <meta property="og:description" content={pageDescription} />
+      <meta property="og:url" content={canonicalUrl} />
+      <meta property="og:locale" content={OG_LOCALE[locale]} />
+      <meta name="twitter:card" content="summary" />
+    </Fragment>
+  )}
+
+  <section class="bg-brand-band w-full pt-10 pb-8 sm:pt-12">
+    <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-4 px-4 sm:px-8 lg:px-12 xl:px-[120px]">
+      <h1 class="sr-only">{t('search.title')}</h1>
+
+      <form
+        action={baseSearchPath}
+        method="get"
+        role="search"
+        class="border-brand-accent bg-surface has-[input:focus-visible]:outline-brand-ink rounded-button flex h-16 w-full items-center gap-3.5 border-2 px-5 has-[input:focus-visible]:outline-3 sm:px-6"
+      >
+        {activeTab !== 'all' && (
+          <input type="hidden" name="tab" value={activeTab} />
+        )}
+        <label for="site-search-input" class="sr-only">
+          {t('search.input_label')}
+        </label>
+        <Search
+          size={22}
+          aria-hidden="true"
+          class="text-brand-accent shrink-0"
+        />
+        <input
+          id="site-search-input"
+          type="search"
+          name="q"
+          value={query}
+          placeholder={t('search.placeholder')}
+          autofocus={!query}
+          autocomplete="off"
+          class="font-heading text-text placeholder:text-text-subtle h-full min-w-0 flex-1 appearance-none bg-transparent text-[20px] font-bold focus:outline-none focus-visible:outline-none sm:text-[24px] [&::-webkit-search-cancel-button]:hidden"
+        />
+        {query !== '' && (
+          <a
+            href={buildSearchHref(baseSearchPath, { q: '', tab: 'all' })}
+            aria-label={t('search.clear')}
+            class="bg-surface-muted text-text hover:bg-border-strong active:bg-border-strong active:inset-shadow-pressed flex size-8 shrink-0 items-center justify-center rounded-full transition-colors"
+          >
+            <X size={16} aria-hidden="true" />
+          </a>
+        )}
+      </form>
+
+      {query !== '' ? (
+        <>
+          <p class="font-body text-text-muted text-[14px] font-medium">
+            {countSummary}
+          </p>
+
+          <nav
+            aria-label={t('search.tabs_label')}
+            class="flex flex-wrap items-center gap-2"
+          >
+            {tabs.map((tab) => {
+              const isActive = activeTab === tab.id;
+              return (
+                <a
+                  href={buildSearchHref(baseSearchPath, {
+                    q: query,
+                    tab: tab.id,
+                  })}
+                  aria-current={isActive ? 'page' : undefined}
+                  class:list={[
+                    'rounded-button font-body active:inset-shadow-pressed inline-flex h-9 items-center gap-2 px-3.5 text-[12px] font-semibold tracking-[0.8px] uppercase transition-colors',
+                    isActive
+                      ? 'bg-brand-ink text-brand-on-ink'
+                      : 'bg-surface border-border-strong text-text hover:bg-surface-hover border',
+                  ]}
+                >
+                  <span>{tab.label}</span>
+                  <span
+                    class:list={[
+                      'font-medium',
+                      isActive ? 'text-brand-on-ink-muted' : 'text-text-subtle',
+                    ]}
+                  >
+                    {tab.count}
+                  </span>
+                </a>
+              );
+            })}
+          </nav>
+        </>
+      ) : (
+        <div
+          role="group"
+          aria-label={t('search.suggestions_label')}
+          class="flex flex-wrap items-center gap-2"
+        >
+          {suggestionChips.map((chip) => (
+            <a
+              href={buildSearchHref(baseSearchPath, { q: chip })}
+              class="bg-surface border-border-strong text-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-flex h-9 items-center border px-3.5 text-[12px] font-semibold tracking-[0.5px] transition-colors"
+            >
+              {chip}
+            </a>
+          ))}
+        </div>
+      )}
+    </div>
+  </section>
+
+  <main class="bg-surface w-full flex-1 pt-9 pb-20 sm:pb-24">
+    <div class="mx-auto grid w-full max-w-[1440px] items-start gap-8 px-4 sm:px-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:px-12 xl:px-[120px]">
+      <div class="flex min-w-0 flex-col gap-8">
+        {query === '' ? (
+          <section class="flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-4">
+              <div class="flex items-center gap-2.5">
+                <h2 class="font-heading text-text text-[20px] font-black tracking-[0.4px] uppercase">
+                  {t('search.group.guide')}
+                </h2>
+                <span class="font-body text-text-subtle text-[13px] font-medium">
+                  {learnPages.length}
+                </span>
+              </div>
+            </div>
+
+            <div class="border-border bg-surface divide-border divide-y overflow-hidden rounded-lg border-2">
+              {learnPages.map(({ slug, entry }) => {
+                const IconComponent = learnIconComponents[entry.data.icon];
+                return (
+                  <a
+                    href={translatePath(`/learn/${slug}`, locale)}
+                    class="bg-surface group hover:bg-surface-hover active:bg-surface-hover active:inset-shadow-pressed flex w-full items-center gap-4 px-5 py-3.5 transition-colors focus-visible:relative focus-visible:z-10 focus-visible:-outline-offset-[3px]"
+                  >
+                    <div class="bg-surface-muted text-brand-accent flex size-11 shrink-0 items-center justify-center rounded-sm">
+                      <IconComponent size={18} aria-hidden="true" />
+                    </div>
+                    <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+                      <h3 class="font-heading text-text group-hover:text-brand-accent truncate text-[16px] leading-snug font-extrabold transition-colors">
+                        {entry.data.title}
+                      </h3>
+                      <p class="font-body text-text-muted line-clamp-2 text-[12px] leading-[1.45] font-medium">
+                        {entry.data.summary ?? entry.data.description}
+                      </p>
+                    </div>
+                    <ChevronRight
+                      size={18}
+                      aria-hidden="true"
+                      class="text-text-subtle group-hover:text-text shrink-0 transition-colors"
+                    />
+                  </a>
+                );
+              })}
+            </div>
+          </section>
+        ) : (
+          <>
+            {!brevlyAvailable && (
+              <DataNotice retryHref={Astro.url.pathname + Astro.url.search} />
+            )}
+
+            {hasNoResults ? (
+              <EmptyState
+                icon={Search}
+                title={formatMessage(t('search.empty.title'), { query })}
+                description={t('search.empty.body')}
+                primaryLabel={t('search.empty.browse_calendar')}
+                primaryHref="/calendar"
+                primaryIcon={Calendar}
+                secondaryLabel={t('search.empty.clear')}
+                secondaryHref="/search"
+              />
+            ) : (
+              <>
+                {searchResult.displayedEvents.length > 0 && (
+                  <section class="flex flex-col gap-3">
+                    <div class="flex items-center justify-between gap-4">
+                      <div class="flex items-center gap-2.5">
+                        <h2 class="font-heading text-text text-[20px] font-black tracking-[0.4px] uppercase">
+                          {t('search.group.events')}
+                        </h2>
+                        <span class="font-body text-text-subtle text-[13px] font-medium">
+                          {searchResult.eventsTotal}
+                        </span>
+                      </div>
+
+                      {activeTab === 'all' &&
+                        searchResult.eventsTotal > ALL_GROUP_LIMIT && (
+                          <a
+                            href={buildSearchHref(baseSearchPath, {
+                              q: query,
+                              tab: 'events',
+                            })}
+                            class="font-body text-brand-accent hover:text-brand-accent-hover inline-flex items-center gap-1.5 rounded-[4px] text-[12px] font-semibold tracking-[1px] uppercase transition-colors"
+                          >
+                            <span>
+                              {formatMessage(t('search.see_all'), {
+                                count: searchResult.eventsTotal,
+                              })}
+                            </span>
+                            <ArrowRight size={14} aria-hidden="true" />
+                          </a>
+                        )}
+                    </div>
+
+                    <div class="border-border bg-surface divide-border divide-y overflow-hidden rounded-lg border-2">
+                      {searchResult.displayedEvents.map((ev) => (
+                        <EventRow
+                          event={ev}
+                          lang={locale}
+                          now={now}
+                          variant="calendar"
+                          headingTag="h3"
+                        />
+                      ))}
+                    </div>
+                  </section>
+                )}
+
+                {searchResult.displayedClubs.length > 0 && (
+                  <section class="flex flex-col gap-3">
+                    <div class="flex items-center justify-between gap-4">
+                      <div class="flex items-center gap-2.5">
+                        <h2 class="font-heading text-text text-[20px] font-black tracking-[0.4px] uppercase">
+                          {t('search.group.clubs')}
+                        </h2>
+                        <span class="font-body text-text-subtle text-[13px] font-medium">
+                          {searchResult.clubsTotal}
+                        </span>
+                      </div>
+
+                      {activeTab === 'all' &&
+                        searchResult.clubsTotal > ALL_GROUP_LIMIT && (
+                          <a
+                            href={buildSearchHref(baseSearchPath, {
+                              q: query,
+                              tab: 'clubs',
+                            })}
+                            class="font-body text-brand-accent hover:text-brand-accent-hover inline-flex items-center gap-1.5 rounded-[4px] text-[12px] font-semibold tracking-[1px] uppercase transition-colors"
+                          >
+                            <span>
+                              {formatMessage(t('search.see_all'), {
+                                count: searchResult.clubsTotal,
+                              })}
+                            </span>
+                            <ArrowRight size={14} aria-hidden="true" />
+                          </a>
+                        )}
+                    </div>
+
+                    <div class="border-border bg-surface divide-border divide-y overflow-hidden rounded-lg border-2">
+                      {searchResult.displayedClubs.map((club) => {
+                        const isInternal = club.source === 'brevly';
+                        const isExternalLinked =
+                          club.source === 'external' &&
+                          Boolean(club.externalUrl);
+                        const isInteractive = isInternal || isExternalLinked;
+                        const Element = isInteractive ? 'a' : 'div';
+                        const elementProps: Record<string, unknown> = isInternal
+                          ? {
+                              href: translatePath(
+                                `/clubs/${club.club.id}`,
+                                locale
+                              ),
+                            }
+                          : isExternalLinked
+                            ? {
+                                href: club.externalUrl,
+                                target: '_blank',
+                                rel: 'noopener noreferrer',
+                              }
+                            : {};
+                        const clubEventsLabel = formatMessage(
+                          selectPluralForm(locale, club.eventsCount, {
+                            one: t('search.club_events_one'),
+                            few: t('search.club_events_few'),
+                            many: t('search.club_events_many'),
+                            other: t('search.club_events_other'),
+                          }),
+                          { count: club.eventsCount }
+                        );
+                        const metaParts = [
+                          club.acpCode
+                            ? formatMessage(t('clubs.badge.acp'), {
+                                code: club.acpCode,
+                              })
+                            : undefined,
+                          club.source === 'external' ? club.city : undefined,
+                          clubEventsLabel,
+                        ].filter((part): part is string => Boolean(part));
+
+                        return (
+                          <Element
+                            {...elementProps}
+                            class:list={[
+                              'bg-surface flex w-full items-center gap-4 px-5 py-3.5',
+                              isInteractive &&
+                                'group hover:bg-surface-hover active:bg-surface-hover active:inset-shadow-pressed transition-colors focus-visible:relative focus-visible:z-10 focus-visible:-outline-offset-[3px]',
+                            ]}
+                          >
+                            <div
+                              aria-hidden="true"
+                              class="bg-brand-accent-tint text-brand-accent font-heading flex size-11 shrink-0 items-center justify-center rounded-sm text-[14px] font-black"
+                            >
+                              {getClubInitials(club.name)}
+                            </div>
+
+                            <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+                              <div class="flex min-w-0 flex-wrap items-center gap-2">
+                                <h3
+                                  class:list={[
+                                    'font-heading text-text truncate text-[16px] leading-snug font-extrabold',
+                                    isInteractive &&
+                                      'group-hover:text-brand-accent transition-colors',
+                                  ]}
+                                >
+                                  {club.name}
+                                </h3>
+                                {club.source === 'brevly' && (
+                                  <span class="bg-surface-muted border-border-strong rounded-button font-body text-text inline-flex shrink-0 items-center gap-1.5 border px-2.5 py-[3px] text-[10px] leading-[1.1] font-bold tracking-[0.8px] whitespace-nowrap uppercase">
+                                    <CircleCheck
+                                      size={11}
+                                      aria-hidden="true"
+                                      class="text-status-success shrink-0"
+                                    />
+                                    <span>{t('clubs.badge.on_brevly')}</span>
+                                  </span>
+                                )}
+                              </div>
+
+                              <p class="font-body text-text-muted truncate text-[12px] font-medium">
+                                {metaParts.join(' · ')}
+                              </p>
+                            </div>
+
+                            {isInternal ? (
+                              <ChevronRight
+                                size={18}
+                                aria-hidden="true"
+                                class="text-text-subtle group-hover:text-text shrink-0 transition-colors"
+                              />
+                            ) : isExternalLinked ? (
+                              <ArrowUpRight
+                                size={18}
+                                aria-hidden="true"
+                                class="text-text-muted group-hover:text-text shrink-0 transition-colors"
+                              />
+                            ) : (
+                              <span
+                                class="size-[18px] shrink-0"
+                                aria-hidden="true"
+                              />
+                            )}
+                          </Element>
+                        );
+                      })}
+                    </div>
+                  </section>
+                )}
+
+                {searchResult.displayedGuide.length > 0 && (
+                  <section class="flex flex-col gap-3">
+                    <div class="flex items-center justify-between gap-4">
+                      <div class="flex items-center gap-2.5">
+                        <h2 class="font-heading text-text text-[20px] font-black tracking-[0.4px] uppercase">
+                          {t('search.group.guide')}
+                        </h2>
+                        <span class="font-body text-text-subtle text-[13px] font-medium">
+                          {searchResult.guideTotal}
+                        </span>
+                      </div>
+
+                      {activeTab === 'all' &&
+                        searchResult.guideTotal > ALL_GROUP_LIMIT && (
+                          <a
+                            href={buildSearchHref(baseSearchPath, {
+                              q: query,
+                              tab: 'guide',
+                            })}
+                            class="font-body text-brand-accent hover:text-brand-accent-hover inline-flex items-center gap-1.5 rounded-[4px] text-[12px] font-semibold tracking-[1px] uppercase transition-colors"
+                          >
+                            <span>
+                              {formatMessage(t('search.see_all'), {
+                                count: searchResult.guideTotal,
+                              })}
+                            </span>
+                            <ArrowRight size={14} aria-hidden="true" />
+                          </a>
+                        )}
+                    </div>
+
+                    <div class="border-border bg-surface divide-border divide-y overflow-hidden rounded-lg border-2">
+                      {searchResult.displayedGuide.map(({ item, excerpt }) => {
+                        const IconComponent =
+                          learnIconComponents[item.entry.data.icon];
+                        return (
+                          <a
+                            href={translatePath(`/learn/${item.slug}`, locale)}
+                            class="bg-surface group hover:bg-surface-hover active:bg-surface-hover active:inset-shadow-pressed flex w-full items-center gap-4 px-5 py-3.5 transition-colors focus-visible:relative focus-visible:z-10 focus-visible:-outline-offset-[3px]"
+                          >
+                            <div class="bg-surface-muted text-brand-accent flex size-11 shrink-0 items-center justify-center rounded-sm">
+                              <IconComponent size={18} aria-hidden="true" />
+                            </div>
+                            <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+                              <h3 class="font-heading text-text group-hover:text-brand-accent truncate text-[16px] leading-snug font-extrabold transition-colors">
+                                {item.entry.data.title}
+                              </h3>
+                              <p class="font-body text-text-muted line-clamp-2 text-[12px] leading-[1.45] font-medium">
+                                {excerpt}
+                              </p>
+                            </div>
+                            <ChevronRight
+                              size={18}
+                              aria-hidden="true"
+                              class="text-text-subtle group-hover:text-text shrink-0 transition-colors"
+                            />
+                          </a>
+                        );
+                      })}
+                    </div>
+                  </section>
+                )}
+              </>
+            )}
+          </>
+        )}
+      </div>
+
+      <aside class="flex w-full flex-col gap-4 lg:sticky lg:top-6">
+        <div class="bg-surface border-border flex flex-col gap-3 rounded-lg border-2 p-6">
+          <h2 class="font-heading text-text text-[18px] leading-tight font-black uppercase">
+            {t('search.tips.title')}
+          </h2>
+          <p class="font-body text-text-muted text-[14px] leading-[1.55]">
+            {t('search.tips.body')}
+          </p>
+          <a
+            href={calendarHref}
+            class="border-brand-accent text-brand-accent hover:bg-brand-accent-tint active:bg-brand-accent-tint active:inset-shadow-pressed rounded-button font-body inline-flex h-[42px] w-fit items-center gap-2 border px-[18px] text-[12px] font-semibold tracking-[1px] uppercase transition-colors"
+          >
+            <span>{t('search.tips.cta')}</span>
+            <ArrowRight size={14} aria-hidden="true" class="shrink-0" />
+          </a>
+        </div>
+
+        <AlertsCard lang={locale} />
+      </aside>
+    </div>
+  </main>
+</Layout>

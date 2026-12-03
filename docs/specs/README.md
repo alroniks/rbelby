@@ -50,13 +50,13 @@ Specs 0006–0009 are superseded by the live pages below; 0010–0016 of the old
 
 ## M2 · After the MVP — 2027
 
-**Progress:** 1/5 specs done
+**Progress:** 2/5 specs done
 
 | #                                          | Spec                           | Readiness                  | Depends on |
 | ------------------------------------------ | ------------------------------ | -------------------------- | ---------- |
 | [0026](./done/0026-results-riders.done.md) | Results & regional rider pages | Done                       | 0022       |
 | [0027](./0027-journal.md)                  | Journal                        | Placeholder                | 0019       |
-| [0028](./0028-search.md)                   | Site search                    | Ready                      | 0025       |
+| [0028](./done/0028-search.done.md)         | Site search                    | Done                       | 0025       |
 | [0029](./0029-calendar-map.md)             | Calendar map                   | Blocked (Brevly 0095)      | 0021       |
 | [0030](./0030-public-home-cutover.md)      | Public Home cut-over           | Blocked (Brevly 0058/0047) | 0026       |
 
