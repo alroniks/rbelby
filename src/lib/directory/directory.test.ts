@@ -1,4 +1,4 @@
-import { createRouterTransport } from '@connectrpc/connect';
+import { Code, ConnectError, createRouterTransport } from '@connectrpc/connect';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PublicService } from '../brevly';
 import { useTranslations } from '../../i18n/utils';
@@ -408,6 +408,185 @@ describe('Directory clubs merger — sorting, deduplication & auto-derived stats
 
     expect(result.brevlyAvailable).toBe(false);
     expect(result.data[0].nextStartDate).toBe('2027-04-17');
+  });
+
+  it('degrades to external-only clubs when getClub hydration fails with unavailable, preventing duplicate counts', async () => {
+    const now = new Date('2027-04-01T10:00:00Z');
+    const transport = createRouterTransport(({ service }) => {
+      service(PublicService, {
+        getRegion() {
+          return {
+            region: {
+              code: 'by',
+              name: 'Randonneurs Belarus',
+              seasonYear: 2027,
+              clubsCount: 1,
+              upcomingEventsCount: 1,
+              activeEventsCount: 1,
+              publicUrl: 'https://brevly.app/by',
+            },
+          };
+        },
+        listClubs() {
+          return {
+            clubs: [
+              {
+                id: '2100000000010',
+                name: 'Polesie Randonneurs',
+                regionCode: 'by',
+                eventsCount: 4,
+                publicUrl: 'https://brevly.app/by/clubs/2100000000010',
+              },
+            ],
+          };
+        },
+        getClub() {
+          throw new ConnectError(
+            'getClub cache expired during outage',
+            Code.Unavailable
+          );
+        },
+        listEvents() {
+          return {
+            events: [
+              {
+                id: '4100000000010',
+                name: 'Polesie Brevet 200',
+                type: 'brevet',
+                status: 'scheduled',
+                regionCode: 'by',
+                window: { dateStart: '2027-04-17', dateEnd: '2027-04-17' },
+                tracks: [
+                  {
+                    id: 'trk-1',
+                    name: '200',
+                    distanceKm: 200,
+                    controls: [],
+                  },
+                ],
+                club: 'Polesie Randonneurs',
+                clubInfo: {
+                  id: '2100000000010',
+                  name: 'Polesie Randonneurs',
+                  code: '520010',
+                  regionCode: 'by',
+                  createdAt: '2022-01-01T00:00:00Z',
+                  publicUrl: 'https://brevly.app/by/clubs/2100000000010',
+                },
+                publicUrl: 'https://brevly.app/by/events/4100000000010',
+                registerUrl: 'https://brevly.app/events/4100000000010/register',
+              },
+            ],
+          };
+        },
+      });
+    });
+
+    const externalClubs: ExternalClub[] = [
+      { acpCode: '520002', name: 'Siabry Randonneurs' },
+      { acpCode: '520010', name: 'Polesie Legacy Entry' },
+    ];
+    const externalEvents: ExternalEvent[] = [
+      {
+        slug: '2027-polesie-external',
+        seasonYear: 2027,
+        clubAcpCode: '520010',
+        name: 'Early Polesie 200',
+        type: 'brevet',
+        dateStart: '2027-03-20',
+        distancesKm: [200],
+        status: 'scheduled',
+      },
+    ];
+
+    const clubsResult = await listDirectoryClubs(
+      { locale: 'en', now },
+      { isProd: true, transport, externalClubs, externalEvents }
+    );
+    expect(clubsResult.brevlyAvailable).toBe(false);
+    expect(clubsResult.reason).toContain('getClub cache expired');
+    expect(clubsResult.data.map((c) => `${c.acpCode}:${c.source}`)).toEqual([
+      '520002:external',
+      '520010:external',
+    ]);
+
+    const statsResult = await getDirectorySeasonStats(
+      { locale: 'en', now },
+      { isProd: true, transport, externalClubs, externalEvents }
+    );
+    expect(statsResult.brevlyAvailable).toBe(false);
+    expect(statsResult.data.clubsCount).toBe(2);
+
+    // Degraded club hydration must not overwrite canonical clubInfo.name learned from ListEvents.
+    const eventsResult = await listDirectoryEvents(
+      { locale: 'en', now },
+      { isProd: true, transport, externalClubs, externalEvents }
+    );
+    const earlyPolesie = eventsResult.data.find(
+      (ev) => ev.key === 'event-ext-2027-polesie-external'
+    );
+    expect(earlyPolesie?.clubName).toBe('Polesie Randonneurs');
+  });
+
+  it('omits clubs whose getClub lookup returns not_found while keeping healthy Brevly clubs', async () => {
+    const now = new Date('2027-04-01T10:00:00Z');
+    const transport = createRouterTransport(({ service }) => {
+      service(PublicService, {
+        listClubs() {
+          return {
+            clubs: [
+              {
+                id: '2100000000001',
+                name: 'Eight Cycling Club',
+                regionCode: 'by',
+                eventsCount: 3,
+                publicUrl: 'https://brevly.app/by/clubs/2100000000001',
+              },
+              {
+                id: '2100000000099',
+                name: 'Removed Club',
+                regionCode: 'by',
+                eventsCount: 1,
+                publicUrl: 'https://brevly.app/by/clubs/2100000000099',
+              },
+            ],
+          };
+        },
+        getClub(req) {
+          if (req.id === '2100000000099') {
+            throw new ConnectError('Club not found', Code.NotFound);
+          }
+          return {
+            club: {
+              id: '2100000000001',
+              name: 'Eight Cycling Club',
+              code: '520001',
+              regionCode: 'by',
+              createdAt: '2021-01-15T00:00:00Z',
+              publicUrl: 'https://brevly.app/by/clubs/2100000000001',
+            },
+            upcomingEvents: [],
+            pastEvents: [],
+          };
+        },
+      });
+    });
+
+    const result = await listDirectoryClubs(
+      { locale: 'en', now },
+      {
+        isProd: true,
+        transport,
+        externalClubs: [{ acpCode: '520002', name: 'Siabry Randonneurs' }],
+        externalEvents: [],
+      }
+    );
+
+    expect(result.brevlyAvailable).toBe(true);
+    expect(result.data.map((c) => `${c.acpCode}:${c.name}`)).toEqual([
+      '520001:Eight Cycling Club',
+      '520002:Siabry Randonneurs',
+    ]);
   });
 });
 

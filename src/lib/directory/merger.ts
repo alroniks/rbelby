@@ -270,12 +270,33 @@ export async function listDirectoryClubs(
     };
   }
 
-  const hydratedBrevlyClubs: DirectoryClub[] = await Promise.all(
-    listResult.data.map(async (summary) => {
-      const detailResult = await client.getClub({
+  const hydrations = await Promise.all(
+    listResult.data.map(async (summary) => ({
+      summary,
+      detailResult: await client.getClub({
         id: summary.id,
         ...(params?.locale !== undefined ? { locale: params.locale } : {}),
-      });
+      }),
+    }))
+  );
+
+  const unavailableDetail = hydrations.find(
+    ({ detailResult }) => detailResult.status === 'unavailable'
+  );
+  if (unavailableDetail) {
+    return {
+      data: [...externalSummaries].sort(compareDirectoryClubs),
+      brevlyAvailable: false,
+      reason:
+        unavailableDetail.detailResult.status === 'unavailable'
+          ? unavailableDetail.detailResult.reason
+          : undefined,
+    };
+  }
+
+  const hydratedBrevlyClubs: DirectoryClub[] = hydrations
+    .filter(({ detailResult }) => detailResult.status === 'ok')
+    .map(({ summary, detailResult }) => {
       const acpCode =
         detailResult.status === 'ok'
           ? detailResult.data.club.code?.trim() || undefined
@@ -290,8 +311,7 @@ export async function listDirectoryClubs(
           : {}),
         club: summary,
       };
-    })
-  );
+    });
 
   const brevlyCodes = new Set(
     hydratedBrevlyClubs
@@ -365,9 +385,11 @@ export async function listDirectoryEvents(
       { locale: params?.locale, now },
       config
     );
-    for (const club of clubsResult.data) {
-      if (club.acpCode) {
-        clubNameByAcpCode.set(club.acpCode, club.name);
+    if (clubsResult.brevlyAvailable) {
+      for (const club of clubsResult.data) {
+        if (club.acpCode) {
+          clubNameByAcpCode.set(club.acpCode, club.name);
+        }
       }
     }
   }
