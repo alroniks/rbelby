@@ -16,6 +16,7 @@ import {
 } from '@buf/brevlylabs_public.bufbuild_es/brevly/public/v1/public_pb.js';
 import { BREVLY_PROD_API_URL } from '../../config';
 import { createFixtureTransport } from './fixture-transport';
+import { createCachedFetch } from './rpc-cache';
 import {
   REGION_CODE,
   type BrevlyClient,
@@ -84,7 +85,7 @@ function resolveTransport(
   // TypeError on Cloudflare Workers unless the `fetch_redirect_error` compat
   // flag is enabled. Rewrite `redirect: "error"` to `"manual"` so Connect's
   // own status validation handles any unexpected 3xx without rejecting early.
-  const runtimeFetch: typeof globalThis.fetch =
+  const baseFetch: typeof globalThis.fetch =
     config?.fetch ??
     ((input, init) => {
       if (init?.redirect === 'error') {
@@ -93,6 +94,16 @@ function resolveTransport(
       }
       return globalThis.fetch(input, init);
     });
+  const cacheStorage =
+    config?.cache ??
+    (typeof globalThis.caches !== 'undefined'
+      ? (globalThis.caches as BrevlyRuntimeConfig['cache'])
+      : undefined);
+  const runtimeFetch = createCachedFetch({
+    fetch: baseFetch,
+    cacheStorage,
+    now: config?.now,
+  });
   return createConnectTransport({
     baseUrl: apiUrl,
     useHttpGet: true,

@@ -2,8 +2,8 @@
 id: 0032-02
 spec: 0032
 title: Wire merged national directory and updated design layouts across pages
-status: draft
-depends_on: [0032-01]
+status: ready
+depends_on: []
 scope:
   - src/components/**
   - src/i18n/locales/**
