@@ -22,6 +22,7 @@ import {
   type EventPageDataResult,
 } from './event-page';
 import EventCover from './EventCover.astro';
+import EventRules from './EventRules.astro';
 import FestSteps from './FestSteps.astro';
 import FlecheTeams from './FlecheTeams.astro';
 import QuickFacts from './QuickFacts.astro';
@@ -234,6 +235,10 @@ if (result.kind === 'ok') {
                   hasMultipleTracks={okContext.event.tracks.length > 1}
                   locale={locale}
                 />
+              )}
+
+              {okContext.event.status !== 'cancelled' && (
+                <EventRules locale={locale} />
               )}
 
               <Startlist startlist={okContext.startlist} locale={locale} />

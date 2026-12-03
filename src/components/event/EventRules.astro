@@ -1,0 +1,52 @@
+---
+/**
+ * EventRules per design/rbelby.pen: `Block / Event / Rules` (`dtDLB`).
+ * Renders concise ACP safety and homologation rules with a link to `/learn/rules`.
+ */
+import { ArrowRight, CircleCheck } from '@lucide/astro';
+import { getSiteEventRules, resolveSiteHref } from '../../content.config';
+import { useTranslatedPath } from '../../i18n/utils';
+import type { BrevlyLocale } from '../../lib/brevly';
+
+interface Props {
+  locale: BrevlyLocale;
+}
+
+const { locale } = Astro.props;
+const translatePath = useTranslatedPath(locale);
+const rules = await getSiteEventRules(locale);
+const fullRulesLink = resolveSiteHref(rules.fullRulesHref, (path) =>
+  translatePath(path, locale)
+);
+---
+
+<section class="bg-surface border-border flex w-full flex-col gap-4 rounded-lg border-2 p-6 sm:p-7">
+  <h2 class="font-heading text-text text-[22px] leading-tight font-black uppercase">
+    {rules.title}
+  </h2>
+
+  <ul class="flex flex-col gap-3">
+    {rules.items.map((item) => (
+      <li class="flex items-start gap-2.5">
+        <CircleCheck
+          size={18}
+          aria-hidden="true"
+          class="text-brand-accent mt-0.5 shrink-0"
+        />
+        <span class="font-body text-text-secondary text-[14px] leading-[1.45] font-medium">
+          {item}
+        </span>
+      </li>
+    ))}
+  </ul>
+
+  <a
+    href={fullRulesLink.href}
+    target={fullRulesLink.target}
+    rel={fullRulesLink.rel}
+    class="font-body text-brand-accent hover:text-brand-accent-hover inline-flex w-fit items-center gap-1.5 text-[13px] font-bold tracking-[1px] uppercase transition-colors"
+  >
+    <span>{rules.fullRulesLabel}</span>
+    <ArrowRight size={14} aria-hidden="true" class="shrink-0" />
+  </a>
+</section>

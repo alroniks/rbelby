@@ -188,6 +188,13 @@ const siteHowItWorksSchema = z.strictObject({
     .min(1),
 });
 
+const siteEventRulesSchema = z.strictObject({
+  title: z.string().trim().min(1),
+  items: z.array(z.string().trim().min(1)).min(1),
+  fullRulesLabel: z.string().trim().min(1),
+  fullRulesHref: siteHrefSchema,
+});
+
 const siteFlagshipSlideSchema = z
   .strictObject({
     badge: z.string().trim().min(1),
@@ -270,6 +277,15 @@ const siteHowItWorks = defineCollection({
   schema: siteHowItWorksSchema,
 });
 
+const siteEventRules = defineCollection({
+  loader: glob({
+    pattern: '*/event-rules.json',
+    base: './rbelby/site',
+    generateId: ({ entry }) => entry.split('/')[0],
+  }),
+  schema: siteEventRulesSchema,
+});
+
 const siteFlagships = defineCollection({
   loader: glob({
     pattern: '*/flagships.json',
@@ -292,6 +308,7 @@ export type HowItWorksIcon = z.infer<typeof howItWorksIconSchema>;
 export type SiteHome = z.infer<typeof siteHomeSchema>;
 export type SiteWhyPeopleRide = z.infer<typeof siteWhyPeopleRideSchema>;
 export type SiteHowItWorks = z.infer<typeof siteHowItWorksSchema>;
+export type SiteEventRules = z.infer<typeof siteEventRulesSchema>;
 export type SiteFlagshipSlide = z.infer<typeof siteFlagshipSlideSchema>;
 export type SiteFlagships = z.infer<typeof siteFlagshipsSchema>;
 
@@ -360,6 +377,20 @@ export async function getSiteHowItWorks(
   if (!entry) {
     throw new Error(
       'Missing rbelby/site/ru/how-it-works.json entry in siteHowItWorks.'
+    );
+  }
+  return entry.data;
+}
+
+export async function getSiteEventRules(
+  lang: 'ru' | 'be' | 'en'
+): Promise<SiteEventRules> {
+  const entry =
+    (await getEntry('siteEventRules', lang)) ??
+    (await getEntry('siteEventRules', 'ru'));
+  if (!entry) {
+    throw new Error(
+      'Missing rbelby/site/ru/event-rules.json entry in siteEventRules.'
     );
   }
   return entry.data;
@@ -555,6 +586,7 @@ export const collections = {
   siteHome,
   siteWhyPeopleRide,
   siteHowItWorks,
+  siteEventRules,
   siteFlagships,
   siteLearn,
 };
