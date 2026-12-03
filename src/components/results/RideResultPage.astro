@@ -334,7 +334,7 @@ const eventCardMeta = [
           <div class="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
             <div class="flex min-w-0 flex-1 flex-col gap-4">
               <div class="flex flex-wrap items-center gap-2.5">
-                <span class="bg-brand-accent-on-dark text-brand-on-accent-on-dark rounded-button font-body inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] leading-none font-extrabold tracking-[1px] whitespace-nowrap uppercase">
+                <span class="bg-brand-accent-on-dark text-brand-on-accent-on-dark rounded-button font-body inline-flex max-w-full items-center gap-1.5 px-3 py-1.5 text-[11px] leading-snug font-extrabold tracking-[1px] whitespace-normal uppercase sm:leading-none sm:whitespace-nowrap">
                   {entryStatus === 'finished' && (
                     <Flag size={13} aria-hidden="true" class="shrink-0" />
                   )}
@@ -351,11 +351,11 @@ const eventCardMeta = [
                       class="shrink-0"
                     />
                   )}
-                  <span>{heroPillLabel}</span>
+                  <span class="min-w-0">{heroPillLabel}</span>
                 </span>
               </div>
 
-              <h1 class="font-heading text-brand-on-ink max-w-[820px] text-[36px] leading-none font-black tracking-[-0.5px] uppercase sm:text-[52px] lg:text-[60px]">
+              <h1 class="font-heading text-brand-on-ink max-w-full text-[clamp(1.625rem,7vw,2.25rem)] leading-none font-black tracking-[-0.5px] uppercase wrap-break-word sm:max-w-[820px] sm:text-[52px] lg:text-[60px]">
                 {event.name}
               </h1>
 
@@ -529,9 +529,9 @@ const eventCardMeta = [
             </dl>
           </section>
 
-          <div class="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
+          <div class="grid grid-cols-[minmax(0,1fr)] items-start gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
             <div class="flex min-w-0 flex-col gap-6">
-              <section class="bg-surface border-border flex w-full flex-col gap-5 rounded-lg border-2 p-6 sm:p-7">
+              <section class="bg-surface border-border flex w-full flex-col gap-5 rounded-lg border-2 p-5 sm:p-7">
                 <div class="flex flex-col gap-1.5">
                   <h2 class="font-heading text-text text-[22px] leading-tight font-black uppercase sm:text-[24px]">
                     {t('results.ride.splits_title')}
@@ -651,8 +651,8 @@ const eventCardMeta = [
 
               {nextStarts.length > 0 && (
                 <section class="flex flex-col gap-3.5">
-                  <div class="flex items-center justify-between gap-4">
-                    <h2 class="font-heading text-text text-[22px] leading-tight font-black uppercase sm:text-[24px]">
+                  <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                    <h2 class="font-heading text-text min-w-0 text-[20px] leading-tight font-black uppercase sm:text-[24px]">
                       {t('results.ride.next_title')}
                     </h2>
                     <a
@@ -682,14 +682,14 @@ const eventCardMeta = [
               )}
             </div>
 
-            <aside class="flex w-full flex-col gap-4 lg:sticky lg:top-6">
-              <div class="bg-surface border-border flex w-full flex-col gap-4 rounded-lg border-2 p-6">
+            <aside class="flex min-w-0 w-full flex-col gap-4 lg:sticky lg:top-6">
+              <div class="bg-surface border-border flex w-full flex-col gap-4 rounded-lg border-2 p-5 sm:p-6">
                 <h2 class="font-heading text-text text-[18px] leading-tight font-black uppercase">
                   {t('results.ride.share_title')}
                 </h2>
 
                 <div class="flex justify-center py-1">
-                  <div class="on-dark bg-brand-ink-deep relative flex aspect-[9/16] w-[260px] flex-col justify-between overflow-hidden rounded-md p-5">
+                  <div class="on-dark bg-brand-ink-deep relative flex aspect-[9/16] w-full max-w-[260px] flex-col justify-between overflow-hidden rounded-md p-5">
                     {event.coverImageUrl ? (
                       <>
                         <img
@@ -727,7 +727,7 @@ const eventCardMeta = [
                       <span class="bg-brand-accent-on-dark text-brand-on-accent-on-dark rounded-button font-body inline-flex w-fit items-center px-2.5 py-1 text-[10px] leading-none font-extrabold tracking-[1px] uppercase">
                         {statusLabel}
                       </span>
-                      <p class="font-heading text-brand-on-ink text-[26px] leading-none font-black uppercase">
+                      <p class="font-heading text-brand-on-ink text-[26px] leading-none font-black uppercase wrap-break-word">
                         {event.name}
                       </p>
                       <p class="font-body text-brand-on-ink/75 text-[12px] font-semibold">
@@ -749,7 +749,7 @@ const eventCardMeta = [
                     </div>
 
                     <div class="border-brand-on-ink/20 relative flex flex-col gap-0.5 border-t pt-3">
-                      <p class="font-heading text-brand-on-ink text-[15px] leading-tight font-black uppercase">
+                      <p class="font-heading text-brand-on-ink text-[15px] leading-tight font-black uppercase wrap-break-word">
                         {entry.riderName}
                       </p>
                       <p class="font-body text-brand-on-ink/65 text-[10px] font-medium">
@@ -761,12 +761,12 @@ const eventCardMeta = [
                   </div>
                 </div>
 
-                <div class="grid grid-cols-2 gap-2">
+                <div class="grid grid-cols-1 gap-2 min-[400px]:grid-cols-2">
                   <a
                     href={telegramShareHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="border-border-strong text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-flex h-10 items-center justify-center gap-2 border px-3 text-[13px] font-semibold transition-colors"
+                    class="border-border-strong text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-flex h-10 min-w-0 items-center justify-center gap-2 border px-3 text-[13px] font-semibold transition-colors"
                   >
                     <Send size={14} aria-hidden="true" class="shrink-0" />
                     <span>{t('event.share.telegram')}</span>
@@ -778,7 +778,7 @@ const eventCardMeta = [
                     data-copy-url={canonicalUrl}
                     data-copy-label={t('event.share.copy_link')}
                     data-copied-label={t('event.share.copied')}
-                    class="border-border-strong text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-flex h-10 items-center justify-center gap-2 border px-3 text-[13px] font-semibold transition-colors"
+                    class="border-border-strong text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-flex h-10 min-w-0 items-center justify-center gap-2 border px-3 text-[13px] font-semibold transition-colors"
                   >
                     <Link
                       size={14}
@@ -799,7 +799,7 @@ const eventCardMeta = [
                     type="button"
                     disabled
                     title={t('common.soon')}
-                    class="border-border-strong text-text rounded-button font-body inline-flex h-10 cursor-not-allowed items-center justify-center gap-2 border px-3 text-[13px] font-semibold opacity-45"
+                    class="border-border-strong text-text rounded-button font-body inline-flex h-10 min-w-0 cursor-not-allowed items-center justify-center gap-2 border px-3 text-[13px] font-semibold opacity-45"
                   >
                     <svg
                       class="size-3.5 shrink-0"
@@ -822,7 +822,7 @@ const eventCardMeta = [
                     type="button"
                     disabled
                     title={t('common.soon')}
-                    class="border-border-strong text-text rounded-button font-body inline-flex h-10 cursor-not-allowed items-center justify-center gap-2 border px-3 text-[13px] font-semibold opacity-45"
+                    class="border-border-strong text-text rounded-button font-body inline-flex h-10 min-w-0 cursor-not-allowed items-center justify-center gap-2 border px-3 text-[13px] font-semibold opacity-45"
                   >
                     <Download size={14} aria-hidden="true" class="shrink-0" />
                     <span>{t('results.ride.save_image_btn')}</span>
@@ -839,11 +839,11 @@ const eventCardMeta = [
                 class="max-w-none"
               />
 
-              <section class="bg-surface border-border flex w-full flex-col gap-2.5 rounded-lg border-2 p-6">
+              <section class="bg-surface border-border flex w-full flex-col gap-2.5 rounded-lg border-2 p-5 sm:p-6">
                 <p class="font-body text-text-subtle text-[11px] leading-none font-bold tracking-[1.2px] uppercase">
                   {t('results.ride.event_eyebrow')}
                 </p>
-                <h2 class="font-heading text-text text-[20px] leading-tight font-extrabold">
+                <h2 class="font-heading text-text text-[20px] leading-tight font-extrabold wrap-break-word">
                   {event.name}
                 </h2>
                 {eventCardMeta.length > 0 && (

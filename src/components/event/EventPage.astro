@@ -173,7 +173,7 @@ if (result.kind === 'ok') {
             locale={locale}
           />
 
-          <div class="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
+          <div class="grid grid-cols-[minmax(0,1fr)] items-start gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
             <div class="flex min-w-0 flex-col gap-6">
               <Announcements
                 announcements={okContext.event.announcements}
@@ -223,7 +223,7 @@ if (result.kind === 'ok') {
               <Startlist startlist={okContext.startlist} locale={locale} />
             </div>
 
-            <div class="flex w-full flex-col gap-4 lg:sticky lg:top-6">
+            <div class="flex min-w-0 w-full flex-col gap-4 lg:sticky lg:top-6">
               {okContext.event.type === 'fest' && okContext.event.window && (
                 <StartWindow window={okContext.event.window} locale={locale} />
               )}

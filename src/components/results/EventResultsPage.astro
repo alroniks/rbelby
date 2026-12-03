@@ -322,7 +322,7 @@ const headerControls = activeTrack?.controls ?? [];
               </div>
             )}
 
-            <h1 class="font-heading text-text text-[34px] leading-none font-black tracking-[-0.5px] uppercase sm:text-[44px] lg:text-[56px]">
+            <h1 class="font-heading text-text max-w-full text-[clamp(1.625rem,7vw,2.25rem)] leading-none font-black tracking-[-0.5px] uppercase wrap-break-word sm:text-[44px] lg:text-[56px]">
               {event.name}
             </h1>
 
@@ -331,10 +331,10 @@ const headerControls = activeTrack?.controls ?? [];
             </p>
           </div>
 
-          <div class="flex shrink-0 flex-wrap items-center gap-2.5">
+          <div class="flex min-w-0 max-w-full shrink-0 flex-wrap items-center gap-2.5">
             <a
               href={eventPath}
-              class="border-border-strong bg-surface text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-flex h-11 items-center justify-center gap-2 border px-[18px] text-[13px] font-semibold tracking-[0.8px] whitespace-nowrap uppercase transition-colors"
+              class="border-border-strong bg-surface text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-flex h-auto min-h-11 max-w-full items-center justify-center gap-2 border px-[18px] py-2.5 text-center text-[13px] leading-tight font-semibold tracking-[0.8px] whitespace-normal uppercase transition-colors sm:h-11 sm:py-0 sm:whitespace-nowrap"
             >
               <ArrowLeft
                 size={15}
@@ -350,7 +350,7 @@ const headerControls = activeTrack?.controls ?? [];
               data-copy-url={canonicalUrl}
               data-copy-label={t('results.actions.share')}
               data-copied-label={t('results.actions.copied')}
-              class="border-border-strong bg-surface text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-flex h-11 items-center justify-center gap-2 border px-[18px] text-[13px] font-semibold tracking-[0.8px] whitespace-nowrap uppercase transition-colors"
+              class="border-border-strong bg-surface text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-flex h-auto min-h-11 max-w-full items-center justify-center gap-2 border px-[18px] py-2.5 text-center text-[13px] leading-tight font-semibold tracking-[0.8px] whitespace-normal uppercase transition-colors sm:h-11 sm:py-0 sm:whitespace-nowrap"
             >
               <Share2
                 size={15}
@@ -587,14 +587,14 @@ const headerControls = activeTrack?.controls ?? [];
                     )}
 
                     {!isFlecheMode && event.tracks.length > 1 && (
-                      <label class="inline-flex items-center">
+                      <label class="inline-flex min-w-0 max-w-full items-center">
                         <span class="sr-only">
                           {t('results.toolbar.all_tracks')}
                         </span>
                         <select
                           name="track"
                           data-auto-submit
-                          class="border-border-strong bg-surface text-text hover:border-text rounded-button font-body h-10 border px-3.5 text-[13px] font-semibold transition-colors"
+                          class="border-border-strong bg-surface text-text hover:border-text rounded-button font-body h-10 max-w-full truncate border px-3.5 text-[13px] font-semibold transition-colors"
                         >
                           <option value="">
                             {t('results.toolbar.all_tracks')}
@@ -612,14 +612,14 @@ const headerControls = activeTrack?.controls ?? [];
                     )}
 
                     {distinctClubs.length > 1 && (
-                      <label class="inline-flex items-center">
+                      <label class="inline-flex min-w-0 max-w-full items-center">
                         <span class="sr-only">
                           {t('results.toolbar.all_clubs')}
                         </span>
                         <select
                           name="club"
                           data-auto-submit
-                          class="border-border-strong bg-surface text-text hover:border-text rounded-button font-body h-10 max-w-[220px] border px-3.5 text-[13px] font-semibold transition-colors"
+                          class="border-border-strong bg-surface text-text hover:border-text rounded-button font-body h-10 max-w-full truncate border px-3.5 text-[13px] font-semibold transition-colors sm:max-w-[220px]"
                         >
                           <option value="">
                             {t('results.toolbar.all_clubs')}

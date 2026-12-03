@@ -105,17 +105,17 @@ const columns = [
         </div>
       </div>
 
-      <div class="grid grid-cols-2 gap-10 sm:flex sm:flex-row sm:gap-16 xl:gap-24">
+      <div class="grid grid-cols-2 gap-x-4 gap-y-8 sm:flex sm:flex-row sm:gap-16 xl:gap-24">
         {columns.map((col) => (
-          <div class="flex flex-col gap-3.5">
+          <div class="flex min-w-0 flex-col gap-3.5">
             <h2 class="font-heading text-brand-accent-on-dark text-[14px] font-extrabold tracking-[1.2px] uppercase">
               {col.title}
             </h2>
             {col.links.map((item) => {
               if ('soon' in item) {
                 return (
-                  <div class="inline-flex w-fit items-center gap-2">
-                    <span class="font-body text-brand-on-ink-muted/50 text-[15px]">
+                  <div class="inline-flex max-w-full flex-wrap items-center gap-x-2 gap-y-1">
+                    <span class="font-body text-brand-on-ink-muted/50 text-[14px] wrap-break-word sm:text-[15px]">
                       {item.label}
                     </span>
                     <span class="border-brand-on-ink/20 rounded-pill text-brand-on-ink-muted/70 font-body border px-1.5 py-0.5 text-[10px] leading-none font-bold tracking-[0.8px] uppercase">
@@ -128,7 +128,7 @@ const columns = [
               return (
                 <a
                   {...resolved}
-                  class="font-body text-brand-on-ink-muted hover:text-brand-on-ink w-fit rounded-[4px] text-[15px] transition-colors"
+                  class="font-body text-brand-on-ink-muted hover:text-brand-on-ink w-fit max-w-full rounded-[4px] text-[14px] wrap-break-word transition-colors sm:text-[15px]"
                 >
                   {item.label}
                 </a>

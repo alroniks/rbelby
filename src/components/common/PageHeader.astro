@@ -21,7 +21,7 @@ const hasActions = Astro.slots.has('actions');
       {breadcrumbs && breadcrumbs.length > 0 && (
         <Breadcrumbs items={breadcrumbs} />
       )}
-      <h1 class="font-heading text-text text-[36px] leading-none font-black tracking-[-0.5px] uppercase sm:text-[44px] lg:text-[56px]">
+      <h1 class="font-heading text-text max-w-full text-[clamp(1.625rem,7vw,2.25rem)] leading-none font-black tracking-[-0.5px] uppercase wrap-break-word sm:text-[44px] lg:text-[56px]">
         {title}
       </h1>
       {lead && (

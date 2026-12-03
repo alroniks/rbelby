@@ -163,8 +163,8 @@ const sportsOrganizationJsonLd = clubData
               <>
                 {upcomingSorted.length > 0 && (
                   <section class="flex flex-col gap-3.5">
-                    <div class="flex items-center justify-between gap-4">
-                      <h2 class="font-heading text-text text-[24px] leading-none font-black uppercase">
+                    <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                      <h2 class="font-heading text-text min-w-0 text-[20px] leading-tight font-black uppercase sm:text-[24px] sm:leading-none">
                         {t('clubs.detail.upcoming_events')}
                       </h2>
                       <a
@@ -195,7 +195,7 @@ const sportsOrganizationJsonLd = clubData
 
                 {pastSorted.length > 0 && (
                   <section class="flex flex-col gap-3.5">
-                    <h2 class="font-heading text-text text-[24px] leading-none font-black uppercase">
+                    <h2 class="font-heading text-text min-w-0 text-[20px] leading-tight font-black uppercase sm:text-[24px] sm:leading-none">
                       {t('clubs.detail.past_events')}
                     </h2>
 
@@ -215,7 +215,7 @@ const sportsOrganizationJsonLd = clubData
             )}
           </div>
 
-          <aside class="flex w-full shrink-0 flex-col gap-4 lg:w-[380px]">
+          <aside class="flex min-w-0 w-full shrink-0 flex-col gap-4 lg:w-[380px]">
             <ClubActionCard
               club={clubData.club}
               hasEvents={hasEvents}

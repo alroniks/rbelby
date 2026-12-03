@@ -45,7 +45,7 @@ const secondary = resolveSiteHref(content.secondaryHref, translatePath);
       )}
     </div>
 
-    <h1 class="font-heading text-text max-w-[960px] text-[40px] leading-[0.98] font-black tracking-[-0.5px] whitespace-pre-line uppercase sm:text-[56px] lg:text-[80px] lg:tracking-[-1px]">
+    <h1 class="font-heading text-text max-w-full text-[clamp(1.625rem,7.2vw,2.5rem)] leading-[0.98] font-black tracking-[-0.5px] whitespace-pre-line uppercase wrap-break-word sm:max-w-[960px] sm:text-[56px] lg:text-[80px] lg:tracking-[-1px]">
       {content.title}
     </h1>
 
@@ -53,10 +53,10 @@ const secondary = resolveSiteHref(content.secondaryHref, translatePath);
       {content.lead}
     </p>
 
-    <div class="flex flex-wrap items-center justify-center gap-4 pt-2">
+    <div class="flex max-w-full flex-wrap items-center justify-center gap-4 pt-2">
       <a
         {...primary}
-        class="bg-brand-accent text-brand-on-accent hover:bg-brand-accent-hover active:bg-brand-accent-hover active:inset-shadow-pressed rounded-button font-body inline-flex h-[52px] items-center justify-center gap-2.5 px-7 text-[14px] font-semibold tracking-[1px] whitespace-nowrap uppercase transition-colors select-none"
+        class="bg-brand-accent text-brand-on-accent hover:bg-brand-accent-hover active:bg-brand-accent-hover active:inset-shadow-pressed rounded-button font-body inline-flex h-auto min-h-[52px] max-w-full items-center justify-center gap-2.5 px-7 py-2.5 text-center text-[14px] leading-tight font-semibold tracking-[1px] whitespace-normal uppercase transition-colors select-none sm:h-[52px] sm:py-0 sm:whitespace-nowrap"
       >
         <span>{content.primaryLabel}</span>
         <ArrowRight size={16} aria-hidden="true" class="shrink-0" />
@@ -64,7 +64,7 @@ const secondary = resolveSiteHref(content.secondaryHref, translatePath);
 
       <a
         {...secondary}
-        class="border-brand-accent text-brand-accent hover:bg-brand-accent-tint active:bg-brand-accent-tint active:inset-shadow-pressed rounded-button font-body inline-flex h-[52px] items-center justify-center gap-2.5 border-[1.5px] px-7 text-[14px] font-semibold tracking-[1px] whitespace-nowrap uppercase transition-colors select-none"
+        class="border-brand-accent text-brand-accent hover:bg-brand-accent-tint active:bg-brand-accent-tint active:inset-shadow-pressed rounded-button font-body inline-flex h-auto min-h-[52px] max-w-full items-center justify-center gap-2.5 border-[1.5px] px-7 py-2.5 text-center text-[14px] leading-tight font-semibold tracking-[1px] whitespace-normal uppercase transition-colors select-none sm:h-[52px] sm:py-0 sm:whitespace-nowrap"
       >
         <span>{content.secondaryLabel}</span>
       </a>

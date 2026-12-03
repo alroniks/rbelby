@@ -43,7 +43,7 @@ const links = await getSiteLinks();
     href={links.tribute}
     target="_blank"
     rel="noopener noreferrer"
-    class="border-brand-accent text-brand-accent hover:bg-brand-accent-tint active:bg-brand-accent-tint active:inset-shadow-pressed rounded-button font-body inline-flex h-11 w-fit shrink-0 items-center justify-center gap-2 border-2 px-[22px] text-[13px] font-bold tracking-[1px] whitespace-nowrap uppercase transition-colors"
+    class="border-brand-accent text-brand-accent hover:bg-brand-accent-tint active:bg-brand-accent-tint active:inset-shadow-pressed rounded-button font-body inline-flex h-auto min-h-11 w-fit max-w-full shrink-0 items-center justify-center gap-2 border-2 px-[22px] py-2.5 text-center text-[13px] leading-tight font-bold tracking-[1px] whitespace-normal uppercase transition-colors sm:h-11 sm:py-0 sm:whitespace-nowrap"
   >
     <Heart size={14} aria-hidden="true" class="shrink-0" />
     <span>{t('support.band.cta')}</span>

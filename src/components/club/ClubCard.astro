@@ -51,14 +51,14 @@ const hasPlatformRow = Boolean(
 <Element
   {...elementProps}
   class:list={[
-    'bg-surface-muted flex flex-col justify-between gap-[18px] rounded-tr-[40px] p-6',
+    'bg-surface-muted flex flex-col justify-between gap-[18px] rounded-tr-[40px] p-5 sm:p-6',
     isInteractive &&
       'hover:bg-border-strong/60 active:bg-border-strong/80 active:inset-shadow-pressed transition-colors',
   ]}
 >
   <div class="flex flex-col gap-3.5">
     {hasPlatformRow && (
-      <div class="flex h-[22px] items-center gap-1.5">
+      <div class="flex min-h-[22px] flex-wrap items-center gap-x-1.5 gap-y-1">
         {club.acpCode && (
           <span class="bg-surface border-border-strong rounded-button font-body text-text-muted inline-flex items-center border px-[9px] py-1 text-[10px] leading-[1.1] font-bold tracking-[0.6px] whitespace-nowrap uppercase">
             {formatMessage(t('clubs.badge.acp'), { code: club.acpCode })}
@@ -74,12 +74,11 @@ const hasPlatformRow = Boolean(
             <span>{t('clubs.badge.on_brevly')}</span>
           </span>
         )}
-        <span class="flex-1" aria-hidden="true" />
         {isExternalLinked && (
           <ArrowUpRight
             size={16}
             aria-hidden="true"
-            class="text-text-muted shrink-0"
+            class="text-text-muted ml-auto shrink-0"
           />
         )}
       </div>

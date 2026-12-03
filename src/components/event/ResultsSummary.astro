@@ -50,7 +50,7 @@ const resultsHref = translatePath(`/events/${event.id}/results`, locale);
       {resultsHref && (
         <a
           href={resultsHref}
-          class="bg-brand-accent hover:bg-brand-accent-hover active:bg-brand-accent-hover active:inset-shadow-pressed text-brand-on-accent rounded-button font-body inline-flex h-11 w-fit shrink-0 items-center justify-center gap-2 px-5 text-[13px] font-semibold tracking-[1px] whitespace-nowrap uppercase transition-colors"
+          class="bg-brand-accent hover:bg-brand-accent-hover active:bg-brand-accent-hover active:inset-shadow-pressed text-brand-on-accent rounded-button font-body inline-flex h-auto min-h-11 w-fit max-w-full shrink-0 items-center justify-center gap-2 px-5 py-2.5 text-center text-[13px] leading-tight font-semibold tracking-[1px] whitespace-normal uppercase transition-colors sm:h-11 sm:py-0 sm:whitespace-nowrap"
         >
           <span>{t('event.results.full_results')}</span>
           <ArrowRight size={15} aria-hidden="true" class="shrink-0" />
@@ -58,7 +58,7 @@ const resultsHref = translatePath(`/events/${event.id}/results`, locale);
       )}
     </div>
 
-    <div class="grid gap-3 sm:grid-cols-2">
+    <div class="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2">
       <div class="bg-surface-page flex flex-col gap-1 rounded-md p-4">
         <span class="font-body text-text-subtle text-[10px] leading-none font-bold tracking-[1px] uppercase">
           {t('event.results.finished')}

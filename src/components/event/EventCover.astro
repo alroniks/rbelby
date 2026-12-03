@@ -162,10 +162,10 @@ const breadcrumbJsonLdHtml = JSON.stringify(breadcrumbJsonLd).replace(
       </ol>
     </nav>
 
-    <div class="flex flex-col gap-4">
+    <div class="flex min-w-0 flex-col gap-4">
       <div class="flex flex-wrap items-center gap-2.5">
         {statePill && (
-          <span class="bg-brand-on-ink text-brand-ink rounded-button font-body inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] leading-none font-extrabold tracking-[1px] whitespace-nowrap uppercase">
+          <span class="bg-brand-on-ink text-brand-ink rounded-button font-body inline-flex max-w-full items-center gap-1.5 px-3 py-1.5 text-[11px] leading-snug font-extrabold tracking-[1px] whitespace-normal uppercase sm:leading-none sm:whitespace-nowrap">
             {statePill.icon === 'radio' && (
               <Radio size={13} aria-hidden="true" class="shrink-0" />
             )}
@@ -186,7 +186,7 @@ const breadcrumbJsonLdHtml = JSON.stringify(breadcrumbJsonLd).replace(
           {t('event.cover.acp_certified')}
         </span>
 
-        <span class="font-heading bg-brand-on-ink/15 border-brand-on-ink/40 text-brand-on-ink rounded-button inline-flex items-center border px-3 py-1.5 text-[13px] leading-none font-extrabold whitespace-nowrap uppercase">
+        <span class="font-heading bg-brand-on-ink/15 border-brand-on-ink/40 text-brand-on-ink rounded-button inline-flex max-w-full items-center border px-3 py-1.5 text-[13px] leading-snug font-extrabold whitespace-normal uppercase sm:leading-none sm:whitespace-nowrap">
           {typeBadge}
         </span>
 
@@ -208,7 +208,7 @@ const breadcrumbJsonLdHtml = JSON.stringify(breadcrumbJsonLd).replace(
         )}
       </div>
 
-      <h1 class="font-heading text-brand-on-ink max-w-[960px] text-[38px] leading-none font-black tracking-[-0.5px] uppercase sm:text-[52px] lg:text-[68px]">
+      <h1 class="font-heading text-brand-on-ink max-w-full text-[clamp(1.625rem,7vw,2.25rem)] leading-none font-black tracking-[-0.5px] uppercase wrap-break-word sm:max-w-[960px] sm:text-[52px] lg:text-[68px]">
         {event.name}
       </h1>
 

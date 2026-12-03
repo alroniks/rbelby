@@ -134,7 +134,7 @@ const registeredCount = event.registrationCount;
           href={event.registerUrl}
           target="_blank"
           rel="noopener noreferrer"
-          class="border-brand-accent-tint-border bg-brand-accent-tint text-brand-accent hover:bg-brand-accent hover:text-brand-on-accent rounded-button font-body inline-flex h-10 w-fit shrink-0 items-center justify-center gap-2 border px-4 text-[13px] font-semibold tracking-[0.6px] whitespace-nowrap uppercase transition-colors"
+          class="border-brand-accent-tint-border bg-brand-accent-tint text-brand-accent hover:bg-brand-accent hover:text-brand-on-accent rounded-button font-body inline-flex h-auto min-h-10 w-fit max-w-full shrink-0 items-center justify-center gap-2 border px-4 py-2 text-center text-[13px] leading-tight font-semibold tracking-[0.6px] whitespace-normal uppercase transition-colors sm:h-10 sm:py-0 sm:whitespace-nowrap"
         >
           <Users size={14} aria-hidden="true" class="shrink-0" />
           <span>{t('event.teams.register_cta')}</span>

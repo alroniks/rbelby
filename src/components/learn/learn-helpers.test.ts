@@ -8,6 +8,7 @@ import {
   type LearnEntryLike,
 } from './learn-helpers';
 import { remarkTipCallout } from '../../plugins/remark-tip-callout.mjs';
+import { remarkScrollableTables } from '../../plugins/remark-scrollable-tables.mjs';
 
 function makeEntry(id: string, order: number, title = id): LearnEntryLike {
   return {
@@ -179,5 +180,68 @@ describe('remarkTipCallout', () => {
     expect(callout.children[1].children[1].children[0].value).toBe(
       'Second block.'
     );
+  });
+});
+
+describe('remarkScrollableTables', () => {
+  it('wraps top-level and nested table nodes in a learn-table-scroll div while leaving non-tables untouched', () => {
+    const topTable = {
+      type: 'table',
+      children: [{ type: 'tableRow', children: [] }],
+    };
+    const nestedTable = {
+      type: 'table',
+      children: [{ type: 'tableRow', children: [] }],
+    };
+    const tree = {
+      type: 'root',
+      children: [
+        { type: 'paragraph', children: [{ type: 'text', value: 'Intro.' }] },
+        topTable,
+        {
+          type: 'blockquote',
+          children: [nestedTable],
+        },
+      ],
+    };
+
+    remarkScrollableTables()(tree);
+
+    expect(tree.children).toHaveLength(3);
+    expect((tree.children[0] as any).type).toBe('paragraph');
+
+    const wrappedTop = tree.children[1] as any;
+    expect(wrappedTop.type).toBe('learnTableScroll');
+    expect(wrappedTop.data).toEqual({
+      hName: 'div',
+      hProperties: { className: ['learn-table-scroll'] },
+    });
+    expect(wrappedTop.children).toEqual([topTable]);
+
+    const blockquote = tree.children[2] as any;
+    expect(blockquote.type).toBe('blockquote');
+    expect(blockquote.children[0].type).toBe('learnTableScroll');
+    expect(blockquote.children[0].children).toEqual([nestedTable]);
+  });
+
+  it('is idempotent when a table is already wrapped inside learnTableScroll', () => {
+    const table = {
+      type: 'table',
+      children: [],
+    };
+    const tree = {
+      type: 'root',
+      children: [table],
+    };
+
+    const transform = remarkScrollableTables();
+    transform(tree);
+    transform(tree);
+
+    expect(tree.children).toHaveLength(1);
+    const wrapped = tree.children[0] as any;
+    expect(wrapped.type).toBe('learnTableScroll');
+    expect(wrapped.children).toHaveLength(1);
+    expect(wrapped.children[0]).toBe(table);
   });
 });

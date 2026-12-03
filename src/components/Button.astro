@@ -38,7 +38,7 @@ const {
 } = Astro.props;
 
 const base =
-  'inline-flex h-12 items-center justify-center gap-2 rounded-button font-body whitespace-nowrap transition-colors select-none active:inset-shadow-pressed aria-disabled:pointer-events-none aria-disabled:opacity-40 disabled:pointer-events-none disabled:opacity-40';
+  'inline-flex h-auto min-h-12 max-w-full items-center justify-center gap-2 rounded-button py-2.5 text-center font-body leading-tight whitespace-normal transition-colors select-none sm:h-12 sm:py-0 sm:whitespace-nowrap active:inset-shadow-pressed aria-disabled:pointer-events-none aria-disabled:opacity-40 disabled:pointer-events-none disabled:opacity-40';
 
 const variants: Record<Variant, string> = {
   primary:

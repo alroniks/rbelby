@@ -15,7 +15,7 @@
 
 ## 2. Technical Plan (The "How" for this specific feature)
 
-All fixes strictly obey [CONSTITUTION.md](../CONSTITUTION.md) and `DESIGN.md` (semantic tokens only, Tailwind CSS 4 utility classes, no desktop visual regressions at `>= 1024px`).
+All fixes strictly obey [CONSTITUTION.md](../../CONSTITUTION.md) and `DESIGN.md` (semantic tokens only, Tailwind CSS 4 utility classes, no desktop visual regressions at `>= 1024px`).
 
 ### Root Fixes Mapped to Observed Defects
 
@@ -50,11 +50,11 @@ All fixes strictly obey [CONSTITUTION.md](../CONSTITUTION.md) and `DESIGN.md` (s
 
 ## 3. Execution Tasks (The "Checklist")
 
-- [ ] Phase 1: Add `html, body { overflow-x: clip; }` in `src/styles/global.css` and fix mobile grid tracks (`grid-cols-[minmax(0,1fr)]` + sidebar `min-w-0`) across `EventPage`, `RideResultPage`, `RiderPage`, and `SearchPage`.
-- [ ] Phase 2: Apply fluid mobile `clamp()` heading sizes + `wrap-break-word` in `Hero.astro`, `PageHeader.astro`, `EventCover.astro`, `EventResultsPage.astro`, `RideResultPage.astro`, `RiderPage.astro`, and `ClubHeader.astro`.
-- [ ] Phase 3: Fix overflowing cards, buttons, and footers in `Footer.astro`, `ShareCard.astro`, `RideResultPage.astro`, `RiderPage.astro`, `ClubTile.astro`, `SectionHeader.astro`, `ClubDetailView.astro`, `Button.astro`, `CtaBand.astro`, `StatusBanner.astro`, `FlagshipSlider.astro`, and `LearnDetailPage.astro`.
-- [ ] Phase 4: Re-run live Orca mobile viewport validation across all 22 routes at `375×812` and `320×568` (`ru`, `be`, `en`), confirming `window.innerWidth === requestedWidth`, `document.documentElement.scrollWidth <= window.innerWidth`, zero unclipped elements past `vw`, and visually inspecting mobile screenshots.
-- [ ] Phase 5: Run `npm run format`, `npm run check`, `npm run tests`, and `npm run build` cleanly.
+- [x] Phase 1: Add `html, body { overflow-x: clip; }` in `src/styles/global.css` and fix mobile grid tracks (`grid-cols-[minmax(0,1fr)]` + sidebar `min-w-0`) across `EventPage`, `RideResultPage`, `RiderPage`, and `SearchPage`.
+- [x] Phase 2: Apply fluid mobile `clamp()` heading sizes + `wrap-break-word` in `Hero.astro`, `PageHeader.astro`, `EventCover.astro`, `EventResultsPage.astro`, `RideResultPage.astro`, `RiderPage.astro`, and `ClubHeader.astro`.
+- [x] Phase 3: Fix overflowing cards, buttons, and footers in `Footer.astro`, `ShareCard.astro`, `RideResultPage.astro`, `RiderPage.astro`, `ClubTile.astro`, `SectionHeader.astro`, `ClubDetailView.astro`, `Button.astro`, `CtaBand.astro`, `StatusBanner.astro`, `FlagshipSlider.astro`, and `LearnDetailPage.astro`.
+- [x] Phase 4: Re-run live Orca mobile viewport validation across all 22 routes at `375×812` and `320×568` (`ru`, `be`, `en`), confirming `window.innerWidth === requestedWidth`, `document.documentElement.scrollWidth <= window.innerWidth`, zero unclipped elements past `vw`, and visually inspecting mobile screenshots.
+- [x] Phase 5: Run `npm run format`, `npm run check`, `npm run tests`, and `npm run build` cleanly.
 
 ## 4. Drafts & Notes (Living Document)
 
