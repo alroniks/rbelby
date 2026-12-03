@@ -258,6 +258,35 @@ describe('buildControlCheckInSteps', () => {
     expect(steps.map((s) => s.name)).toEqual(['Start', 'Finish']);
     expect(steps.every((s) => !s.isLatestChecked)).toBe(true);
   });
+
+  it('keeps omitted intermediate track controls unchecked without duplicating later splits', () => {
+    const entryWithGap = makeEntry({
+      status: 'finished',
+      splits: [
+        {
+          sequence: 1,
+          controlName: 'Минск (старт)',
+          distanceKm: 0,
+          checkedInAt: '2026-09-12T04:00:00Z',
+        },
+        {
+          sequence: 3,
+          controlName: 'Минск (финиш)',
+          distanceKm: 200,
+          checkedInAt: '2026-09-12T13:02:00Z',
+        },
+      ],
+    });
+
+    const steps = buildControlCheckInSteps(entryWithGap, track);
+    expect(steps).toHaveLength(3);
+    expect(steps[0].checkedInAt).toBe('2026-09-12T04:00:00Z');
+    expect(steps[1].checkedInAt).toBeUndefined();
+    expect(steps[1].name).toBe('Логойск');
+    expect(steps[1].distanceKm).toBe(68);
+    expect(steps[2].checkedInAt).toBe('2026-09-12T13:02:00Z');
+    expect(steps.filter((s) => Boolean(s.checkedInAt))).toHaveLength(2);
+  });
 });
 
 describe('URL filters, stats, distinct clubs, and pagination', () => {
@@ -311,6 +340,18 @@ describe('URL filters, stats, distinct clubs, and pagination', () => {
       status: 'all',
       page: 1,
     });
+  });
+
+  it('drops unknown track parameter when validTrackIds is non-empty and preserves all entries', () => {
+    const filters = parseResultsFilters(
+      new URLSearchParams('track=nonexistent'),
+      ['trk-200', 'trk-300']
+    );
+    expect(filters.track).toBeUndefined();
+    expect(filters).toEqual({ status: 'all', page: 1 });
+    expect(
+      filterResultEntries(entries, filters).map((e) => e.resultId)
+    ).toEqual(['1', '2', '3', '4']);
   });
 
   it('computes stats and distinct clubs accurately', () => {

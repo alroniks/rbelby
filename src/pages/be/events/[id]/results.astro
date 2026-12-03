@@ -5,16 +5,10 @@ import EventResultsPage from '../../../../components/results/EventResultsPage.as
 import { getEvent, listEventResults } from '../../../../lib/brevly';
 
 const id = Astro.params.id ?? '';
-const rawTrack = Astro.url.searchParams.get('track')?.trim();
-const trackId = rawTrack ? rawTrack : undefined;
 
 const [eventResult, resultsResult] = await Promise.all([
   getEvent({ id, locale: 'be' }),
-  listEventResults({
-    eventId: id,
-    ...(trackId ? { trackId } : {}),
-    locale: 'be',
-  }),
+  listEventResults({ eventId: id, locale: 'be' }),
 ]);
 
 if (

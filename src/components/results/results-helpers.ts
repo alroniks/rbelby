@@ -258,7 +258,7 @@ export function buildControlCheckInSteps(
   if (trackControls.length > 0) {
     rawSteps = trackControls.map((ctrl, idx) => {
       const sequence = idx + 1;
-      const split = splitBySequence.get(sequence) ?? sortedSplits[idx];
+      const split = splitBySequence.get(sequence);
       return {
         sequence,
         name: split?.controlName || ctrl.name,
