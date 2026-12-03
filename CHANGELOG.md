@@ -1,5 +1,31 @@
 # rbelby
 
+## 0.7.0
+
+### Minor Changes
+
+- b99fe98: **Remove legacy vault content and add Workers 301 redirects** (#201)
+
+### Patch Changes
+
+- 19e4183: **Align M1 specs and ticket wall with updated public site design** (#194)
+- c8af234: **Switch internal events directory links to calendar** (#196)
+- 811abd7: **Keep preview mode banner enabled on production until launch** (#197)
+- ce63f1f: **Align calendar layout, finder filters, overview grid, and edge states with design** (#198)
+- 159d3c3: **Align clubs directory layout, club card initials, and canvases with design** (#199)
+- 3cb56c6: **Add localized Learn pages and switch navigation links to Learn** (#200)
+- 0b11682: **Consolidate shared EventRow and FestTile components and align Event canvas** (#202)
+- d0b703b: **Add ADR-0005, Spec 0032, tickets, and national directory design updates** (#203)
+- ada008f: **Add Worker RPC cache, external data collections, and directory merger** (#204)
+- a61bea7: **Wire merged national club and event directory across public pages** (#205)
+- 1b1529e: **Align Event and Search design blocks, update Spec 0028 and 0022 tickets** (#207)
+- f239ddf: **Add event rules block and share card demo grid on event pages** (#208)
+- fabd4ba: **Add unified site search across events, clubs, and guides (Spec 0028)** (#209)
+- f8a96a8: **Add event results, ride result, and regional rider pages** (#210)
+- 0c584b4: **Add Specs 0033 and 0034 with localized OpenGraph share images** (#211)
+- 9a40b34: **Add technical SEO, OpenGraph metadata, sitemaps, and structured data** (#212)
+- 75b63f0: **Fix mobile responsive layout and overflow across public pages** (#213)
+
 ## 0.6.0
 
 ### Minor Changes
