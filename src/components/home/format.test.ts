@@ -6,6 +6,7 @@ import {
   TrackSchema,
   type PublicEvent,
 } from '../../lib/brevly';
+import type { ExternalDirectoryEvent } from '../../lib/directory/types';
 import {
   buildNextStartsHref,
   formatClubEventsCount,
@@ -78,6 +79,24 @@ describe('getEventFilterTags', () => {
     expect(
       getEventFilterTags(makeEvent({ type: 'fest', distancesKm: [200, 300] }))
     ).toEqual(['fest', '200', '300']);
+  });
+
+  it('computes filter tags for ExternalDirectoryEvent items', () => {
+    const externalFest: ExternalDirectoryEvent = {
+      source: 'external',
+      key: 'event-ext-fest',
+      slug: 'fest',
+      seasonYear: 2027,
+      name: 'External Fest',
+      type: 'fest',
+      dateStart: '2027-06-01',
+      dateEnd: '2027-08-31',
+      distancesKm: [200, 300],
+      clubName: 'Siabry',
+      clubAcpCode: '520002',
+      status: 'scheduled',
+    };
+    expect(getEventFilterTags(externalFest)).toEqual(['fest', '200', '300']);
   });
 });
 

@@ -2,7 +2,7 @@
 
 ## 1. Context & Specification (The "What")
 
-- **Goal:** Let `rbel.by` display the complete Belarusian ACP brevet calendar and national club directory (including clubs not yet using Brevly) without adding unmanaged clubs to Brevly, without creating empty stub detail pages on `rbel.by`, and without redundant cross-zone RPC calls on every page/filter load ([ADR-0005](../adr/0005-external-directory-supplement-and-rpc-cache.md)).
+- **Goal:** Let `rbel.by` display the complete Belarusian ACP brevet calendar and national club directory (including clubs not yet using Brevly) without adding unmanaged clubs to Brevly, without creating empty stub detail pages on `rbel.by`, and without redundant cross-zone RPC calls on every page/filter load ([ADR-0005](../../adr/0005-external-directory-supplement-and-rpc-cache.md)).
 - **User Flow:**
   - _Visitor on `/`, `/calendar`, `/clubs`, and `404`:_ Sees all Belarusian ACP clubs sorted strictly by ascending ACP number `ACP 520xxx`; **only Brevly-managed clubs** show an `ON BREVLY` pill, while non-Brevly clubs and all non-Brevly events carry **no `EXTERNAL` badge** so riders see one unified national calendar. Linked non-Brevly clubs and events (`externalUrl`, `announcementUrl`, or `resultsUrl`) open in a new tab (`ArrowUpRight`), while unlinked ones render cleanly as static cards/rows.
   - _Visitor when Brevly is unreachable:_ Sees cached Brevly responses (up to 24h `stale-if-error` on lists, 1h on details) seamlessly; on a cold miss, sees inline `DataNotice` at the top with `YearOverview` / external clubs and events rendered cleanly below.
@@ -86,7 +86,7 @@ Plain unlocalized data strings (no per-locale translations on external records p
 
 ## 3. Execution Tasks (The "Checklist")
 
-Executed in two PRs via `0032-01` (Phases 1–2, done) and [`0032-02`](../tickets/0032-02-national-directory-ui-and-design-alignment.md) (Phase 3).
+Executed in two PRs via `0032-01` (Phases 1–2, done) and `0032-02` (Phase 3, done).
 
 ### Phase 1: Worker RPC Cache
 
@@ -101,10 +101,10 @@ Executed in two PRs via `0032-01` (Phases 1–2, done) and [`0032-02`](../ticket
 
 ### Phase 3: UI Components & Surfaces
 
-- [ ] Add localized i18n strings (`ru`, `be`, `en`) for `ON BREVLY`, `ACP` code prefix, and `Results` sublabel (`src/i18n/locales/*.json`), keeping `StatusChip.astro` states unchanged (no `external` chip).
-- [ ] Update `EventRow.astro` (horizontal fixed-width right slots per `EeBRi` / `FdELV`), `FestTile.astro` (`hnnzt`), `ClubCard.astro` (`hvgxD` / `mDtAc`), `ClubTile.astro` (`zRlmZ` / `yy7MA`), `ClubHeader.astro` (`DcNuR` `112×112` initials circle), `YearOverview.astro` (`#event-ext-{slug}` anchors), and `Navbar.astro` (`36px` Sign In height per `SldPJ`).
-- [ ] Switch `CalendarSchedule.astro` (`YearOverview` above `CalendarFinder`, single-fetch in-memory filtering, JSON-LD `ItemList`), `ClubsDirectoryIsland.astro`, `ClubsInNumbers.astro`, `NextStarts.astro`, `ClubsSection.astro`, `SeasonStats.astro`, and `NotFoundNextStarts.astro` to the merged directory helpers.
-- [ ] Run `npm run format`, `npm run check`, `npm run tests`, and `npm run build`; verify sample fixture mode and live `wrangler dev` locally.
+- [x] Add localized i18n strings (`ru`, `be`, `en`) for `ON BREVLY`, `ACP` code prefix, and `Results` sublabel (`src/i18n/locales/*.json`), keeping `StatusChip.astro` states unchanged (no `external` chip).
+- [x] Update `EventRow.astro` (horizontal fixed-width right slots per `EeBRi` / `FdELV`), `FestTile.astro` (`hnnzt`), `ClubCard.astro` (`hvgxD` / `mDtAc`), `ClubTile.astro` (`zRlmZ` / `yy7MA`), `ClubHeader.astro` (`DcNuR` `112×112` initials circle), `YearOverview.astro` (`#event-ext-{slug}` anchors), and `Navbar.astro` (`36px` Sign In height per `SldPJ`).
+- [x] Switch `CalendarSchedule.astro` (`YearOverview` above `CalendarFinder`, single-fetch in-memory filtering, JSON-LD `ItemList`), `ClubsDirectoryIsland.astro`, `ClubsInNumbers.astro`, `NextStarts.astro`, `ClubsSection.astro`, `SeasonStats.astro`, and `NotFoundNextStarts.astro` to the merged directory helpers.
+- [x] Run `npm run format`, `npm run check`, `npm run tests`, and `npm run build`; verify sample fixture mode and live `wrangler dev` locally.
 
 ## 4. Drafts & Notes (Living Document)
 

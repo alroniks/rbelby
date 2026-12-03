@@ -1,13 +1,15 @@
 ---
 /**
  * NextStarts `server:defer` island for the 404 page (`Edge: 404`, `p0Qir` / `nqnTE`).
- * Renders up to 3 upcoming starts from Brevly, or nothing when Brevly is
- * unavailable or has zero active events so the 404 page falls back to Hero only.
+ * Renders up to 3 upcoming starts from the merged national directory, or nothing
+ * when zero active starts exist so the 404 page falls back to Hero only.
  */
-import { useTranslations } from '../../i18n/utils';
-import { listEvents, type BrevlyLocale } from '../../lib/brevly';
-import SectionHeader from './SectionHeader.astro';
+import { useTranslatedPath, useTranslations } from '../../i18n/utils';
+import type { BrevlyLocale } from '../../lib/brevly';
+import { listDirectoryEvents } from '../../lib/directory';
+import DataNotice from './DataNotice.astro';
 import EventRow from './EventRow.astro';
+import SectionHeader from './SectionHeader.astro';
 
 interface Props {
   lang: BrevlyLocale;
@@ -16,9 +18,15 @@ interface Props {
 
 const { lang, viewAllHref = '/calendar' } = Astro.props;
 const t = useTranslations(lang);
+const translatePath = useTranslatedPath(lang);
+const now = new Date();
 
-const result = await listEvents({ activeOnly: true, locale: lang });
-const rows = result.status === 'ok' ? result.data.slice(0, 3) : [];
+const result = await listDirectoryEvents({
+  activeOnly: true,
+  locale: lang,
+  now,
+});
+const rows = result.data.slice(0, 3);
 ---
 
 {rows.length > 0 && (
@@ -32,9 +40,18 @@ const rows = result.status === 'ok' ? result.data.slice(0, 3) : [];
         viewAllHref={viewAllHref}
       />
 
+      {!result.brevlyAvailable && (
+        <DataNotice
+          title={t('data_notice.title')}
+          body={t('data_notice.body')}
+          retryLabel={t('data_notice.retry')}
+          retryHref={translatePath(viewAllHref)}
+        />
+      )}
+
       <div class="bg-surface border-border overflow-hidden rounded-lg border-2">
         {rows.map((event) => (
-          <EventRow event={event} lang={lang} />
+          <EventRow event={event} lang={lang} now={now} />
         ))}
       </div>
     </div>

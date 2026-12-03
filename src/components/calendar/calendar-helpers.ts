@@ -3,6 +3,7 @@ import type {
   ListEventsParams,
   PublicEvent,
 } from '../../lib/brevly';
+import type { DirectoryEvent } from '../../lib/directory/types';
 import {
   LOCALE_TAGS,
   formatEventStartParts,
@@ -17,6 +18,7 @@ import {
   resolveEventState,
   resolveFestProgress,
   selectPluralForm,
+  toDirectoryEvent,
   type EventDateParts,
   type ResolvedEventState,
 } from '../common/event-helpers';
@@ -52,14 +54,20 @@ export interface CalendarFilters {
   open?: boolean;
 }
 
-export interface MonthGroup {
+export interface MonthGroup<
+  T extends PublicEvent | DirectoryEvent = DirectoryEvent,
+> {
   monthKey: string;
-  events: PublicEvent[];
-  rides: PublicEvent[];
-  fests: PublicEvent[];
+  events: T[];
+  rides: T[];
+  fests: T[];
 }
 
 export type OverviewDayKind = 'weekday' | 'weekend' | 'brevet' | 'fest';
+
+export type YearOverviewDayTarget =
+  | { kind: 'internal'; id: string }
+  | { kind: 'anchor'; anchorId: string; startMonthKey: string };
 
 export interface YearOverviewDayCell {
   day: number;
@@ -69,6 +77,7 @@ export interface YearOverviewDayCell {
   isRangeEnd: boolean;
   titles: string[];
   firstEventId?: string;
+  firstEventTarget?: YearOverviewDayTarget;
 }
 
 export interface YearOverviewMonth {
@@ -296,11 +305,14 @@ export function formatMonthYearShort(
   return `${capitalize(month.replace(/\.$/, ''))} ${date.getUTCFullYear()}`;
 }
 
-export function groupEventsByMonth(events: PublicEvent[]): MonthGroup[] {
-  const groups = new Map<string, MonthGroup>();
+export function groupEventsByMonth<T extends PublicEvent | DirectoryEvent>(
+  events: T[]
+): MonthGroup<T>[] {
+  const groups = new Map<string, MonthGroup<T>>();
 
   for (const ev of events) {
-    const monthKey = ev.window?.dateStart?.slice(0, 7);
+    const rawDateStart = 'source' in ev ? ev.dateStart : ev.window?.dateStart;
+    const monthKey = rawDateStart?.slice(0, 7);
     if (!monthKey || !MONTH_KEY_RE.test(monthKey)) continue;
     let group = groups.get(monthKey);
     if (!group) {
@@ -331,13 +343,27 @@ function getWeekdayShortHeaders(lang: BrevlyLocale): string[] {
   );
 }
 
+function toOverviewTarget(ev: DirectoryEvent): YearOverviewDayTarget {
+  if (ev.source === 'brevly') {
+    return { kind: 'internal', id: ev.id };
+  }
+  return {
+    kind: 'anchor',
+    anchorId: ev.key,
+    startMonthKey: ev.dateStart.slice(0, 7),
+  };
+}
+
 export function buildYearOverviewData(
   seasonYear: number,
-  events: PublicEvent[],
+  events: ReadonlyArray<PublicEvent | DirectoryEvent>,
   lang: BrevlyLocale
 ): YearOverviewMonth[] {
   const weekdayLabels = getWeekdayShortHeaders(lang);
   const months = getAcpSeasonMonths(seasonYear);
+  const normalizedEvents = events
+    .map(toDirectoryEvent)
+    .filter((ev) => Boolean(ev.dateStart));
 
   return months.map((monthKey) => {
     const [yearStr, monthStr] = monthKey.split('-');
@@ -349,10 +375,9 @@ export function buildYearOverviewData(
     ).getUTCDate();
     const leadingBlanks = (firstDay.getUTCDay() + 6) % 7;
 
-    const monthEvents = events.filter((ev) => {
-      if (!ev.window) return false;
-      const startMonth = ev.window.dateStart.slice(0, 7);
-      const endMonth = ev.window.dateEnd.slice(0, 7);
+    const monthEvents = normalizedEvents.filter((ev) => {
+      const startMonth = ev.dateStart.slice(0, 7);
+      const endMonth = (ev.dateEnd || ev.dateStart).slice(0, 7);
       return monthKey >= startMonth && monthKey <= endMonth;
     });
 
@@ -364,14 +389,13 @@ export function buildYearOverviewData(
 
       // Decision 04: multi-day rides highlight start day only; fests highlight their window.
       const dayRides = monthEvents.filter(
-        (ev) => ev.type !== 'fest' && ev.window?.dateStart === isoDate
+        (ev) => ev.type !== 'fest' && ev.dateStart === isoDate
       );
       const dayFests = monthEvents.filter(
         (ev) =>
           ev.type === 'fest' &&
-          ev.window !== undefined &&
-          isoDate >= ev.window.dateStart &&
-          isoDate <= ev.window.dateEnd
+          isoDate >= ev.dateStart &&
+          isoDate <= (ev.dateEnd || ev.dateStart)
       );
 
       let kind: OverviewDayKind = isWeekend ? 'weekend' : 'weekday';
@@ -379,25 +403,30 @@ export function buildYearOverviewData(
       let isRangeEnd = false;
       const titles: string[] = [];
       let firstEventId: string | undefined;
+      let firstEventTarget: YearOverviewDayTarget | undefined;
 
       if (dayRides.length > 0) {
         kind = 'brevet';
-        firstEventId = dayRides[0].id;
+        const primary = dayRides[0];
+        firstEventTarget = toOverviewTarget(primary);
+        if (primary.source === 'brevly') {
+          firstEventId = primary.id;
+        }
         for (const r of dayRides) titles.push(r.name);
         for (const f of dayFests) titles.push(f.name);
       } else if (dayFests.length > 0) {
         kind = 'fest';
-        firstEventId = dayFests[0].id;
-        for (const f of dayFests) titles.push(f.name);
         const primaryFest = dayFests[0];
+        firstEventTarget = toOverviewTarget(primaryFest);
+        if (primaryFest.source === 'brevly') {
+          firstEventId = primaryFest.id;
+        }
+        for (const f of dayFests) titles.push(f.name);
+        const festEnd = primaryFest.dateEnd || primaryFest.dateStart;
         isRangeStart =
-          isoDate === primaryFest.window!.dateStart ||
-          colIndex === 0 ||
-          day === 1;
+          isoDate === primaryFest.dateStart || colIndex === 0 || day === 1;
         isRangeEnd =
-          isoDate === primaryFest.window!.dateEnd ||
-          colIndex === 6 ||
-          day === daysInMonth;
+          isoDate === festEnd || colIndex === 6 || day === daysInMonth;
       }
 
       days.push({
@@ -407,7 +436,8 @@ export function buildYearOverviewData(
         isRangeStart,
         isRangeEnd,
         titles,
-        firstEventId,
+        ...(firstEventId ? { firstEventId } : {}),
+        ...(firstEventTarget ? { firstEventTarget } : {}),
       });
     }
 

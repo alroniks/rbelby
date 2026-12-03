@@ -1,4 +1,8 @@
 import type { BrevlyLocale, PublicEvent } from '../../lib/brevly';
+import type {
+  BrevlyDirectoryEvent,
+  DirectoryEvent,
+} from '../../lib/directory/types';
 import type { StatusChipState } from './StatusChip.astro';
 import {
   formatMinskShortDate,
@@ -163,8 +167,48 @@ export function formatEventStartParts(
   };
 }
 
+function isDirectoryEvent(
+  event: PublicEvent | DirectoryEvent
+): event is DirectoryEvent {
+  return 'source' in event;
+}
+
+/** Normalizes a `PublicEvent` into a `BrevlyDirectoryEvent`, or returns a `DirectoryEvent` unchanged. */
+export function toDirectoryEvent(
+  event: PublicEvent | DirectoryEvent
+): DirectoryEvent {
+  if (isDirectoryEvent(event)) return event;
+  const type =
+    event.type === 'fest' || event.type === 'fleche' || event.type === 'brevet'
+      ? event.type
+      : 'brevet';
+  const dateStart = event.window?.dateStart ?? '';
+  const dateEnd = event.window?.dateEnd || dateStart;
+  const clubName = event.clubInfo?.name || event.club || undefined;
+  const clubAcpCode = event.clubInfo?.code?.trim() || undefined;
+  const result: BrevlyDirectoryEvent = {
+    source: 'brevly',
+    key: `event-${event.id}`,
+    id: event.id,
+    name: event.name,
+    type,
+    dateStart,
+    dateEnd,
+    distancesKm: getEventDistances(event),
+    ...(clubName ? { clubName } : {}),
+    ...(clubAcpCode ? { clubAcpCode } : {}),
+    event,
+  };
+  return result;
+}
+
 /** Returns sorted unique rounded track distances in kilometres (> 0). */
-export function getEventDistances(event: PublicEvent): number[] {
+export function getEventDistances(
+  event: PublicEvent | DirectoryEvent
+): number[] {
+  if (isDirectoryEvent(event)) {
+    return event.distancesKm;
+  }
   const unique = new Set<number>();
   for (const track of event.tracks) {
     const km = Math.round(track.distanceKm);
@@ -173,8 +217,16 @@ export function getEventDistances(event: PublicEvent): number[] {
   return [...unique].sort((a, b) => a - b);
 }
 
-/** Extracts the start place from the first 0 km control, stripping `(старт)` / `(start)`. */
-export function getEventStartPlace(event: PublicEvent): string | undefined {
+/** Extracts the start place from an external event or the first 0 km control, stripping `(старт)` / `(start)`. */
+export function getEventStartPlace(
+  event: PublicEvent | DirectoryEvent
+): string | undefined {
+  if (isDirectoryEvent(event)) {
+    if (event.source === 'external') {
+      return event.startPlace?.trim() || undefined;
+    }
+    return getEventStartPlace(event.event);
+  }
   const firstControl = event.tracks[0]?.controls[0];
   if (!firstControl || firstControl.distanceKm !== 0) return undefined;
   const cleaned = firstControl.name
@@ -186,7 +238,7 @@ export function getEventStartPlace(event: PublicEvent): string | undefined {
 
 /** Returns the localized calendar type tag (`BRM`, `Flèche`, or `Fest`). */
 export function getEventTypeTag(
-  event: PublicEvent,
+  event: PublicEvent | DirectoryEvent,
   t: (key: string) => string
 ): string {
   if (event.type === 'fleche') return t('calendar.row.type_fleche');
@@ -196,10 +248,22 @@ export function getEventTypeTag(
 
 /** Formats single or min–max track elevation in metres when available. */
 export function getEventElevationLabel(
-  event: PublicEvent,
+  event: PublicEvent | DirectoryEvent,
   lang: BrevlyLocale,
   t: (key: string) => string
 ): string | undefined {
+  if (isDirectoryEvent(event)) {
+    if (event.source === 'brevly') {
+      return getEventElevationLabel(event.event, lang, t);
+    }
+    if (typeof event.elevationM !== 'number' || event.elevationM <= 0) {
+      return undefined;
+    }
+    const fmt = new Intl.NumberFormat(LOCALE_TAGS[lang]);
+    return formatMessage(t('calendar.row.elevation'), {
+      m: fmt.format(event.elevationM),
+    });
+  }
   const elevations = event.tracks
     .map((track) => track.elevationM)
     .filter((m): m is number => typeof m === 'number' && m > 0);
@@ -214,7 +278,7 @@ export function getEventElevationLabel(
 
 /** Builds ordered metadata segments for EventRow according to caller context. */
 export function buildEventRowMeta(
-  event: PublicEvent,
+  event: PublicEvent | DirectoryEvent,
   options: {
     lang: BrevlyLocale;
     t: (key: string) => string;
@@ -223,35 +287,29 @@ export function buildEventRowMeta(
   }
 ): string[] {
   const { lang, t, variant = 'home' } = options;
+  const dirEvent = toDirectoryEvent(event);
   const includeClub = options.showClub ?? variant !== 'club';
-  const clubName = includeClub
-    ? event.clubInfo?.name || event.club || undefined
-    : undefined;
+  const clubName = includeClub ? dirEvent.clubName : undefined;
+  const startPlace = getEventStartPlace(dirEvent);
 
   if (variant === 'calendar') {
-    return [
-      clubName,
-      getEventStartPlace(event),
-      getEventTypeTag(event, t),
-    ].filter((part): part is string => Boolean(part));
+    return [clubName, startPlace, getEventTypeTag(dirEvent, t)].filter(
+      (part): part is string => Boolean(part)
+    );
   }
 
   if (variant === 'club') {
     const typeLabel =
-      event.type === 'fest'
+      dirEvent.type === 'fest'
         ? t('clubs.event.type.fest')
-        : event.type === 'fleche'
+        : dirEvent.type === 'fleche'
           ? t('clubs.event.type.fleche')
           : t('clubs.event.type.brevet');
 
-    if (
-      event.type === 'fest' &&
-      event.window?.dateStart &&
-      event.window?.dateEnd
-    ) {
+    if (dirEvent.type === 'fest' && dirEvent.dateStart && dirEvent.dateEnd) {
       const windowText = formatMessage(t('clubs.event.window'), {
-        start: formatShortDayMonth(event.window.dateStart, lang),
-        end: formatShortDayMonth(event.window.dateEnd, lang),
+        start: formatShortDayMonth(dirEvent.dateStart, lang),
+        end: formatShortDayMonth(dirEvent.dateEnd, lang),
       });
       return [clubName, typeLabel, windowText].filter((part): part is string =>
         Boolean(part)
@@ -259,34 +317,25 @@ export function buildEventRowMeta(
     }
 
     const multiDayRange =
-      event.window?.dateStart &&
-      event.window?.dateEnd &&
-      event.window.dateStart !== event.window.dateEnd
-        ? formatDateWindowRange(
-            event.window.dateStart,
-            event.window.dateEnd,
-            lang
-          )
+      dirEvent.dateStart &&
+      dirEvent.dateEnd &&
+      dirEvent.dateStart !== dirEvent.dateEnd
+        ? formatDateWindowRange(dirEvent.dateStart, dirEvent.dateEnd, lang)
         : undefined;
 
-    return [
-      clubName,
-      getEventStartPlace(event),
-      typeLabel,
-      multiDayRange,
-    ].filter((part): part is string => Boolean(part));
+    return [clubName, startPlace, typeLabel, multiDayRange].filter(
+      (part): part is string => Boolean(part)
+    );
   }
 
   const typeKey =
-    event.type === 'fleche'
+    dirEvent.type === 'fleche'
       ? 'home.event.type.fleche'
-      : event.type === 'fest'
+      : dirEvent.type === 'fest'
         ? 'home.event.type.fest'
         : 'home.event.type.brevet';
   const middle =
-    event.type === 'fleche'
-      ? t('home.event.fleche_teams')
-      : getEventStartPlace(event);
+    dirEvent.type === 'fleche' ? t('home.event.fleche_teams') : startPlace;
 
   return [clubName, middle, t(typeKey)].filter((part): part is string =>
     Boolean(part)
@@ -391,18 +440,21 @@ export function resolveEventState(
 
 /** Computes progress bar percentage and window label for a fest using `Europe/Minsk` days. */
 export function resolveFestProgress(
-  event: PublicEvent,
+  event: PublicEvent | DirectoryEvent,
   now: Date,
   lang: BrevlyLocale,
   t: (key: string) => string
 ): { progressPct: number; label: string } {
-  const startDate = event.window?.dateStart
-    ? parseIsoDateUtc(event.window.dateStart)
-    : undefined;
-  const endDate = event.window?.dateEnd
-    ? parseIsoDateUtc(event.window.dateEnd)
-    : startDate;
-  if (!startDate || !endDate) {
+  const rawDateStart = isDirectoryEvent(event)
+    ? event.dateStart || undefined
+    : event.window?.dateStart;
+  const rawDateEnd = isDirectoryEvent(event)
+    ? event.dateEnd || rawDateStart
+    : event.window?.dateEnd;
+
+  const startDate = rawDateStart ? parseIsoDateUtc(rawDateStart) : undefined;
+  const endDate = rawDateEnd ? parseIsoDateUtc(rawDateEnd) : startDate;
+  if (!startDate || !endDate || !rawDateStart) {
     return { progressPct: 0, label: '' };
   }
 
@@ -414,7 +466,7 @@ export function resolveFestProgress(
     return {
       progressPct: 0,
       label: formatMessage(t('calendar.fest.opens_date'), {
-        date: formatShortDayMonth(event.window!.dateStart, lang),
+        date: formatShortDayMonth(rawDateStart, lang),
       }),
     };
   }

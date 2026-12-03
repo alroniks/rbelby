@@ -7,9 +7,10 @@
 import { CalendarDays, Flag, Users } from '@lucide/astro';
 import { useTranslations } from '../../i18n/utils';
 import type { BrevlyLocale, PublicClubSummary } from '../../lib/brevly';
+import type { DirectoryClub } from '../../lib/directory/types';
 
 interface Props {
-  clubs: PublicClubSummary[];
+  clubs: ReadonlyArray<PublicClubSummary | DirectoryClub>;
   lang: BrevlyLocale;
 }
 

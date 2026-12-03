@@ -7,8 +7,10 @@ import {
   TrackSchema,
   type PublicEvent,
 } from '../../lib/brevly';
+import type { ExternalDirectoryEvent } from '../../lib/directory/types';
 import {
   buildCalendarHref,
+  buildYearOverviewData,
   distanceBandToRange,
   filterCalendarEvents,
   filtersToListEventsParams,
@@ -532,5 +534,71 @@ describe('groupEventsByMonth', () => {
     expect(groups[1].rides.length).toBe(1);
     expect(groups[2].rides.length).toBe(0);
     expect(groups[2].fests.length).toBe(1);
+  });
+
+  it('groups mixed Brevly and external events and populates YearOverview targets', () => {
+    const brevlyRide = makeEvent({
+      id: 'b-1',
+      name: 'Brevly Spring 200',
+      dateStart: '2027-04-10',
+    });
+    const externalRide: ExternalDirectoryEvent = {
+      source: 'external',
+      key: 'event-ext-siabry-200',
+      slug: 'siabry-200',
+      seasonYear: 2027,
+      name: 'Siabry 200',
+      type: 'brevet',
+      dateStart: '2027-04-17',
+      dateEnd: '2027-04-17',
+      distancesKm: [200],
+      clubName: 'Siabry Randonneurs',
+      clubAcpCode: '520002',
+      status: 'scheduled',
+    };
+    const externalFest: ExternalDirectoryEvent = {
+      source: 'external',
+      key: 'event-ext-summer-fest',
+      slug: 'summer-fest',
+      seasonYear: 2027,
+      name: 'Summer Fest',
+      type: 'fest',
+      dateStart: '2027-06-01',
+      dateEnd: '2027-07-15',
+      distancesKm: [200, 300],
+      clubName: 'Siabry Randonneurs',
+      clubAcpCode: '520002',
+      status: 'scheduled',
+    };
+
+    const overview = buildYearOverviewData(
+      2027,
+      [brevlyRide, externalRide, externalFest],
+      'en'
+    );
+    const april = overview.find((m) => m.monthKey === '2027-04')!;
+    const april10 = april.days.find((d) => d.isoDate === '2027-04-10')!;
+    const april17 = april.days.find((d) => d.isoDate === '2027-04-17')!;
+    expect(april10.firstEventId).toBe('b-1');
+    expect(april10.firstEventTarget).toEqual({ kind: 'internal', id: 'b-1' });
+    expect(april17.firstEventId).toBeUndefined();
+    expect(april17.firstEventTarget).toEqual({
+      kind: 'anchor',
+      anchorId: 'event-ext-siabry-200',
+      startMonthKey: '2027-04',
+    });
+
+    const july = overview.find((m) => m.monthKey === '2027-07')!;
+    const july05 = july.days.find((d) => d.isoDate === '2027-07-05')!;
+    expect(july05.kind).toBe('fest');
+    expect(july05.firstEventTarget).toEqual({
+      kind: 'anchor',
+      anchorId: 'event-ext-summer-fest',
+      startMonthKey: '2027-06',
+    });
+
+    const mixedGroups = groupEventsByMonth([externalRide, externalFest]);
+    expect(mixedGroups.map((g) => g.monthKey)).toEqual(['2027-04', '2027-06']);
+    expect(mixedGroups[0].rides[0].key).toBe('event-ext-siabry-200');
   });
 });
