@@ -73,7 +73,7 @@ const elementProps: Record<string, unknown> = isInteractive
     ? {
         href: presentation.href,
         target: '_blank',
-        rel: 'noopener noreferrer',
+        rel: 'noopener noreferrer nofollow',
       }
     : { href: translatePath(presentation.href!) }
   : {};

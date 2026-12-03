@@ -1,0 +1,490 @@
+import { createRouterTransport } from '@connectrpc/connect';
+import { describe, expect, it, vi } from 'vitest';
+import { Code, ConnectError, PublicService } from './brevly';
+import { buildRobotsTxt } from '../pages/robots.txt';
+import { renderLiveSitemap } from '../pages/sitemap-live.xml';
+import {
+  buildAlternateUrls,
+  buildArticleJsonLd,
+  buildCollectionPageJsonLd,
+  buildHomeGraphJsonLd,
+  buildRideResultWebPageJsonLd,
+  buildRiderProfileJsonLd,
+  DEFAULT_OG_IMAGE_BY_LOCALE,
+  hasIndexBlockingQueryParams,
+  isNonProductionDeployment,
+  mapSchemaEventStatus,
+  OG_ALTERNATE_LOCALES,
+  OG_LOCALE,
+  resolveDefaultOgImageUrl,
+  resolveRobotsDirective,
+  serializeJsonLd,
+  SITE_LOCALES,
+} from './seo';
+
+describe('SEO locale and OpenGraph image helpers', () => {
+  it('exposes canonical locale maps and resolves localized default OG image URLs', () => {
+    expect(SITE_LOCALES).toEqual(['ru', 'be', 'en']);
+    expect(OG_LOCALE).toEqual({
+      ru: 'ru_BY',
+      be: 'be_BY',
+      en: 'en_US',
+    });
+    expect(OG_ALTERNATE_LOCALES).toEqual({
+      ru: ['be_BY', 'en_US'],
+      be: ['ru_BY', 'en_US'],
+      en: ['ru_BY', 'be_BY'],
+    });
+    expect(DEFAULT_OG_IMAGE_BY_LOCALE).toEqual({
+      ru: '/og-ru.png',
+      be: '/og-be.png',
+      en: '/og-en.png',
+    });
+    expect(resolveDefaultOgImageUrl('ru', 'https://rbel.by')).toBe(
+      'https://rbel.by/og-ru.png'
+    );
+    expect(resolveDefaultOgImageUrl('be', 'https://rbel.by/be/calendar')).toBe(
+      'https://rbel.by/og-be.png'
+    );
+    expect(resolveDefaultOgImageUrl('en', 'https://rbel.by')).toBe(
+      'https://rbel.by/og-en.png'
+    );
+  });
+
+  it('builds localized hreflang alternates with x-default pointing to ru', () => {
+    const translatePath = (path: string, lang = 'ru') =>
+      lang === 'ru' ? path : `/${lang}${path === '/' ? '' : path}`;
+
+    expect(buildAlternateUrls('/', 'https://rbel.by', translatePath)).toEqual([
+      { hreflang: 'ru', href: 'https://rbel.by/' },
+      { hreflang: 'be', href: 'https://rbel.by/be' },
+      { hreflang: 'en', href: 'https://rbel.by/en' },
+      { hreflang: 'x-default', href: 'https://rbel.by/' },
+    ]);
+
+    expect(
+      buildAlternateUrls(
+        '/clubs/2100000000001',
+        'https://rbel.by',
+        translatePath
+      )
+    ).toEqual([
+      { hreflang: 'ru', href: 'https://rbel.by/clubs/2100000000001' },
+      { hreflang: 'be', href: 'https://rbel.by/be/clubs/2100000000001' },
+      { hreflang: 'en', href: 'https://rbel.by/en/clubs/2100000000001' },
+      { hreflang: 'x-default', href: 'https://rbel.by/clubs/2100000000001' },
+    ]);
+  });
+
+  it('escapes < characters when serializing JSON-LD', () => {
+    const serialized = serializeJsonLd({
+      name: 'Test </script><script>alert(1)</script>',
+    });
+    expect(serialized).not.toContain('<');
+    expect(serialized).toContain('\\u003c/script>');
+    expect(JSON.parse(serialized)).toEqual({
+      name: 'Test </script><script>alert(1)</script>',
+    });
+  });
+
+  it('detects index-blocking query params and resolves environment robots directives', () => {
+    expect(
+      hasIndexBlockingQueryParams(new URLSearchParams('filter=200'), ['filter'])
+    ).toBe(true);
+    expect(
+      hasIndexBlockingQueryParams(new URLSearchParams('utm_source=tg'), [
+        'filter',
+      ])
+    ).toBe(false);
+
+    expect(
+      isNonProductionDeployment({
+        cloudflareEnv: 'dev',
+        siteUrl: 'https://rbel.by',
+        requestUrl: 'https://rbel.by/',
+      })
+    ).toBe(true);
+    expect(
+      isNonProductionDeployment({
+        siteUrl: 'https://dev.rbel.by',
+        requestUrl: 'https://rbel.by/',
+      })
+    ).toBe(true);
+    expect(
+      isNonProductionDeployment({
+        siteUrl: 'https://rbel.by',
+        requestUrl: 'https://dev.rbel.by/calendar',
+      })
+    ).toBe(true);
+    expect(
+      isNonProductionDeployment({
+        siteUrl: 'https://rbel.by',
+        requestUrl: 'https://preview.ws-rbelby.workers.dev/',
+      })
+    ).toBe(true);
+    expect(
+      isNonProductionDeployment({
+        siteUrl: 'https://rbel.by',
+        requestUrl: 'https://rbel.by/',
+      })
+    ).toBe(false);
+    expect(
+      isNonProductionDeployment({
+        siteUrl: 'https://rbel.by',
+        requestUrl: 'http://localhost:4321/',
+      })
+    ).toBe(false);
+
+    expect(resolveRobotsDirective({ isNonProduction: true })).toBe('noindex');
+    expect(
+      resolveRobotsDirective({
+        isNonProduction: true,
+        robots: 'noindex, follow',
+      })
+    ).toBe('noindex');
+    expect(
+      resolveRobotsDirective({
+        isNonProduction: false,
+        robots: 'noindex, follow',
+      })
+    ).toBe('noindex, follow');
+    expect(
+      resolveRobotsDirective({ isNonProduction: false, noindex: true })
+    ).toBe('noindex');
+    expect(resolveRobotsDirective({ isNonProduction: false })).toBe(
+      'index, follow'
+    );
+  });
+
+  it('builds enriched Schema.org JSON-LD graphs and page entities', () => {
+    expect(mapSchemaEventStatus('scheduled')).toBe(
+      'https://schema.org/EventScheduled'
+    );
+    expect(mapSchemaEventStatus('cancelled')).toBe(
+      'https://schema.org/EventCancelled'
+    );
+    expect(mapSchemaEventStatus('postponed')).toBe(
+      'https://schema.org/EventPostponed'
+    );
+
+    const homeGraph = buildHomeGraphJsonLd({
+      siteName: 'Беларускія Ранданёры',
+      description: 'Каляндар брэветаў',
+      mission: 'Доўгія дыстанцыі па Беларусі',
+      pageUrl: 'https://rbel.by/be',
+      origin: 'https://rbel.by',
+      searchUrlTemplate: 'https://rbel.by/be/search?q={search_term_string}',
+      inLanguage: 'be',
+      email: 'info@rbel.by',
+      sameAs: ['https://t.me/randonneurs_belarus'],
+    });
+    expect(homeGraph).toEqual({
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'WebSite',
+          name: 'Беларускія Ранданёры',
+          description: 'Каляндар брэветаў',
+          url: 'https://rbel.by/be',
+          inLanguage: 'be',
+          potentialAction: {
+            '@type': 'SearchAction',
+            target: {
+              '@type': 'EntryPoint',
+              urlTemplate: 'https://rbel.by/be/search?q={search_term_string}',
+            },
+            'query-input': 'required name=search_term_string',
+          },
+        },
+        {
+          '@type': 'SportsOrganization',
+          name: 'Беларускія Ранданёры',
+          description: 'Доўгія дыстанцыі па Беларусі',
+          sport: 'Randonneuring',
+          url: 'https://rbel.by/',
+          logo: 'https://rbel.by/rbel-icon.png',
+          areaServed: 'BY',
+          email: 'info@rbel.by',
+          sameAs: ['https://t.me/randonneurs_belarus'],
+        },
+      ],
+    });
+
+    expect(
+      buildCollectionPageJsonLd({
+        name: 'Results',
+        description: 'Official results',
+        url: 'https://rbel.by/en/events/4100000000001/results',
+        inLanguage: 'en',
+        about: {
+          '@type': 'SportsEvent',
+          name: 'Minsk 200',
+          url: 'https://rbel.by/en/events/4100000000001',
+        },
+      })
+    ).toEqual({
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name: 'Results',
+      description: 'Official results',
+      url: 'https://rbel.by/en/events/4100000000001/results',
+      inLanguage: 'en',
+      about: {
+        '@type': 'SportsEvent',
+        name: 'Minsk 200',
+        url: 'https://rbel.by/en/events/4100000000001',
+      },
+    });
+
+    expect(
+      buildRideResultWebPageJsonLd({
+        name: 'Артём — Минская 200',
+        description: 'Ride card',
+        url: 'https://rbel.by/results/6100000000001',
+        inLanguage: 'ru',
+        resultsParentName: 'Результаты',
+        resultsParentUrl: 'https://rbel.by/events/4100000000001/results',
+        event: {
+          name: 'Минская 200',
+          url: 'https://rbel.by/events/4100000000001',
+          status: 'finished',
+          dateStart: '2026-09-12',
+          dateEnd: '2026-09-12',
+        },
+      })
+    ).toEqual({
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      name: 'Артём — Минская 200',
+      description: 'Ride card',
+      url: 'https://rbel.by/results/6100000000001',
+      inLanguage: 'ru',
+      isPartOf: {
+        '@type': 'CollectionPage',
+        name: 'Результаты',
+        url: 'https://rbel.by/events/4100000000001/results',
+      },
+      about: {
+        '@type': 'SportsEvent',
+        name: 'Минская 200',
+        url: 'https://rbel.by/events/4100000000001',
+        sport: 'Cycling',
+        eventStatus: 'https://schema.org/EventScheduled',
+        startDate: '2026-09-12',
+        endDate: '2026-09-12',
+      },
+    });
+
+    expect(
+      buildRiderProfileJsonLd({
+        riderName: 'Артём Ветрогонов',
+        description: 'Профиль рандоннёра',
+        canonicalUrl: 'https://rbel.by/riders/8100000000001',
+        inLanguage: 'ru',
+        club: {
+          name: 'Eight Cycling Club',
+          url: 'https://rbel.by/clubs/2100000000001',
+        },
+        globalProfileUrl: 'https://brevly.app/riders/8100000000001',
+      })
+    ).toEqual({
+      '@context': 'https://schema.org',
+      '@type': 'ProfilePage',
+      name: 'Артём Ветрогонов',
+      description: 'Профиль рандоннёра',
+      url: 'https://rbel.by/riders/8100000000001',
+      inLanguage: 'ru',
+      mainEntity: {
+        '@type': 'Person',
+        name: 'Артём Ветрогонов',
+        url: 'https://rbel.by/riders/8100000000001',
+        memberOf: {
+          '@type': 'SportsOrganization',
+          name: 'Eight Cycling Club',
+          url: 'https://rbel.by/clubs/2100000000001',
+        },
+        sameAs: ['https://brevly.app/riders/8100000000001'],
+      },
+    });
+
+    expect(
+      buildArticleJsonLd({
+        headline: 'ACP Rules',
+        description: 'Brevet rules',
+        canonicalUrl: 'https://rbel.by/en/learn/rules',
+        inLanguage: 'en',
+        imageUrl: 'https://rbel.by/og-en.png',
+        publisherName: 'Belarusian Randonneurs',
+        publisherUrl: 'https://rbel.by/',
+        publisherLogoUrl: 'https://rbel.by/rbel-icon.png',
+      })
+    ).toEqual({
+      '@context': 'https://schema.org',
+      '@type': 'Article',
+      headline: 'ACP Rules',
+      description: 'Brevet rules',
+      url: 'https://rbel.by/en/learn/rules',
+      inLanguage: 'en',
+      image: ['https://rbel.by/og-en.png'],
+      mainEntityOfPage: {
+        '@type': 'WebPage',
+        '@id': 'https://rbel.by/en/learn/rules',
+      },
+      publisher: {
+        '@type': 'Organization',
+        name: 'Belarusian Randonneurs',
+        url: 'https://rbel.by/',
+        logo: {
+          '@type': 'ImageObject',
+          url: 'https://rbel.by/rbel-icon.png',
+        },
+      },
+    });
+  });
+});
+
+describe('robots.txt endpoint', () => {
+  it('allows crawling with sitemaps on production rbel.by and disallows / on non-production', () => {
+    expect(
+      buildRobotsTxt({
+        siteOrigin: 'https://rbel.by',
+        requestUrl: 'https://rbel.by/robots.txt',
+      })
+    ).toBe(
+      [
+        'User-agent: *',
+        'Allow: /',
+        'Disallow: /dev/',
+        'Disallow: /be/dev/',
+        'Disallow: /en/dev/',
+        'Disallow: /_server-islands/',
+        '',
+        'Sitemap: https://rbel.by/sitemap-index.xml',
+        'Sitemap: https://rbel.by/sitemap-live.xml',
+        '',
+      ].join('\n')
+    );
+
+    expect(
+      buildRobotsTxt({
+        siteOrigin: 'https://dev.rbel.by',
+        requestUrl: 'https://dev.rbel.by/robots.txt',
+      })
+    ).toBe('User-agent: *\nDisallow: /\n');
+
+    expect(
+      buildRobotsTxt({
+        siteOrigin: 'https://rbel.by',
+        requestUrl: 'https://rbel.by/robots.txt',
+        cloudflareEnv: 'dev',
+      })
+    ).toBe('User-agent: *\nDisallow: /\n');
+  });
+});
+
+describe('sitemap-live.xml endpoint', () => {
+  it('emits localized URLs and hreflang alternates for Brevly events, published results, and clubs without getClub fan-out', async () => {
+    const getClubSpy = vi.fn(() => {
+      throw new Error('getClub must not be called');
+    });
+
+    const transport = createRouterTransport(({ service }) => {
+      service(PublicService, {
+        listEvents: () => ({
+          events: [
+            {
+              id: '4100000000001',
+              name: 'Минская кругосветка 200',
+              resultsSummary: { published: true, finishersCount: 3 },
+            },
+            {
+              id: '4100000000002',
+              name: 'Брестская осенняя 300',
+              resultsSummary: { published: false, finishersCount: 0 },
+            },
+            {
+              id: '-1',
+              name: 'Ignored',
+            },
+          ],
+        }),
+        listClubs: () => ({
+          clubs: [
+            { id: '2100000000001', name: 'Eight Cycling Club' },
+            { id: '2100000000002', name: 'Brest Randonneurs' },
+          ],
+        }),
+        getClub: getClubSpy,
+      });
+    });
+
+    const response = await renderLiveSitemap({
+      siteOrigin: 'https://rbel.by',
+      requestUrl: 'https://rbel.by/sitemap-live.xml',
+      brevlyConfig: { isProd: true, transport },
+    });
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get('content-type')).toBe(
+      'application/xml; charset=utf-8'
+    );
+    expect(response.headers.get('cache-control')).toBe('public, max-age=900');
+    expect(response.headers.get('x-robots-tag')).toBeNull();
+    expect(getClubSpy).not.toHaveBeenCalled();
+
+    const xml = await response.text();
+    expect(xml).toContain(
+      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">'
+    );
+
+    // Event 1 + its published results + Event 2 (no results) + 2 clubs = 5 routes × 3 locales = 15 <url> entries
+    expect(xml.match(/<url>/g)).toHaveLength(15);
+
+    expect(xml).toContain('<loc>https://rbel.by/events/4100000000001</loc>');
+    expect(xml).toContain('<loc>https://rbel.by/be/events/4100000000001</loc>');
+    expect(xml).toContain('<loc>https://rbel.by/en/events/4100000000001</loc>');
+    expect(xml).toContain(
+      '<xhtml:link rel="alternate" hreflang="x-default" href="https://rbel.by/events/4100000000001" />'
+    );
+
+    expect(xml).toContain(
+      '<loc>https://rbel.by/events/4100000000001/results</loc>'
+    );
+    expect(xml).not.toContain('/events/4100000000002/results');
+    expect(xml).toContain('<loc>https://rbel.by/clubs/2100000000001</loc>');
+    expect(xml).toContain('<loc>https://rbel.by/en/clubs/2100000000002</loc>');
+    expect(xml).not.toContain('/events/-1');
+    expect(xml).not.toContain('/riders/');
+    expect(xml).not.toContain('t.me');
+  });
+
+  it('returns 503 with no-store and valid XML when Brevly is unavailable, and adds X-Robots-Tag on dev', async () => {
+    const transport = createRouterTransport(({ service }) => {
+      service(PublicService, {
+        listEvents: () => {
+          throw new ConnectError('upstream down', Code.Unavailable);
+        },
+        listClubs: () => {
+          throw new ConnectError('upstream down', Code.Unavailable);
+        },
+      });
+    });
+
+    const response = await renderLiveSitemap({
+      siteOrigin: 'https://dev.rbel.by',
+      requestUrl: 'https://dev.rbel.by/sitemap-live.xml',
+      brevlyConfig: { isProd: true, transport },
+    });
+
+    expect(response.status).toBe(503);
+    expect(response.headers.get('content-type')).toBe(
+      'application/xml; charset=utf-8'
+    );
+    expect(response.headers.get('cache-control')).toBe('no-store');
+    expect(response.headers.get('x-robots-tag')).toBe('noindex');
+
+    const xml = await response.text();
+    expect(xml).toContain('<urlset');
+    expect(xml).not.toContain('<url>');
+  });
+});

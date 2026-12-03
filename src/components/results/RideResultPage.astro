@@ -30,6 +30,11 @@ import type {
   PublicRideResult,
 } from '../../lib/brevly';
 import type { DirectoryEvent } from '../../lib/directory';
+import {
+  buildAlternateUrls,
+  buildRideResultWebPageJsonLd,
+  serializeJsonLd,
+} from '../../lib/seo';
 import CtaBand from '../common/CtaBand.astro';
 import DataNotice from '../common/DataNotice.astro';
 import EventRow from '../common/EventRow.astro';
@@ -42,7 +47,6 @@ import {
   pluralizeCount,
 } from '../event/event-page';
 import {
-  OG_LOCALE,
   buildControlCheckInSteps,
   formatElapsedMinutes,
   formatMinskCheckInParts,
@@ -129,28 +133,7 @@ const resultPath = entry
   : translatePath('/calendar', locale);
 const canonicalUrl = new URL(resultPath, origin).href;
 const alternateUrls = entry
-  ? [
-      {
-        hreflang: 'ru',
-        href: new URL(translatePath(`/results/${entry.resultId}`, 'ru'), origin)
-          .href,
-      },
-      {
-        hreflang: 'be',
-        href: new URL(translatePath(`/results/${entry.resultId}`, 'be'), origin)
-          .href,
-      },
-      {
-        hreflang: 'en',
-        href: new URL(translatePath(`/results/${entry.resultId}`, 'en'), origin)
-          .href,
-      },
-      {
-        hreflang: 'x-default',
-        href: new URL(translatePath(`/results/${entry.resultId}`, 'ru'), origin)
-          .href,
-      },
-    ]
+  ? buildAlternateUrls(`/results/${entry.resultId}`, origin, translatePath)
   : [];
 
 const eventHref = event ? translatePath(`/events/${event.id}`, locale) : '';
@@ -200,8 +183,29 @@ const breadcrumbJsonLd =
       }
     : undefined;
 const breadcrumbJsonLdHtml = breadcrumbJsonLd
-  ? JSON.stringify(breadcrumbJsonLd).replace(/</g, '\\u003c')
+  ? serializeJsonLd(breadcrumbJsonLd)
   : undefined;
+
+const webPageJsonLdHtml =
+  event && entry
+    ? serializeJsonLd(
+        buildRideResultWebPageJsonLd({
+          name: seoTitle,
+          description: seoDescription,
+          url: canonicalUrl,
+          inLanguage: locale,
+          resultsParentName: `${event.name} · ${t('results.breadcrumb')}`,
+          resultsParentUrl: new URL(allResultsHref, origin).href,
+          event: {
+            name: event.name,
+            url: new URL(eventHref, origin).href,
+            status: event.status,
+            dateStart: event.window?.dateStart,
+            dateEnd: event.window?.dateEnd,
+          },
+        })
+      )
+    : undefined;
 
 const telegramShareHref =
   entry && event
@@ -240,20 +244,21 @@ const eventCardMeta = [
   validResult &&
   event &&
   entry && (
-    <Layout title={seoTitle} description={seoDescription}>
+    <Layout
+      title={seoTitle}
+      description={seoDescription}
+      canonicalUrl={canonicalUrl}
+      alternateUrls={alternateUrls}
+      ogTitle={seoTitle}
+      ogImage={event.coverImageUrl}
+    >
       <Fragment slot="head">
-        <link rel="canonical" href={canonicalUrl} />
-        {alternateUrls.map((alt) => (
-          <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />
-        ))}
-        <meta property="og:type" content="website" />
-        <meta property="og:title" content={seoTitle} />
-        <meta property="og:description" content={seoDescription} />
-        <meta property="og:url" content={canonicalUrl} />
-        <meta property="og:site_name" content={t('title')} />
-        <meta property="og:locale" content={OG_LOCALE[locale]} />
-        {event.coverImageUrl && (
-          <meta property="og:image" content={event.coverImageUrl} />
+        {webPageJsonLdHtml && (
+          <script
+            is:inline
+            type="application/ld+json"
+            set:html={webPageJsonLdHtml}
+          />
         )}
         {breadcrumbJsonLdHtml && (
           <script

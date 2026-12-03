@@ -6,12 +6,6 @@ export const INTL_LOCALE: Record<BrevlyLocale, string> = {
   en: 'en-US',
 };
 
-export const OG_LOCALE: Record<BrevlyLocale, string> = {
-  ru: 'ru_RU',
-  be: 'be_BY',
-  en: 'en_US',
-};
-
 /** Formats an ACP club code with its uppercase region prefix when not already prefixed. */
 export function formatAcpCode(
   code: string | undefined,
@@ -82,9 +76,4 @@ export function getClubInitials(name: string): string {
   const firstChar = [...first][0] ?? '';
   const secondChar = [...second][0] ?? '';
   return `${firstChar}${secondChar}`.toUpperCase();
-}
-
-/** Serializes JSON-LD safely for inline <script type="application/ld+json">. */
-export function escapeJsonLd(value: unknown): string {
-  return JSON.stringify(value).replace(/</g, '\\u003c');
 }

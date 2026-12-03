@@ -1,13 +1,9 @@
+import { buildAlternateUrls } from '../../lib/seo';
+
 export type LearnLocale = 'ru' | 'be' | 'en';
 
 export type LearnIcon =
   'compass' | 'scroll-text' | 'award' | 'life-buoy' | 'heart';
-
-export const OG_LOCALE: Record<LearnLocale, string> = {
-  ru: 'ru_RU',
-  be: 'be_BY',
-  en: 'en_US',
-};
 
 export interface LearnEntryLike {
   id: string;
@@ -89,31 +85,4 @@ export function getMoreInLearn<
   return pages.filter((page) => page.slug !== currentSlug).slice(0, limit);
 }
 
-export function buildLearnAlternates(
-  canonicalPath: string,
-  origin: string,
-  translatePath: (path: string, l?: string) => string
-): Array<{ hreflang: string; href: string }> {
-  return [
-    {
-      hreflang: 'ru',
-      href: new URL(translatePath(canonicalPath, 'ru'), origin).href,
-    },
-    {
-      hreflang: 'be',
-      href: new URL(translatePath(canonicalPath, 'be'), origin).href,
-    },
-    {
-      hreflang: 'en',
-      href: new URL(translatePath(canonicalPath, 'en'), origin).href,
-    },
-    {
-      hreflang: 'x-default',
-      href: new URL(translatePath(canonicalPath, 'ru'), origin).href,
-    },
-  ];
-}
-
-export function escapeJsonLd(value: unknown): string {
-  return JSON.stringify(value).replace(/</g, '\\u003c');
-}
+export const buildLearnAlternates = buildAlternateUrls;

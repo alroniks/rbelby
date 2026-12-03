@@ -1,15 +1,21 @@
 import { create } from '@bufbuild/protobuf';
 import { describe, expect, it } from 'vitest';
 import {
+  ControlPointSchema,
   DateWindowSchema,
+  PublicEventClubSchema,
   PublicEventResultsSummarySchema,
   PublicEventSchema,
   TrackSchema,
   type PublicEvent,
 } from '../../lib/brevly';
-import type { ExternalDirectoryEvent } from '../../lib/directory/types';
+import type {
+  BrevlyDirectoryEvent,
+  ExternalDirectoryEvent,
+} from '../../lib/directory/types';
 import {
   buildCalendarHref,
+  buildCalendarItemListJsonLd,
   buildYearOverviewData,
   distanceBandToRange,
   filterCalendarEvents,
@@ -600,5 +606,131 @@ describe('groupEventsByMonth', () => {
     const mixedGroups = groupEventsByMonth([externalRide, externalFest]);
     expect(mixedGroups.map((g) => g.monthKey)).toEqual(['2027-04', '2027-06']);
     expect(mixedGroups[0].rides[0].key).toBe('event-ext-siabry-200');
+  });
+});
+
+describe('buildCalendarItemListJsonLd', () => {
+  const translatePath = (path: string, l = 'ru') =>
+    l === 'ru' ? path : `/${l}${path === '/' ? '' : path}`;
+
+  it('filters strictly to Brevly events, excludes external URLs, and populates location and eventStatus', () => {
+    const externalWithLinks: ExternalDirectoryEvent = {
+      source: 'external',
+      key: 'event-ext-siabry-200',
+      slug: 'siabry-200',
+      seasonYear: 2027,
+      name: 'Siabry 200',
+      type: 'brevet',
+      dateStart: '2027-04-17',
+      dateEnd: '2027-04-17',
+      distancesKm: [200],
+      clubName: 'Siabry Randonneurs',
+      clubAcpCode: '520002',
+      status: 'scheduled',
+      announcementUrl: 'https://t.me/siabry/100',
+      resultsUrl: 'https://docs.google.com/spreadsheets/d/abc',
+    };
+
+    expect(
+      buildCalendarItemListJsonLd({
+        events: [externalWithLinks],
+        name: '1 event',
+        listUrl: 'https://rbel.by/en/calendar',
+        origin: 'https://rbel.by',
+        lang: 'en',
+        translatePath,
+      })
+    ).toBeNull();
+
+    const brevlyRaw = create(PublicEventSchema, {
+      id: '4100000000001',
+      name: 'Minsk 200',
+      type: 'brevet',
+      status: 'postponed',
+      regionCode: 'by',
+      club: 'Eight Cycling Club',
+      clubInfo: create(PublicEventClubSchema, {
+        id: '2100000000001',
+        name: 'Eight Cycling Club',
+        code: '520001',
+        regionCode: 'by',
+        createdAt: '2021-01-15T00:00:00Z',
+        publicUrl: 'https://brevly.app/by/clubs/2100000000001',
+      }),
+      window: create(DateWindowSchema, {
+        dateStart: '2027-05-01',
+        dateEnd: '2027-05-01',
+      }),
+      tracks: [
+        create(TrackSchema, {
+          id: 'trk-1',
+          name: 'Minsk 200',
+          distanceKm: 200,
+          controls: [
+            create(ControlPointSchema, {
+              name: 'Минск (старт)',
+              distanceKm: 0,
+            }),
+          ],
+        }),
+      ],
+    });
+
+    const brevlyDir: BrevlyDirectoryEvent = {
+      source: 'brevly',
+      key: 'event-4100000000001',
+      id: '4100000000001',
+      name: 'Minsk 200',
+      type: 'brevet',
+      dateStart: '2027-05-01',
+      dateEnd: '2027-05-01',
+      distancesKm: [200],
+      clubName: 'Eight Cycling Club',
+      clubAcpCode: '520001',
+      event: brevlyRaw,
+    };
+
+    const jsonLd = buildCalendarItemListJsonLd({
+      events: [externalWithLinks, brevlyDir],
+      name: '2 events',
+      listUrl: 'https://rbel.by/en/calendar',
+      origin: 'https://rbel.by',
+      lang: 'en',
+      translatePath,
+    });
+
+    expect(jsonLd).toEqual({
+      '@context': 'https://schema.org',
+      '@type': 'ItemList',
+      name: '2 events',
+      url: 'https://rbel.by/en/calendar',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          item: {
+            '@type': 'SportsEvent',
+            name: 'Minsk 200',
+            url: 'https://rbel.by/en/events/4100000000001',
+            eventStatus: 'https://schema.org/EventPostponed',
+            startDate: '2027-05-01',
+            endDate: '2027-05-01',
+            location: {
+              '@type': 'Place',
+              name: 'Минск',
+              address: {
+                '@type': 'PostalAddress',
+                addressCountry: 'BY',
+              },
+            },
+            organizer: {
+              '@type': 'SportsOrganization',
+              name: 'Eight Cycling Club',
+              url: 'https://rbel.by/en/clubs/2100000000001',
+            },
+          },
+        },
+      ],
+    });
   });
 });

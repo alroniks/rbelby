@@ -23,14 +23,14 @@ import { useTranslatedPath, useTranslations } from '../../i18n/utils';
 import Layout from '../../layouts/Layout.astro';
 import type { BrevlyLocale } from '../../lib/brevly';
 import { listDirectoryClubs, listDirectoryEvents } from '../../lib/directory';
+import { buildAlternateUrls, hasIndexBlockingQueryParams } from '../../lib/seo';
 import AlertsCard from '../calendar/AlertsCard.astro';
 import { getDefaultSeasonYear } from '../calendar/calendar-helpers';
-import { getClubInitials, OG_LOCALE } from '../club/format';
+import { getClubInitials } from '../club/format';
 import DataNotice from '../common/DataNotice.astro';
 import EmptyState from '../common/EmptyState.astro';
 import EventRow from '../common/EventRow.astro';
 import { formatMessage, selectPluralForm } from '../common/event-helpers';
-import { buildLearnAlternates } from '../learn/learn-helpers';
 import {
   ALL_GROUP_LIMIT,
   buildSearchHref,
@@ -51,14 +51,16 @@ const translatePath = useTranslatedPath(locale);
 const rawQuery = Astro.url.searchParams.get('q');
 const query = normalizeQuery(rawQuery);
 const activeTab = parseSearchTab(Astro.url.searchParams.get('tab'));
-const hasSearchParams =
-  Astro.url.searchParams.has('q') || Astro.url.searchParams.has('tab');
+const hasSearchParams = hasIndexBlockingQueryParams(Astro.url.searchParams, [
+  'q',
+  'tab',
+]);
 
 const baseSearchPath = translatePath('/search', locale);
 const calendarHref = translatePath('/calendar', locale);
 const origin = Astro.site?.toString() ?? Astro.url.origin;
 const canonicalUrl = new URL(baseSearchPath, origin).href;
-const alternateUrls = buildLearnAlternates('/search', origin, translatePath);
+const alternateUrls = buildAlternateUrls('/search', origin, translatePath);
 
 const now = new Date();
 const learnPages = await getLearnPages(locale);
@@ -152,24 +154,10 @@ const learnIconComponents = {
 <Layout
   title={pageTitle}
   description={pageDescription}
-  noindex={hasSearchParams}
+  canonicalUrl={canonicalUrl}
+  alternateUrls={alternateUrls}
+  robots={hasSearchParams ? 'noindex, follow' : undefined}
 >
-  {!hasSearchParams && (
-    <Fragment slot="head">
-      <link rel="canonical" href={canonicalUrl} />
-      {alternateUrls.map((alt) => (
-        <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />
-      ))}
-      <meta property="og:type" content="website" />
-      <meta property="og:site_name" content={t('title')} />
-      <meta property="og:title" content={`${pageTitle} — ${t('title')}`} />
-      <meta property="og:description" content={pageDescription} />
-      <meta property="og:url" content={canonicalUrl} />
-      <meta property="og:locale" content={OG_LOCALE[locale]} />
-      <meta name="twitter:card" content="summary" />
-    </Fragment>
-  )}
-
   <section class="bg-brand-band w-full pt-10 pb-8 sm:pt-12">
     <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-4 px-4 sm:px-8 lg:px-12 xl:px-[120px]">
       <h1 class="sr-only">{t('search.title')}</h1>
@@ -430,7 +418,7 @@ const learnIconComponents = {
                             ? {
                                 href: club.externalUrl,
                                 target: '_blank',
-                                rel: 'noopener noreferrer',
+                                rel: 'noopener noreferrer nofollow',
                               }
                             : {};
                         const clubEventsLabel = formatMessage(

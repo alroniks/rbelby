@@ -151,6 +151,15 @@ describe('resolveLegacyRedirect', () => {
     expect(resolveLegacyRedirect('/images/hero.jpg')).toBeNull();
     expect(resolveLegacyRedirect('/favicon.ico')).toBeNull();
     expect(resolveLegacyRedirect('/favicon-32x32.png')).toBeNull();
+    expect(resolveLegacyRedirect('/favicon.svg')).toBeNull();
+    expect(resolveLegacyRedirect('/rbel-icon.png')).toBeNull();
+    expect(resolveLegacyRedirect('/og-ru.png')).toBeNull();
+    expect(resolveLegacyRedirect('/og-be.png')).toBeNull();
+    expect(resolveLegacyRedirect('/og-en.png')).toBeNull();
+    expect(resolveLegacyRedirect('/robots.txt')).toBeNull();
+    expect(resolveLegacyRedirect('/sitemap-index.xml')).toBeNull();
+    expect(resolveLegacyRedirect('/sitemap-0.xml')).toBeNull();
+    expect(resolveLegacyRedirect('/sitemap-live.xml')).toBeNull();
     expect(resolveLegacyRedirect('events')).toBeNull();
   });
 

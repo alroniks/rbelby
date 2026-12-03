@@ -22,12 +22,6 @@ export const INTL_LOCALE: Record<BrevlyLocale, string> = {
   en: 'en-US',
 };
 
-export const OG_LOCALE: Record<BrevlyLocale, string> = {
-  ru: 'ru_BY',
-  be: 'be_BY',
-  en: 'en_US',
-};
-
 export const MINSK_TIME_ZONE = 'Europe/Minsk';
 
 export interface ResultsFilters {

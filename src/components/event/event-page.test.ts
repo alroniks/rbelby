@@ -1,5 +1,10 @@
+import { create } from '@bufbuild/protobuf';
 import { describe, expect, it } from 'vitest';
-import { resolveRegistrationWindowState } from './event-page';
+import { PublicEventSchema } from '../../lib/brevly';
+import {
+  buildSportsEventJsonLd,
+  resolveRegistrationWindowState,
+} from './event-page';
 
 describe('resolveRegistrationWindowState', () => {
   const opensAt = '2027-04-01T09:00:00Z';
@@ -61,5 +66,44 @@ describe('resolveRegistrationWindowState', () => {
         nowMs
       )
     ).toBe('closed');
+  });
+});
+
+describe('buildSportsEventJsonLd', () => {
+  it('emits inLanguage and localized OG image fallback when coverImageUrl is absent', () => {
+    const baseEvent = create(PublicEventSchema, {
+      id: '4100000000001',
+      name: 'Minsk 200',
+      type: 'brevet',
+      status: 'scheduled',
+      regionCode: 'by',
+      publicUrl: 'https://brevly.app/by/events/4100000000001',
+      registerUrl: 'https://brevly.app/events/4100000000001/register',
+    });
+
+    const jsonLdBe = buildSportsEventJsonLd({
+      event: baseEvent,
+      canonicalUrl: 'https://rbel.by/be/events/4100000000001',
+      locale: 'be',
+      origin: 'https://rbel.by',
+    });
+
+    expect(jsonLdBe.inLanguage).toBe('be');
+    expect(jsonLdBe.image).toEqual(['https://rbel.by/og-be.png']);
+
+    const withCover = create(PublicEventSchema, {
+      ...baseEvent,
+      coverImageUrl: 'https://cdn.brevly.app/covers/4100000000001.jpg',
+    });
+    const jsonLdWithCover = buildSportsEventJsonLd({
+      event: withCover,
+      canonicalUrl: 'https://rbel.by/en/events/4100000000001',
+      locale: 'en',
+    });
+
+    expect(jsonLdWithCover.inLanguage).toBe('en');
+    expect(jsonLdWithCover.image).toEqual([
+      'https://cdn.brevly.app/covers/4100000000001.jpg',
+    ]);
   });
 });

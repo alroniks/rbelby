@@ -11,6 +11,8 @@ import {
   type Track,
 } from '../../lib/brevly';
 
+import { mapSchemaEventStatus, resolveDefaultOgImageUrl } from '../../lib/seo';
+
 export type EventPageDataResult =
   | { kind: 'not_found' }
   | { kind: 'unavailable' }
@@ -25,12 +27,6 @@ export const INTL_LOCALE: Record<BrevlyLocale, string> = {
   ru: 'ru-BY',
   be: 'be-BY',
   en: 'en-US',
-};
-
-export const OG_LOCALE: Record<BrevlyLocale, string> = {
-  ru: 'ru_BY',
-  be: 'be_BY',
-  en: 'en_US',
 };
 
 const MINSK_TIME_ZONE = 'Europe/Minsk';
@@ -287,31 +283,35 @@ export function interpolate(
   );
 }
 
-/** Maps a Brevly event status to Schema.org `EventStatusType`. */
-function mapSchemaEventStatus(status: string): string {
-  if (status === 'cancelled') return 'https://schema.org/EventCancelled';
-  if (status === 'postponed') return 'https://schema.org/EventPostponed';
-  return 'https://schema.org/EventScheduled';
-}
-
 /** Builds Schema.org `SportsEvent` JSON-LD from Brevly event data. */
 export function buildSportsEventJsonLd(params: {
   event: PublicEvent;
   canonicalUrl: string;
+  locale?: BrevlyLocale;
+  origin?: string;
   clubUrl?: string;
 }): Record<string, unknown> {
-  const { event, canonicalUrl, clubUrl } = params;
+  const {
+    event,
+    canonicalUrl,
+    locale = 'ru',
+    origin = new URL(canonicalUrl).origin,
+    clubUrl,
+  } = params;
   const clubName = event.clubInfo?.name || event.club;
   const startPlace = event.tracks[0]?.controls[0]?.name;
+  const coverImage = event.coverImageUrl?.trim();
 
   const jsonLd: Record<string, unknown> = {
     '@context': 'https://schema.org',
     '@type': 'SportsEvent',
     name: event.name,
     url: canonicalUrl,
+    inLanguage: locale,
     sport: 'Cycling',
     eventStatus: mapSchemaEventStatus(event.status),
     eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+    image: [coverImage || resolveDefaultOgImageUrl(locale, origin)],
   };
 
   if (event.window?.dateStart) {
@@ -322,9 +322,6 @@ export function buildSportsEventJsonLd(params: {
   }
   if (event.description) {
     jsonLd.description = event.description;
-  }
-  if (event.coverImageUrl) {
-    jsonLd.image = [event.coverImageUrl];
   }
 
   jsonLd.location = {
