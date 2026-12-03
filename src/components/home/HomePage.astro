@@ -18,6 +18,12 @@ import {
   useTranslations,
 } from '../../i18n/utils';
 import Layout from '../../layouts/Layout.astro';
+import {
+  buildAlternateUrls,
+  buildHomeGraphJsonLd,
+  hasIndexBlockingQueryParams,
+  serializeJsonLd,
+} from '../../lib/seo';
 import CtaBand from '../common/CtaBand.astro';
 import SectionHeader from '../common/SectionHeader.astro';
 import SupportBand from '../common/SupportBand.astro';
@@ -45,37 +51,42 @@ const [home, whyPeopleRide, howItWorks, links, shell] = await Promise.all([
 
 const origin = Astro.site?.toString() ?? Astro.url.origin;
 const pageUrl = new URL(pageHref, origin).href;
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@graph': [
-    {
-      '@type': 'WebSite',
-      name: t('title'),
-      description: home.lead,
-      url: pageUrl,
-      inLanguage: lang,
-    },
-    {
-      '@type': 'SportsOrganization',
-      name: t('title'),
-      description: shell.mission,
-      sport: 'Randonneuring',
-      url: origin,
-      email: links.email,
-      sameAs: [
-        links.socials.telegram,
-        links.socials.instagram,
-        links.socials.strava,
-      ],
-    },
+const alternateUrls = buildAlternateUrls('/', origin, translatePath);
+const robotsDirective = hasIndexBlockingQueryParams(Astro.url.searchParams, [
+  'filter',
+])
+  ? 'noindex, follow'
+  : undefined;
+const jsonLd = buildHomeGraphJsonLd({
+  siteName: t('title'),
+  description: home.lead,
+  mission: shell.mission,
+  pageUrl,
+  origin,
+  searchUrlTemplate: `${new URL(translatePath('/search'), origin).href}?q={search_term_string}`,
+  inLanguage: lang,
+  email: links.email,
+  sameAs: [
+    links.socials.telegram,
+    links.socials.instagram,
+    links.socials.strava,
   ],
-};
-const jsonLdHtml = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
+});
+const jsonLdHtml = serializeJsonLd(jsonLd);
 ---
 
-<Layout description={home.lead}>
-  <link slot="head" rel="canonical" href={pageUrl} />
-
+<Layout
+  description={home.lead}
+  canonicalUrl={pageUrl}
+  alternateUrls={alternateUrls}
+  robots={robotsDirective}
+>
+  <script
+    slot="head"
+    is:inline
+    type="application/ld+json"
+    set:html={jsonLdHtml}
+  />
   <main class="bg-surface w-full">
     <Hero content={home} lang={lang} />
 
@@ -124,6 +135,4 @@ const jsonLdHtml = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
       <SupportBand />
     </section>
   </main>
-
-  <script is:inline type="application/ld+json" set:html={jsonLdHtml} />
 </Layout>

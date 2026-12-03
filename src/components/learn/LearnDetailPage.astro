@@ -6,16 +6,16 @@ import { render } from 'astro:content';
 import { getLearnPages, type LearnEntry } from '../../content.config';
 import { useTranslatedPath, useTranslations } from '../../i18n/utils';
 import Layout from '../../layouts/Layout.astro';
+import {
+  buildAlternateUrls,
+  buildArticleJsonLd,
+  resolveDefaultOgImageUrl,
+  serializeJsonLd,
+} from '../../lib/seo';
 import PageHeader from '../common/PageHeader.astro';
 import SupportCard from '../common/SupportCard.astro';
 import LearnCard from './LearnCard.astro';
-import {
-  buildLearnAlternates,
-  escapeJsonLd,
-  getMoreInLearn,
-  OG_LOCALE,
-  type LearnLocale,
-} from './learn-helpers';
+import { getMoreInLearn, type LearnLocale } from './learn-helpers';
 import OnThisPage from './OnThisPage.astro';
 
 interface Props {
@@ -40,46 +40,38 @@ const routePath = `/learn/${slug}`;
 const canonicalPath = translatePath(routePath, lang);
 const origin = Astro.site?.toString() ?? Astro.url.origin;
 const canonicalUrl = new URL(canonicalPath, origin).href;
-const alternateUrls = buildLearnAlternates(routePath, origin, translatePath);
+const alternateUrls = buildAlternateUrls(routePath, origin, translatePath);
 
 const pageTitle = entry.data.title;
 const pageDescription = entry.data.description;
 
-const articleJsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'Article',
-  headline: pageTitle,
-  description: pageDescription,
-  url: canonicalUrl,
-  inLanguage: lang,
-  publisher: {
-    '@type': 'Organization',
-    name: t('title'),
-    url: origin,
-  },
-};
+const articleJsonLdHtml = serializeJsonLd(
+  buildArticleJsonLd({
+    headline: pageTitle,
+    description: pageDescription,
+    canonicalUrl,
+    inLanguage: lang,
+    imageUrl: resolveDefaultOgImageUrl(lang, origin),
+    publisherName: t('title'),
+    publisherUrl: new URL('/', origin).href,
+    publisherLogoUrl: new URL('/rbel-icon.png', origin).href,
+  })
+);
 ---
 
-<Layout title={pageTitle} description={pageDescription}>
-  <Fragment slot="head">
-    <link rel="canonical" href={canonicalUrl} />
-    {alternateUrls.map((alt) => (
-      <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />
-    ))}
-    <meta property="og:type" content="article" />
-    <meta property="og:site_name" content={t('title')} />
-    <meta property="og:title" content={`${pageTitle} — ${t('title')}`} />
-    <meta property="og:description" content={pageDescription} />
-    <meta property="og:url" content={canonicalUrl} />
-    <meta property="og:locale" content={OG_LOCALE[lang]} />
-    <meta name="twitter:card" content="summary" />
-    <script
-      is:inline
-      type="application/ld+json"
-      set:html={escapeJsonLd(articleJsonLd)}
-    />
-  </Fragment>
-
+<Layout
+  title={pageTitle}
+  description={pageDescription}
+  canonicalUrl={canonicalUrl}
+  alternateUrls={alternateUrls}
+  ogType="article"
+>
+  <script
+    slot="head"
+    is:inline
+    type="application/ld+json"
+    set:html={articleJsonLdHtml}
+  />
   <PageHeader
     breadcrumbs={[
       { label: t('nav.learn'), href: '/learn' },

@@ -12,6 +12,12 @@ import {
   useTranslations,
 } from '../../i18n/utils';
 import Layout from '../../layouts/Layout.astro';
+import {
+  buildAlternateUrls,
+  buildCollectionPageJsonLd,
+  hasIndexBlockingQueryParams,
+  serializeJsonLd,
+} from '../../lib/seo';
 import PageHeader from '../common/PageHeader.astro';
 import CalendarSchedule from './CalendarSchedule.astro';
 import {
@@ -36,17 +42,41 @@ const pageLead = formatMessage(t('calendar.lead'), {
   year: seasonYear,
   prevYear: seasonYear - 1,
 });
+const origin = Astro.site?.toString() ?? Astro.url.origin;
+const canonicalUrl = new URL(calendarPath, origin).href;
+const alternateUrls = buildAlternateUrls('/calendar', origin, translatePath);
+const robotsDirective = hasIndexBlockingQueryParams(Astro.url.searchParams, [
+  'month',
+  'distance',
+  'type',
+  'weekends',
+  'open',
+])
+  ? 'noindex, follow'
+  : undefined;
+const collectionJsonLdHtml = serializeJsonLd(
+  buildCollectionPageJsonLd({
+    name: pageTitle,
+    description: t('calendar.seo_description'),
+    url: canonicalUrl,
+    inLanguage: lang,
+  })
+);
 ---
 
-<Layout title={pageTitle} description={t('calendar.seo_description')}>
-  <link
+<Layout
+  title={pageTitle}
+  description={t('calendar.seo_description')}
+  canonicalUrl={canonicalUrl}
+  alternateUrls={alternateUrls}
+  robots={robotsDirective}
+>
+  <script
     slot="head"
-    rel="canonical"
-    href={
-      new URL(calendarPath, Astro.site?.toString() ?? Astro.url.origin).href
-    }
+    is:inline
+    type="application/ld+json"
+    set:html={collectionJsonLdHtml}
   />
-
   <PageHeader
     title={pageTitle}
     lead={pageLead}

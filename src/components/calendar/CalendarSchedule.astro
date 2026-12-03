@@ -27,6 +27,7 @@ import MonthDivider from './MonthDivider.astro';
 import YearOverview from './YearOverview.astro';
 import {
   buildCalendarHref,
+  buildCalendarItemListJsonLd,
   formatMessage,
   formatMonthYearLong,
   groupEventsByMonth,
@@ -34,6 +35,7 @@ import {
   selectPluralForm,
   type CalendarFilters,
 } from './calendar-helpers';
+import { serializeJsonLd } from '../../lib/seo';
 
 interface Props {
   lang: BrevlyLocale;
@@ -161,51 +163,17 @@ const resultsSubtitle = filtered
   : t('calendar.results.season_sub');
 
 const origin = Astro.site?.toString() ?? Astro.url.origin;
-const linkedListItems = events
-  .map((ev) => {
-    const presentation = resolveDirectoryEventPresentation(ev, now, lang, t);
-    if (presentation.actionKind === 'none' || !presentation.href) {
-      return null;
-    }
-    const url =
-      presentation.actionKind === 'internal'
-        ? new URL(translatePath(presentation.href), origin).toString()
-        : presentation.href;
-    return { ev, url };
-  })
-  .filter((entry): entry is NonNullable<typeof entry> => entry !== null);
-
-const itemListJsonLd =
-  linkedListItems.length > 0
-    ? JSON.stringify({
-        '@context': 'https://schema.org',
-        '@type': 'ItemList',
-        name: resultsTitle,
-        url: new URL(
-          buildCalendarHref(calendarPath, filters),
-          origin
-        ).toString(),
-        itemListElement: linkedListItems.map(({ ev, url }, index) => ({
-          '@type': 'ListItem',
-          position: index + 1,
-          item: {
-            '@type': 'SportsEvent',
-            name: ev.name,
-            url,
-            ...(ev.dateStart ? { startDate: ev.dateStart } : {}),
-            ...(ev.dateEnd ? { endDate: ev.dateEnd } : {}),
-            ...(ev.clubName
-              ? {
-                  organizer: {
-                    '@type': 'Organization',
-                    name: ev.clubName,
-                  },
-                }
-              : {}),
-          },
-        })),
-      }).replace(/</g, '\\u003c')
-    : null;
+const itemListPayload = buildCalendarItemListJsonLd({
+  events,
+  name: resultsTitle,
+  listUrl: new URL(buildCalendarHref(calendarPath, filters), origin).toString(),
+  origin,
+  lang,
+  translatePath,
+});
+const itemListJsonLd = itemListPayload
+  ? serializeJsonLd(itemListPayload)
+  : null;
 ---
 
 {!brevlyAvailable && allSeasonEvents.length === 0 ? (

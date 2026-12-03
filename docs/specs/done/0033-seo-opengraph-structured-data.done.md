@@ -15,7 +15,7 @@
   1. **`previewMode` is UI-only:** `rbelby/site/links.json` `previewMode` controls only the human-facing notice bar (`NoticeBar`). It MUST NOT force `noindex`, alter `robots.txt`, or exclude URLs from sitemaps.
   2. **Non-production isolation:** Only non-production deployments (`CLOUDFLARE_ENV === 'dev'` or non-`rbel.by` hostnames when serving `dev.rbel.by`) serve `Disallow: /` in `/robots.txt` and `<meta name="robots" content="noindex">`.
   3. **Brevly vs. External SEO boundary:**
-     - Both Brevly and external events/clubs appear together in HTML lists (`/calendar`, `/clubs`, `/`) and `/search` (per [ADR-0005](../adr/0005-external-directory-supplement-and-rpc-cache.md)).
+     - Both Brevly and external events/clubs appear together in HTML lists (`/calendar`, `/clubs`, `/`) and `/search` (per [ADR-0005](../../adr/0005-external-directory-supplement-and-rpc-cache.md)).
      - External entries (`source === 'external'`) have **no detail pages on `rbel.by`** and MUST NOT be included in Schema.org `ItemList` JSON-LD or XML sitemaps.
      - Outbound external links (`EventRow`, `FestTile`, `ClubCard`, `ClubTile`, `SearchPage`) use `rel="noopener noreferrer nofollow"`.
   4. **Rider profile indexing:** `/riders/[id]` pages remain indexable (`index, follow`) and emit Schema.org `ProfilePage` JSON-LD so shared regional profiles can be discovered cleanly. (Since Brevly has no `ListRiders` RPC yet, `/riders/[id]` is omitted from `sitemap-live.xml` rather than probed by ID.)
@@ -50,12 +50,12 @@
 
 ## 3. Execution Tasks (The "Checklist")
 
-- [ ] Add `src/lib/seo.ts` (locale maps, `DEFAULT_OG_IMAGE_BY_LOCALE`, `resolveDefaultOgImageUrl`, `buildAlternateUrls`, `serializeJsonLd`, Schema.org helpers) and unit tests in `src/lib/seo.test.ts`.
-- [ ] Upgrade `src/layouts/Layout.astro` with unified `<head>` SEO props (`canonical`, `hreflang`, `og:*`, `twitter:*`, localized `1200×630` `/og-{ru,be,en}.png` fallback, `theme-color`, `favicon.svg` + `apple-touch-icon`, `robots` directive) without gating indexing on `links.previewMode`.
-- [ ] Wire `Layout.astro` SEO metadata, `hreflang`, query-param `noindex, follow`, and enriched JSON-LD across `HomePage`, `CalendarPage`, `EventPage`, `EventResultsPage`, `RideResultPage`, `RiderPage`, `ClubsDirectoryPage`, `ClubDetailView`, `LearnHubPage`, `LearnDetailPage`, and `SearchPage`.
-- [ ] Filter `CalendarSchedule.astro` `ItemList` strictly to `source === 'brevly'` and add `nofollow` to outbound external event/club links in `EventRow`, `FestTile`, `ClubCard`, `ClubTile`, and `SearchPage`.
-- [ ] Implement `src/pages/robots.txt.ts`, `src/pages/sitemap-live.xml.ts`, and update `@astrojs/sitemap` in `astro.config.mjs` (plus `src/lib/redirects.test.ts` coverage confirming `/robots.txt`, `/sitemap-live.xml`, and `/og-{ru,be,en}.png` are never redirected).
-- [ ] Run `npm run format`, `npm run check`, `npm run tests`, and `npm run build` and verify rendered `<head>`, JSON-LD, `/robots.txt`, and `/sitemap-live.xml` with `BREVLY_FIXTURES=1`.
+- [x] Add `src/lib/seo.ts` (locale maps, `DEFAULT_OG_IMAGE_BY_LOCALE`, `resolveDefaultOgImageUrl`, `buildAlternateUrls`, `serializeJsonLd`, Schema.org helpers) and unit tests in `src/lib/seo.test.ts`.
+- [x] Upgrade `src/layouts/Layout.astro` with unified `<head>` SEO props (`canonical`, `hreflang`, `og:*`, `twitter:*`, localized `1200×630` `/og-{ru,be,en}.png` fallback, `theme-color`, `favicon.svg` + `apple-touch-icon`, `robots` directive) without gating indexing on `links.previewMode`.
+- [x] Wire `Layout.astro` SEO metadata, `hreflang`, query-param `noindex, follow`, and enriched JSON-LD across `HomePage`, `CalendarPage`, `EventPage`, `EventResultsPage`, `RideResultPage`, `RiderPage`, `ClubsDirectoryPage`, `ClubDetailView`, `LearnHubPage`, `LearnDetailPage`, and `SearchPage`.
+- [x] Filter `CalendarSchedule.astro` `ItemList` strictly to `source === 'brevly'` and add `nofollow` to outbound external event/club links in `EventRow`, `FestTile`, `ClubCard`, `ClubTile`, and `SearchPage`.
+- [x] Implement `src/pages/robots.txt.ts`, `src/pages/sitemap-live.xml.ts`, and update `@astrojs/sitemap` in `astro.config.mjs` (plus `src/lib/redirects.test.ts` coverage confirming `/robots.txt`, `/sitemap-live.xml`, and `/og-{ru,be,en}.png` are never redirected).
+- [x] Run `npm run format`, `npm run check`, `npm run tests`, and `npm run build` and verify rendered `<head>`, JSON-LD, `/robots.txt`, and `/sitemap-live.xml` with `BREVLY_FIXTURES=1`.
 
 ## 4. Drafts & Notes (Living Document)
 

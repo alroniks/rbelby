@@ -6,15 +6,15 @@ import { Send } from '@lucide/astro';
 import { getLearnPages, getSiteLearn } from '../../content.config';
 import { useTranslatedPath, useTranslations } from '../../i18n/utils';
 import Layout from '../../layouts/Layout.astro';
+import {
+  buildAlternateUrls,
+  buildCollectionPageJsonLd,
+  serializeJsonLd,
+} from '../../lib/seo';
 import CtaBand from '../common/CtaBand.astro';
 import PageHeader from '../common/PageHeader.astro';
 import LearnCard from './LearnCard.astro';
-import {
-  buildLearnAlternates,
-  escapeJsonLd,
-  OG_LOCALE,
-  type LearnLocale,
-} from './learn-helpers';
+import { type LearnLocale } from './learn-helpers';
 
 interface Props {
   lang: LearnLocale;
@@ -34,38 +34,30 @@ const pageDescription = learnConfig.lead;
 const canonicalPath = translatePath('/learn', lang);
 const origin = Astro.site?.toString() ?? Astro.url.origin;
 const canonicalUrl = new URL(canonicalPath, origin).href;
-const alternateUrls = buildLearnAlternates('/learn', origin, translatePath);
+const alternateUrls = buildAlternateUrls('/learn', origin, translatePath);
 
-const collectionJsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'CollectionPage',
-  name: pageTitle,
-  description: pageDescription,
-  url: canonicalUrl,
-  inLanguage: lang,
-};
+const collectionJsonLdHtml = serializeJsonLd(
+  buildCollectionPageJsonLd({
+    name: pageTitle,
+    description: pageDescription,
+    url: canonicalUrl,
+    inLanguage: lang,
+  })
+);
 ---
 
-<Layout title={pageTitle} description={pageDescription}>
-  <Fragment slot="head">
-    <link rel="canonical" href={canonicalUrl} />
-    {alternateUrls.map((alt) => (
-      <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />
-    ))}
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content={t('title')} />
-    <meta property="og:title" content={`${pageTitle} — ${t('title')}`} />
-    <meta property="og:description" content={pageDescription} />
-    <meta property="og:url" content={canonicalUrl} />
-    <meta property="og:locale" content={OG_LOCALE[lang]} />
-    <meta name="twitter:card" content="summary" />
-    <script
-      is:inline
-      type="application/ld+json"
-      set:html={escapeJsonLd(collectionJsonLd)}
-    />
-  </Fragment>
-
+<Layout
+  title={pageTitle}
+  description={pageDescription}
+  canonicalUrl={canonicalUrl}
+  alternateUrls={alternateUrls}
+>
+  <script
+    slot="head"
+    is:inline
+    type="application/ld+json"
+    set:html={collectionJsonLdHtml}
+  />
   <PageHeader
     breadcrumbs={[{ label: pageTitle }]}
     title={pageTitle}

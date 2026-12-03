@@ -29,6 +29,12 @@ import type {
   PublicRegionalRider,
 } from '../../lib/brevly';
 import {
+  buildAlternateUrls,
+  buildRiderProfileJsonLd,
+  hasIndexBlockingQueryParams,
+  serializeJsonLd,
+} from '../../lib/seo';
+import {
   extractFoundingInfo,
   formatAcpCode,
   getClubInitials,
@@ -43,7 +49,6 @@ import DataNotice from '../common/DataNotice.astro';
 import { formatEventStartParts } from '../common/event-helpers';
 import { formatNumber, pluralizeCount } from '../event/event-page';
 import {
-  OG_LOCALE,
   computeSeasonDistanceBreakdown,
   computeSuperRandonneurStatus,
   formatElapsedMinutes,
@@ -121,29 +126,36 @@ const riderPath = rider
   : translatePath('/clubs', locale);
 const canonicalUrl = new URL(riderPath, origin).href;
 const alternateUrls = rider
-  ? [
-      {
-        hreflang: 'ru',
-        href: new URL(translatePath(`/riders/${rider.id}`, 'ru'), origin).href,
-      },
-      {
-        hreflang: 'be',
-        href: new URL(translatePath(`/riders/${rider.id}`, 'be'), origin).href,
-      },
-      {
-        hreflang: 'en',
-        href: new URL(translatePath(`/riders/${rider.id}`, 'en'), origin).href,
-      },
-      {
-        hreflang: 'x-default',
-        href: new URL(translatePath(`/riders/${rider.id}`, 'ru'), origin).href,
-      },
-    ]
+  ? buildAlternateUrls(`/riders/${rider.id}`, origin, translatePath)
   : [];
+const robotsDirective = hasIndexBlockingQueryParams(Astro.url.searchParams, [
+  'season',
+])
+  ? 'noindex, follow'
+  : undefined;
 
 const seoDescription = rider
   ? interpolateMessage(t('rider.meta_description'), { name: rider.displayName })
   : t('nav.clubs');
+
+const profileJsonLdHtml = rider
+  ? serializeJsonLd(
+      buildRiderProfileJsonLd({
+        riderName: rider.displayName,
+        description: seoDescription,
+        canonicalUrl,
+        inLanguage: locale,
+        club:
+          primaryClub && primaryClubHref
+            ? {
+                name: primaryClub.name,
+                url: new URL(primaryClubHref, origin).href,
+              }
+            : undefined,
+        globalProfileUrl: rider.globalProfileUrl,
+      })
+    )
+  : '';
 
 const breadcrumbs = rider
   ? primaryClub
@@ -183,20 +195,21 @@ const BAND_FILL_CLASSES: Record<string, string> = {
   </Layout>
 ) : (
   rider && (
-    <Layout title={rider.displayName} description={seoDescription}>
-      <Fragment slot="head">
-        <link rel="canonical" href={canonicalUrl} />
-        {alternateUrls.map((alt) => (
-          <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />
-        ))}
-        <meta property="og:type" content="profile" />
-        <meta property="og:title" content={rider.displayName} />
-        <meta property="og:description" content={seoDescription} />
-        <meta property="og:url" content={canonicalUrl} />
-        <meta property="og:site_name" content={t('title')} />
-        <meta property="og:locale" content={OG_LOCALE[locale]} />
-      </Fragment>
-
+    <Layout
+      title={rider.displayName}
+      description={seoDescription}
+      canonicalUrl={canonicalUrl}
+      alternateUrls={alternateUrls}
+      ogType="profile"
+      ogTitle={rider.displayName}
+      robots={robotsDirective}
+    >
+      <script
+        slot="head"
+        is:inline
+        type="application/ld+json"
+        set:html={profileJsonLdHtml}
+      />
       <section class="bg-brand-band w-full">
         <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-6 px-4 pt-8 pb-11 sm:px-8 lg:px-12 xl:px-[120px]">
           <Breadcrumbs items={breadcrumbs} />

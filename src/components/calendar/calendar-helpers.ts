@@ -3,7 +3,11 @@ import type {
   ListEventsParams,
   PublicEvent,
 } from '../../lib/brevly';
-import type { DirectoryEvent } from '../../lib/directory/types';
+import type {
+  BrevlyDirectoryEvent,
+  DirectoryEvent,
+} from '../../lib/directory/types';
+import { mapSchemaEventStatus } from '../../lib/seo';
 import {
   LOCALE_TAGS,
   formatEventStartParts,
@@ -450,4 +454,74 @@ export function buildYearOverviewData(
       eventCount: monthEvents.length,
     };
   });
+}
+
+/**
+ * Builds Schema.org `ItemList` JSON-LD for the calendar schedule strictly from Brevly-managed events.
+ * External directory entries are excluded so off-domain URLs never appear inside `ItemList`.
+ */
+export function buildCalendarItemListJsonLd(params: {
+  events: ReadonlyArray<DirectoryEvent>;
+  name: string;
+  listUrl: string;
+  origin: string;
+  lang: BrevlyLocale;
+  translatePath: (path: string, l?: string) => string;
+}): Record<string, unknown> | null {
+  const brevlyEvents = params.events.filter(
+    (ev): ev is BrevlyDirectoryEvent => ev.source === 'brevly'
+  );
+  if (brevlyEvents.length === 0) {
+    return null;
+  }
+
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: params.name,
+    url: params.listUrl,
+    itemListElement: brevlyEvents.map((ev, index) => {
+      const startPlace = getEventStartPlace(ev.event);
+      const clubId = ev.event.clubInfo?.id;
+      const clubUrl = clubId
+        ? new URL(
+            params.translatePath(`/clubs/${clubId}`, params.lang),
+            params.origin
+          ).href
+        : undefined;
+
+      return {
+        '@type': 'ListItem',
+        position: index + 1,
+        item: {
+          '@type': 'SportsEvent',
+          name: ev.name,
+          url: new URL(
+            params.translatePath(`/events/${ev.id}`, params.lang),
+            params.origin
+          ).href,
+          eventStatus: mapSchemaEventStatus(ev.event.status),
+          ...(ev.dateStart ? { startDate: ev.dateStart } : {}),
+          ...(ev.dateEnd ? { endDate: ev.dateEnd } : {}),
+          location: {
+            '@type': 'Place',
+            ...(startPlace ? { name: startPlace } : {}),
+            address: {
+              '@type': 'PostalAddress',
+              addressCountry: (ev.event.regionCode || 'by').toUpperCase(),
+            },
+          },
+          ...(ev.clubName
+            ? {
+                organizer: {
+                  '@type': 'SportsOrganization',
+                  name: ev.clubName,
+                  ...(clubUrl ? { url: clubUrl } : {}),
+                },
+              }
+            : {}),
+        },
+      };
+    }),
+  };
 }

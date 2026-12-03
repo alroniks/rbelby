@@ -7,6 +7,12 @@
 import { useTranslatedPath, useTranslations } from '../../i18n/utils';
 import Layout from '../../layouts/Layout.astro';
 import type { BrevlyLocale } from '../../lib/brevly';
+import {
+  buildAlternateUrls,
+  hasIndexBlockingQueryParams,
+  serializeJsonLd,
+  type AlternateUrl,
+} from '../../lib/seo';
 import DataNotice from '../common/DataNotice.astro';
 import NotFoundPage from '../common/NotFoundPage.astro';
 import PageHeader from '../common/PageHeader.astro';
@@ -18,7 +24,6 @@ import {
   buildSportsEventJsonLd,
   formatDistancesSummary,
   interpolate,
-  OG_LOCALE,
   type EventPageDataResult,
 } from './event-page';
 import EventCover from './EventCover.astro';
@@ -54,7 +59,8 @@ let okContext:
         { kind: 'ok' }
       >['event']['tracks'][number];
       canonicalUrl: string;
-      alternateUrls: Array<{ hreflang: string; href: string }>;
+      alternateUrls: AlternateUrl[];
+      robotsDirective?: string;
       seoDescription: string;
       jsonLdHtml: string;
     }
@@ -69,24 +75,12 @@ if (result.kind === 'ok') {
 
   const eventPath = `/events/${event.id}`;
   const canonicalUrl = new URL(translatePath(eventPath, locale), origin).href;
-  const alternateUrls = [
-    {
-      hreflang: 'ru',
-      href: new URL(translatePath(eventPath, 'ru'), origin).href,
-    },
-    {
-      hreflang: 'be',
-      href: new URL(translatePath(eventPath, 'be'), origin).href,
-    },
-    {
-      hreflang: 'en',
-      href: new URL(translatePath(eventPath, 'en'), origin).href,
-    },
-    {
-      hreflang: 'x-default',
-      href: new URL(translatePath(eventPath, 'ru'), origin).href,
-    },
-  ];
+  const alternateUrls = buildAlternateUrls(eventPath, origin, translatePath);
+  const robotsDirective = hasIndexBlockingQueryParams(Astro.url.searchParams, [
+    'track',
+  ])
+    ? 'noindex, follow'
+    : undefined;
 
   const typeLabel =
     event.type === 'fest'
@@ -116,9 +110,11 @@ if (result.kind === 'ok') {
   const sportsEventJsonLd = buildSportsEventJsonLd({
     event,
     canonicalUrl,
+    locale,
+    origin,
     clubUrl,
   });
-  const jsonLdHtml = JSON.stringify(sportsEventJsonLd).replace(/</g, '\\u003c');
+  const jsonLdHtml = serializeJsonLd(sportsEventJsonLd);
 
   okContext = {
     event,
@@ -127,6 +123,7 @@ if (result.kind === 'ok') {
     activeTrack,
     canonicalUrl,
     alternateUrls,
+    robotsDirective,
     seoDescription,
     jsonLdHtml,
   };
@@ -149,39 +146,21 @@ if (result.kind === 'ok') {
   </Layout>
 ) : (
   okContext && (
-    <Layout title={okContext.event.name} description={okContext.seoDescription}>
-      <Fragment slot="head">
-        <link rel="canonical" href={okContext.canonicalUrl} />
-        {okContext.alternateUrls.map((alt) => (
-          <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />
-        ))}
-        <meta property="og:type" content="website" />
-        <meta property="og:title" content={okContext.event.name} />
-        <meta property="og:description" content={okContext.seoDescription} />
-        <meta property="og:url" content={okContext.canonicalUrl} />
-        <meta property="og:site_name" content={t('title')} />
-        <meta property="og:locale" content={OG_LOCALE[locale]} />
-        {okContext.event.coverImageUrl && (
-          <meta property="og:image" content={okContext.event.coverImageUrl} />
-        )}
-        <meta
-          name="twitter:card"
-          content={
-            okContext.event.coverImageUrl ? 'summary_large_image' : 'summary'
-          }
-        />
-        <meta name="twitter:title" content={okContext.event.name} />
-        <meta name="twitter:description" content={okContext.seoDescription} />
-        {okContext.event.coverImageUrl && (
-          <meta name="twitter:image" content={okContext.event.coverImageUrl} />
-        )}
-        <script
-          is:inline
-          type="application/ld+json"
-          set:html={okContext.jsonLdHtml}
-        />
-      </Fragment>
-
+    <Layout
+      title={okContext.event.name}
+      description={okContext.seoDescription}
+      canonicalUrl={okContext.canonicalUrl}
+      alternateUrls={okContext.alternateUrls}
+      ogTitle={okContext.event.name}
+      ogImage={okContext.event.coverImageUrl}
+      robots={okContext.robotsDirective}
+    >
+      <script
+        slot="head"
+        is:inline
+        type="application/ld+json"
+        set:html={okContext.jsonLdHtml}
+      />
       <EventCover event={okContext.event} locale={locale} />
 
       <main class="bg-surface w-full flex-1 pt-8 pb-20 sm:pb-24">

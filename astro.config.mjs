@@ -26,7 +26,18 @@ export default defineConfig({
         `${siteUrl}/calendar/`,
         `${siteUrl}/be/calendar/`,
         `${siteUrl}/en/calendar/`,
+        `${siteUrl}/search/`,
+        `${siteUrl}/be/search/`,
+        `${siteUrl}/en/search/`,
       ],
+      i18n: {
+        defaultLocale: 'ru',
+        locales: {
+          ru: 'ru-BY',
+          be: 'be-BY',
+          en: 'en-US',
+        },
+      },
       filter: (page) =>
         !/^\/(?:(?:be|en)\/)?(?:dev|404)(?:\/|$)/.test(new URL(page).pathname),
     }),

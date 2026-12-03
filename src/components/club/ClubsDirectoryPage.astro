@@ -8,11 +8,15 @@ import { getSiteClubsWhyJoin } from '../../content.config';
 import { useTranslatedPath, useTranslations } from '../../i18n/utils';
 import Layout from '../../layouts/Layout.astro';
 import type { BrevlyLocale } from '../../lib/brevly';
+import {
+  buildAlternateUrls,
+  buildCollectionPageJsonLd,
+  serializeJsonLd,
+} from '../../lib/seo';
 import CtaBand from '../common/CtaBand.astro';
 import PageHeader from '../common/PageHeader.astro';
 import ClubsDirectoryIsland from './ClubsDirectoryIsland.astro';
 import ClubsWhyJoin from './ClubsWhyJoin.astro';
-import { escapeJsonLd, OG_LOCALE } from './format';
 
 interface Props {
   lang: BrevlyLocale;
@@ -26,36 +30,32 @@ const whyJoin = await getSiteClubsWhyJoin(lang);
 const canonicalPath = translatePath('/clubs');
 const origin = Astro.site?.toString() ?? Astro.url.origin;
 const canonicalUrl = new URL(canonicalPath, origin).href;
+const alternateUrls = buildAlternateUrls('/clubs', origin, translatePath);
 const pageTitle = t('clubs.title');
 const pageDescription = t('clubs.meta_description');
 
-const collectionJsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'CollectionPage',
-  name: pageTitle,
-  description: pageDescription,
-  url: canonicalUrl,
-  inLanguage: lang,
-};
+const collectionJsonLdHtml = serializeJsonLd(
+  buildCollectionPageJsonLd({
+    name: pageTitle,
+    description: pageDescription,
+    url: canonicalUrl,
+    inLanguage: lang,
+  })
+);
 ---
 
-<Layout title={pageTitle} description={pageDescription}>
-  <Fragment slot="head">
-    <link rel="canonical" href={canonicalUrl} />
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content={t('title')} />
-    <meta property="og:title" content={`${pageTitle} — ${t('title')}`} />
-    <meta property="og:description" content={pageDescription} />
-    <meta property="og:url" content={canonicalUrl} />
-    <meta property="og:locale" content={OG_LOCALE[lang]} />
-    <meta name="twitter:card" content="summary" />
-    <script
-      is:inline
-      type="application/ld+json"
-      set:html={escapeJsonLd(collectionJsonLd)}
-    />
-  </Fragment>
-
+<Layout
+  title={pageTitle}
+  description={pageDescription}
+  canonicalUrl={canonicalUrl}
+  alternateUrls={alternateUrls}
+>
+  <script
+    slot="head"
+    is:inline
+    type="application/ld+json"
+    set:html={collectionJsonLdHtml}
+  />
   <PageHeader
     title={pageTitle}
     lead={t('clubs.lead')}

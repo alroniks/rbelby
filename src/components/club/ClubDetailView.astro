@@ -14,6 +14,7 @@ import type {
   ClubDetail,
   PublicEvent,
 } from '../../lib/brevly';
+import { buildAlternateUrls, serializeJsonLd } from '../../lib/seo';
 import DataNotice from '../common/DataNotice.astro';
 import EmptyState from '../common/EmptyState.astro';
 import EventRow from '../common/EventRow.astro';
@@ -22,12 +23,7 @@ import PageHeader from '../common/PageHeader.astro';
 import ClubActionCard from './ClubActionCard.astro';
 import ClubContact from './ClubContact.astro';
 import ClubHeader from './ClubHeader.astro';
-import {
-  escapeJsonLd,
-  extractFoundingInfo,
-  formatAcpCode,
-  OG_LOCALE,
-} from './format';
+import { extractFoundingInfo, formatAcpCode } from './format';
 
 interface Props {
   result: BrevlyResult<ClubDetail>;
@@ -68,6 +64,9 @@ const canonicalPath = clubData
   ? translatePath(`/clubs/${clubData.club.id}`)
   : translatePath('/clubs');
 const canonicalUrl = new URL(canonicalPath, origin).href;
+const alternateUrls = clubData
+  ? buildAlternateUrls(`/clubs/${clubData.club.id}`, origin, translatePath)
+  : [];
 const clubDescription = clubData
   ? `${clubData.club.name} — ${t('clubs.detail.meta_description')}`
   : t('clubs.meta_description');
@@ -126,27 +125,20 @@ const sportsOrganizationJsonLd = clubData
   </Layout>
 ) : (
   clubData && (
-    <Layout title={clubData.club.name} description={clubDescription}>
-      <Fragment slot="head">
-        <link rel="canonical" href={canonicalUrl} />
-        <meta property="og:type" content="website" />
-        <meta property="og:site_name" content={t('title')} />
-        <meta
-          property="og:title"
-          content={`${clubData.club.name} — ${t('title')}`}
+    <Layout
+      title={clubData.club.name}
+      description={clubDescription}
+      canonicalUrl={canonicalUrl}
+      alternateUrls={alternateUrls}
+    >
+      {sportsOrganizationJsonLd && (
+        <script
+          slot="head"
+          is:inline
+          type="application/ld+json"
+          set:html={serializeJsonLd(sportsOrganizationJsonLd)}
         />
-        <meta property="og:description" content={clubDescription} />
-        <meta property="og:url" content={canonicalUrl} />
-        <meta property="og:locale" content={OG_LOCALE[lang]} />
-        <meta name="twitter:card" content="summary" />
-        {sportsOrganizationJsonLd && (
-          <script
-            is:inline
-            type="application/ld+json"
-            set:html={escapeJsonLd(sportsOrganizationJsonLd)}
-          />
-        )}
-      </Fragment>
+      )}
 
       <ClubHeader club={clubData.club} lang={lang} />
 
