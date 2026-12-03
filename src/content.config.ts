@@ -6,6 +6,14 @@ import {
 } from 'astro:content';
 import { glob, file } from 'astro/loaders';
 import { z } from 'astro/zod';
+import {
+  externalClubEntrySchema,
+  externalEventEntrySchema,
+  parseExternalClubsFile,
+  parseExternalEventsFile,
+  type ExternalClub,
+  type ExternalEvent,
+} from './lib/directory/schemas';
 
 const authors = defineCollection({
   loader: file('./rbelby/data/authors.json'),
@@ -504,8 +512,42 @@ export async function getLearnPage(
   return resolveLearnPage(entries, lang, slug);
 }
 
+const externalClubs = defineCollection({
+  loader: file('./rbelby/data/external-clubs.json', {
+    parser: parseExternalClubsFile,
+  }),
+  schema: externalClubEntrySchema,
+});
+
+const externalEvents = defineCollection({
+  loader: file('./rbelby/data/external-events.json', {
+    parser: parseExternalEventsFile,
+  }),
+  schema: externalEventEntrySchema,
+});
+
+export async function getExternalClubs(): Promise<ExternalClub[]> {
+  const entries = await getCollection('externalClubs');
+  return entries.map(({ data }) => {
+    const { id: _id, ...club } = data;
+    return club;
+  });
+}
+
+export async function getExternalEvents(): Promise<ExternalEvent[]> {
+  const entries = await getCollection('externalEvents');
+  return entries.map(({ data }) => {
+    const { id: _id, ...ev } = data;
+    return ev;
+  });
+}
+
+export type { ExternalClub, ExternalEvent };
+
 export const collections = {
   authors,
+  externalClubs,
+  externalEvents,
   learn,
   siteLinks,
   siteShell,

@@ -98,7 +98,16 @@ export type {
   ListEventsParams,
   RegionCode,
   RegionShowcase,
+  RpcCache,
+  RpcCacheStorage,
 } from './types';
+
+export {
+  BREVLY_RPC_CACHE_NAME,
+  buildRpcCacheKeyUrl,
+  createCachedFetch,
+  resolveRpcCachePolicy,
+} from './rpc-cache';
 
 export {
   createBrevlyClient,

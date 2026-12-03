@@ -1,0 +1,772 @@
+import { createRouterTransport } from '@connectrpc/connect';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { PublicService } from '../brevly';
+import { useTranslations } from '../../i18n/utils';
+import {
+  filterDirectoryEvents,
+  getDirectorySeasonStats,
+  listDirectoryClubs,
+  listDirectoryEvents,
+  parseExternalClubsArray,
+  parseExternalClubsFile,
+  parseExternalEventsArray,
+  parseExternalEventsFile,
+  resolveDirectoryEventPresentation,
+  type ExternalClub,
+  type ExternalEvent,
+} from './index';
+
+function buildTestTransport(options?: {
+  clubs?: Array<{
+    id: string;
+    name: string;
+    code?: string;
+    eventsCount: number;
+    nextStartDate?: string;
+  }>;
+  events?: Array<{
+    id: string;
+    name: string;
+    type: string;
+    status: string;
+    dateStart: string;
+    dateEnd?: string;
+    distanceKm: number;
+    clubId: string;
+    clubName: string;
+    clubCode?: string;
+    registrationOpensAt?: string;
+    registrationClosesAt?: string;
+  }>;
+  region?: {
+    seasonYear: number;
+    clubsCount: number;
+    upcomingEventsCount: number;
+    activeEventsCount: number;
+  };
+}) {
+  const clubs = options?.clubs ?? [];
+  const events = options?.events ?? [];
+  const region = options?.region ?? {
+    seasonYear: 2027,
+    clubsCount: clubs.length,
+    upcomingEventsCount: 1,
+    activeEventsCount: 1,
+  };
+
+  return createRouterTransport(({ service }) => {
+    service(PublicService, {
+      getRegion() {
+        return {
+          region: {
+            code: 'by',
+            name: 'Randonneurs Belarus',
+            seasonYear: region.seasonYear,
+            clubsCount: region.clubsCount,
+            upcomingEventsCount: region.upcomingEventsCount,
+            activeEventsCount: region.activeEventsCount,
+            publicUrl: 'https://brevly.app/by',
+          },
+        };
+      },
+      listClubs() {
+        return {
+          clubs: clubs.map((c) => ({
+            id: c.id,
+            name: c.name,
+            regionCode: 'by',
+            eventsCount: c.eventsCount,
+            ...(c.nextStartDate ? { nextStartDate: c.nextStartDate } : {}),
+            publicUrl: `https://brevly.app/by/clubs/${c.id}`,
+          })),
+        };
+      },
+      getClub(req) {
+        const match = clubs.find((c) => c.id === req.id);
+        return {
+          club: match
+            ? {
+                id: match.id,
+                name: match.name,
+                ...(match.code ? { code: match.code } : {}),
+                regionCode: 'by',
+                createdAt: '2022-01-01T00:00:00Z',
+                publicUrl: `https://brevly.app/by/clubs/${match.id}`,
+              }
+            : undefined,
+          upcomingEvents: [],
+          pastEvents: [],
+        };
+      },
+      listEvents() {
+        return {
+          events: events.map((ev) => ({
+            id: ev.id,
+            name: ev.name,
+            type: ev.type,
+            status: ev.status,
+            regionCode: 'by',
+            window: {
+              dateStart: ev.dateStart,
+              dateEnd: ev.dateEnd ?? ev.dateStart,
+            },
+            tracks: [
+              {
+                id: `trk-${ev.id}`,
+                name: ev.name,
+                distanceKm: ev.distanceKm,
+                controls: [],
+              },
+            ],
+            club: ev.clubName,
+            clubInfo: {
+              id: ev.clubId,
+              name: ev.clubName,
+              ...(ev.clubCode ? { code: ev.clubCode } : {}),
+              regionCode: 'by',
+              createdAt: '2022-01-01T00:00:00Z',
+              publicUrl: `https://brevly.app/by/clubs/${ev.clubId}`,
+            },
+            ...(ev.registrationOpensAt
+              ? { registrationOpensAt: ev.registrationOpensAt }
+              : {}),
+            ...(ev.registrationClosesAt
+              ? { registrationClosesAt: ev.registrationClosesAt }
+              : {}),
+            publicUrl: `https://brevly.app/by/events/${ev.id}`,
+            registerUrl: `https://brevly.app/events/${ev.id}/register`,
+          })),
+        };
+      },
+    });
+  });
+}
+
+describe('Directory schemas & JSON parsers', () => {
+  it('validates external clubs and events and attaches file loader IDs', () => {
+    const clubs = parseExternalClubsFile(
+      JSON.stringify([
+        {
+          acpCode: '520002',
+          name: 'Siabry Randonneurs',
+          city: 'Minsk',
+          externalUrl: 'https://forum.poehali.net/',
+        },
+      ])
+    );
+    expect(clubs).toEqual([
+      {
+        id: '520002',
+        acpCode: '520002',
+        name: 'Siabry Randonneurs',
+        city: 'Minsk',
+        externalUrl: 'https://forum.poehali.net/',
+      },
+    ]);
+
+    const events = parseExternalEventsFile(
+      JSON.stringify([
+        {
+          slug: '2027-spring-200',
+          seasonYear: 2027,
+          clubAcpCode: '520002',
+          name: 'Весенний 200',
+          type: 'brevet',
+          dateStart: '2027-04-17',
+          distancesKm: [200],
+        },
+      ])
+    );
+    expect(events[0].id).toBe('2027-spring-200');
+    expect(events[0].status).toBe('scheduled');
+  });
+
+  it('rejects duplicate acpCodes, duplicate slugs, invalid calendar dates, reversed windows, and non-http URLs', () => {
+    expect(() =>
+      parseExternalClubsArray([
+        { acpCode: '520002', name: 'Club A' },
+        { acpCode: '520002', name: 'Club B' },
+      ])
+    ).toThrow(/Duplicate external club acpCode/);
+
+    expect(() =>
+      parseExternalClubsArray([
+        {
+          acpCode: '520002',
+          name: 'Club A',
+          externalUrl: 'javascript:alert(1)',
+        },
+      ])
+    ).toThrow();
+
+    expect(() =>
+      parseExternalEventsArray([
+        {
+          slug: 'bad-date',
+          seasonYear: 2027,
+          clubAcpCode: '520002',
+          name: 'Feb 30',
+          type: 'brevet',
+          dateStart: '2027-02-30',
+          distancesKm: [200],
+        },
+      ])
+    ).toThrow();
+
+    expect(() =>
+      parseExternalEventsArray([
+        {
+          slug: 'bad-range',
+          seasonYear: 2027,
+          clubAcpCode: '520002',
+          name: 'Backwards Fest',
+          type: 'fest',
+          dateStart: '2027-06-10',
+          dateEnd: '2027-06-05',
+          distancesKm: [200],
+        },
+      ])
+    ).toThrow();
+
+    expect(() =>
+      parseExternalEventsArray([
+        {
+          slug: 'dup-slug',
+          seasonYear: 2027,
+          clubAcpCode: '520002',
+          name: 'First',
+          type: 'brevet',
+          dateStart: '2027-05-01',
+          distancesKm: [200],
+        },
+        {
+          slug: 'dup-slug',
+          seasonYear: 2027,
+          clubAcpCode: '520002',
+          name: 'Second',
+          type: 'brevet',
+          dateStart: '2027-05-02',
+          distancesKm: [300],
+        },
+      ])
+    ).toThrow(/Duplicate external event slug/);
+  });
+});
+
+describe('Directory clubs merger — sorting, deduplication & auto-derived stats', () => {
+  it('sorts strictly by ACP code with zero Brevly ranking bias and deduplicates in favor of Brevly', async () => {
+    const transport = buildTestTransport({
+      clubs: [
+        {
+          id: '2100000000010',
+          name: 'Polesie Randonneurs',
+          code: '520010',
+          eventsCount: 4,
+          nextStartDate: '2027-05-22',
+        },
+        {
+          id: '2100000000001',
+          name: 'Eight Cycling Club',
+          code: '520001',
+          eventsCount: 6,
+          nextStartDate: '2027-04-10',
+        },
+      ],
+    });
+
+    const externalClubs: ExternalClub[] = [
+      {
+        acpCode: '520002',
+        name: 'Siabry Randonneurs',
+        city: 'Minsk',
+        externalUrl: 'https://forum.poehali.net/siabry',
+      },
+      {
+        acpCode: '520010',
+        name: 'Polesie Legacy Entry',
+        city: 'Gomel',
+      },
+      {
+        acpCode: '520015',
+        name: 'Brest Randonneurs',
+        city: 'Brest',
+      },
+    ];
+
+    const externalEvents: ExternalEvent[] = [
+      {
+        slug: '2027-siabry-finished',
+        seasonYear: 2027,
+        clubAcpCode: '520002',
+        name: 'Autumn 200',
+        type: 'brevet',
+        dateStart: '2026-11-15',
+        distancesKm: [200],
+        status: 'scheduled',
+        resultsUrl: 'https://forum.poehali.net/results',
+      },
+      {
+        slug: '2027-siabry-upcoming',
+        seasonYear: 2027,
+        clubAcpCode: '520002',
+        name: 'Spring 200',
+        type: 'brevet',
+        dateStart: '2027-04-17',
+        distancesKm: [200],
+        status: 'scheduled',
+      },
+      {
+        slug: '2027-siabry-cancelled',
+        seasonYear: 2027,
+        clubAcpCode: '520002',
+        name: 'Winter 200',
+        type: 'brevet',
+        dateStart: '2027-03-01',
+        distancesKm: [200],
+        status: 'cancelled',
+      },
+      {
+        slug: '2027-polesie-early-external',
+        seasonYear: 2027,
+        clubAcpCode: '520010',
+        name: 'Early Polesie 200',
+        type: 'brevet',
+        dateStart: '2027-03-20',
+        distancesKm: [200],
+        status: 'scheduled',
+      },
+    ];
+
+    const result = await listDirectoryClubs(
+      { locale: 'en', now: new Date('2027-04-01T10:00:00Z') },
+      {
+        isProd: true,
+        transport,
+        externalClubs,
+        externalEvents,
+      }
+    );
+
+    expect(result.brevlyAvailable).toBe(true);
+    expect(
+      result.data.map((c) => `${c.acpCode}:${c.source}:${c.name}`)
+    ).toEqual([
+      '520001:brevly:Eight Cycling Club',
+      '520002:external:Siabry Randonneurs',
+      '520010:brevly:Polesie Randonneurs',
+      '520015:external:Brest Randonneurs',
+    ]);
+
+    const siabry = result.data[1];
+    expect(siabry.eventsCount).toBe(3);
+    expect(siabry.nextStartDate).toBe('2027-04-17');
+
+    // Migrated club event stays visible in listDirectoryEvents with Brevly club's current name.
+    const eventsResult = await listDirectoryEvents(
+      { locale: 'en', now: new Date('2027-04-01T10:00:00Z') },
+      { isProd: true, transport, externalClubs, externalEvents }
+    );
+    const earlyPolesie = eventsResult.data.find(
+      (ev) => ev.key === 'event-ext-2027-polesie-early-external'
+    );
+    expect(earlyPolesie?.clubName).toBe('Polesie Randonneurs');
+  });
+
+  it('uses Europe/Minsk day boundaries when computing active external nextStartDate', async () => {
+    // 2027-04-16T22:00:00Z is already 2027-04-17T01:00+03:00 in Europe/Minsk.
+    const nowMinskApril17 = new Date('2027-04-16T22:00:00Z');
+    const result = await listDirectoryClubs(
+      { now: nowMinskApril17 },
+      {
+        isProd: true,
+        apiUrl: '',
+        externalClubs: [{ acpCode: '520002', name: 'Siabry Randonneurs' }],
+        externalEvents: [
+          {
+            slug: '2027-april-16',
+            seasonYear: 2027,
+            clubAcpCode: '520002',
+            name: 'Yesterday Minsk Time',
+            type: 'brevet',
+            dateStart: '2027-04-16',
+            distancesKm: [200],
+            status: 'scheduled',
+          },
+          {
+            slug: '2027-april-17',
+            seasonYear: 2027,
+            clubAcpCode: '520002',
+            name: 'Today Minsk Time',
+            type: 'brevet',
+            dateStart: '2027-04-17',
+            distancesKm: [200],
+            status: 'scheduled',
+          },
+        ],
+      }
+    );
+
+    expect(result.brevlyAvailable).toBe(false);
+    expect(result.data[0].nextStartDate).toBe('2027-04-17');
+  });
+});
+
+describe('Directory events — 5-step priority state, filtering & cold outage', () => {
+  const t = useTranslations('en');
+
+  it('covers all 5 external event priority states without ever emitting an external status badge', async () => {
+    const now = new Date('2027-04-05T09:00:00Z');
+    const externalClubs: ExternalClub[] = [
+      { acpCode: '520002', name: 'Siabry Randonneurs' },
+    ];
+    const externalEvents: ExternalEvent[] = [
+      {
+        slug: 'cancelled-linked',
+        seasonYear: 2027,
+        clubAcpCode: '520002',
+        name: 'Cancelled Linked',
+        type: 'brevet',
+        dateStart: '2027-04-10',
+        distancesKm: [200],
+        status: 'cancelled',
+        announcementUrl: 'https://forum.poehali.net/cancel',
+      },
+      {
+        slug: 'cancelled-static',
+        seasonYear: 2027,
+        clubAcpCode: '520002',
+        name: 'Cancelled Static',
+        type: 'brevet',
+        dateStart: '2027-04-11',
+        distancesKm: [200],
+        status: 'postponed',
+      },
+      {
+        slug: 'with-protocol',
+        seasonYear: 2027,
+        clubAcpCode: '520002',
+        name: 'With Protocol',
+        type: 'brevet',
+        dateStart: '2027-04-04',
+        distancesKm: [200],
+        status: 'scheduled',
+        announcementUrl: 'https://forum.poehali.net/announce',
+        resultsUrl: 'https://forum.poehali.net/results',
+      },
+      {
+        slug: 'past-no-results',
+        seasonYear: 2027,
+        clubAcpCode: '520002',
+        name: 'Past Without Protocol',
+        type: 'brevet',
+        dateStart: '2027-04-03',
+        distancesKm: [200],
+        status: 'scheduled',
+        announcementUrl: 'https://forum.poehali.net/past-topic',
+      },
+      {
+        slug: 'upcoming-linked',
+        seasonYear: 2027,
+        clubAcpCode: '520002',
+        name: 'Upcoming Linked',
+        type: 'brevet',
+        dateStart: '2027-04-17',
+        distancesKm: [200],
+        status: 'scheduled',
+        announcementUrl: 'https://forum.poehali.net/upcoming',
+      },
+      {
+        slug: 'upcoming-static',
+        seasonYear: 2027,
+        clubAcpCode: '520002',
+        name: 'Upcoming Static',
+        type: 'brevet',
+        dateStart: '2027-04-24',
+        distancesKm: [300],
+        status: 'scheduled',
+      },
+    ];
+
+    const merged = await listDirectoryEvents(
+      { locale: 'en', now },
+      {
+        isProd: true,
+        apiUrl: '',
+        externalClubs,
+        externalEvents,
+      }
+    );
+
+    expect(merged.brevlyAvailable).toBe(false);
+    const bySlug = new Map(
+      merged.data.filter((e) => e.source === 'external').map((e) => [e.slug, e])
+    );
+
+    expect(
+      resolveDirectoryEventPresentation(
+        bySlug.get('cancelled-linked')!,
+        now,
+        'en',
+        t
+      )
+    ).toEqual({
+      status: 'cancelled',
+      actionKind: 'external',
+      href: 'https://forum.poehali.net/cancel',
+    });
+
+    expect(
+      resolveDirectoryEventPresentation(
+        bySlug.get('cancelled-static')!,
+        now,
+        'en',
+        t
+      )
+    ).toEqual({
+      status: 'postponed',
+      actionKind: 'none',
+    });
+
+    expect(
+      resolveDirectoryEventPresentation(
+        bySlug.get('with-protocol')!,
+        now,
+        'en',
+        t
+      )
+    ).toEqual({
+      status: 'finished',
+      subLabel: 'Results',
+      actionKind: 'external',
+      href: 'https://forum.poehali.net/results',
+    });
+
+    expect(
+      resolveDirectoryEventPresentation(
+        bySlug.get('past-no-results')!,
+        now,
+        'en',
+        t
+      )
+    ).toEqual({
+      status: 'finished',
+      actionKind: 'external',
+      href: 'https://forum.poehali.net/past-topic',
+    });
+
+    const upcomingLinked = resolveDirectoryEventPresentation(
+      bySlug.get('upcoming-linked')!,
+      now,
+      'en',
+      t
+    );
+    expect(upcomingLinked.status).toBeUndefined();
+    expect(upcomingLinked.actionKind).toBe('external');
+    expect(upcomingLinked.href).toBe('https://forum.poehali.net/upcoming');
+    expect(upcomingLinked.subLabel).toBe('in 12 days');
+
+    const upcomingStatic = resolveDirectoryEventPresentation(
+      bySlug.get('upcoming-static')!,
+      now,
+      'en',
+      t
+    );
+    expect(upcomingStatic.status).toBeUndefined();
+    expect(upcomingStatic.actionKind).toBe('none');
+    expect(upcomingStatic.href).toBeUndefined();
+    expect(upcomingStatic.subLabel).toBe('in 19 days');
+  });
+
+  it('filters in memory across Brevly and external events and limits ?open=1 to Brevly open rides', async () => {
+    const now = new Date('2027-04-05T10:00:00Z');
+    const transport = buildTestTransport({
+      clubs: [
+        { id: '2100000000001', name: 'ECC', code: '520001', eventsCount: 1 },
+      ],
+      events: [
+        {
+          id: '4100000000001',
+          name: 'ECC Open 200',
+          type: 'brevet',
+          status: 'scheduled',
+          dateStart: '2027-04-10', // Saturday
+          distanceKm: 200,
+          clubId: '2100000000001',
+          clubName: 'ECC',
+          clubCode: '520001',
+          registrationOpensAt: '2027-03-01T00:00:00Z',
+          registrationClosesAt: '2027-04-09T20:59:00Z',
+        },
+        {
+          id: '4100000000002',
+          name: 'ECC Soon 300',
+          type: 'brevet',
+          status: 'scheduled',
+          dateStart: '2027-05-19', // Wednesday
+          distanceKm: 300,
+          clubId: '2100000000001',
+          clubName: 'ECC',
+          clubCode: '520001',
+          registrationOpensAt: '2027-05-01T00:00:00Z',
+          registrationClosesAt: '2027-05-18T20:59:00Z',
+        },
+      ],
+    });
+
+    const externalClubs: ExternalClub[] = [
+      { acpCode: '520002', name: 'Siabry Randonneurs' },
+    ];
+    const externalEvents: ExternalEvent[] = [
+      {
+        slug: 'ext-april-200',
+        seasonYear: 2027,
+        clubAcpCode: '520002',
+        name: 'External Sat 200',
+        type: 'brevet',
+        dateStart: '2027-04-17', // Saturday
+        distancesKm: [200],
+        status: 'scheduled',
+      },
+      {
+        slug: 'ext-summer-fest',
+        seasonYear: 2027,
+        clubAcpCode: '520002',
+        name: 'External Fest',
+        type: 'fest',
+        dateStart: '2027-05-01',
+        dateEnd: '2027-06-30',
+        distancesKm: [200, 300],
+        status: 'scheduled',
+      },
+    ];
+
+    const all = await listDirectoryEvents(
+      { locale: 'en', now },
+      { isProd: true, transport, externalClubs, externalEvents }
+    );
+
+    expect(
+      filterDirectoryEvents(all.data, { month: '2027-05' }, now, 'en', t).map(
+        (e) => e.name
+      )
+    ).toEqual(['External Fest', 'ECC Soon 300']);
+
+    expect(
+      filterDirectoryEvents(all.data, { distance: '300' }, now, 'en', t).map(
+        (e) => e.name
+      )
+    ).toEqual(['External Fest', 'ECC Soon 300']);
+
+    expect(
+      filterDirectoryEvents(all.data, { weekends: true }, now, 'en', t).map(
+        (e) => e.name
+      )
+    ).toEqual(['ECC Open 200', 'External Sat 200', 'External Fest']);
+
+    expect(
+      filterDirectoryEvents(all.data, { open: true }, now, 'en', t).map(
+        (e) => e.name
+      )
+    ).toEqual(['ECC Open 200']);
+  });
+
+  it('merges season stats from Brevly + external data and degrades gracefully on outage', async () => {
+    const now = new Date('2027-04-05T10:00:00Z');
+    const transport = buildTestTransport({
+      clubs: [
+        { id: '2100000000001', name: 'ECC', code: '520001', eventsCount: 2 },
+      ],
+      region: {
+        seasonYear: 2027,
+        clubsCount: 1,
+        upcomingEventsCount: 1,
+        activeEventsCount: 2,
+      },
+    });
+    const externalClubs: ExternalClub[] = [
+      { acpCode: '520002', name: 'Siabry Randonneurs' },
+      { acpCode: '520001', name: 'Duplicate ECC' },
+    ];
+    const externalEvents: ExternalEvent[] = [
+      {
+        slug: 'active-today',
+        seasonYear: 2027,
+        clubAcpCode: '520002',
+        name: 'Ongoing Fest',
+        type: 'fest',
+        dateStart: '2027-04-01',
+        dateEnd: '2027-04-30',
+        distancesKm: [200],
+        status: 'scheduled',
+      },
+      {
+        slug: 'upcoming-ride',
+        seasonYear: 2027,
+        clubAcpCode: '520002',
+        name: 'Upcoming Ride',
+        type: 'brevet',
+        dateStart: '2027-04-20',
+        distancesKm: [300],
+        status: 'scheduled',
+      },
+    ];
+
+    const combined = await getDirectorySeasonStats(
+      { locale: 'en', now },
+      { isProd: true, transport, externalClubs, externalEvents }
+    );
+    expect(combined).toEqual({
+      brevlyAvailable: true,
+      data: {
+        seasonYear: 2027,
+        activeEventsCount: 4, // 2 Brevly + 2 external active
+        upcomingEventsCount: 2, // 1 Brevly + 1 external strictly future
+        clubsCount: 2, // deduplicated 520001 + 520002
+      },
+    });
+
+    const outage = await getDirectorySeasonStats(
+      { locale: 'en', now },
+      { isProd: true, apiUrl: '', externalClubs, externalEvents }
+    );
+    expect(outage.brevlyAvailable).toBe(false);
+    expect(outage.data).toEqual({
+      seasonYear: 2027,
+      activeEventsCount: 2,
+      upcomingEventsCount: 1,
+      clubsCount: 2,
+    });
+  });
+});
+
+describe('Directory sample fixtures & production guard', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it('includes sample external clubs/events when BREVLY_FIXTURES=1 in non-prod and ignores them in prod', async () => {
+    vi.stubEnv('BREVLY_FIXTURES', '1');
+    vi.stubEnv('BREVLY_API_URL', '');
+
+    const fixtureClubs = await listDirectoryClubs(
+      { locale: 'en', now: new Date('2027-04-01T10:00:00Z') },
+      { isProd: false, brevlyFixtures: '1', apiUrl: '' }
+    );
+    expect(fixtureClubs.brevlyAvailable).toBe(true);
+    expect(fixtureClubs.data.map((c) => `${c.acpCode}:${c.source}`)).toEqual([
+      '520001:brevly',
+      '520002:external',
+      '520004:external',
+      '520010:brevly',
+      '520016:brevly',
+      '520017:brevly', // deduplicated over SAMPLE_EXTERNAL_CLUBS' 520017 legacy entry
+    ]);
+
+    const prodClubs = await listDirectoryClubs(
+      { locale: 'en' },
+      { isProd: true, brevlyFixtures: '1', apiUrl: '' }
+    );
+    expect(prodClubs.brevlyAvailable).toBe(false);
+    expect(prodClubs.data).toEqual([]);
+  });
+});

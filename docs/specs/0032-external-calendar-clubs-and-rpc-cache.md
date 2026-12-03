@@ -86,18 +86,18 @@ Plain unlocalized data strings (no per-locale translations on external records p
 
 ## 3. Execution Tasks (The "Checklist")
 
-Executed in two PRs via tickets [`0032-01`](../tickets/0032-01-worker-rpc-cache-and-directory-merger.md) (Phases 1–2) and [`0032-02`](../tickets/0032-02-national-directory-ui-and-design-alignment.md) (Phase 3).
+Executed in two PRs via `0032-01` (Phases 1–2, done) and [`0032-02`](../tickets/0032-02-national-directory-ui-and-design-alignment.md) (Phase 3).
 
 ### Phase 1: Worker RPC Cache
 
-- [ ] Add `cache?: CacheStorage` option and Cloudflare Workers Cache API (`caches.open('brevly-rpc-v1')`) support to `src/lib/brevly/client.ts` (`15m`/`24h` for list/region RPCs, `2m`/`1h` for detail/startlist/result RPCs).
-- [ ] Add Vitest unit tests covering fresh cache hits, stale-if-error fallback when upstream fails, cold miss `unavailable` pass-through, and zero caching of `not_found`/errors.
+- [x] Add `cache?: CacheStorage` option and Cloudflare Workers Cache API (`caches.open('brevly-rpc-v1')`) support to `src/lib/brevly/client.ts` (`15m`/`24h` for list/region RPCs, `2m`/`1h` for detail/startlist/result RPCs).
+- [x] Add Vitest unit tests covering fresh cache hits, stale-if-error fallback when upstream fails, cold miss `unavailable` pass-through, and zero caching of `not_found`/errors.
 
 ### Phase 2: External Data & Directory Merger
 
-- [ ] Add Zod-validated `externalClubs` and `externalEvents` collections + getters in `src/content.config.ts` backed by empty `rbelby/data/external-clubs.json` and `rbelby/data/external-events.json`.
-- [ ] Build `src/lib/directory/` merger: Brevly `acpCode` hydration via cached `getClub`, strict ascending `acpCode` club sort & deduplication, auto-derived external `eventsCount`/`nextStartDate`, merged season events + in-memory filter helper (`?open=1` Brevly-only), and fixture/test coverage.
-- [ ] Add Vitest unit tests in `src/lib/directory/*.test.ts` and `src/components/common/event-helpers.test.ts` covering all 5 external event priority states, club deduplication, ACP code sorting, and cold-outage degradation.
+- [x] Add Zod-validated `externalClubs` and `externalEvents` collections + getters in `src/content.config.ts` backed by empty `rbelby/data/external-clubs.json` and `rbelby/data/external-events.json`.
+- [x] Build `src/lib/directory/` merger: Brevly `acpCode` hydration via cached `getClub`, strict ascending `acpCode` club sort & deduplication, auto-derived external `eventsCount`/`nextStartDate`, merged season events + in-memory filter helper (`?open=1` Brevly-only), and fixture/test coverage.
+- [x] Add Vitest unit tests in `src/lib/directory/*.test.ts` and `src/components/common/event-helpers.test.ts` covering all 5 external event priority states, club deduplication, ACP code sorting, and cold-outage degradation.
 
 ### Phase 3: UI Components & Surfaces
 

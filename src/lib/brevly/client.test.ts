@@ -1,6 +1,8 @@
+import type { RpcCache, RpcCacheStorage } from './index';
 import { createRouterTransport } from '@connectrpc/connect';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  BREVLY_RPC_CACHE_NAME,
   Code,
   ConnectError,
   PublicService,
@@ -1039,5 +1041,281 @@ describe('Brevly client — Connect HTTP GET transport & env resolution', () => 
     expect(res).toEqual({ status: 'ok', data: [] });
     expect(seenInits).toHaveLength(1);
     expect(seenInits[0]?.redirect).toBe('manual');
+  });
+});
+
+class MemoryCache implements RpcCache {
+  readonly entries = new Map<
+    string,
+    { body: ArrayBuffer; init: ResponseInit }
+  >();
+
+  async match(request: Request | string): Promise<Response | undefined> {
+    const key = typeof request === 'string' ? request : request.url;
+    const hit = this.entries.get(key);
+    if (!hit) return undefined;
+    return new Response(hit.body.slice(0), hit.init);
+  }
+
+  async put(request: Request | string, response: Response): Promise<void> {
+    const key = typeof request === 'string' ? request : request.url;
+    const body = await response.clone().arrayBuffer();
+    this.entries.set(key, {
+      body,
+      init: {
+        status: response.status,
+        statusText: response.statusText,
+        headers: new Headers(response.headers),
+      },
+    });
+  }
+
+  async delete(request: Request | string): Promise<boolean> {
+    const key = typeof request === 'string' ? request : request.url;
+    return this.entries.delete(key);
+  }
+}
+
+class MemoryCacheStorage implements RpcCacheStorage {
+  readonly buckets = new Map<string, MemoryCache>();
+
+  async open(cacheName: string): Promise<RpcCache> {
+    let bucket = this.buckets.get(cacheName);
+    if (!bucket) {
+      bucket = new MemoryCache();
+      this.buckets.set(cacheName, bucket);
+    }
+    return bucket;
+  }
+}
+
+describe('Brevly client — Worker RPC cache & stale-if-error', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it('serves list RPCs from cache for 15m, detail RPCs for 2m, and strips Set-Cookie on write', async () => {
+    vi.stubEnv('BREVLY_FIXTURES', '');
+    let clockMs = 1_700_000_000_000;
+    const cache = new MemoryCacheStorage();
+    const calls: string[] = [];
+
+    const mockFetch: typeof globalThis.fetch = async (input) => {
+      const url = typeof input === 'string' ? input : input.toString();
+      calls.push(url);
+      if (url.includes('/ListEvents')) {
+        return new Response(
+          JSON.stringify({
+            events: [
+              {
+                id: '4100000000001',
+                name: 'Cached Ride 200',
+                type: 'brevet',
+                status: 'scheduled',
+                regionCode: 'by',
+                publicUrl: 'https://brevly.app/by/events/4100000000001',
+                registerUrl: 'https://brevly.app/events/4100000000001/register',
+              },
+            ],
+          }),
+          {
+            status: 200,
+            headers: {
+              'content-type': 'application/json',
+              'set-cookie': 'session=secret; Path=/',
+            },
+          }
+        );
+      }
+      return new Response(
+        JSON.stringify({
+          event: {
+            id: '4100000000001',
+            name: `Detail @ ${calls.length}`,
+            type: 'brevet',
+            status: 'scheduled',
+            regionCode: 'by',
+            publicUrl: 'https://brevly.app/by/events/4100000000001',
+            registerUrl: 'https://brevly.app/events/4100000000001/register',
+          },
+        }),
+        { status: 200, headers: { 'content-type': 'application/json' } }
+      );
+    };
+
+    const client = createBrevlyClient({
+      isProd: true,
+      apiUrl: 'https://brevly.app/api',
+      fetch: mockFetch,
+      cache,
+      now: () => clockMs,
+    });
+
+    const list1 = await client.listEvents({ locale: 'ru' });
+    const list2 = await client.listEvents({ locale: 'ru' });
+    const detail1 = await client.getEvent({
+      id: '4100000000001',
+      locale: 'ru',
+    });
+    const detail2 = await client.getEvent({
+      id: '4100000000001',
+      locale: 'ru',
+    });
+
+    expect(list1.status).toBe('ok');
+    expect(list2.status).toBe('ok');
+    expect(detail1.status).toBe('ok');
+    expect(detail2.status).toBe('ok');
+    expect(calls).toHaveLength(2);
+
+    const bucket = cache.buckets.get(BREVLY_RPC_CACHE_NAME)!;
+    for (const stored of bucket.entries.values()) {
+      expect(new Headers(stored.init.headers).has('set-cookie')).toBe(false);
+    }
+
+    // Advance 3 minutes: GetEvent expires (2m TTL) while ListEvents stays fresh (15m TTL).
+    clockMs += 180_000;
+    const list3 = await client.listEvents({ locale: 'ru' });
+    const detail3 = await client.getEvent({
+      id: '4100000000001',
+      locale: 'ru',
+    });
+    expect(list3.status).toBe('ok');
+    expect(detail3.status).toBe('ok');
+    if (detail3.status === 'ok') {
+      expect(detail3.data.name).toBe('Detail @ 3');
+    }
+    expect(calls).toHaveLength(3);
+  });
+
+  it('serves stale cached responses on 503/429/network errors within stale window and refreshes on 200', async () => {
+    vi.stubEnv('BREVLY_FIXTURES', '');
+    let clockMs = 1_700_000_000_000;
+    const cache = new MemoryCacheStorage();
+    let mode: 'ok' | '503' | '429' | 'throw' | 'ok-v2' = 'ok';
+
+    const mockFetch: typeof globalThis.fetch = async () => {
+      if (mode === 'throw') throw new TypeError('fetch failed');
+      if (mode === '503') return new Response('down', { status: 503 });
+      if (mode === '429') return new Response('rate limit', { status: 429 });
+      return new Response(
+        JSON.stringify({
+          clubs: [
+            {
+              id: '2100000000001',
+              name: mode === 'ok-v2' ? 'Updated Club' : 'Initial Club',
+              regionCode: 'by',
+              eventsCount: 3,
+              publicUrl: 'https://brevly.app/by/clubs/2100000000001',
+            },
+          ],
+        }),
+        { status: 200, headers: { 'content-type': 'application/json' } }
+      );
+    };
+
+    const client = createBrevlyClient({
+      isProd: true,
+      apiUrl: 'https://brevly.app/api',
+      fetch: mockFetch,
+      cache,
+      now: () => clockMs,
+    });
+
+    const first = await client.listClubs({ locale: 'ru' });
+    expect(first.status).toBe('ok');
+
+    // Past 15m fresh window, within 24h stale window.
+    clockMs += 20 * 60_000;
+    for (const errMode of ['503', '429', 'throw'] as const) {
+      mode = errMode;
+      const stale = await client.listClubs({ locale: 'ru' });
+      expect(stale.status).toBe('ok');
+      if (stale.status === 'ok') {
+        expect(stale.data[0].name).toBe('Initial Club');
+      }
+    }
+
+    // Recovery overwrites stale cache with fresh upstream payload.
+    mode = 'ok-v2';
+    const refreshed = await client.listClubs({ locale: 'ru' });
+    expect(refreshed.status).toBe('ok');
+    if (refreshed.status === 'ok') {
+      expect(refreshed.data[0].name).toBe('Updated Club');
+    }
+
+    // Past 24h stale window: upstream outage surfaces as unavailable.
+    clockMs += 25 * 60 * 60_000;
+    mode = '503';
+    const expired = await client.listClubs({ locale: 'ru' });
+    expect(expired.status).toBe('unavailable');
+  });
+
+  it('never caches cold 503 or 404 responses and evicts stale cache when upstream turns 404', async () => {
+    vi.stubEnv('BREVLY_FIXTURES', '');
+    let clockMs = 1_700_000_000_000;
+    const cache = new MemoryCacheStorage();
+    let calls = 0;
+    let statusToReturn: 200 | 404 | 503 = 503;
+
+    const mockFetch: typeof globalThis.fetch = async () => {
+      calls++;
+      if (statusToReturn === 503) {
+        return new Response('unavailable', { status: 503 });
+      }
+      if (statusToReturn === 404) {
+        return new Response(
+          JSON.stringify({ code: 'not_found', message: 'Not found' }),
+          { status: 404, headers: { 'content-type': 'application/json' } }
+        );
+      }
+      return new Response(
+        JSON.stringify({
+          event: {
+            id: '4100000000009',
+            name: 'Temporary Event',
+            type: 'brevet',
+            status: 'scheduled',
+            regionCode: 'by',
+            publicUrl: 'https://brevly.app/by/events/4100000000009',
+            registerUrl: 'https://brevly.app/events/4100000000009/register',
+          },
+        }),
+        { status: 200, headers: { 'content-type': 'application/json' } }
+      );
+    };
+
+    const client = createBrevlyClient({
+      isProd: true,
+      apiUrl: 'https://brevly.app/api',
+      fetch: mockFetch,
+      cache,
+      now: () => clockMs,
+    });
+
+    expect((await client.getEvent({ id: '4100000000009' })).status).toBe(
+      'unavailable'
+    );
+    statusToReturn = 404;
+    expect((await client.getEvent({ id: '4100000000009' })).status).toBe(
+      'not_found'
+    );
+    expect((await client.getEvent({ id: '4100000000009' })).status).toBe(
+      'not_found'
+    );
+    expect(calls).toBe(3);
+
+    statusToReturn = 200;
+    expect((await client.getEvent({ id: '4100000000009' })).status).toBe('ok');
+    expect(calls).toBe(4);
+
+    // After 2m TTL expires, 404 deletes cached entry instead of serving stale 200.
+    clockMs += 180_000;
+    statusToReturn = 404;
+    expect((await client.getEvent({ id: '4100000000009' })).status).toBe(
+      'not_found'
+    );
+    const bucket = cache.buckets.get(BREVLY_RPC_CACHE_NAME)!;
+    expect(bucket.entries.size).toBe(0);
   });
 });

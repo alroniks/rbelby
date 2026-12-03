@@ -50,12 +50,24 @@ export interface ListEventsParams {
   locale?: BrevlyLocale;
 }
 
+export interface RpcCache {
+  match(request: Request | string): Promise<Response | undefined>;
+  put(request: Request | string, response: Response): Promise<void>;
+  delete(request: Request | string): Promise<boolean>;
+}
+
+export interface RpcCacheStorage {
+  open(cacheName: string): Promise<RpcCache>;
+}
+
 export interface BrevlyRuntimeConfig {
   isProd?: boolean;
   brevlyFixtures?: string;
   apiUrl?: string;
   fetch?: typeof globalThis.fetch;
   transport?: Transport;
+  cache?: RpcCacheStorage;
+  now?: () => number;
 }
 
 export interface BrevlyClient {
