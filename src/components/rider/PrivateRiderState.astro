@@ -1,0 +1,62 @@
+---
+/**
+ * PrivateRiderState per design/rbelby.pen: `Edge: Rider · private profile` (`WNHbA`).
+ * Ready for Brevly `0067` once `PublicRegionalRider` exposes an explicit private flag.
+ */
+import { ArrowLeft, Calendar, Lock } from '@lucide/astro';
+import { useTranslatedPath, useTranslations } from '../../i18n/utils';
+import type { BrevlyLocale } from '../../lib/brevly';
+import Button from '../Button.astro';
+
+interface Props {
+  lang: BrevlyLocale;
+  resultsHref?: string;
+}
+
+const { lang, resultsHref } = Astro.props;
+const t = useTranslations(lang);
+const translatePath = useTranslatedPath(lang);
+
+const calendarHref = translatePath('/calendar', lang);
+const clubsHref = translatePath('/clubs', lang);
+---
+
+<section class="bg-brand-band flex w-full flex-1 flex-col justify-center">
+  <div class="mx-auto flex w-full max-w-[1440px] flex-col items-center gap-5 px-4 py-20 text-center sm:px-8 sm:py-28 lg:px-12 xl:px-[120px]">
+    <div class="bg-brand-accent-tint flex size-[72px] items-center justify-center rounded-full">
+      <Lock size={30} aria-hidden="true" class="text-brand-accent shrink-0" />
+    </div>
+
+    <h1 class="font-heading text-text max-w-[580px] text-[28px] leading-[1.08] font-black uppercase sm:text-[36px]">
+      {t('rider.private.title')}
+    </h1>
+
+    <p class="font-body text-text-secondary max-w-[540px] text-[16px] leading-[1.6]">
+      {t('rider.private.body')}
+    </p>
+
+    <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+      {resultsHref && (
+        <Button
+          variant="primary"
+          href={resultsHref}
+          icon={ArrowLeft}
+          iconPosition="start"
+        >
+          {t('rider.private.back_results')}
+        </Button>
+      )}
+      <Button
+        variant={resultsHref ? 'secondary' : 'primary'}
+        href={calendarHref}
+        icon={Calendar}
+        iconPosition="start"
+      >
+        {t('rider.private.browse_calendar')}
+      </Button>
+      <Button variant="secondary" href={clubsHref}>
+        {t('rider.private.browse_clubs')}
+      </Button>
+    </div>
+  </div>
+</section>

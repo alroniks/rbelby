@@ -1,0 +1,921 @@
+---
+/**
+ * RideResultPage per design/rbelby.pen: `Screen: Ride Result` (`ahEfY`).
+ * Renders `Result Hero` (`z3S4v`), `Ride Facts`, `Control by control` timeline,
+ * `Ride the next one`, `Share your ride` (`T86Dcj` / `oTBjH`), `SupportCard`,
+ * and `The Event` card (`pTQQb`).
+ */
+import {
+  ArrowRight,
+  Award,
+  Check,
+  ChevronRight,
+  CircleCheck,
+  CircleMinus,
+  Download,
+  Flag,
+  Link,
+  MapPin,
+  Mountain,
+  Radio,
+  Route,
+  Send,
+  TimerOff,
+} from '@lucide/astro';
+import { useTranslatedPath, useTranslations } from '../../i18n/utils';
+import Layout from '../../layouts/Layout.astro';
+import type {
+  BrevlyLocale,
+  BrevlyResult,
+  PublicRideResult,
+} from '../../lib/brevly';
+import type { DirectoryEvent } from '../../lib/directory';
+import CtaBand from '../common/CtaBand.astro';
+import DataNotice from '../common/DataNotice.astro';
+import EventRow from '../common/EventRow.astro';
+import NotFoundPage from '../common/NotFoundPage.astro';
+import PageHeader from '../common/PageHeader.astro';
+import SupportCard from '../common/SupportCard.astro';
+import {
+  formatEventWindow,
+  formatNumber,
+  pluralizeCount,
+} from '../event/event-page';
+import {
+  OG_LOCALE,
+  buildControlCheckInSteps,
+  formatElapsedMinutes,
+  formatMinskCheckInParts,
+  formatMinskTime,
+  getInitials,
+  interpolateMessage,
+  normalizeResultStatus,
+} from './results-helpers';
+
+interface Props {
+  locale: BrevlyLocale;
+  rideResult: BrevlyResult<PublicRideResult>;
+  upcomingEvents?: DirectoryEvent[];
+  now?: Date;
+}
+
+const {
+  locale,
+  rideResult,
+  upcomingEvents = [],
+  now = new Date(),
+} = Astro.props;
+const t = useTranslations(locale);
+const translatePath = useTranslatedPath(locale);
+const origin = Astro.site?.toString() ?? Astro.url.origin;
+
+const validResult =
+  rideResult.status === 'ok' && rideResult.data.entry && rideResult.data.event
+    ? {
+        id: rideResult.data.id,
+        event: rideResult.data.event,
+        entry: rideResult.data.entry,
+      }
+    : undefined;
+
+const isNotFound =
+  rideResult.status === 'not_found' ||
+  (rideResult.status === 'ok' && !validResult);
+const isUnavailable = rideResult.status === 'unavailable';
+
+const event = validResult?.event;
+const entry = validResult?.entry;
+
+const entryStatus = entry ? normalizeResultStatus(entry.status) : 'live';
+const matchedTrack =
+  event && entry
+    ? (event.tracks.find((tr) => tr.id === entry.trackId) ??
+      event.tracks.find((tr) => tr.distanceKm === entry.distanceKm))
+    : undefined;
+
+const controlSteps = entry ? buildControlCheckInSteps(entry, matchedTrack) : [];
+const checkedSteps = controlSteps.filter((step) => Boolean(step.checkedInAt));
+const checkedCount = checkedSteps.length;
+const totalStepsCount = controlSteps.length;
+
+const finalCheckedStep =
+  entryStatus === 'finished'
+    ? checkedSteps[checkedSteps.length - 1]
+    : undefined;
+const finishTimeLabel = finalCheckedStep?.checkedInAt
+  ? formatMinskTime(finalCheckedStep.checkedInAt, locale, {
+      includeDate: true,
+    })
+  : undefined;
+
+const elapsedLabel = formatElapsedMinutes(entry?.elapsedMinutes);
+const eventDateText =
+  event?.window &&
+  formatEventWindow(event.window, locale, event.type === 'fest', true);
+
+const statusLabel = t(`status.${entryStatus}`);
+const heroPillLabel = eventDateText
+  ? `${statusLabel} · ${eventDateText}`
+  : statusLabel;
+
+const nextStarts = event
+  ? upcomingEvents
+      .filter((ev) => !(ev.source === 'brevly' && ev.id === event.id))
+      .slice(0, 2)
+  : [];
+
+const resultPath = entry
+  ? translatePath(`/results/${entry.resultId}`, locale)
+  : translatePath('/calendar', locale);
+const canonicalUrl = new URL(resultPath, origin).href;
+const alternateUrls = entry
+  ? [
+      {
+        hreflang: 'ru',
+        href: new URL(translatePath(`/results/${entry.resultId}`, 'ru'), origin)
+          .href,
+      },
+      {
+        hreflang: 'be',
+        href: new URL(translatePath(`/results/${entry.resultId}`, 'be'), origin)
+          .href,
+      },
+      {
+        hreflang: 'en',
+        href: new URL(translatePath(`/results/${entry.resultId}`, 'en'), origin)
+          .href,
+      },
+      {
+        hreflang: 'x-default',
+        href: new URL(translatePath(`/results/${entry.resultId}`, 'ru'), origin)
+          .href,
+      },
+    ]
+  : [];
+
+const eventHref = event ? translatePath(`/events/${event.id}`, locale) : '';
+const allResultsHref = event
+  ? translatePath(`/events/${event.id}/results`, locale)
+  : '';
+const riderHref = entry?.riderId
+  ? translatePath(`/riders/${entry.riderId}`, locale)
+  : undefined;
+const calendarHref = translatePath('/calendar', locale);
+
+const clubName = entry?.clubName || event?.clubInfo?.name || event?.club;
+const seoTitle =
+  entry && event
+    ? `${entry.riderName} — ${event.name}`
+    : t('results.breadcrumb');
+const seoDescription =
+  entry && event
+    ? interpolateMessage(t('results.ride.meta_description'), {
+        rider: entry.riderName,
+        event: event.name,
+        distance: entry.distanceKm,
+      })
+    : t('results.breadcrumb');
+
+const crumbs =
+  event && entry
+    ? [
+        { label: t('nav.home'), href: translatePath('/', locale) },
+        { label: event.name, href: eventHref },
+        { label: t('results.breadcrumb'), href: allResultsHref },
+        { label: entry.riderName, href: undefined },
+      ]
+    : [];
+
+const breadcrumbJsonLd =
+  crumbs.length > 0
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: crumbs.map((crumb, index) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          name: crumb.label,
+          item: new URL(crumb.href ?? Astro.url.pathname, origin).href,
+        })),
+      }
+    : undefined;
+const breadcrumbJsonLdHtml = breadcrumbJsonLd
+  ? JSON.stringify(breadcrumbJsonLd).replace(/</g, '\\u003c')
+  : undefined;
+
+const telegramShareHref =
+  entry && event
+    ? `https://t.me/share/url?url=${encodeURIComponent(canonicalUrl)}&text=${encodeURIComponent(`${entry.riderName} — ${event.name} (${entry.distanceKm} ${t('event.unit.km')})`)}`
+    : '';
+
+const finishersCount = event?.resultsSummary?.published
+  ? event.resultsSummary.finishersCount
+  : undefined;
+const eventCardMeta = [
+  finishersCount !== undefined
+    ? `${formatNumber(finishersCount, locale)} ${pluralizeCount(finishersCount, locale, { one: t('event.facts.finisher_one'), few: t('event.facts.finisher_few'), many: t('event.facts.finisher_many') })}`
+    : undefined,
+  event?.clubInfo?.name || event?.club,
+].filter(Boolean);
+---
+
+{isNotFound ? (
+  <NotFoundPage lang={locale} searchInputId="ride-result-not-found-search" />
+) : isUnavailable ? (
+  <Layout title={t('results.breadcrumb')} noindex>
+    <PageHeader
+      title={t('results.breadcrumb')}
+      breadcrumbs={[
+        { label: t('nav.brevets'), href: '/calendar' },
+        { label: t('results.breadcrumb') },
+      ]}
+    />
+    <main class="bg-surface w-full flex-1 py-10 sm:py-12">
+      <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-6 px-4 sm:px-8 lg:px-12 xl:px-[120px]">
+        <DataNotice />
+      </div>
+    </main>
+  </Layout>
+) : (
+  validResult &&
+  event &&
+  entry && (
+    <Layout title={seoTitle} description={seoDescription}>
+      <Fragment slot="head">
+        <link rel="canonical" href={canonicalUrl} />
+        {alternateUrls.map((alt) => (
+          <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />
+        ))}
+        <meta property="og:type" content="website" />
+        <meta property="og:title" content={seoTitle} />
+        <meta property="og:description" content={seoDescription} />
+        <meta property="og:url" content={canonicalUrl} />
+        <meta property="og:site_name" content={t('title')} />
+        <meta property="og:locale" content={OG_LOCALE[locale]} />
+        {event.coverImageUrl && (
+          <meta property="og:image" content={event.coverImageUrl} />
+        )}
+        {breadcrumbJsonLdHtml && (
+          <script
+            is:inline
+            type="application/ld+json"
+            set:html={breadcrumbJsonLdHtml}
+          />
+        )}
+      </Fragment>
+
+      <header class="on-dark bg-brand-ink-deep relative w-full overflow-hidden">
+        {event.coverImageUrl ? (
+          <>
+            <img
+              src={event.coverImageUrl}
+              alt=""
+              aria-hidden="true"
+              class="pointer-events-none absolute inset-0 size-full object-cover"
+            />
+            <div
+              aria-hidden="true"
+              class="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/35 to-black/85"
+            />
+          </>
+        ) : (
+          <>
+            <div
+              aria-hidden="true"
+              class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,var(--color-brand-accent)_0%,transparent_55%)] opacity-35"
+            />
+            <div
+              aria-hidden="true"
+              class="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/15 via-transparent to-black/55"
+            />
+          </>
+        )}
+
+        <div class="relative mx-auto flex min-h-[340px] w-full max-w-[1440px] flex-col justify-between gap-10 px-4 pt-7 pb-11 sm:min-h-[400px] sm:px-8 lg:px-12 xl:px-[120px]">
+          <nav aria-label={t('breadcrumbs.label')}>
+            <ol class="flex flex-wrap items-center gap-2">
+              {crumbs.map((crumb, index) => {
+                const isLast = index === crumbs.length - 1;
+                return (
+                  <li class="inline-flex items-center gap-2">
+                    {index > 0 && (
+                      <ChevronRight
+                        size={14}
+                        aria-hidden="true"
+                        class="text-brand-on-ink/60 shrink-0"
+                      />
+                    )}
+                    {isLast ? (
+                      <span
+                        aria-current="page"
+                        class="font-body text-brand-on-ink text-[13px] font-semibold"
+                      >
+                        {crumb.label}
+                      </span>
+                    ) : (
+                      <a
+                        href={crumb.href}
+                        class="font-body text-brand-on-ink/75 hover:text-brand-on-ink rounded-[4px] text-[13px] font-semibold transition-colors"
+                      >
+                        {crumb.label}
+                      </a>
+                    )}
+                  </li>
+                );
+              })}
+            </ol>
+          </nav>
+
+          <div class="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
+            <div class="flex min-w-0 flex-1 flex-col gap-4">
+              <div class="flex flex-wrap items-center gap-2.5">
+                <span class="bg-brand-accent-on-dark text-brand-on-accent-on-dark rounded-button font-body inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] leading-none font-extrabold tracking-[1px] whitespace-nowrap uppercase">
+                  {entryStatus === 'finished' && (
+                    <Flag size={13} aria-hidden="true" class="shrink-0" />
+                  )}
+                  {entryStatus === 'live' && (
+                    <Radio size={13} aria-hidden="true" class="shrink-0" />
+                  )}
+                  {entryStatus === 'otl' && (
+                    <TimerOff size={13} aria-hidden="true" class="shrink-0" />
+                  )}
+                  {entryStatus === 'dnf' && (
+                    <CircleMinus
+                      size={13}
+                      aria-hidden="true"
+                      class="shrink-0"
+                    />
+                  )}
+                  <span>{heroPillLabel}</span>
+                </span>
+              </div>
+
+              <h1 class="font-heading text-brand-on-ink max-w-[820px] text-[36px] leading-none font-black tracking-[-0.5px] uppercase sm:text-[52px] lg:text-[60px]">
+                {event.name}
+              </h1>
+
+              <div class="flex flex-wrap items-center gap-3">
+                <div
+                  aria-hidden="true"
+                  class="bg-brand-on-ink text-brand-ink font-heading flex size-12 shrink-0 items-center justify-center rounded-full text-[16px] leading-none font-black"
+                >
+                  {getInitials(entry.riderName)}
+                </div>
+
+                <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-[15px] font-semibold">
+                  {riderHref ? (
+                    <a
+                      href={riderHref}
+                      class="font-body text-brand-on-ink hover:text-brand-accent-on-dark rounded-[4px] underline-offset-4 transition-colors hover:underline"
+                    >
+                      {entry.riderName}
+                    </a>
+                  ) : (
+                    <span class="font-body text-brand-on-ink">
+                      {entry.riderName}
+                    </span>
+                  )}
+
+                  {clubName && (
+                    <>
+                      <span aria-hidden="true" class="text-brand-on-ink/50">
+                        ·
+                      </span>
+                      <span class="font-body text-brand-on-ink/85">
+                        {clubName}
+                      </span>
+                    </>
+                  )}
+
+                  {entry.homologationNumber && (
+                    <>
+                      <span aria-hidden="true" class="text-brand-on-ink/50">
+                        ·
+                      </span>
+                      <span class="font-body text-brand-on-ink/85">
+                        {entry.homologationNumber}
+                      </span>
+                    </>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <div class="flex shrink-0 flex-col items-start gap-1 lg:items-end">
+              <span class="font-heading text-brand-accent-on-dark text-[64px] leading-[0.9] font-black sm:text-[96px] lg:text-[120px]">
+                {elapsedLabel}
+              </span>
+              <span class="font-body text-brand-on-ink/75 text-[14px] font-semibold">
+                {entryStatus === 'live'
+                  ? t('results.table.on_course')
+                  : t('results.ride.official_time_label')}
+              </span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="bg-surface w-full flex-1 pt-8 pb-20 sm:pb-24">
+        <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-8 px-4 sm:px-8 lg:px-12 xl:px-[120px]">
+          <section class="bg-surface border-border w-full rounded-lg border-2 px-5 py-[18px] sm:px-6">
+            <dl class="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+              <div class="flex min-w-[150px] items-center gap-3">
+                <div class="bg-surface-muted flex size-10 shrink-0 items-center justify-center rounded-full">
+                  <Route
+                    size={18}
+                    aria-hidden="true"
+                    class="text-brand-accent shrink-0"
+                  />
+                </div>
+                <div class="flex flex-col gap-0.5">
+                  <dt class="font-body text-text-subtle text-[10px] leading-none font-bold tracking-[1px] uppercase">
+                    {t('results.ride.facts.distance')}
+                  </dt>
+                  <dd class="font-heading text-text text-[17px] leading-tight font-extrabold">
+                    {`${formatNumber(entry.distanceKm, locale)} ${t('event.unit.km')}`}
+                  </dd>
+                </div>
+              </div>
+
+              {matchedTrack?.elevationM !== undefined &&
+                matchedTrack.elevationM > 0 && (
+                  <div class="flex min-w-[150px] items-center gap-3">
+                    <div class="bg-surface-muted flex size-10 shrink-0 items-center justify-center rounded-full">
+                      <Mountain
+                        size={18}
+                        aria-hidden="true"
+                        class="text-brand-accent shrink-0"
+                      />
+                    </div>
+                    <div class="flex flex-col gap-0.5">
+                      <dt class="font-body text-text-subtle text-[10px] leading-none font-bold tracking-[1px] uppercase">
+                        {t('results.ride.facts.climbing')}
+                      </dt>
+                      <dd class="font-heading text-text text-[17px] leading-tight font-extrabold">
+                        {`${formatNumber(matchedTrack.elevationM, locale)} ${t('event.unit.m')}`}
+                      </dd>
+                    </div>
+                  </div>
+                )}
+
+              <div class="flex min-w-[150px] items-center gap-3">
+                <div class="bg-surface-muted flex size-10 shrink-0 items-center justify-center rounded-full">
+                  <MapPin
+                    size={18}
+                    aria-hidden="true"
+                    class="text-brand-accent shrink-0"
+                  />
+                </div>
+                <div class="flex flex-col gap-0.5">
+                  <dt class="font-body text-text-subtle text-[10px] leading-none font-bold tracking-[1px] uppercase">
+                    {t('results.ride.facts.controls')}
+                  </dt>
+                  <dd class="font-heading text-text text-[17px] leading-tight font-extrabold">
+                    {totalStepsCount > 0
+                      ? interpolateMessage(
+                          t('results.ride.facts.controls_of'),
+                          {
+                            checked: checkedCount,
+                            total: totalStepsCount,
+                          }
+                        )
+                      : formatNumber(checkedCount, locale)}
+                  </dd>
+                </div>
+              </div>
+
+              <div class="flex min-w-[150px] items-center gap-3">
+                <div class="bg-surface-muted flex size-10 shrink-0 items-center justify-center rounded-full">
+                  <Award
+                    size={18}
+                    aria-hidden="true"
+                    class="text-brand-accent shrink-0"
+                  />
+                </div>
+                <div class="flex flex-col gap-0.5">
+                  <dt class="font-body text-text-subtle text-[10px] leading-none font-bold tracking-[1px] uppercase">
+                    {t('results.ride.facts.homologation')}
+                  </dt>
+                  <dd class="font-heading text-text text-[17px] leading-tight font-extrabold">
+                    {entry.homologationNumber || '—'}
+                  </dd>
+                </div>
+              </div>
+
+              {finishTimeLabel && (
+                <div class="flex min-w-[150px] items-center gap-3">
+                  <div class="bg-surface-muted flex size-10 shrink-0 items-center justify-center rounded-full">
+                    <Flag
+                      size={18}
+                      aria-hidden="true"
+                      class="text-brand-accent shrink-0"
+                    />
+                  </div>
+                  <div class="flex flex-col gap-0.5">
+                    <dt class="font-body text-text-subtle text-[10px] leading-none font-bold tracking-[1px] uppercase">
+                      {t('results.ride.facts.finish')}
+                    </dt>
+                    <dd class="font-heading text-text text-[17px] leading-tight font-extrabold">
+                      {finishTimeLabel}
+                    </dd>
+                  </div>
+                </div>
+              )}
+            </dl>
+          </section>
+
+          <div class="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
+            <div class="flex min-w-0 flex-col gap-6">
+              <section class="bg-surface border-border flex w-full flex-col gap-5 rounded-lg border-2 p-6 sm:p-7">
+                <div class="flex flex-col gap-1.5">
+                  <h2 class="font-heading text-text text-[22px] leading-tight font-black uppercase sm:text-[24px]">
+                    {t('results.ride.splits_title')}
+                  </h2>
+                  <p class="font-body text-text-muted text-[13px] font-medium">
+                    {t('results.ride.splits_subtitle')}
+                  </p>
+                </div>
+
+                {controlSteps.length === 0 ? (
+                  <p class="font-body text-text-subtle text-[14px] font-medium">
+                    {t('results.ride.splits_empty')}
+                  </p>
+                ) : (
+                  <ol class="flex flex-col">
+                    {controlSteps.map((step, idx) => {
+                      const isChecked = Boolean(step.checkedInAt);
+                      const checkInParts = formatMinskCheckInParts(
+                        step.checkedInAt,
+                        locale
+                      );
+                      const isLast = idx === controlSteps.length - 1;
+                      const badgeText = step.isStart
+                        ? 'S'
+                        : step.isFinish
+                          ? 'F'
+                          : String(idx);
+
+                      return (
+                        <li class="flex gap-4">
+                          <div class="flex flex-col items-center">
+                            <span
+                              class:list={[
+                                'font-heading flex size-8 shrink-0 items-center justify-center rounded-full text-[13px] leading-none font-black',
+                                isChecked
+                                  ? step.isFinish && entryStatus === 'finished'
+                                    ? 'bg-status-success text-brand-on-accent'
+                                    : 'bg-brand-accent text-brand-on-accent'
+                                  : 'border-border-strong bg-surface text-text-subtle border-2',
+                              ]}
+                            >
+                              {isChecked &&
+                              step.isFinish &&
+                              entryStatus === 'finished' ? (
+                                <CircleCheck size={16} aria-hidden="true" />
+                              ) : (
+                                badgeText
+                              )}
+                            </span>
+                            {!isLast && (
+                              <span
+                                aria-hidden="true"
+                                class:list={[
+                                  'my-1 w-[2px] flex-1 rounded-full',
+                                  isChecked &&
+                                  Boolean(controlSteps[idx + 1]?.checkedInAt)
+                                    ? 'bg-brand-accent'
+                                    : 'bg-border-strong',
+                                ]}
+                              />
+                            )}
+                          </div>
+
+                          <div
+                            class:list={[
+                              'flex flex-1 flex-wrap items-center justify-between gap-2 pb-5',
+                              isLast && 'pb-0',
+                            ]}
+                          >
+                            <div class="flex min-w-0 flex-col gap-0.5">
+                              <span
+                                class:list={[
+                                  'font-heading text-[16px] leading-tight font-extrabold',
+                                  isChecked ? 'text-text' : 'text-text-subtle',
+                                ]}
+                              >
+                                {step.name}
+                              </span>
+                              <span class="font-body text-text-muted text-[12px] font-medium">
+                                {[
+                                  `${formatNumber(step.distanceKm, locale)} ${t('event.unit.km')}`,
+                                  step.openTimeOffset && step.closeTimeOffset
+                                    ? `${step.openTimeOffset} – ${step.closeTimeOffset}`
+                                    : undefined,
+                                ]
+                                  .filter(Boolean)
+                                  .join(' · ')}
+                              </span>
+                            </div>
+
+                            <div class="flex flex-col items-end gap-0.5 text-right">
+                              <span
+                                class:list={[
+                                  'font-heading text-[18px] leading-tight font-extrabold whitespace-nowrap',
+                                  step.isLatestChecked
+                                    ? 'text-brand-accent'
+                                    : isChecked
+                                      ? 'text-text'
+                                      : 'text-text-subtle',
+                                ]}
+                              >
+                                {checkInParts ? checkInParts.time : '—'}
+                              </span>
+                              {checkInParts && (
+                                <span class="font-body text-text-subtle text-[11px] font-medium whitespace-nowrap">
+                                  {checkInParts.shortDate}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                )}
+              </section>
+
+              {nextStarts.length > 0 && (
+                <section class="flex flex-col gap-3.5">
+                  <div class="flex items-center justify-between gap-4">
+                    <h2 class="font-heading text-text text-[22px] leading-tight font-black uppercase sm:text-[24px]">
+                      {t('results.ride.next_title')}
+                    </h2>
+                    <a
+                      href={calendarHref}
+                      class="font-body text-brand-accent inline-flex items-center gap-1.5 rounded-[4px] text-[12px] font-semibold tracking-[1px] whitespace-nowrap uppercase underline-offset-4 hover:underline"
+                    >
+                      <span>{t('results.ride.full_calendar')}</span>
+                      <ArrowRight
+                        size={14}
+                        aria-hidden="true"
+                        class="shrink-0"
+                      />
+                    </a>
+                  </div>
+
+                  <div class="bg-surface border-border overflow-hidden rounded-lg border-2">
+                    {nextStarts.map((ev) => (
+                      <EventRow
+                        event={ev}
+                        lang={locale}
+                        variant="home"
+                        now={now}
+                      />
+                    ))}
+                  </div>
+                </section>
+              )}
+            </div>
+
+            <aside class="flex w-full flex-col gap-4 lg:sticky lg:top-6">
+              <div class="bg-surface border-border flex w-full flex-col gap-4 rounded-lg border-2 p-6">
+                <h2 class="font-heading text-text text-[18px] leading-tight font-black uppercase">
+                  {t('results.ride.share_title')}
+                </h2>
+
+                <div class="flex justify-center py-1">
+                  <div class="on-dark bg-brand-ink-deep relative flex aspect-[9/16] w-[260px] flex-col justify-between overflow-hidden rounded-md p-5">
+                    {event.coverImageUrl ? (
+                      <>
+                        <img
+                          src={event.coverImageUrl}
+                          alt=""
+                          aria-hidden="true"
+                          class="pointer-events-none absolute inset-0 size-full object-cover"
+                        />
+                        <div
+                          aria-hidden="true"
+                          class="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/25 via-black/40 to-black/90"
+                        />
+                      </>
+                    ) : (
+                      <div
+                        aria-hidden="true"
+                        class="pointer-events-none absolute inset-0 bg-[linear-gradient(155deg,var(--color-brand-accent)_0%,var(--color-brand-ink-deep)_55%,var(--color-brand-ink)_100%)] opacity-95"
+                      />
+                    )}
+
+                    <div class="relative flex items-center justify-between">
+                      <img
+                        src="/rbel-icon.png"
+                        alt="rbel.by"
+                        width="34"
+                        height="26"
+                        class="h-[26px] w-[34px] object-contain"
+                      />
+                      <span class="font-body text-brand-on-ink text-[12px] font-bold">
+                        rbel.by
+                      </span>
+                    </div>
+
+                    <div class="relative flex flex-col gap-2">
+                      <span class="bg-brand-accent-on-dark text-brand-on-accent-on-dark rounded-button font-body inline-flex w-fit items-center px-2.5 py-1 text-[10px] leading-none font-extrabold tracking-[1px] uppercase">
+                        {statusLabel}
+                      </span>
+                      <p class="font-heading text-brand-on-ink text-[26px] leading-none font-black uppercase">
+                        {event.name}
+                      </p>
+                      <p class="font-body text-brand-on-ink/75 text-[12px] font-semibold">
+                        {[
+                          eventDateText,
+                          `${formatNumber(entry.distanceKm, locale)} ${t('event.unit.km')}`,
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </p>
+                      <p class="font-heading text-brand-accent-on-dark pt-1 text-[64px] leading-[0.9] font-black">
+                        {elapsedLabel}
+                      </p>
+                      <p class="font-body text-brand-on-ink/75 text-[11px] font-semibold">
+                        {entryStatus === 'live'
+                          ? t('results.table.on_course')
+                          : t('results.ride.official_time_label')}
+                      </p>
+                    </div>
+
+                    <div class="border-brand-on-ink/20 relative flex flex-col gap-0.5 border-t pt-3">
+                      <p class="font-heading text-brand-on-ink text-[15px] leading-tight font-black uppercase">
+                        {entry.riderName}
+                      </p>
+                      <p class="font-body text-brand-on-ink/65 text-[10px] font-medium">
+                        {[clubName, `${t('footer.powered_by')} Brevly`]
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                  <a
+                    href={telegramShareHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="border-border-strong text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-flex h-10 items-center justify-center gap-2 border px-3 text-[13px] font-semibold transition-colors"
+                  >
+                    <Send size={14} aria-hidden="true" class="shrink-0" />
+                    <span>{t('event.share.telegram')}</span>
+                  </a>
+
+                  <button
+                    type="button"
+                    data-copy-ride-link
+                    data-copy-url={canonicalUrl}
+                    data-copy-label={t('event.share.copy_link')}
+                    data-copied-label={t('event.share.copied')}
+                    class="border-border-strong text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-flex h-10 items-center justify-center gap-2 border px-3 text-[13px] font-semibold transition-colors"
+                  >
+                    <Link
+                      size={14}
+                      aria-hidden="true"
+                      data-copy-icon="idle"
+                      class="shrink-0"
+                    />
+                    <Check
+                      size={14}
+                      aria-hidden="true"
+                      data-copy-icon="done"
+                      class="text-status-success hidden shrink-0"
+                    />
+                    <span data-copy-text>{t('event.share.copy_link')}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled
+                    title={t('common.soon')}
+                    class="border-border-strong text-text rounded-button font-body inline-flex h-10 cursor-not-allowed items-center justify-center gap-2 border px-3 text-[13px] font-semibold opacity-45"
+                  >
+                    <svg
+                      class="size-3.5 shrink-0"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+                      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                      <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+                    </svg>
+                    <span>{t('results.ride.story_btn')}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled
+                    title={t('common.soon')}
+                    class="border-border-strong text-text rounded-button font-body inline-flex h-10 cursor-not-allowed items-center justify-center gap-2 border px-3 text-[13px] font-semibold opacity-45"
+                  >
+                    <Download size={14} aria-hidden="true" class="shrink-0" />
+                    <span>{t('results.ride.save_image_btn')}</span>
+                  </button>
+                </div>
+
+                <p class="font-body text-text-subtle text-center text-[11px] font-medium">
+                  {t('results.ride.poster_soon')}
+                </p>
+              </div>
+
+              <SupportCard
+                title={t('results.ride.support_title')}
+                class="max-w-none"
+              />
+
+              <section class="bg-surface border-border flex w-full flex-col gap-2.5 rounded-lg border-2 p-6">
+                <p class="font-body text-text-subtle text-[11px] leading-none font-bold tracking-[1.2px] uppercase">
+                  {t('results.ride.event_eyebrow')}
+                </p>
+                <h2 class="font-heading text-text text-[20px] leading-tight font-extrabold">
+                  {event.name}
+                </h2>
+                {eventCardMeta.length > 0 && (
+                  <p class="font-body text-text-muted text-[13px] font-medium">
+                    {eventCardMeta.join(' · ')}
+                  </p>
+                )}
+                <div class="flex flex-wrap items-center gap-4 pt-1">
+                  <a
+                    href={allResultsHref}
+                    class="font-body text-brand-accent inline-flex items-center gap-1.5 rounded-[4px] text-[12px] font-semibold tracking-[1px] uppercase underline-offset-4 hover:underline"
+                  >
+                    <span>{t('results.ride.all_results')}</span>
+                    <ArrowRight size={14} aria-hidden="true" class="shrink-0" />
+                  </a>
+                  <a
+                    href={eventHref}
+                    class="font-body text-text-muted hover:text-text inline-flex items-center gap-1.5 rounded-[4px] text-[12px] font-semibold tracking-[1px] uppercase underline-offset-4 hover:underline"
+                  >
+                    <span>{t('results.ride.event_details')}</span>
+                  </a>
+                </div>
+              </section>
+            </aside>
+          </div>
+
+          <CtaBand
+            title={t('results.cta.title')}
+            description={t('results.cta.body')}
+            actionLabel={t('results.cta.action')}
+            actionHref="/calendar"
+            icon={ArrowRight}
+          />
+        </div>
+      </main>
+    </Layout>
+  )
+)}
+
+<script>
+  const bindRideCopyButtons = () => {
+    document
+      .querySelectorAll<HTMLButtonElement>('[data-copy-ride-link]')
+      .forEach((btn) => {
+        if (btn.dataset.bound === '1') return;
+        btn.dataset.bound = '1';
+
+        btn.addEventListener('click', async () => {
+          const url = btn.dataset.copyUrl || window.location.href;
+          const idleLabel = btn.dataset.copyLabel || 'Copy link';
+          const copiedLabel = btn.dataset.copiedLabel || 'Copied';
+          const textEl = btn.querySelector<HTMLElement>('[data-copy-text]');
+          const idleIcon = btn.querySelector<HTMLElement>(
+            '[data-copy-icon="idle"]'
+          );
+          const doneIcon = btn.querySelector<HTMLElement>(
+            '[data-copy-icon="done"]'
+          );
+
+          try {
+            await navigator.clipboard.writeText(url);
+            if (textEl) textEl.textContent = copiedLabel;
+            idleIcon?.classList.add('hidden');
+            doneIcon?.classList.remove('hidden');
+
+            window.setTimeout(() => {
+              if (textEl) textEl.textContent = idleLabel;
+              idleIcon?.classList.remove('hidden');
+              doneIcon?.classList.add('hidden');
+            }, 2000);
+          } catch {
+            // Clipboard permission denied or unavailable; leave URL unchanged.
+          }
+        });
+      });
+  };
+
+  bindRideCopyButtons();
+  document.addEventListener('astro:page-load', bindRideCopyButtons);
+</script>

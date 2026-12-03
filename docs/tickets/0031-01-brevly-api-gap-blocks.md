@@ -10,6 +10,8 @@ scope:
   - src/components/event/**
   - src/components/club/**
   - src/components/home/**
+  - src/components/results/**
+  - src/components/rider/**
 ---
 
 # 0031-01: Re-enable UI blocks and fields gated on Brevly public API additions
@@ -50,6 +52,11 @@ UI blocks and fields intentionally hidden across Specs `0021`–`0024` due to up
      - [ ] Non-count `Season Stats` (`KM ridden` in compact `K` notation per `yNNlS` `SOS4L`, e.g. `412K`, plus `finishes` and `riders`).
      - [ ] Live hero season counts.
      - [ ] Club tile `city` and `riders` metadata.
+   - **Results & Riders (`0026`)**:
+     - [ ] `Finish closes` clock and per-rider cutoff sublabels on `/events/[id]/results` (`DIxzb`), plus `Time in hand` / official limit on `/results/[id]` (`ahEfY`), gated on track finish-clock cutoff time limit in Brevly `0095`.
+     - [ ] Rider bib / start numbers (`#031`) on `PublicResultEntry`.
+     - [ ] `What this ride meant` career milestones card (`iWIAL`) on `/results/[id]`.
+     - [ ] Explicit private-profile flag on `GetRegionalRider` / `PublicRegionalRider` (Brevly `0067`) wired to `src/components/rider/PrivateRiderState.astro` (`WNHbA`), plus rider DNF attempts, `NEXT RIDE`, and `Next award` progress when exposed.
 
 ## Don't
 

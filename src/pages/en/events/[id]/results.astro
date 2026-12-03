@@ -1,0 +1,32 @@
+---
+export const prerender = false;
+
+import EventResultsPage from '../../../../components/results/EventResultsPage.astro';
+import { getEvent, listEventResults } from '../../../../lib/brevly';
+
+const id = Astro.params.id ?? '';
+const rawTrack = Astro.url.searchParams.get('track')?.trim();
+const trackId = rawTrack ? rawTrack : undefined;
+
+const [eventResult, resultsResult] = await Promise.all([
+  getEvent({ id, locale: 'en' }),
+  listEventResults({
+    eventId: id,
+    ...(trackId ? { trackId } : {}),
+    locale: 'en',
+  }),
+]);
+
+if (
+  eventResult.status === 'not_found' ||
+  resultsResult.status === 'not_found'
+) {
+  Astro.response.status = 404;
+}
+---
+
+<EventResultsPage
+  locale="en"
+  eventResult={eventResult}
+  resultsResult={resultsResult}
+/>

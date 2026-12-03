@@ -1,0 +1,1100 @@
+---
+/**
+ * EventResultsPage per design/rbelby.pen: `Screen: Results` (`DIxzb`) and
+ * `Screen: Results · Flèche teams` (`K7FQLx`).
+ * Decision 01: entries and Flèche teams are sorted strictly A–Z with no
+ * speed ranking, position numbers, or rider-to-rider comparison.
+ */
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  ChevronRight,
+  CircleCheck,
+  CircleMinus,
+  Clock,
+  Flag,
+  Radio,
+  Route,
+  Search,
+  Share2,
+  Users,
+} from '@lucide/astro';
+import { useTranslatedPath, useTranslations } from '../../i18n/utils';
+import Layout from '../../layouts/Layout.astro';
+import type {
+  BrevlyLocale,
+  BrevlyResult,
+  EventResults,
+  PublicEvent,
+} from '../../lib/brevly';
+import Breadcrumbs from '../common/Breadcrumbs.astro';
+import CtaBand from '../common/CtaBand.astro';
+import DataNotice from '../common/DataNotice.astro';
+import EmptyState from '../common/EmptyState.astro';
+import NotFoundPage from '../common/NotFoundPage.astro';
+import PageHeader from '../common/PageHeader.astro';
+import Pagination from '../common/Pagination.astro';
+import StatusChip from '../common/StatusChip.astro';
+import {
+  formatDistancesSummary,
+  formatEventWindow,
+  formatNumber,
+  pluralizeCount,
+} from '../event/event-page';
+import {
+  INTL_LOCALE,
+  OG_LOCALE,
+  buildControlCheckInSteps,
+  buildResultsPageHref,
+  computeFlecheStats,
+  computeResultsStats,
+  extractDistinctClubs,
+  filterFlecheTeams,
+  filterResultEntries,
+  formatElapsedMinutes,
+  formatMinskTime,
+  getInitials,
+  interpolateMessage,
+  normalizeResultStatus,
+  paginateItems,
+  parseResultsFilters,
+  sortFlecheTeamsAlphabetically,
+  sortResultEntriesAlphabetically,
+  type ResultsStatusFilter,
+} from './results-helpers';
+
+interface Props {
+  locale: BrevlyLocale;
+  eventResult: BrevlyResult<PublicEvent>;
+  resultsResult: BrevlyResult<EventResults>;
+}
+
+const { locale, eventResult, resultsResult } = Astro.props;
+const t = useTranslations(locale);
+const translatePath = useTranslatedPath(locale);
+const origin = Astro.site?.toString() ?? Astro.url.origin;
+
+const isNotFound =
+  eventResult.status === 'not_found' || resultsResult.status === 'not_found';
+const isUnavailable =
+  !isNotFound &&
+  (eventResult.status === 'unavailable' ||
+    resultsResult.status === 'unavailable');
+
+const event = eventResult.status === 'ok' ? eventResult.data : undefined;
+const results = resultsResult.status === 'ok' ? resultsResult.data : undefined;
+
+const validTrackIds = event ? event.tracks.map((tr) => tr.id) : [];
+const filters = parseResultsFilters(Astro.url.searchParams, validTrackIds);
+
+const isFlecheMode = Boolean(
+  event?.type === 'fleche' && results && results.flecheTeams.length > 0
+);
+
+const sortedEntries = results
+  ? sortResultEntriesAlphabetically(results.entries, locale)
+  : [];
+const sortedTeams = results
+  ? sortFlecheTeamsAlphabetically(results.flecheTeams, locale)
+  : [];
+
+const stats = computeResultsStats(sortedEntries);
+const flecheStats = computeFlecheStats(sortedTeams);
+
+const isLiveResults = Boolean(
+  event?.status === 'live' || (!isFlecheMode && stats.live > 0)
+);
+
+const distinctClubs = isFlecheMode
+  ? [
+      ...new Set(
+        sortedTeams
+          .map((tm) => tm.clubName?.trim())
+          .filter((c): c is string => Boolean(c))
+      ),
+    ].sort((a, b) =>
+      a.localeCompare(b, INTL_LOCALE[locale], { sensitivity: 'base' })
+    )
+  : extractDistinctClubs(sortedEntries, locale);
+
+const filteredEntries = filterResultEntries(sortedEntries, filters);
+const filteredTeams = filterFlecheTeams(sortedTeams, filters);
+
+const paginatedEntries = paginateItems(filteredEntries, filters.page);
+const paginatedTeams = paginateItems(filteredTeams, filters.page);
+
+const activeTrack =
+  (filters.track
+    ? event?.tracks.find((tr) => tr.id === filters.track)
+    : undefined) ?? (event?.tracks.length === 1 ? event.tracks[0] : undefined);
+
+const trackById = new Map((event?.tracks ?? []).map((tr) => [tr.id, tr]));
+
+const baseResultsPath = event
+  ? translatePath(`/events/${event.id}/results`, locale)
+  : translatePath('/calendar', locale);
+
+const canonicalUrl = new URL(baseResultsPath, origin).href;
+const alternateUrls = event
+  ? [
+      {
+        hreflang: 'ru',
+        href: new URL(
+          translatePath(`/events/${event.id}/results`, 'ru'),
+          origin
+        ).href,
+      },
+      {
+        hreflang: 'be',
+        href: new URL(
+          translatePath(`/events/${event.id}/results`, 'be'),
+          origin
+        ).href,
+      },
+      {
+        hreflang: 'en',
+        href: new URL(
+          translatePath(`/events/${event.id}/results`, 'en'),
+          origin
+        ).href,
+      },
+      {
+        hreflang: 'x-default',
+        href: new URL(
+          translatePath(`/events/${event.id}/results`, 'ru'),
+          origin
+        ).href,
+      },
+    ]
+  : [];
+
+const eventPath = event ? translatePath(`/events/${event.id}`, locale) : '';
+
+const clubName = event ? event.clubInfo?.name || event.club : undefined;
+const dateSummary =
+  event?.window &&
+  formatEventWindow(event.window, locale, event.type === 'fest', true);
+const distancesSummary = event
+  ? formatDistancesSummary(event.tracks, t('event.unit.km'))
+  : undefined;
+
+const headerSubtitleParts = [
+  dateSummary,
+  clubName,
+  distancesSummary,
+  isFlecheMode
+    ? t('results.subtitle.fleche')
+    : isLiveResults
+      ? t('results.subtitle.live')
+      : t('results.subtitle.official'),
+].filter(Boolean);
+
+const seoDescription = event
+  ? interpolateMessage(t('results.meta_description'), { event: event.name })
+  : t('results.breadcrumb');
+
+const statusTabs: Array<{
+  id: ResultsStatusFilter;
+  label: string;
+  count: number;
+}> = isFlecheMode
+  ? [
+      {
+        id: 'all',
+        label: t('results.toolbar.all_teams'),
+        count: flecheStats.teamsCount,
+      },
+      {
+        id: 'finished',
+        label: t('results.toolbar.finished'),
+        count: flecheStats.teamsFinished,
+      },
+      {
+        id: 'dnf_otl',
+        label: t('results.toolbar.dnf_otl'),
+        count: flecheStats.dnfOtl,
+      },
+    ]
+  : [
+      {
+        id: 'all',
+        label: t('results.toolbar.all'),
+        count: stats.started,
+      },
+      ...(stats.live > 0 || event?.status === 'live'
+        ? [
+            {
+              id: 'live' as const,
+              label: t('results.toolbar.on_course'),
+              count: stats.live,
+            },
+          ]
+        : []),
+      {
+        id: 'finished',
+        label: t('results.toolbar.finished'),
+        count: stats.finished,
+      },
+      {
+        id: 'dnf_otl',
+        label: t('results.toolbar.dnf_otl'),
+        count: stats.dnfOtl,
+      },
+    ];
+
+const hasActiveFilters = Boolean(
+  filters.track || filters.status !== 'all' || filters.club || filters.q
+);
+
+const headerControls = activeTrack?.controls ?? [];
+---
+
+{isNotFound ? (
+  <NotFoundPage lang={locale} searchInputId="results-not-found-search" />
+) : isUnavailable ? (
+  <Layout title={t('results.breadcrumb')} noindex>
+    <PageHeader
+      title={t('results.breadcrumb')}
+      breadcrumbs={[
+        { label: t('nav.brevets'), href: '/calendar' },
+        { label: t('results.breadcrumb') },
+      ]}
+    />
+    <main class="bg-surface w-full flex-1 py-10 sm:py-12">
+      <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-6 px-4 sm:px-8 lg:px-12 xl:px-[120px]">
+        <DataNotice />
+      </div>
+    </main>
+  </Layout>
+) : (
+  event &&
+  results && (
+    <Layout
+      title={`${event.name} · ${t('results.breadcrumb')}`}
+      description={seoDescription}
+    >
+      <Fragment slot="head">
+        <link rel="canonical" href={canonicalUrl} />
+        {alternateUrls.map((alt) => (
+          <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />
+        ))}
+        <meta property="og:type" content="website" />
+        <meta
+          property="og:title"
+          content={`${event.name} · ${t('results.breadcrumb')}`}
+        />
+        <meta property="og:description" content={seoDescription} />
+        <meta property="og:url" content={canonicalUrl} />
+        <meta property="og:site_name" content={t('title')} />
+        <meta property="og:locale" content={OG_LOCALE[locale]} />
+      </Fragment>
+
+      <section class="bg-brand-band w-full">
+        <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-5 px-4 pt-8 pb-11 sm:px-8 lg:flex-row lg:items-end lg:justify-between lg:gap-10 xl:px-[120px]">
+          <div class="flex min-w-0 flex-1 flex-col gap-4">
+            <Breadcrumbs
+              items={[
+                { label: t('nav.brevets'), href: '/calendar' },
+                { label: event.name, href: `/events/${event.id}` },
+                { label: t('results.breadcrumb') },
+              ]}
+            />
+
+            {results.published && (
+              <div class="flex flex-wrap items-center gap-2.5">
+                {isLiveResults ? (
+                  <span class="bg-brand-highlight text-brand-on-highlight rounded-button font-body inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] leading-none font-extrabold tracking-[1px] whitespace-nowrap uppercase">
+                    <Radio size={13} aria-hidden="true" class="shrink-0" />
+                    <span>{t('results.badge.live')}</span>
+                  </span>
+                ) : (
+                  <span class="bg-status-success-bg text-status-success rounded-button font-body inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] leading-none font-extrabold tracking-[1px] whitespace-nowrap uppercase">
+                    <CircleCheck
+                      size={13}
+                      aria-hidden="true"
+                      class="shrink-0"
+                    />
+                    <span>{t('results.badge.official')}</span>
+                  </span>
+                )}
+              </div>
+            )}
+
+            <h1 class="font-heading text-text text-[34px] leading-none font-black tracking-[-0.5px] uppercase sm:text-[44px] lg:text-[56px]">
+              {event.name}
+            </h1>
+
+            <p class="font-body text-text-secondary max-w-[780px] text-[15px] leading-[1.55] sm:text-[17px]">
+              {headerSubtitleParts.join(' · ')}
+            </p>
+          </div>
+
+          <div class="flex shrink-0 flex-wrap items-center gap-2.5">
+            <a
+              href={eventPath}
+              class="border-border-strong bg-surface text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-flex h-11 items-center justify-center gap-2 border px-[18px] text-[13px] font-semibold tracking-[0.8px] whitespace-nowrap uppercase transition-colors"
+            >
+              <ArrowLeft
+                size={15}
+                aria-hidden="true"
+                class="text-brand-accent shrink-0"
+              />
+              <span>{t('results.actions.event_page')}</span>
+            </a>
+
+            <button
+              type="button"
+              data-copy-results-link
+              data-copy-url={canonicalUrl}
+              data-copy-label={t('results.actions.share')}
+              data-copied-label={t('results.actions.copied')}
+              class="border-border-strong bg-surface text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-flex h-11 items-center justify-center gap-2 border px-[18px] text-[13px] font-semibold tracking-[0.8px] whitespace-nowrap uppercase transition-colors"
+            >
+              <Share2
+                size={15}
+                aria-hidden="true"
+                data-copy-icon="idle"
+                class="text-brand-accent shrink-0"
+              />
+              <Check
+                size={15}
+                aria-hidden="true"
+                data-copy-icon="done"
+                class="text-status-success hidden shrink-0"
+              />
+              <span data-copy-text>{t('results.actions.share')}</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <main class="bg-surface w-full flex-1 pt-8 pb-20 sm:pb-24">
+        <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-6 px-4 sm:px-8 lg:px-12 xl:px-[120px]">
+          {!results.published ? (
+            <EmptyState
+              icon={Clock}
+              title={t('results.unpublished.title')}
+              description={t('results.unpublished.body')}
+              primaryLabel={t('results.unpublished.back')}
+              primaryHref={`/events/${event.id}`}
+              primaryIcon={ArrowLeft}
+            />
+          ) : (
+            <>
+              <section class="bg-surface border-border w-full rounded-lg border-2 px-5 py-[18px] sm:px-6">
+                {isFlecheMode ? (
+                  <dl class="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+                    <div class="flex min-w-[160px] items-center gap-3">
+                      <div class="bg-surface-muted flex size-10 shrink-0 items-center justify-center rounded-full">
+                        <Users
+                          size={18}
+                          aria-hidden="true"
+                          class="text-brand-accent shrink-0"
+                        />
+                      </div>
+                      <div class="flex flex-col gap-0.5">
+                        <dt class="font-body text-text-subtle text-[10px] leading-none font-bold tracking-[1px] uppercase">
+                          {t('results.stats.teams')}
+                        </dt>
+                        <dd class="font-heading text-text text-[17px] leading-tight font-extrabold">
+                          {`${formatNumber(flecheStats.teamsCount, locale)} · ${formatNumber(flecheStats.ridersCount, locale)} ${pluralizeCount(flecheStats.ridersCount, locale, { one: t('event.facts.rider_one'), few: t('event.facts.rider_few'), many: t('event.facts.rider_many') })}`}
+                        </dd>
+                      </div>
+                    </div>
+
+                    <div class="flex min-w-[160px] items-center gap-3">
+                      <div class="bg-surface-muted flex size-10 shrink-0 items-center justify-center rounded-full">
+                        <Flag
+                          size={18}
+                          aria-hidden="true"
+                          class="text-brand-accent shrink-0"
+                        />
+                      </div>
+                      <div class="flex flex-col gap-0.5">
+                        <dt class="font-body text-text-subtle text-[10px] leading-none font-bold tracking-[1px] uppercase">
+                          {t('results.stats.teams_finished')}
+                        </dt>
+                        <dd class="font-heading text-text text-[17px] leading-tight font-extrabold">
+                          {formatNumber(flecheStats.teamsFinished, locale)}
+                        </dd>
+                      </div>
+                    </div>
+
+                    <div class="flex min-w-[160px] items-center gap-3">
+                      <div class="bg-surface-muted flex size-10 shrink-0 items-center justify-center rounded-full">
+                        <Route
+                          size={18}
+                          aria-hidden="true"
+                          class="text-brand-accent shrink-0"
+                        />
+                      </div>
+                      <div class="flex flex-col gap-0.5">
+                        <dt class="font-body text-text-subtle text-[10px] leading-none font-bold tracking-[1px] uppercase">
+                          {t('results.stats.km_ridden')}
+                        </dt>
+                        <dd class="font-heading text-text text-[17px] leading-tight font-extrabold">
+                          {formatNumber(flecheStats.kmRidden, locale)}
+                        </dd>
+                      </div>
+                    </div>
+
+                    <div class="flex min-w-[160px] items-center gap-3">
+                      <div class="bg-surface-muted flex size-10 shrink-0 items-center justify-center rounded-full">
+                        <CircleMinus
+                          size={18}
+                          aria-hidden="true"
+                          class="text-brand-accent shrink-0"
+                        />
+                      </div>
+                      <div class="flex flex-col gap-0.5">
+                        <dt class="font-body text-text-subtle text-[10px] leading-none font-bold tracking-[1px] uppercase">
+                          {t('results.stats.dnf')}
+                        </dt>
+                        <dd class="font-heading text-text text-[17px] leading-tight font-extrabold">
+                          {formatNumber(flecheStats.dnfOtl, locale)}
+                        </dd>
+                      </div>
+                    </div>
+                  </dl>
+                ) : (
+                  <dl class="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+                    <div class="flex min-w-[160px] items-center gap-3">
+                      <div class="bg-surface-muted flex size-10 shrink-0 items-center justify-center rounded-full">
+                        <Users
+                          size={18}
+                          aria-hidden="true"
+                          class="text-brand-accent shrink-0"
+                        />
+                      </div>
+                      <div class="flex flex-col gap-0.5">
+                        <dt class="font-body text-text-subtle text-[10px] leading-none font-bold tracking-[1px] uppercase">
+                          {t('results.stats.started')}
+                        </dt>
+                        <dd class="font-heading text-text text-[17px] leading-tight font-extrabold">
+                          {`${formatNumber(stats.started, locale)} ${pluralizeCount(stats.started, locale, { one: t('event.facts.rider_one'), few: t('event.facts.rider_few'), many: t('event.facts.rider_many') })}`}
+                        </dd>
+                      </div>
+                    </div>
+
+                    {(stats.live > 0 || event.status === 'live') && (
+                      <div class="flex min-w-[160px] items-center gap-3">
+                        <div class="bg-surface-muted flex size-10 shrink-0 items-center justify-center rounded-full">
+                          <Radio
+                            size={18}
+                            aria-hidden="true"
+                            class="text-brand-accent shrink-0"
+                          />
+                        </div>
+                        <div class="flex flex-col gap-0.5">
+                          <dt class="font-body text-text-subtle text-[10px] leading-none font-bold tracking-[1px] uppercase">
+                            {t('results.stats.on_course')}
+                          </dt>
+                          <dd class="font-heading text-text text-[17px] leading-tight font-extrabold">
+                            {formatNumber(stats.live, locale)}
+                          </dd>
+                        </div>
+                      </div>
+                    )}
+
+                    <div class="flex min-w-[160px] items-center gap-3">
+                      <div class="bg-surface-muted flex size-10 shrink-0 items-center justify-center rounded-full">
+                        <Flag
+                          size={18}
+                          aria-hidden="true"
+                          class="text-brand-accent shrink-0"
+                        />
+                      </div>
+                      <div class="flex flex-col gap-0.5">
+                        <dt class="font-body text-text-subtle text-[10px] leading-none font-bold tracking-[1px] uppercase">
+                          {t('results.stats.finished')}
+                        </dt>
+                        <dd class="font-heading text-text text-[17px] leading-tight font-extrabold">
+                          {formatNumber(stats.finished, locale)}
+                        </dd>
+                      </div>
+                    </div>
+
+                    <div class="flex min-w-[160px] items-center gap-3">
+                      <div class="bg-surface-muted flex size-10 shrink-0 items-center justify-center rounded-full">
+                        <CircleMinus
+                          size={18}
+                          aria-hidden="true"
+                          class="text-brand-accent shrink-0"
+                        />
+                      </div>
+                      <div class="flex flex-col gap-0.5">
+                        <dt class="font-body text-text-subtle text-[10px] leading-none font-bold tracking-[1px] uppercase">
+                          {t('results.stats.dnf_otl')}
+                        </dt>
+                        <dd class="font-heading text-text text-[17px] leading-tight font-extrabold">
+                          {`${formatNumber(stats.dnf, locale)} · ${formatNumber(stats.otl, locale)}`}
+                        </dd>
+                      </div>
+                    </div>
+                  </dl>
+                )}
+              </section>
+
+              <section class="flex flex-col gap-3">
+                <div class="flex flex-col justify-between gap-3 lg:flex-row lg:items-center">
+                  <div class="flex flex-wrap items-center gap-2">
+                    {statusTabs.map((tab) => {
+                      const isActive = filters.status === tab.id;
+                      return (
+                        <a
+                          href={buildResultsPageHref(baseResultsPath, {
+                            ...filters,
+                            status: tab.id,
+                            page: 1,
+                          })}
+                          aria-current={isActive ? 'page' : undefined}
+                          class:list={[
+                            'rounded-button font-body inline-flex h-[38px] items-center gap-2 px-4 text-[12px] font-semibold tracking-[0.8px] whitespace-nowrap uppercase transition-colors',
+                            isActive
+                              ? 'bg-brand-ink text-brand-on-ink'
+                              : 'border-border-strong bg-surface text-text hover:border-text hover:bg-surface-hover border',
+                          ]}
+                        >
+                          <span>{tab.label}</span>
+                          <span
+                            class:list={[
+                              'font-medium',
+                              isActive
+                                ? 'text-brand-on-ink-muted'
+                                : 'text-text-subtle',
+                            ]}
+                          >
+                            {tab.count}
+                          </span>
+                        </a>
+                      );
+                    })}
+                  </div>
+
+                  <form
+                    action={baseResultsPath}
+                    method="get"
+                    class="flex flex-wrap items-center gap-2.5"
+                  >
+                    {filters.status !== 'all' && (
+                      <input
+                        type="hidden"
+                        name="status"
+                        value={filters.status}
+                      />
+                    )}
+
+                    {!isFlecheMode && event.tracks.length > 1 && (
+                      <label class="inline-flex items-center">
+                        <span class="sr-only">
+                          {t('results.toolbar.all_tracks')}
+                        </span>
+                        <select
+                          name="track"
+                          data-auto-submit
+                          class="border-border-strong bg-surface text-text hover:border-text rounded-button font-body h-10 border px-3.5 text-[13px] font-semibold transition-colors"
+                        >
+                          <option value="">
+                            {t('results.toolbar.all_tracks')}
+                          </option>
+                          {event.tracks.map((tr) => (
+                            <option
+                              value={tr.id}
+                              selected={filters.track === tr.id}
+                            >
+                              {`${tr.name} (${tr.distanceKm} ${t('event.unit.km')})`}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    )}
+
+                    {distinctClubs.length > 1 && (
+                      <label class="inline-flex items-center">
+                        <span class="sr-only">
+                          {t('results.toolbar.all_clubs')}
+                        </span>
+                        <select
+                          name="club"
+                          data-auto-submit
+                          class="border-border-strong bg-surface text-text hover:border-text rounded-button font-body h-10 max-w-[220px] border px-3.5 text-[13px] font-semibold transition-colors"
+                        >
+                          <option value="">
+                            {t('results.toolbar.all_clubs')}
+                          </option>
+                          {distinctClubs.map((club) => (
+                            <option
+                              value={club}
+                              selected={filters.club === club}
+                            >
+                              {club}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    )}
+
+                    <div class="relative w-full sm:w-[240px]">
+                      <label for="results-search" class="sr-only">
+                        {isFlecheMode
+                          ? t('results.toolbar.search_teams_placeholder')
+                          : t('results.toolbar.search_placeholder')}
+                      </label>
+                      <Search
+                        size={15}
+                        aria-hidden="true"
+                        class="text-text-subtle pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2"
+                      />
+                      <input
+                        id="results-search"
+                        type="search"
+                        name="q"
+                        value={filters.q ?? ''}
+                        placeholder={
+                          isFlecheMode
+                            ? t('results.toolbar.search_teams_placeholder')
+                            : t('results.toolbar.search_placeholder')
+                        }
+                        class="border-border-strong bg-surface text-text placeholder:text-text-subtle hover:border-text rounded-button font-body h-10 w-full border pr-3.5 pl-9 text-[13px] font-medium transition-colors"
+                      />
+                    </div>
+
+                    <button
+                      type="submit"
+                      class="bg-brand-accent hover:bg-brand-accent-hover active:inset-shadow-pressed text-brand-on-accent rounded-button font-body inline-flex h-10 items-center justify-center px-4 text-[12px] font-semibold tracking-[0.8px] uppercase transition-colors"
+                    >
+                      {t('results.toolbar.apply')}
+                    </button>
+
+                    {hasActiveFilters && (
+                      <a
+                        href={baseResultsPath}
+                        class="font-body text-brand-accent text-[12px] font-semibold underline-offset-4 hover:underline"
+                      >
+                        {t('results.toolbar.reset')}
+                      </a>
+                    )}
+                  </form>
+                </div>
+
+                <p class="font-body text-text-subtle text-[12px] font-medium">
+                  {t('results.toolbar.sort_note')}
+                </p>
+              </section>
+
+              {isFlecheMode ? (
+                paginatedTeams.items.length === 0 ? (
+                  <EmptyState
+                    icon={Search}
+                    title={t('results.empty.filtered_title')}
+                    description={t('results.empty.filtered_body')}
+                    primaryLabel={t('results.toolbar.reset')}
+                    primaryHref={baseResultsPath}
+                  />
+                ) : (
+                  <section class="bg-surface border-border overflow-hidden rounded-lg border-2">
+                    <div class="bg-surface-page border-border hidden items-center gap-5 border-b px-6 py-3 md:grid md:grid-cols-[minmax(220px,1.2fr)_minmax(200px,1.4fr)_110px_130px]">
+                      <span class="font-body text-text-subtle text-[10px] font-bold tracking-[1px] uppercase">
+                        {t('results.table.col_team')}
+                      </span>
+                      <span class="font-body text-text-subtle text-[10px] font-bold tracking-[1px] uppercase">
+                        {t('results.table.col_members')}
+                      </span>
+                      <span class="font-body text-text-subtle text-[10px] font-bold tracking-[1px] uppercase">
+                        {t('results.table.col_distance')}
+                      </span>
+                      <span class="font-body text-text-subtle text-right text-[10px] font-bold tracking-[1px] uppercase">
+                        {t('results.table.col_state')}
+                      </span>
+                    </div>
+
+                    <div class="divide-border divide-y">
+                      {paginatedTeams.items.map((team) => {
+                        const teamStatus = normalizeResultStatus(team.status);
+                        const finishedMembers = team.members.filter(
+                          (m) => normalizeResultStatus(m.status) === 'finished'
+                        ).length;
+                        return (
+                          <article class="flex flex-col gap-4 px-5 py-4 md:grid md:grid-cols-[minmax(220px,1.2fr)_minmax(200px,1.4fr)_110px_130px] md:items-center md:gap-5 md:px-6">
+                            <div class="flex min-w-0 flex-col gap-1">
+                              <h2 class="font-heading text-text truncate text-[17px] leading-snug font-extrabold">
+                                {team.teamName}
+                              </h2>
+                              {team.clubName && (
+                                <p class="font-body text-text-muted truncate text-[12px] font-medium">
+                                  {team.clubName}
+                                </p>
+                              )}
+                            </div>
+
+                            <div class="flex min-w-0 flex-col gap-1.5">
+                              {team.members.length > 0 && (
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                  {team.members.map((member) => {
+                                    const memberHref = member.riderId
+                                      ? translatePath(
+                                          `/riders/${member.riderId}`,
+                                          locale
+                                        )
+                                      : translatePath(
+                                          `/results/${member.resultId}`,
+                                          locale
+                                        );
+                                    return (
+                                      <a
+                                        href={memberHref}
+                                        class="border-border-strong bg-surface-page hover:border-brand-accent hover:text-brand-accent rounded-button font-body text-text inline-flex items-center gap-1.5 border px-2.5 py-1 text-[12px] font-semibold transition-colors"
+                                      >
+                                        <span class="bg-surface-muted text-text-muted inline-flex size-5 items-center justify-center rounded-full text-[9px] font-bold">
+                                          {getInitials(member.riderName)}
+                                        </span>
+                                        <span>{member.riderName}</span>
+                                      </a>
+                                    );
+                                  })}
+                                </div>
+                              )}
+                              <p class="font-body text-text-subtle text-[12px] font-medium">
+                                {interpolateMessage(
+                                  t('results.table.team_finished_count'),
+                                  {
+                                    finished: finishedMembers,
+                                    total: team.members.length,
+                                  }
+                                )}
+                              </p>
+                            </div>
+
+                            <div class="flex flex-col gap-0.5">
+                              <span class="font-heading text-text text-[18px] leading-tight font-extrabold whitespace-nowrap">
+                                {`${formatNumber(team.distanceKm, locale)} ${t('event.unit.km')}`}
+                              </span>
+                              <span class="font-body text-text-subtle text-[11px] font-medium">
+                                {t('results.table.ridden_unit')}
+                              </span>
+                            </div>
+
+                            <div class="flex items-center justify-between md:justify-end">
+                              <StatusChip status={teamStatus} />
+                            </div>
+                          </article>
+                        );
+                      })}
+                    </div>
+                  </section>
+                )
+              ) : paginatedEntries.items.length === 0 ? (
+                <EmptyState
+                  icon={Search}
+                  title={t('results.empty.filtered_title')}
+                  description={t('results.empty.filtered_body')}
+                  primaryLabel={t('results.toolbar.reset')}
+                  primaryHref={baseResultsPath}
+                />
+              ) : (
+                <section class="bg-surface border-border overflow-hidden rounded-lg border-2">
+                  <div class="bg-surface-page border-border hidden items-center gap-5 border-b px-6 py-3 lg:grid lg:grid-cols-[240px_minmax(280px,1fr)_120px_140px]">
+                    <span class="font-body text-text-subtle text-[10px] font-bold tracking-[1px] uppercase">
+                      {t('results.table.col_rider')}
+                    </span>
+
+                    {headerControls.length > 0 ? (
+                      <div class="flex items-center justify-between gap-2">
+                        {headerControls.map((ctrl, idx) => (
+                          <div class="flex min-w-[60px] flex-col items-center gap-0.5 text-center">
+                            <span class="font-body text-text-muted text-[10px] font-bold tracking-[0.5px] uppercase">
+                              {idx === 0
+                                ? t('results.table.start')
+                                : idx === headerControls.length - 1
+                                  ? t('results.table.finish')
+                                  : interpolateMessage(
+                                      t('results.table.control_short'),
+                                      { index: idx }
+                                    )}
+                            </span>
+                            <span class="font-body text-text-subtle max-w-[84px] truncate text-[10px] font-medium">
+                              {ctrl.name}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <span class="font-body text-text-subtle text-[10px] font-bold tracking-[1px] uppercase">
+                        {t('results.table.col_controls')}
+                      </span>
+                    )}
+
+                    <span class="font-body text-text-subtle text-[10px] font-bold tracking-[1px] uppercase">
+                      {t('results.table.col_time')}
+                    </span>
+                    <span class="font-body text-text-subtle text-right text-[10px] font-bold tracking-[1px] uppercase">
+                      {t('results.table.col_state')}
+                    </span>
+                  </div>
+
+                  <div class="divide-border divide-y">
+                    {paginatedEntries.items.map((entry) => {
+                      const entryStatus = normalizeResultStatus(entry.status);
+                      const entryTrack =
+                        trackById.get(entry.trackId) ?? activeTrack;
+                      const steps = buildControlCheckInSteps(entry, entryTrack);
+                      const rideHref = translatePath(
+                        `/results/${entry.resultId}`,
+                        locale
+                      );
+                      const riderHref = entry.riderId
+                        ? translatePath(`/riders/${entry.riderId}`, locale)
+                        : undefined;
+                      const elapsedLabel = formatElapsedMinutes(
+                        entry.elapsedMinutes
+                      );
+
+                      return (
+                        <article class="flex flex-col gap-4 px-5 py-4 lg:grid lg:grid-cols-[240px_minmax(280px,1fr)_120px_140px] lg:items-center lg:gap-5 lg:px-6">
+                          <div class="flex min-w-0 items-center gap-3">
+                            <div
+                              aria-hidden="true"
+                              class="bg-surface-muted text-text-secondary font-body flex size-9 shrink-0 items-center justify-center rounded-full text-[12px] font-bold"
+                            >
+                              {getInitials(entry.riderName)}
+                            </div>
+
+                            <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+                              {riderHref ? (
+                                <a
+                                  href={riderHref}
+                                  class="font-body text-text hover:text-brand-accent truncate text-[14px] font-bold transition-colors"
+                                >
+                                  {entry.riderName}
+                                </a>
+                              ) : (
+                                <span class="font-body text-text truncate text-[14px] font-bold">
+                                  {entry.riderName}
+                                </span>
+                              )}
+
+                              {(entry.clubName || event.tracks.length > 1) && (
+                                <p class="font-body text-text-subtle truncate text-[12px] font-medium">
+                                  {[
+                                    entry.clubName,
+                                    event.tracks.length > 1
+                                      ? `${entry.distanceKm} ${t('event.unit.km')}`
+                                      : undefined,
+                                  ]
+                                    .filter(Boolean)
+                                    .join(' · ')}
+                                </p>
+                              )}
+                            </div>
+                          </div>
+
+                          <div class="overflow-x-auto">
+                            {steps.length > 0 ? (
+                              <ol class="flex min-w-max items-start justify-between gap-1.5 lg:min-w-full">
+                                {steps.map((step, idx) => {
+                                  const isChecked = Boolean(step.checkedInAt);
+                                  const timeLabel = formatMinskTime(
+                                    step.checkedInAt,
+                                    locale
+                                  );
+                                  return (
+                                    <Fragment>
+                                      <li class="flex min-w-[54px] shrink-0 flex-col items-center gap-1.5 text-center">
+                                        <span
+                                          title={`${step.name} (${step.distanceKm} ${t('event.unit.km')})`}
+                                          class:list={[
+                                            'mt-1 block size-2.5 rounded-full',
+                                            step.isLatestChecked
+                                              ? 'bg-brand-accent ring-brand-accent-tint-border ring-4'
+                                              : isChecked
+                                                ? 'bg-brand-accent'
+                                                : 'border-border-strong bg-surface border-[1.5px]',
+                                          ]}
+                                        />
+                                        <span
+                                          class:list={[
+                                            'font-heading text-[13px] leading-none font-extrabold whitespace-nowrap',
+                                            step.isLatestChecked
+                                              ? 'text-brand-accent'
+                                              : isChecked
+                                                ? 'text-text'
+                                                : 'text-text-subtle font-medium',
+                                          ]}
+                                        >
+                                          {timeLabel}
+                                        </span>
+                                      </li>
+
+                                      {idx < steps.length - 1 && (
+                                        <li
+                                          aria-hidden="true"
+                                          class="mt-2 flex min-w-3 flex-1 items-center"
+                                        >
+                                          <span
+                                            class:list={[
+                                              'block h-[2px] w-full rounded-full',
+                                              isChecked &&
+                                              Boolean(
+                                                steps[idx + 1]?.checkedInAt
+                                              )
+                                                ? 'bg-brand-accent'
+                                                : 'bg-border-strong',
+                                            ]}
+                                          />
+                                        </li>
+                                      )}
+                                    </Fragment>
+                                  );
+                                })}
+                              </ol>
+                            ) : (
+                              <span class="font-body text-text-subtle text-[12px] font-medium">
+                                —
+                              </span>
+                            )}
+                          </div>
+
+                          <div class="flex items-center justify-between gap-3 lg:flex-col lg:items-start lg:gap-0.5">
+                            <a
+                              href={rideHref}
+                              class="font-heading text-text hover:text-brand-accent text-[18px] leading-tight font-extrabold whitespace-nowrap transition-colors"
+                            >
+                              {elapsedLabel}
+                            </a>
+                            <a
+                              href={rideHref}
+                              class="font-body text-text-subtle hover:text-brand-accent truncate text-[11px] font-medium transition-colors"
+                            >
+                              {entry.homologationNumber
+                                ? entry.homologationNumber
+                                : entryStatus === 'live'
+                                  ? t('results.table.on_course')
+                                  : t('results.table.view_ride')}
+                            </a>
+                          </div>
+
+                          <div class="flex items-center justify-between gap-2 lg:justify-end">
+                            <StatusChip status={entryStatus} />
+                            <a
+                              href={rideHref}
+                              aria-label={`${entry.riderName} — ${t('results.table.view_ride')}`}
+                              class="text-text-subtle hover:text-text inline-flex size-7 items-center justify-center rounded-full transition-colors"
+                            >
+                              <ChevronRight size={16} aria-hidden="true" />
+                            </a>
+                          </div>
+                        </article>
+                      );
+                    })}
+                  </div>
+                </section>
+              )}
+
+              <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                <p class="font-body text-text-subtle text-[13px] font-medium">
+                  {isFlecheMode
+                    ? interpolateMessage(t('results.table.showing_summary'), {
+                        shown: paginatedTeams.items.length,
+                        total: paginatedTeams.totalItems,
+                      })
+                    : interpolateMessage(t('results.table.showing_summary'), {
+                        shown: paginatedEntries.items.length,
+                        total: paginatedEntries.totalItems,
+                      })}
+                </p>
+
+                {isFlecheMode
+                  ? paginatedTeams.totalPages > 1 && (
+                      <Pagination
+                        page={paginatedTeams.page}
+                        total={paginatedTeams.totalPages}
+                        buildHref={(targetPage) =>
+                          buildResultsPageHref(baseResultsPath, {
+                            ...filters,
+                            page: targetPage,
+                          })
+                        }
+                      />
+                    )
+                  : paginatedEntries.totalPages > 1 && (
+                      <Pagination
+                        page={paginatedEntries.page}
+                        total={paginatedEntries.totalPages}
+                        buildHref={(targetPage) =>
+                          buildResultsPageHref(baseResultsPath, {
+                            ...filters,
+                            page: targetPage,
+                          })
+                        }
+                      />
+                    )}
+              </div>
+            </>
+          )}
+
+          <CtaBand
+            title={t('results.cta.title')}
+            description={t('results.cta.body')}
+            actionLabel={t('results.cta.action')}
+            actionHref="/calendar"
+            icon={ArrowRight}
+            class="mt-4"
+          />
+        </div>
+      </main>
+    </Layout>
+  )
+)}
+
+<script>
+  const bindResultsToolbar = () => {
+    document
+      .querySelectorAll<HTMLSelectElement>('select[data-auto-submit]')
+      .forEach((select) => {
+        if (select.dataset.bound === '1') return;
+        select.dataset.bound = '1';
+        select.addEventListener('change', () => {
+          select.form?.submit();
+        });
+      });
+
+    document
+      .querySelectorAll<HTMLButtonElement>('[data-copy-results-link]')
+      .forEach((btn) => {
+        if (btn.dataset.bound === '1') return;
+        btn.dataset.bound = '1';
+
+        btn.addEventListener('click', async () => {
+          const url = btn.dataset.copyUrl || window.location.href;
+          const idleLabel = btn.dataset.copyLabel || 'Share';
+          const copiedLabel = btn.dataset.copiedLabel || 'Copied';
+          const textEl = btn.querySelector<HTMLElement>('[data-copy-text]');
+          const idleIcon = btn.querySelector<HTMLElement>(
+            '[data-copy-icon="idle"]'
+          );
+          const doneIcon = btn.querySelector<HTMLElement>(
+            '[data-copy-icon="done"]'
+          );
+
+          try {
+            await navigator.clipboard.writeText(url);
+            if (textEl) textEl.textContent = copiedLabel;
+            idleIcon?.classList.add('hidden');
+            doneIcon?.classList.remove('hidden');
+
+            window.setTimeout(() => {
+              if (textEl) textEl.textContent = idleLabel;
+              idleIcon?.classList.remove('hidden');
+              doneIcon?.classList.add('hidden');
+            }, 2000);
+          } catch {
+            // Clipboard permission denied or unavailable; leave URL unchanged.
+          }
+        });
+      });
+  };
+
+  bindResultsToolbar();
+  document.addEventListener('astro:page-load', bindResultsToolbar);
+</script>
