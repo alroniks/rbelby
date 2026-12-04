@@ -138,6 +138,86 @@ export function formatFestWindow(
   return `${startLabel} – ${endLabel}`;
 }
 
+/** Formats a compact uppercase card date or window (`SAT, JUL 15, 2027` or `JUN 1 – AUG 31, 2027`). */
+export function formatEventCardDate(
+  event: PublicEvent | DirectoryEvent,
+  lang: BrevlyLocale
+): string {
+  const dirEvent = toDirectoryEvent(event);
+  if (
+    dirEvent.type === 'fest' &&
+    dirEvent.dateStart &&
+    dirEvent.dateEnd &&
+    dirEvent.dateEnd !== dirEvent.dateStart
+  ) {
+    const end = parseIsoDateUtc(dirEvent.dateEnd);
+    const base = formatFestWindow(dirEvent.dateStart, dirEvent.dateEnd, lang);
+    return end ? `${base}, ${end.getUTCFullYear()}` : base;
+  }
+  const start = parseIsoDateUtc(dirEvent.dateStart);
+  if (!start) return '—';
+  return stripTrailingDots(
+    new Intl.DateTimeFormat(LOCALE_TAGS[lang], {
+      weekday: 'short',
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+      timeZone: 'UTC',
+    }).format(start)
+  ).toUpperCase();
+}
+
+const FALLBACK_EVENT_COVERS = [
+  '/images/rbelby/ride-1781078308293.jpg',
+  '/images/rbelby/ride-1781076417211.jpg',
+  '/images/rbelby/ride-1781078310416.jpg',
+  '/images/rbelby/ride-1781078327069.jpg',
+  '/images/rbelby/ride-1778454744307.jpg',
+] as const;
+
+/** Resolves an event cover image URL with deterministic photography fallbacks. */
+export function resolveEventCoverImage(
+  event: PublicEvent | DirectoryEvent
+): string {
+  const dirEvent = toDirectoryEvent(event);
+  if (dirEvent.source === 'brevly' && dirEvent.event.coverImageUrl) {
+    return dirEvent.event.coverImageUrl;
+  }
+  let hash = 0;
+  for (let i = 0; i < dirEvent.key.length; i++) {
+    hash = (hash * 31 + dirEvent.key.charCodeAt(i)) >>> 0;
+  }
+  return FALLBACK_EVENT_COVERS[hash % FALLBACK_EVENT_COVERS.length];
+}
+
+/** Resolves ACP time limit in hours from the finish control offset or nominal distance. */
+export function resolveAcpTimeLimitHours(
+  event: PublicEvent | DirectoryEvent
+): number | undefined {
+  const dirEvent = toDirectoryEvent(event);
+  if (dirEvent.type === 'fleche') return 24;
+  if (dirEvent.source === 'brevly') {
+    const controls = dirEvent.event.tracks[0]?.controls ?? [];
+    const last = controls[controls.length - 1];
+    const match = /^\+?(\d{1,3}):(\d{2})$/.exec(
+      last?.closeTimeOffset?.trim() ?? ''
+    );
+    if (match) {
+      const hours = Number(match[1]) + Number(match[2]) / 60;
+      if (hours > 0) return Math.round(hours * 10) / 10;
+    }
+  }
+  const dist = dirEvent.distancesKm[0];
+  if (!dist) return undefined;
+  if (dist >= 1200) return 90;
+  if (dist >= 1000) return 75;
+  if (dist >= 600) return 40;
+  if (dist >= 400) return 27;
+  if (dist >= 300) return 20;
+  if (dist >= 200) return 13.5;
+  return undefined;
+}
+
 /** Formats uppercase weekday, numeric day, and short month parts for an EventRow date badge. */
 export function formatEventStartParts(
   dateStart: string | undefined,
@@ -243,6 +323,7 @@ export function getEventTypeTag(
 ): string {
   if (event.type === 'fleche') return t('calendar.row.type_fleche');
   if (event.type === 'fest') return t('calendar.row.type_fest');
+  if (event.type === 'cycling') return t('calendar.row.type_cycling');
   return t('calendar.row.type_brm');
 }
 
@@ -304,7 +385,9 @@ export function buildEventRowMeta(
         ? t('clubs.event.type.fest')
         : dirEvent.type === 'fleche'
           ? t('clubs.event.type.fleche')
-          : t('clubs.event.type.brevet');
+          : dirEvent.type === 'cycling'
+            ? t('calendar.row.type_cycling')
+            : t('clubs.event.type.brevet');
 
     if (dirEvent.type === 'fest' && dirEvent.dateStart && dirEvent.dateEnd) {
       const windowText = formatMessage(t('clubs.event.window'), {
@@ -333,7 +416,9 @@ export function buildEventRowMeta(
       ? 'home.event.type.fleche'
       : dirEvent.type === 'fest'
         ? 'home.event.type.fest'
-        : 'home.event.type.brevet';
+        : dirEvent.type === 'cycling'
+          ? 'home.event.type.cycling'
+          : 'home.event.type.brevet';
   const middle =
     dirEvent.type === 'fleche' ? t('home.event.fleche_teams') : startPlace;
 

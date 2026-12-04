@@ -94,6 +94,7 @@ const noticeSchema = z.string().superRefine((val, ctx) => {
 const siteLinksSchema = z.strictObject({
   previewMode: z.boolean(),
   noticeEnabled: z.boolean(),
+  signInEnabled: z.boolean().default(false),
   email: z.email(),
   chat: z.url(),
   channel: z.url(),
@@ -141,6 +142,13 @@ const siteClubsWhyJoinSchema = z.strictObject({
 });
 
 const whyPeopleRideIconSchema = z.enum(['flag', 'trophy', 'users']);
+const whyPeopleRideProofIconSchema = z.enum([
+  'award',
+  'users',
+  'route',
+  'shield',
+]);
+const proofSpreadBandKeySchema = z.enum(['200', '300', '400', '600', '1000+']);
 const howItWorksIconSchema = z.enum(['calendar', 'send', 'map-pin', 'award']);
 
 const siteHomeSchema = z.strictObject({
@@ -159,6 +167,34 @@ const siteHomeSchema = z.strictObject({
   ctaHref: siteHrefSchema,
 });
 
+const siteWhyPeopleRideProofSchema = z.strictObject({
+  eyebrow: z.string().trim().min(1),
+  heroValue: z.string().trim().min(1),
+  heroUnit: z.string().trim().min(1),
+  heroContext: z.string().trim().min(1),
+  tiles: z
+    .array(
+      z.strictObject({
+        value: z.string().trim().min(1),
+        label: z.string().trim().min(1),
+        icon: whyPeopleRideProofIconSchema,
+      })
+    )
+    .length(4),
+  spread: z.strictObject({
+    bands: z
+      .array(
+        z.strictObject({
+          band: proofSpreadBandKeySchema,
+          label: z.string().trim().min(1),
+          count: z.number().int().nonnegative(),
+        })
+      )
+      .min(1),
+    summary: z.string().trim().min(1),
+  }),
+});
+
 const siteWhyPeopleRideSchema = z.strictObject({
   eyebrow: z.string().trim().min(1),
   title: z.string().trim().min(1),
@@ -172,6 +208,7 @@ const siteWhyPeopleRideSchema = z.strictObject({
       })
     )
     .min(1),
+  proof: siteWhyPeopleRideProofSchema,
 });
 
 const siteHowItWorksSchema = z.strictObject({
@@ -305,6 +342,13 @@ export type SiteClubsWhyJoinReason = z.infer<
 >;
 export type SiteClubsWhyJoin = z.infer<typeof siteClubsWhyJoinSchema>;
 export type WhyPeopleRideIcon = z.infer<typeof whyPeopleRideIconSchema>;
+export type WhyPeopleRideProofIcon = z.infer<
+  typeof whyPeopleRideProofIconSchema
+>;
+export type ProofSpreadBandKey = z.infer<typeof proofSpreadBandKeySchema>;
+export type SiteWhyPeopleRideProof = z.infer<
+  typeof siteWhyPeopleRideProofSchema
+>;
 export type HowItWorksIcon = z.infer<typeof howItWorksIconSchema>;
 export type SiteHome = z.infer<typeof siteHomeSchema>;
 export type SiteWhyPeopleRide = z.infer<typeof siteWhyPeopleRideSchema>;

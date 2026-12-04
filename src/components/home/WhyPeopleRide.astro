@@ -2,7 +2,7 @@
 /**
  * WhyPeopleRide per design/rbelby.pen: `Block / Home / Why People Ride` (`rZvZV`).
  * Editorial copy comes from `rbelby/site/{ru,be,en}/why-people-ride.json` (ADR-0004);
- * the default slot hosts the live `SeasonStats` server island.
+ * the default slot hosts `SeasonStats` (`Proof`, `jIOVb`).
  */
 import type { LucideProps } from '@lucide/astro';
 import { Flag, Trophy, Users } from '@lucide/astro';
@@ -25,7 +25,7 @@ const iconMap: Record<WhyPeopleRideIcon, (props: LucideProps) => unknown> = {
 ---
 
 <section class="on-dark bg-brand-ink text-brand-on-ink w-full">
-  <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-14 px-4 pt-16 pb-14 sm:px-8 sm:pt-[88px] sm:pb-[72px] lg:px-12 xl:px-[120px]">
+  <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-10 px-4 pt-12 pb-12 sm:px-8 sm:pt-16 sm:pb-14 lg:px-12 xl:px-[120px]">
     <div class="flex flex-col gap-12 lg:flex-row lg:gap-24">
       <div class="flex flex-col gap-5 lg:w-[500px] lg:shrink-0">
         <p class="font-body text-brand-accent-on-dark text-[12px] leading-none font-bold tracking-[1.5px] uppercase">

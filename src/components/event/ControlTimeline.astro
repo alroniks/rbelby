@@ -1,10 +1,14 @@
 ---
 /**
- * ControlTimeline per design/rbelby.pen: `Block / Event / Control Timeline` (`RCUSP`).
- * Horizontal stop visual (`S`, `1..N`, `F`) over the checkpoint schedule table.
+ * ControlTimeline per design/rbelby.pen: `Block / Event / Control Timeline` (`RCUSP` / `YlrbC`).
+ * Variant B: proportional Route Bar with hover/tap `LegPopover` (`OvVw7`) above a
+ * 4-column cue sheet (`#`, `PLACE`, `KM / LEG`, `OPEN – CLOSE` / `AFTER YOUR START`).
  */
 import { getLangFromUrl, useTranslations } from '../../i18n/utils';
 import type { BrevlyLocale, ControlPoint } from '../../lib/brevly';
+import { serializeInlineJson } from '../../lib/seo';
+import { selectPluralForm } from '../common/event-helpers';
+import LegPopover, { type RenderedLegPopoverPayload } from './LegPopover.astro';
 import { formatNumber, interpolate } from './event-page';
 
 interface Props {
@@ -23,101 +27,446 @@ function getStopBadge(index: number, total: number): string {
   return String(index);
 }
 
-function getControlRoleLabel(index: number, total: number): string {
-  if (index === 0) return t('event.controls.start');
-  if (index === total - 1) return t('event.controls.finish');
-  return interpolate(t('event.controls.checkpoint'), { index });
+function shortPlaceName(name: string): string {
+  return (
+    name
+      .split(',')[0]
+      .replace(/\s*\([^)]*\)\s*/g, '')
+      .trim() || name
+  );
 }
+
+function formatEstimatedTime(
+  deltaKm: number,
+  currentLang: BrevlyLocale
+): string {
+  const totalMinutes = Math.max(5, Math.round((deltaKm / 24) * 60));
+  const hours = Math.floor(totalMinutes / 60);
+  const mins = totalMinutes % 60;
+  const hUnit = currentLang === 'en' ? 'h' : currentLang === 'ru' ? 'ч' : 'г';
+  const mUnit = currentLang === 'en' ? 'm' : currentLang === 'ru' ? 'м' : 'хв';
+  if (hours === 0) return `${mins}${mUnit}`;
+  if (mins === 0) return `${hours}${hUnit}`;
+  return `${hours}${hUnit} ${String(mins).padStart(2, '0')}${mUnit}`;
+}
+
+interface RouteLeg extends RenderedLegPopoverPayload {
+  index: number;
+  weight: number;
+  ariaLabel: string;
+}
+
+const legs: RouteLeg[] = [];
+for (let i = 1; i < controls.length; i++) {
+  const prev = controls[i - 1];
+  const curr = controls[i];
+  const deltaKm = Math.max(
+    0,
+    Math.round((curr.distanceKm - prev.distanceKm) * 10) / 10
+  );
+  const weight = Math.max(curr.distanceKm - prev.distanceKm, 1);
+  const fromShort = shortPlaceName(prev.name);
+  const toShort = shortPlaceName(curr.name);
+  const fromControlLabel =
+    i - 1 === 0
+      ? t('event.controls.start').toUpperCase()
+      : interpolate(t('event.controls.checkpoint'), {
+          index: i - 1,
+        }).toUpperCase();
+  const toControlLabel =
+    i === controls.length - 1
+      ? t('event.controls.finish').toUpperCase()
+      : interpolate(t('event.controls.checkpoint'), { index: i }).toUpperCase();
+
+  legs.push({
+    index: i,
+    weight,
+    eyebrow: interpolate(t('event.leg_popover.eyebrow'), {
+      index: i,
+      from: fromControlLabel,
+      to: toControlLabel,
+    }),
+    routeTitle: `${fromShort} → ${toShort}`,
+    kmPill: `${formatNumber(deltaKm, locale)} ${t('event.unit.km')}`,
+    segmentValue: `${formatNumber(prev.distanceKm, locale)} → ${formatNumber(curr.distanceKm, locale)}`,
+    estTimeValue: formatEstimatedTime(deltaKm, lang),
+    windowValue: `${curr.openTimeOffset} – ${curr.closeTimeOffset}`,
+    footerText: interpolate(t('event.leg_popover.closes_at'), {
+      place: curr.name,
+      time: curr.closeTimeOffset,
+    }),
+    ariaLabel: `${fromShort} → ${toShort} (${formatNumber(deltaKm, locale)} ${t('event.unit.km')})`,
+  });
+}
+
+const firstCtrl = controls[0];
+const lastCtrl = controls[controls.length - 1];
+const startAxisText = isFest
+  ? t('event.controls.axis_own_start')
+  : interpolate(t('event.controls.axis_start'), {
+      window: firstCtrl
+        ? `${firstCtrl.openTimeOffset}–${firstCtrl.closeTimeOffset}`
+        : '+00:00–+01:00',
+    });
+const midAxisText = interpolate(
+  selectPluralForm(lang, legs.length, {
+    one: t('event.controls.axis_mid_one'),
+    few: t('event.controls.axis_mid_few'),
+    many: t('event.controls.axis_mid_many'),
+    other: t('event.controls.axis_mid_many'),
+  }),
+  { count: legs.length }
+);
+const endAxisText = lastCtrl
+  ? isFest
+    ? interpolate(t('event.controls.axis_end'), {
+        km: formatNumber(lastCtrl.distanceKm, locale),
+        limit: lastCtrl.closeTimeOffset,
+      })
+    : interpolate(t('event.controls.axis_end_brevet'), {
+        km: formatNumber(lastCtrl.distanceKm, locale),
+        limit: lastCtrl.closeTimeOffset,
+      })
+  : '';
+
+const serializedLegs = serializeInlineJson(
+  Object.fromEntries(legs.map((leg) => [String(leg.index), leg]))
+);
 ---
 
 {controls.length > 0 && (
-  <section class="bg-surface border-border flex w-full flex-col gap-6 rounded-lg border-2 p-6 sm:p-7">
+  <section
+    data-control-timeline
+    class="bg-surface border-border relative flex w-full flex-col gap-[18px] rounded-lg border-2 p-5 sm:p-7"
+  >
     <div class="flex flex-col gap-1.5">
       <h2 class="font-heading text-text text-[22px] leading-tight font-black uppercase sm:text-[24px]">
         {t('event.controls.title')}
       </h2>
-      <p class="font-body text-text-muted text-[13px] leading-[1.5] font-medium">
+      <p class="font-body text-text-muted text-[13px] leading-[1.45] font-medium wrap-break-word">
         {isFest
           ? t('event.controls.subtitle_fest')
           : t('event.controls.subtitle')}
       </p>
     </div>
 
-    <div class="-mx-1 overflow-x-auto px-1 pb-1">
-      <ol class="flex min-w-max items-center justify-between gap-2 sm:min-w-full">
-        {controls.map((ctrl, index) => {
-          const isEndpoint = index === 0 || index === controls.length - 1;
-          const badge = getStopBadge(index, controls.length);
+    {legs.length > 0 && (
+      <div class="flex flex-col gap-1.5">
+        <div class="flex h-2 w-full items-center gap-[3px]">
+          {legs.map((leg, idx) => {
+            const isFirst = idx === 0;
+            const isLast = idx === legs.length - 1;
+            return (
+              <button
+                type="button"
+                data-leg-trigger={leg.index}
+                aria-expanded="false"
+                aria-label={leg.ariaLabel}
+                style={`flex-grow: ${leg.weight}; flex-basis: 0;`}
+                class:list={[
+                  'bg-brand-accent hover:bg-brand-ink focus-visible:bg-brand-ink aria-expanded:bg-brand-ink h-2 min-w-[14px] cursor-pointer transition-colors',
+                  isFirst && isLast
+                    ? 'rounded-[4px]'
+                    : isFirst
+                      ? 'rounded-l-[4px] rounded-r-[2px]'
+                      : isLast
+                        ? 'rounded-r-[4px] rounded-l-[2px]'
+                        : 'rounded-[2px]',
+                ]}
+              />
+            );
+          })}
+        </div>
 
-          return (
-            <Fragment>
-              <li class="flex w-14 shrink-0 flex-col items-center gap-2 text-center">
-                <span class="font-body text-text-muted text-[12px] leading-none font-bold whitespace-nowrap">
-                  {`${formatNumber(ctrl.distanceKm, locale)} ${t('event.unit.km')}`}
-                </span>
-                <span
-                  class:list={[
-                    'font-heading flex size-[34px] items-center justify-center rounded-full text-[14px] leading-none font-black',
-                    isEndpoint
-                      ? 'bg-brand-ink text-brand-on-ink'
-                      : 'bg-brand-accent text-brand-on-accent',
-                  ]}
-                >
-                  {badge}
-                </span>
-                <span class="font-heading text-text text-[14px] leading-none font-extrabold whitespace-nowrap">
-                  {ctrl.closeTimeOffset}
-                </span>
-              </li>
-
-              {index < controls.length - 1 && (
-                <li aria-hidden="true" class="flex min-w-6 flex-1 items-center">
-                  <span class="bg-border-strong block h-[3px] w-full rounded-full" />
-                </li>
-              )}
-            </Fragment>
-          );
-        })}
-      </ol>
-    </div>
+        <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[11px]">
+          <span class="font-body text-text-muted font-semibold">
+            {startAxisText}
+          </span>
+          <span class="font-body text-text-subtle font-medium">
+            {midAxisText}
+          </span>
+          {endAxisText && (
+            <span class="font-body text-text-muted font-semibold">
+              {endAxisText}
+            </span>
+          )}
+        </div>
+      </div>
+    )}
 
     <div class="overflow-x-auto">
-      <table class="w-full min-w-[460px] border-collapse text-left">
+      <table class="w-full min-w-[440px] border-collapse text-left">
         <thead>
           <tr class="border-border border-b">
-            <th class="font-body text-text-subtle pb-2.5 pr-4 text-[10px] font-bold tracking-[1px] uppercase">
-              {t('event.controls.col_control')}
+            <th class="font-body text-text-subtle w-7 pb-2 pr-3 text-[10px] font-bold tracking-[1px] uppercase">
+              {t('event.controls.col_hash')}
             </th>
-            <th class="font-body text-text-subtle pb-2.5 pr-4 text-[10px] font-bold tracking-[1px] uppercase">
+            <th class="font-body text-text-subtle pb-2 pr-3 text-[10px] font-bold tracking-[1px] uppercase">
               {t('event.controls.col_place')}
             </th>
-            <th class="font-body text-text-subtle w-16 pb-2.5 pr-4 text-[10px] font-bold tracking-[1px] uppercase">
-              {t('event.controls.col_km')}
+            <th class="font-body text-text-subtle w-[88px] pb-2 pr-3 text-right text-[10px] font-bold tracking-[1px] uppercase">
+              {t('event.controls.col_km_leg')}
             </th>
-            <th class="font-body text-text-subtle w-32 pb-2.5 text-[10px] font-bold tracking-[1px] uppercase">
-              {t('event.controls.col_window')}
+            <th class="font-body text-text-subtle w-[140px] pb-2 text-right text-[10px] font-bold tracking-[1px] uppercase sm:w-[156px]">
+              {isFest
+                ? t('event.controls.col_window_fest')
+                : t('event.controls.col_window')}
             </th>
           </tr>
         </thead>
         <tbody class="divide-border divide-y">
-          {controls.map((ctrl, index) => (
-            <tr>
-              <td class="font-body text-text py-3 pr-4 text-[13px] font-bold whitespace-nowrap">
-                {getControlRoleLabel(index, controls.length)}
-              </td>
-              <td class="font-body text-text-secondary py-3 pr-4 text-[13px] font-medium">
-                {ctrl.name}
-              </td>
-              <td class="font-heading text-brand-accent py-3 pr-4 text-[13px] font-extrabold whitespace-nowrap">
-                {formatNumber(ctrl.distanceKm, locale)}
-              </td>
-              <td class="font-body text-text-muted py-3 text-[13px] font-medium whitespace-nowrap">
-                {`${ctrl.openTimeOffset} – ${ctrl.closeTimeOffset}`}
-              </td>
-            </tr>
-          ))}
+          {controls.map((ctrl, index) => {
+            const isEndpoint = index === 0 || index === controls.length - 1;
+            const badge = getStopBadge(index, controls.length);
+            const legDeltaKm =
+              index > 0
+                ? Math.max(
+                    0,
+                    Math.round(
+                      (ctrl.distanceKm - controls[index - 1].distanceKm) * 10
+                    ) / 10
+                  )
+                : undefined;
+            const windowText =
+              isFest &&
+              index === controls.length - 1 &&
+              ctrl.openTimeOffset === ctrl.closeTimeOffset
+                ? interpolate(t('event.controls.fest_by_limit'), {
+                    time: ctrl.closeTimeOffset,
+                  })
+                : `${ctrl.openTimeOffset} – ${ctrl.closeTimeOffset}`;
+
+            return (
+              <tr>
+                <td class="py-2.5 pr-3 align-middle">
+                  <span
+                    class:list={[
+                      'font-heading flex size-6 items-center justify-center rounded-[6px] text-[11px] leading-none font-extrabold',
+                      isEndpoint
+                        ? 'bg-brand-ink text-brand-on-ink'
+                        : 'bg-brand-accent-tint text-brand-accent',
+                    ]}
+                  >
+                    {badge}
+                  </span>
+                </td>
+                <td class="font-body text-text-secondary py-2.5 pr-3 align-middle text-[13px] font-medium">
+                  {ctrl.name}
+                </td>
+                <td class="py-2.5 pr-3 text-right align-middle whitespace-nowrap">
+                  <div class="flex flex-col items-end gap-0.5">
+                    <span class="font-heading text-brand-accent text-[13px] leading-none font-extrabold">
+                      {formatNumber(ctrl.distanceKm, locale)}
+                    </span>
+                    {legDeltaKm !== undefined && (
+                      <span class="font-body text-text-subtle text-[10.5px] leading-none">
+                        {`+${formatNumber(legDeltaKm, locale)} ${t('event.unit.km')}`}
+                      </span>
+                    )}
+                  </div>
+                </td>
+                <td class="font-body text-text-muted py-2.5 text-right align-middle text-[13px] font-medium whitespace-nowrap">
+                  {windowText}
+                </td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>
+
+    {legs.length > 0 && (
+      <>
+        <LegPopover lang={lang} />
+        <script
+          type="application/json"
+          data-control-legs
+          set:html={serializedLegs}
+        />
+      </>
+    )}
   </section>
 )}
+
+<script>
+  interface LegPayload {
+    eyebrow: string;
+    routeTitle: string;
+    kmPill: string;
+    segmentValue: string;
+    estTimeValue: string;
+    windowValue: string;
+    footerText: string;
+  }
+
+  const bindControlTimelines = () => {
+    for (const root of document.querySelectorAll<HTMLElement>(
+      '[data-control-timeline]'
+    )) {
+      if (root.dataset.bound === 'true') continue;
+      root.dataset.bound = 'true';
+
+      const dataScript = root.querySelector<HTMLScriptElement>(
+        '[data-control-legs]'
+      );
+      const popover = root.querySelector<HTMLElement>('[data-leg-popover]');
+      if (!dataScript || !popover) continue;
+
+      let legPayloads: Record<string, LegPayload> = {};
+      try {
+        legPayloads = JSON.parse(dataScript.textContent || '{}');
+      } catch {
+        continue;
+      }
+
+      const eyebrowEl =
+        popover.querySelector<HTMLElement>('[data-leg-eyebrow]');
+      const routeEl = popover.querySelector<HTMLElement>('[data-leg-route]');
+      const kmPillEl = popover.querySelector<HTMLElement>('[data-leg-km-pill]');
+      const segmentEl =
+        popover.querySelector<HTMLElement>('[data-leg-segment]');
+      const timeEl = popover.querySelector<HTMLElement>('[data-leg-time]');
+      const windowEl = popover.querySelector<HTMLElement>('[data-leg-window]');
+      const footerEl = popover.querySelector<HTMLElement>('[data-leg-footer]');
+
+      let activeBtn: HTMLButtonElement | null = null;
+      let pinnedBtn: HTMLButtonElement | null = null;
+      let suppressFocusPreview = false;
+      let hideTimer: number | undefined;
+
+      const clearHideTimer = () => {
+        if (hideTimer !== undefined) {
+          window.clearTimeout(hideTimer);
+          hideTimer = undefined;
+        }
+      };
+
+      const closePopover = (restoreFocus = false) => {
+        const targetToFocus = pinnedBtn ?? activeBtn;
+        clearHideTimer();
+        popover.hidden = true;
+        if (activeBtn) {
+          activeBtn.setAttribute('aria-expanded', 'false');
+        }
+        if (pinnedBtn && pinnedBtn !== activeBtn) {
+          pinnedBtn.setAttribute('aria-expanded', 'false');
+        }
+        activeBtn = null;
+        pinnedBtn = null;
+        if (restoreFocus && targetToFocus) {
+          suppressFocusPreview = true;
+          try {
+            targetToFocus.focus();
+          } finally {
+            suppressFocusPreview = false;
+          }
+          clearHideTimer();
+        }
+      };
+
+      const showLeg = (btn: HTMLButtonElement, isPinned: boolean) => {
+        clearHideTimer();
+        const key = btn.dataset.legTrigger;
+        if (!key || !legPayloads[key]) return;
+        const data = legPayloads[key];
+
+        if (activeBtn && activeBtn !== btn) {
+          activeBtn.setAttribute('aria-expanded', 'false');
+        }
+        if (isPinned && pinnedBtn && pinnedBtn !== btn) {
+          pinnedBtn.setAttribute('aria-expanded', 'false');
+        }
+        activeBtn = btn;
+        btn.setAttribute('aria-expanded', 'true');
+        if (isPinned) {
+          pinnedBtn = btn;
+        }
+
+        if (eyebrowEl) eyebrowEl.textContent = data.eyebrow;
+        if (routeEl) routeEl.textContent = data.routeTitle;
+        if (kmPillEl) kmPillEl.textContent = data.kmPill;
+        if (segmentEl) segmentEl.textContent = data.segmentValue;
+        if (timeEl) timeEl.textContent = data.estTimeValue;
+        if (windowEl) windowEl.textContent = data.windowValue;
+        if (footerEl) footerEl.textContent = data.footerText;
+
+        const rootRect = root.getBoundingClientRect();
+        const btnRect = btn.getBoundingClientRect();
+        popover.hidden = false;
+        const popRect = popover.getBoundingClientRect();
+        const pad = 12;
+
+        let left =
+          btnRect.left - rootRect.left + btnRect.width / 2 - popRect.width / 2;
+        left = Math.max(
+          pad,
+          Math.min(left, rootRect.width - popRect.width - pad)
+        );
+        const top = btnRect.bottom - rootRect.top + 10;
+
+        popover.style.left = `${Math.round(left)}px`;
+        popover.style.top = `${Math.round(top)}px`;
+      };
+
+      for (const btn of root.querySelectorAll<HTMLButtonElement>(
+        '[data-leg-trigger]'
+      )) {
+        btn.addEventListener('mouseenter', () => {
+          if (!pinnedBtn) showLeg(btn, false);
+        });
+        btn.addEventListener('mouseleave', () => {
+          if (!pinnedBtn && !popover.hidden) {
+            hideTimer = window.setTimeout(() => closePopover(false), 120);
+          }
+        });
+        btn.addEventListener('focus', () => {
+          if (!pinnedBtn && !suppressFocusPreview) showLeg(btn, false);
+        });
+        btn.addEventListener('blur', () => {
+          if (!pinnedBtn && !popover.hidden) {
+            hideTimer = window.setTimeout(() => closePopover(false), 120);
+          }
+        });
+        btn.addEventListener('click', () => {
+          if (pinnedBtn === btn) {
+            closePopover(false);
+          } else {
+            showLeg(btn, true);
+          }
+        });
+      }
+
+      popover.addEventListener('mouseenter', clearHideTimer);
+      popover.addEventListener('mouseleave', () => {
+        if (!pinnedBtn && !popover.hidden) {
+          hideTimer = window.setTimeout(() => closePopover(false), 120);
+        }
+      });
+
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !popover.hidden) {
+          closePopover(true);
+        }
+      });
+
+      document.addEventListener('click', (event) => {
+        if (popover.hidden) return;
+        const target = event.target;
+        if (!(target instanceof Node)) return;
+        if (
+          !popover.contains(target) &&
+          !(
+            target instanceof Element &&
+            root.contains(target) &&
+            target.closest('[data-leg-trigger]')
+          )
+        ) {
+          closePopover(false);
+        }
+      });
+    }
+  };
+
+  bindControlTimelines();
+  document.addEventListener('astro:page-load', bindControlTimelines);
+</script>

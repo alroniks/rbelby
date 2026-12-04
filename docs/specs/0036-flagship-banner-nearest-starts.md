@@ -1,4 +1,4 @@
-# Feature Spec: 0035 - Flagship banner: pinned slides and nearest starts
+# Feature Spec: 0036 - Flagship banner: pinned slides and nearest starts
 
 ## 1. Context & Specification (The "What")
 

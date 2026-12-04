@@ -1,24 +1,23 @@
 {
   "notice": "Клубы добавляют заезды сезона 2027 в календарь. [Смотреть календарь](/calendar)",
   "mission": "Все бреветы ACP в Беларуси в одном календаре.",
-  "rideTitle": "Заезды",
+  "rideTitle": "Бреветы",
   "rideLinks": [
-    { "label": "Календарь", "href": "/calendar" },
-    { "label": "Фестивали и перманенты", "soon": true },
-    { "label": "Клубы", "href": "/clubs" }
+    { "label": "Заезды", "href": "/calendar" },
+    { "label": "Клубы", "href": "/clubs" },
+    { "label": "Результаты", "href": "/calendar#schedule" }
   ],
   "learnTitle": "О бреветах",
   "learnLinks": [
-    { "label": "Что такое бревет", "href": "/learn/what-is-a-brevet" },
+    { "label": "Первый бревет", "href": "/learn/what-is-a-brevet" },
     { "label": "Правила", "href": "/learn/rules" },
-    { "label": "Награды и Суперрандоннёр", "href": "/learn/awards" },
-    { "label": "FAQ", "href": "/learn/faq" },
-    { "label": "Журнал", "soon": true }
+    { "label": "Награды", "href": "/learn/awards" },
+    { "label": "FAQ", "href": "/learn/faq" }
   ],
   "aboutTitle": "О нас",
   "aboutLinks": [
-    { "label": "О сообществе", "href": "/learn/about" },
-    { "label": "info@rbel.by", "href": "mailto:info@rbel.by" },
-    { "label": "Чат в Telegram", "href": "https://t.me/randonneurs_belarus" }
+    { "label": "О нас", "href": "/learn/about" },
+    { "label": "ACP", "href": "https://www.audax-club-parisien.com/" },
+    { "label": "info@rbel.by", "href": "mailto:info@rbel.by" }
   ]
 }

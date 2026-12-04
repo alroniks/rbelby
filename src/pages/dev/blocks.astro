@@ -1,4 +1,5 @@
 ---
+import { create } from '@bufbuild/protobuf';
 import {
   ArrowLeft,
   ArrowRight,
@@ -7,11 +8,16 @@ import {
   Send,
 } from '@lucide/astro';
 import Button from '../../components/Button.astro';
+import AlertsCard from '../../components/calendar/AlertsCard.astro';
+import DayPopover from '../../components/calendar/DayPopover.astro';
+import YearOverview from '../../components/calendar/YearOverview.astro';
 import Breadcrumbs from '../../components/common/Breadcrumbs.astro';
 import CtaBand from '../../components/common/CtaBand.astro';
 import DataNotice from '../../components/common/DataNotice.astro';
 import DistanceBadge from '../../components/common/DistanceBadge.astro';
 import EmptyState from '../../components/common/EmptyState.astro';
+import EventCard from '../../components/common/EventCard.astro';
+import EventRow from '../../components/common/EventRow.astro';
 import NoticeBar from '../../components/common/NoticeBar.astro';
 import PageHeader from '../../components/common/PageHeader.astro';
 import Pagination from '../../components/common/Pagination.astro';
@@ -21,9 +27,18 @@ import StatusChip, {
 } from '../../components/common/StatusChip.astro';
 import SupportBand from '../../components/common/SupportBand.astro';
 import SupportCard from '../../components/common/SupportCard.astro';
+import ControlTimeline from '../../components/event/ControlTimeline.astro';
+import LegPopover from '../../components/event/LegPopover.astro';
 import { getSiteLinks, getSiteShell } from '../../content.config';
 import { getLangFromUrl, useTranslatedPath } from '../../i18n/utils';
 import Layout from '../../layouts/Layout.astro';
+import {
+  ControlPointSchema,
+  DateWindowSchema,
+  PublicEventSchema,
+  TrackSchema,
+} from '../../lib/brevly';
+import type { DirectoryEvent } from '../../lib/directory/types';
 
 const lang = getLangFromUrl(Astro.url, Astro.originPathname);
 const translatePath = useTranslatedPath(lang);
@@ -44,6 +59,126 @@ const statuses: StatusChipState[] = [
   'finished',
   'otl',
   'dnf',
+];
+
+const sampleNow = new Date('2027-04-10T10:00:00Z');
+
+const sampleBrevet = create(PublicEventSchema, {
+  id: 'dev-sample-200',
+  name: 'Autumn Leaves 200',
+  type: 'brevet',
+  status: 'scheduled',
+  club: 'Hrodna Audax',
+  regionCode: 'by',
+  publicUrl: 'https://brevly.app/by/events/dev-sample-200',
+  registerUrl: 'https://brevly.app/events/dev-sample-200/register',
+  registrationOpensAt: '2027-03-01T09:00:00Z',
+  registrationClosesAt: '2027-04-16T20:59:00Z',
+  window: create(DateWindowSchema, {
+    dateStart: '2027-04-17',
+    dateEnd: '2027-04-17',
+  }),
+  tracks: [
+    create(TrackSchema, {
+      id: 'trk-dev-1',
+      name: 'Hrodna 200',
+      distanceKm: 200,
+      elevationM: 1240,
+      controls: [
+        create(ControlPointSchema, {
+          name: 'Hrodna (start)',
+          distanceKm: 0,
+          openTimeOffset: '+00:00',
+          closeTimeOffset: '+01:00',
+        }),
+        create(ControlPointSchema, {
+          name: 'Lahojsk, fuel station',
+          distanceKm: 62,
+          openTimeOffset: '+01:49',
+          closeTimeOffset: '+04:08',
+        }),
+        create(ControlPointSchema, {
+          name: 'Doksycy, cafe Kryvicy',
+          distanceKm: 151,
+          openTimeOffset: '+04:26',
+          closeTimeOffset: '+10:04',
+        }),
+        create(ControlPointSchema, {
+          name: 'Hrodna (finish)',
+          distanceKm: 200,
+          openTimeOffset: '+05:53',
+          closeTimeOffset: '+13:30',
+        }),
+      ],
+    }),
+  ],
+});
+
+const sampleBigRide: DirectoryEvent = {
+  source: 'external',
+  key: 'event-ext-dev-600',
+  slug: 'dev-600',
+  seasonYear: 2027,
+  name: 'Polesie 600',
+  type: 'brevet',
+  dateStart: '2027-06-05',
+  dateEnd: '2027-06-06',
+  distancesKm: [600],
+  startPlace: 'Pinsk',
+  elevationM: 2840,
+  clubName: 'Brest Randonneurs',
+  clubAcpCode: '520016',
+  status: 'scheduled',
+  announcementUrl: 'https://rbel.by/calendar',
+};
+
+const sampleOverviewEvents: DirectoryEvent[] = [
+  sampleBigRide,
+  {
+    source: 'external',
+    key: 'event-ext-dev-window',
+    slug: 'dev-window',
+    seasonYear: 2027,
+    name: 'Naliboki Flexible 300',
+    type: 'fest',
+    dateStart: '2027-05-01',
+    dateEnd: '2027-05-09',
+    distancesKm: [300],
+    startPlace: 'Volozhin',
+    clubName: 'Siabry Randonneurs',
+    clubAcpCode: '520002',
+    status: 'scheduled',
+  },
+  {
+    source: 'external',
+    key: 'event-ext-dev-fest-end',
+    slug: 'dev-fest-end',
+    seasonYear: 2027,
+    name: 'Summer Fest 200',
+    type: 'fest',
+    dateStart: '2027-06-01',
+    dateEnd: '2027-06-19',
+    distancesKm: [200],
+    startPlace: 'Minsk',
+    clubName: 'Minsk Cycling Club',
+    clubAcpCode: '520001',
+    status: 'scheduled',
+  },
+  {
+    source: 'external',
+    key: 'event-ext-dev-cycling',
+    slug: 'dev-cycling',
+    seasonYear: 2027,
+    name: 'Minsk Gran Fondo',
+    type: 'cycling',
+    dateStart: '2027-06-12',
+    dateEnd: '2027-06-13',
+    distancesKm: [120],
+    startPlace: 'Minsk',
+    clubName: 'Minsk Cycling Club',
+    clubAcpCode: '520001',
+    status: 'scheduled',
+  },
 ];
 ---
 
@@ -146,6 +281,110 @@ const statuses: StatusChipState[] = [
 
       <section class="flex flex-col gap-4">
         <h2 class="font-heading text-text text-[20px] font-extrabold uppercase">
+          Event Row, Event Card & Alerts Card
+        </h2>
+        <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_384px]">
+          <div class="flex flex-col gap-6">
+            <div class="bg-surface border-border overflow-hidden rounded-lg border-2">
+              <EventRow
+                event={sampleBrevet}
+                lang={lang}
+                now={sampleNow}
+                pbpQualifier
+                variant="calendar"
+              />
+              <EventRow
+                event={sampleBigRide}
+                lang={lang}
+                now={sampleNow}
+                variant="calendar"
+              />
+            </div>
+
+            <div class="grid gap-6 md:grid-cols-2">
+              <EventCard
+                event={sampleBigRide}
+                lang={lang}
+                now={sampleNow}
+                fluid
+              />
+              <AlertsCard lang={lang} />
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-6">
+            <DayPopover
+              lang={lang}
+              preview={{
+                dateLabel: 'Sat, 19 Jun 2027',
+                countLabel: '2 items',
+                monthJumpLabel: 'June list',
+                monthJumpHref: '#schedule',
+                items: [
+                  {
+                    kind: 'fest_date',
+                    typeLabel: 'Fest date',
+                    title: 'Summer Fest 200',
+                    meta: 'Minsk Cycling Club · Homologation day',
+                    distanceLabel: '200 km',
+                    distanceBand: '200',
+                    href: '/calendar',
+                  },
+                  {
+                    kind: 'window',
+                    typeLabel: 'Extended window',
+                    title: 'Naliboki Flexible 300',
+                    meta: 'Siabry Randonneurs · Ride any day Jun 12 – 20',
+                    distanceLabel: '300 km',
+                    distanceBand: '300',
+                    href: '/calendar',
+                  },
+                ],
+              }}
+            />
+
+            <LegPopover
+              lang={lang}
+              preview={{
+                eyebrow: 'Leg 2 · Control 1 → Control 2',
+                routeTitle: 'Lahojsk → Doksycy',
+                kmPill: '89 km',
+                segmentValue: '62 → 151',
+                estTimeValue: '3h 40m',
+                windowValue: '+04:26 – +10:04',
+                footerText: 'Doksycy, cafe Kryvicy · closes +10:04',
+              }}
+            />
+          </div>
+        </div>
+      </section>
+
+      <section class="flex flex-col gap-4">
+        <h2 class="font-heading text-text text-[20px] font-extrabold uppercase">
+          Year Overview
+        </h2>
+        <YearOverview
+          seasonYear={2027}
+          events={sampleOverviewEvents}
+          visibleMonthKeys={['2027-05', '2027-06']}
+          filters={{}}
+          calendarPath="/calendar"
+          lang={lang}
+        />
+      </section>
+
+      <section class="flex flex-col gap-4">
+        <h2 class="font-heading text-text text-[20px] font-extrabold uppercase">
+          Control Timeline (Variant B)
+        </h2>
+        <ControlTimeline
+          controls={sampleBrevet.tracks[0].controls}
+          locale={lang}
+        />
+      </section>
+
+      <section class="flex flex-col gap-4">
+        <h2 class="font-heading text-text text-[20px] font-extrabold uppercase">
           Pagination
         </h2>
         <div class="bg-surface border-border flex flex-col gap-6 rounded-md border p-6">
@@ -211,7 +450,7 @@ const statuses: StatusChipState[] = [
 
       <section class="flex flex-col gap-4">
         <h2 class="font-heading text-text text-[20px] font-extrabold uppercase">
-          CTA Band
+          CTA Band (Horizontal & Home Card Row)
         </h2>
         <CtaBand
           title="Still have questions?"
@@ -220,6 +459,17 @@ const statuses: StatusChipState[] = [
           actionHref={links.chat}
           icon={Send}
         />
+        <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <CtaBand
+            variant="card"
+            title="Questions before your first 200?"
+            description="Riders of the region answer in our Telegram chat: gear, pacing, controls, night riding."
+            actionLabel="Join the chat"
+            actionHref={links.chat}
+            icon={Send}
+          />
+          <SupportBand variant="card" />
+        </div>
       </section>
 
       <section class="flex flex-col gap-6">

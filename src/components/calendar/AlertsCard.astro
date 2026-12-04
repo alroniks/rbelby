@@ -1,7 +1,7 @@
 ---
 /**
  * AlertsCard per design/rbelby.pen: `Block / Calendar / Alerts Card` (`ujUlm`).
- * Omits "Subscribe (iCal)" until Brevly exposes an iCal feed (spec 0021).
+ * Header row aligns title (left) and circular BellRing icon (right).
  */
 import { BellRing, Send } from '@lucide/astro';
 import { getSiteLinks } from '../../content.config';
@@ -25,17 +25,18 @@ const links = await getSiteLinks();
     className,
   ]}
 >
-  <div class="flex size-11 items-center justify-center rounded-full bg-white/10">
-    <BellRing
-      size={20}
-      aria-hidden="true"
-      class="text-brand-accent-on-dark shrink-0"
-    />
+  <div class="flex items-center justify-between gap-3">
+    <h3 class="font-heading text-brand-on-ink min-w-0 flex-1 text-[22px] leading-tight font-extrabold">
+      {t('calendar.alerts.title')}
+    </h3>
+    <div class="bg-white/[0.08] flex size-11 shrink-0 items-center justify-center rounded-full">
+      <BellRing
+        size={20}
+        aria-hidden="true"
+        class="text-brand-accent-on-dark shrink-0"
+      />
+    </div>
   </div>
-
-  <h3 class="font-heading text-brand-on-ink text-[22px] leading-tight font-extrabold">
-    {t('calendar.alerts.title')}
-  </h3>
 
   <p class="font-body text-brand-on-ink-muted text-[14px] leading-[1.55]">
     {t('calendar.alerts.body')}

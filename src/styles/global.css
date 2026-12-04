@@ -67,6 +67,29 @@
   --color-dist-1000: #0ea5e9;
   --color-on-dist: var(--color-rb-paper);
 
+  /* Calendar year overview markers */
+  --color-cal-holiday: #e5484d;
+  --color-cal-holiday-bg: #fdecec;
+  --color-cal-cycling: #7c3aed;
+  --color-cal-cycling-bg: #ede9fe;
+  --color-cal-cycling-dot: #c4b5fd;
+  --color-cal-fest: var(--color-rb-pine);
+  --color-cal-on-fest: var(--color-rb-paper);
+  --color-cal-fest-tint: #1b3f3314;
+  --color-cal-fest-text: var(--color-rb-pine);
+  --color-cal-selected-ring: #1b3f3366;
+  --color-cal-overlap-lime: var(--color-rb-lime);
+
+  /* Distance spread bar (on-dark proof section) */
+  --color-spread-200: var(--color-rb-lime);
+  --color-spread-300: #8ed968;
+  --color-spread-400: #4ba3e3;
+  --color-spread-600: #a78bfa;
+  --color-spread-1000: #f59e0b;
+
+  /* Popover elevation */
+  --shadow-popover: 0 12px 32px #071a3624;
+
   /* Type: font files come from the Astro Fonts API (astro.config.mjs) */
   --font-heading: var(--font-overpass), 'Overpass', sans-serif;
   --font-body: var(--font-montserrat), 'Montserrat', sans-serif;
@@ -128,6 +151,20 @@
   --color-status-warn-bg: #3a2a0a;
   --color-status-success: #4ade80;
   --color-status-success-bg: #4ade801a;
+
+  /* Calendar & popover dark mode */
+  --color-cal-holiday: #f87171;
+  --color-cal-holiday-bg: #3b1219;
+  --color-cal-cycling: #c4b5fd;
+  --color-cal-cycling-bg: #2e1065;
+  --color-cal-cycling-dot: #c4b5fd;
+  --color-cal-fest: #285e4c;
+  --color-cal-on-fest: #ffffff;
+  --color-cal-fest-tint: #ceef791f;
+  --color-cal-fest-text: var(--color-rb-lime);
+  --color-cal-selected-ring: #f8f6f566;
+  --color-cal-overlap-lime: var(--color-rb-lime);
+  --shadow-popover: 0 12px 32px #00000066;
 }
 
 :root.dark .on-dark {

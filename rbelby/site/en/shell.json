@@ -1,24 +1,23 @@
 {
   "notice": "Clubs are adding their 2027 rides to the calendar. [See the calendar](/calendar)",
   "mission": "Every ACP brevet in Belarus in one calendar.",
-  "rideTitle": "Ride",
+  "rideTitle": "Brevets",
   "rideLinks": [
-    { "label": "Calendar", "href": "/calendar" },
-    { "label": "Fests & permanents", "soon": true },
-    { "label": "Clubs", "href": "/clubs" }
+    { "label": "Rides", "href": "/calendar" },
+    { "label": "Clubs", "href": "/clubs" },
+    { "label": "Results", "href": "/calendar#schedule" }
   ],
   "learnTitle": "Learn",
   "learnLinks": [
-    { "label": "What is a brevet", "href": "/learn/what-is-a-brevet" },
+    { "label": "First brevet", "href": "/learn/what-is-a-brevet" },
     { "label": "Rules", "href": "/learn/rules" },
-    { "label": "Awards & Super Randonneur", "href": "/learn/awards" },
-    { "label": "FAQ", "href": "/learn/faq" },
-    { "label": "Journal", "soon": true }
+    { "label": "Awards", "href": "/learn/awards" },
+    { "label": "FAQ", "href": "/learn/faq" }
   ],
   "aboutTitle": "About",
   "aboutLinks": [
     { "label": "About us", "href": "/learn/about" },
-    { "label": "info@rbel.by", "href": "mailto:info@rbel.by" },
-    { "label": "Telegram chat", "href": "https://t.me/randonneurs_belarus" }
+    { "label": "ACP", "href": "https://www.audax-club-parisien.com/" },
+    { "label": "info@rbel.by", "href": "mailto:info@rbel.by" }
   ]
 }

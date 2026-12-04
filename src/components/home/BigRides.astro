@@ -1,0 +1,148 @@
+---
+/**
+ * BigRides `server:defer` island per design/rbelby.pen: Home `Big rides` (`ApFAD`).
+ * Displays upcoming/active 600+ km brevets and Flèche team rides as a horizontal
+ * `EventCard` slider with prev/next arrow controls in `SectionHeader`.
+ */
+import { ArrowLeft, ArrowRight } from '@lucide/astro';
+import { useTranslations } from '../../i18n/utils';
+import { getRegion, type BrevlyLocale } from '../../lib/brevly';
+import { listDirectoryEvents } from '../../lib/directory';
+import { getDefaultSeasonYear } from '../calendar/calendar-helpers';
+import EventCard from '../common/EventCard.astro';
+import SectionHeader from '../common/SectionHeader.astro';
+import { formatMessage } from '../common/event-helpers';
+
+interface Props {
+  lang: BrevlyLocale;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const now = new Date();
+
+const [eventsResult, regionResult] = await Promise.all([
+  listDirectoryEvents({ locale: lang, now }),
+  getRegion({ locale: lang }),
+]);
+
+const seasonYear =
+  regionResult.status === 'ok' && regionResult.data.seasonYear > 0
+    ? regionResult.data.seasonYear
+    : getDefaultSeasonYear(now);
+
+const bigRides = eventsResult.data.filter((ev) => {
+  if (ev.type === 'cycling') return false;
+  if (ev.source === 'brevly' && ev.event.status === 'cancelled') return false;
+  if (ev.source === 'external' && ev.status === 'cancelled') return false;
+  return ev.type === 'fleche' || ev.distancesKm.some((d) => d >= 600);
+});
+---
+
+{bigRides.length > 0 && (
+  <section
+    data-big-rides
+    class="bg-brand-band w-full pt-14 pb-16 sm:pt-[72px] sm:pb-20"
+  >
+    <div class="flex flex-col gap-9">
+      <div class="mx-auto w-full max-w-[1440px] px-4 sm:px-8 lg:px-12 xl:px-[120px]">
+        <SectionHeader
+          eyebrow={t('home.big_rides.eyebrow')}
+          title={formatMessage(t('home.big_rides.title'), {
+            year: seasonYear,
+          })}
+          viewAllLabel={t('home.big_rides.view_all')}
+          viewAllHref="/calendar?big=1"
+          lang={lang}
+        >
+          <button
+            type="button"
+            data-big-rides-prev
+            aria-label={t('home.big_rides.prev')}
+            class="border-border-strong bg-surface text-text hover:border-text hover:bg-surface-hover active:inset-shadow-pressed disabled:pointer-events-none disabled:opacity-40 flex size-11 items-center justify-center rounded-full border transition-colors"
+          >
+            <ArrowLeft size={16} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            data-big-rides-next
+            aria-label={t('home.big_rides.next')}
+            class="border-border-strong bg-surface text-text hover:border-text hover:bg-surface-hover active:inset-shadow-pressed disabled:pointer-events-none disabled:opacity-40 flex size-11 items-center justify-center rounded-full border transition-colors"
+          >
+            <ArrowRight size={16} aria-hidden="true" />
+          </button>
+        </SectionHeader>
+      </div>
+
+      <div class="mx-auto w-full max-w-[1440px] px-4 sm:px-8 lg:px-12 xl:px-[120px]">
+        <div
+          data-big-rides-track
+          class="flex snap-x snap-mandatory gap-6 overflow-x-auto pb-2 scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
+          {bigRides.map((event) => (
+            <EventCard event={event} lang={lang} now={now} headingTag="h3" />
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+)}
+
+<script>
+  const bindBigRidesSliders = () => {
+    for (const root of document.querySelectorAll<HTMLElement>(
+      '[data-big-rides]'
+    )) {
+      if (root.dataset.bound === 'true') continue;
+      root.dataset.bound = 'true';
+
+      const track = root.querySelector<HTMLElement>('[data-big-rides-track]');
+      const prevBtn = root.querySelector<HTMLButtonElement>(
+        '[data-big-rides-prev]'
+      );
+      const nextBtn = root.querySelector<HTMLButtonElement>(
+        '[data-big-rides-next]'
+      );
+      if (!track || !prevBtn || !nextBtn) continue;
+
+      const syncButtons = () => {
+        const maxScroll = track.scrollWidth - track.clientWidth;
+        prevBtn.disabled = track.scrollLeft <= 2;
+        nextBtn.disabled = maxScroll <= 2 || track.scrollLeft >= maxScroll - 2;
+      };
+
+      const stepDistance = () => {
+        const firstCard = track.firstElementChild as HTMLElement | null;
+        return firstCard ? firstCard.offsetWidth + 24 : 408;
+      };
+
+      prevBtn.addEventListener('click', () => {
+        track.scrollBy({ left: -stepDistance(), behavior: 'smooth' });
+      });
+      nextBtn.addEventListener('click', () => {
+        track.scrollBy({ left: stepDistance(), behavior: 'smooth' });
+      });
+
+      track.addEventListener('scroll', syncButtons, { passive: true });
+      window.addEventListener('resize', syncButtons, { passive: true });
+      syncButtons();
+    }
+  };
+
+  bindBigRidesSliders();
+  document.addEventListener('astro:page-load', bindBigRidesSliders);
+
+  const win = window as unknown as Record<string, unknown>;
+  if (!win.__rbelBigRidesObserver) {
+    win.__rbelBigRidesObserver = true;
+    const observer = new MutationObserver(() => {
+      if (document.querySelector('[data-big-rides]:not([data-bound="true"])')) {
+        bindBigRidesSliders();
+      }
+    });
+    observer.observe(document.documentElement, {
+      childList: true,
+      subtree: true,
+    });
+  }
+</script>

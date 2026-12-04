@@ -22,18 +22,8 @@ const EVENT_TYPE_ALIASES: Record<DirectoryEvent['type'], readonly string[]> = {
     'брм',
   ],
   fleche: ['fleche', 'флеш', 'флэш'],
-  fest: [
-    'fest',
-    'fests',
-    'фест',
-    'фесты',
-    'фэст',
-    'фэсты',
-    'permanent',
-    'permanents',
-    'перманент',
-    'перманенты',
-  ],
+  fest: ['fest', 'fests', 'фест', 'фесты', 'фэст', 'фэсты'],
+  cycling: ['cycling', 'велозаезд', 'веломарафон', 'марафон'],
 };
 
 // Trilingual Belarusian town/place synonym groups so localized chips and queries

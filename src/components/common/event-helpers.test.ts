@@ -12,11 +12,14 @@ import {
 import type { ExternalDirectoryEvent } from '../../lib/directory/types';
 import {
   buildEventRowMeta,
+  formatEventCardDate,
   formatEventStartParts,
   formatFestWindow,
   getEventDistances,
   getEventElevationLabel,
   getEventStartPlace,
+  resolveAcpTimeLimitHours,
+  resolveEventCoverImage,
   resolveEventState,
   resolveFestProgress,
   toDirectoryEvent,
@@ -574,5 +577,21 @@ describe('DirectoryEvent adapter helpers', () => {
       progressPct: 8,
       label: '92 days left · ride any day',
     });
+  });
+
+  it('formats EventCard dates, deterministic covers, and ACP time limits', () => {
+    expect(formatEventCardDate(externalRide, 'en')).toBe('SAT, APR 17, 2027');
+    expect(formatEventCardDate(externalFest, 'en')).toBe(
+      'JUN 1 – AUG 31, 2027'
+    );
+    expect(resolveEventCoverImage(externalRide)).toMatch(
+      /^\/images\/rbelby\/ride-\d+\.jpg$/
+    );
+    expect(resolveAcpTimeLimitHours(externalRide)).toBe(13.5);
+    expect(
+      resolveAcpTimeLimitHours(
+        makeEvent({ type: 'fleche', tracks: [{ distanceKm: 360 }] })
+      )
+    ).toBe(24);
   });
 });

@@ -2,7 +2,7 @@
 /**
  * Shared localized Home page composition (`Home` `xZTq6`).
  * Static editorial slots render from `rbelby/site/{ru,be,en}/`;
- * live Next starts, Season Stats, and Clubs blocks render via `server:defer` islands.
+ * live `NextStarts`, `BigRides`, and `ClubsSection` blocks render via `server:defer` islands.
  */
 import { Send } from '@lucide/astro';
 import {
@@ -21,14 +21,13 @@ import Layout from '../../layouts/Layout.astro';
 import {
   buildAlternateUrls,
   buildHomeGraphJsonLd,
-  hasIndexBlockingQueryParams,
   serializeJsonLd,
 } from '../../lib/seo';
 import CtaBand from '../common/CtaBand.astro';
 import SectionHeader from '../common/SectionHeader.astro';
 import SupportBand from '../common/SupportBand.astro';
+import BigRides from './BigRides.astro';
 import ClubsSection from './ClubsSection.astro';
-import { parseNextStartsFilter } from './format';
 import Hero from './Hero.astro';
 import HowItWorks from './HowItWorks.astro';
 import NextStarts from './NextStarts.astro';
@@ -39,7 +38,6 @@ const lang = getLangFromUrl(Astro.url, Astro.originPathname);
 const t = useTranslations(lang);
 const translatePath = useTranslatedPath(lang);
 const pageHref = translatePath('/');
-const filter = parseNextStartsFilter(Astro.url.searchParams);
 
 const [home, whyPeopleRide, howItWorks, links, shell] = await Promise.all([
   getSiteHome(lang),
@@ -52,11 +50,6 @@ const [home, whyPeopleRide, howItWorks, links, shell] = await Promise.all([
 const origin = Astro.site?.toString() ?? Astro.url.origin;
 const pageUrl = new URL(pageHref, origin).href;
 const alternateUrls = buildAlternateUrls('/', origin, translatePath);
-const robotsDirective = hasIndexBlockingQueryParams(Astro.url.searchParams, [
-  'filter',
-])
-  ? 'noindex, follow'
-  : undefined;
 const jsonLd = buildHomeGraphJsonLd({
   siteName: t('title'),
   description: home.lead,
@@ -79,7 +72,6 @@ const jsonLdHtml = serializeJsonLd(jsonLd);
   description={home.lead}
   canonicalUrl={pageUrl}
   alternateUrls={alternateUrls}
-  robots={robotsDirective}
 >
   <script
     slot="head"
@@ -94,22 +86,23 @@ const jsonLdHtml = serializeJsonLd(jsonLd);
       id="next-starts"
       class="mx-auto flex w-full max-w-[1440px] scroll-mt-8 flex-col gap-7 px-4 pt-14 pb-16 sm:px-8 sm:pt-[72px] sm:pb-20 lg:px-12 xl:px-[120px]"
     >
-      <SectionHeader
-        eyebrow={t('home.next_starts.eyebrow')}
-        title={t('home.next_starts.title')}
-        viewAllLabel={t('home.next_starts.view_all')}
-        viewAllHref="/calendar"
-      />
-      <NextStarts
-        server:defer
-        lang={lang}
-        pageHref={pageHref}
-        filter={filter}
-      />
+      <NextStarts server:defer lang={lang} pageHref={pageHref}>
+        <div slot="fallback" class="flex flex-col gap-7">
+          <SectionHeader
+            eyebrow={t('home.next_starts.eyebrow')}
+            title={t('home.next_starts.title')}
+            viewAllLabel={t('home.next_starts.view_all')}
+            viewAllHref="/calendar"
+          />
+          <div class="min-h-48" aria-busy="true"></div>
+        </div>
+      </NextStarts>
     </section>
 
+    <BigRides server:defer lang={lang} />
+
     <WhyPeopleRide content={whyPeopleRide}>
-      <SeasonStats server:defer lang={lang} pageHref={pageHref} />
+      <SeasonStats proof={whyPeopleRide.proof} lang={lang} />
     </WhyPeopleRide>
 
     <HowItWorks content={howItWorks} />
@@ -124,15 +117,16 @@ const jsonLdHtml = serializeJsonLd(jsonLd);
       <ClubsSection server:defer lang={lang} pageHref={pageHref} />
     </section>
 
-    <section class="mx-auto flex w-full max-w-[1440px] flex-col gap-5 px-4 py-16 sm:px-8 sm:py-[88px] lg:px-12 xl:px-[120px]">
+    <section class="mx-auto grid w-full max-w-[1440px] grid-cols-1 gap-6 px-4 py-12 sm:px-8 sm:py-14 lg:grid-cols-2 lg:px-12 xl:px-[120px]">
       <CtaBand
+        variant="card"
         title={home.ctaTitle}
         description={home.ctaDescription}
         actionLabel={home.ctaLabel}
         actionHref={home.ctaHref}
         icon={Send}
       />
-      <SupportBand />
+      <SupportBand variant="card" />
     </section>
   </main>
 </Layout>

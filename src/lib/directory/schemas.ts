@@ -37,10 +37,10 @@ export const externalEventSchema = z
       message: 'clubAcpCode must be a 6-digit ACP club number.',
     }),
     name: z.string().trim().min(1),
-    type: z.enum(['brevet', 'fleche', 'fest']),
+    type: z.enum(['brevet', 'fleche', 'fest', 'cycling']),
     dateStart: isoDateSchema,
     dateEnd: isoDateSchema.optional(),
-    distancesKm: z.array(z.number().positive()).min(1),
+    distancesKm: z.array(z.number().nonnegative()).min(1),
     startPlace: z.string().trim().min(1).optional(),
     elevationM: z.number().int().min(0).optional(),
     status: z

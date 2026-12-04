@@ -96,6 +96,7 @@ const openHref = buildCalendarHref(calendarPath, {
   )}
   {filters.weekends && <input type="hidden" name="weekends" value="1" />}
   {filters.open && <input type="hidden" name="open" value="1" />}
+  {filters.big && <input type="hidden" name="big" value="1" />}
 
   <div class="flex flex-col gap-3 md:flex-row md:items-center">
     <div class="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-2">
@@ -174,6 +175,7 @@ const openHref = buildCalendarHref(calendarPath, {
       const isActive = filters.distance === band;
       const chipHref = buildCalendarHref(calendarPath, {
         ...filters,
+        big: undefined,
         distance: isActive ? undefined : band,
       });
       const label = band === '1000' ? '1000+' : band;
@@ -268,6 +270,9 @@ const openHref = buildCalendarHref(calendarPath, {
     for (const [key, rawVal] of data.entries()) {
       const val = String(rawVal).trim();
       if (val) params.set(key, val);
+    }
+    if (params.has('type') || params.has('distance')) {
+      params.delete('big');
     }
     const qs = params.toString();
     window.location.assign(qs ? `${action}?${qs}` : action);

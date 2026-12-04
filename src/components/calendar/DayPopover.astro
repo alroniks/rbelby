@@ -1,0 +1,228 @@
+---
+/**
+ * DayPopover per design/rbelby.pen: `Block / Calendar / Day Popover` (`J5O1Si`).
+ * Can render either as the live interactive popover controlled by `YearOverview`
+ * or as a static showcase preview when `preview` props are passed (`/dev/blocks`).
+ */
+import { ArrowDown, ArrowUpRight, ChevronRight, X } from '@lucide/astro';
+import { useTranslations } from '../../i18n/utils';
+import type { BrevlyLocale } from '../../lib/brevly';
+
+export interface RenderedPopoverItem {
+  kind: 'brevet' | 'fleche' | 'window' | 'fest_date' | 'cycling' | 'holiday';
+  typeLabel: string;
+  title: string;
+  meta: string;
+  distanceLabel?: string;
+  distanceBand?: '200' | '300' | '400' | '600' | '1000';
+  href?: string;
+  external?: boolean;
+}
+
+export interface RenderedPopoverPayload {
+  dateLabel: string;
+  countLabel: string;
+  monthJumpLabel: string;
+  monthJumpHref: string;
+  items: RenderedPopoverItem[];
+}
+
+interface Props {
+  lang: BrevlyLocale;
+  preview?: RenderedPopoverPayload;
+  class?: string;
+}
+
+const { lang, preview, class: className } = Astro.props;
+const t = useTranslations(lang);
+
+const DISTANCE_CLASS_MAP: Record<
+  NonNullable<RenderedPopoverItem['distanceBand']>,
+  string
+> = {
+  '200': 'bg-dist-200 text-on-dist',
+  '300': 'bg-dist-300 text-on-dist',
+  '400': 'bg-dist-400 text-on-dist',
+  '600': 'bg-dist-600 text-on-dist',
+  '1000': 'bg-dist-1000 text-on-dist',
+};
+
+const KIND_ACCENT_BAR_MAP: Record<RenderedPopoverItem['kind'], string> = {
+  brevet: 'bg-brand-accent',
+  fleche: 'bg-brand-accent',
+  window: 'bg-brand-accent',
+  fest_date: 'bg-cal-fest',
+  cycling: 'bg-cal-cycling',
+  holiday: 'bg-cal-holiday',
+};
+
+const KIND_TYPE_PILL_MAP: Record<RenderedPopoverItem['kind'], string> = {
+  brevet: 'bg-brand-accent-tint text-brand-accent',
+  fleche: 'bg-brand-accent-tint text-brand-accent',
+  window:
+    'bg-brand-accent-tint border border-brand-accent-tint-border text-brand-accent',
+  fest_date: 'bg-cal-fest-tint text-cal-fest-text',
+  cycling: 'bg-cal-cycling-bg text-cal-cycling',
+  holiday: 'bg-cal-holiday-bg text-cal-holiday',
+};
+---
+
+<div
+  role={preview ? undefined : 'dialog'}
+  aria-modal={preview ? undefined : 'false'}
+  aria-label={preview ? undefined : t('calendar.popover.hint')}
+  hidden={!preview}
+  data-day-popover={preview ? undefined : ''}
+  class:list={[
+    'bg-surface border-border-strong shadow-popover w-[min(356px,calc(100vw-2rem))] overflow-hidden rounded-md border text-left',
+    !preview && 'absolute z-30',
+    className,
+  ]}
+>
+  <div class="border-border flex items-center justify-between gap-2 border-b px-4 pt-3.5 pb-3">
+    <div class="flex min-w-0 items-center gap-2">
+      <span
+        data-popover-date
+        class="font-heading heading-nudge text-text truncate text-[15px] leading-none font-bold"
+      >
+        {preview?.dateLabel ?? ''}
+      </span>
+      <span
+        data-popover-count
+        class="bg-surface-page text-text-muted rounded-pill font-body shrink-0 px-2 pt-0.5 pb-1 text-[11px] leading-none font-semibold"
+      >
+        {preview?.countLabel ?? ''}
+      </span>
+    </div>
+
+    <button
+      type="button"
+      data-popover-close
+      aria-label={t('calendar.popover.close')}
+      class="text-text-muted hover:bg-surface-muted hover:text-text flex size-6 shrink-0 items-center justify-center rounded-[6px] transition-colors"
+    >
+      <X size={14} aria-hidden="true" />
+    </button>
+  </div>
+
+  <div data-popover-items class="flex flex-col gap-0.5 p-2">
+    {preview &&
+      preview.items.map((item, idx) => {
+        const Element = item.href ? 'a' : 'div';
+        const elementProps = item.href
+          ? item.external
+            ? {
+                href: item.href,
+                target: '_blank',
+                rel: 'noopener noreferrer nofollow',
+              }
+            : { href: item.href }
+          : {};
+        return (
+          <Fragment>
+            {idx > 0 && (
+              <div class="bg-border h-px w-full" aria-hidden="true" />
+            )}
+            <Element
+              {...elementProps}
+              class:list={[
+                'flex w-full items-center gap-2.5 rounded-sm p-2.5',
+                item.href &&
+                  'group hover:bg-surface-hover transition-colors focus-visible:-outline-offset-[2px]',
+              ]}
+            >
+              <span
+                aria-hidden="true"
+                class:list={[
+                  'h-12 w-[3px] shrink-0 rounded-[2px]',
+                  KIND_ACCENT_BAR_MAP[item.kind],
+                ]}
+              />
+              <div class="flex min-w-0 flex-1 flex-col gap-1">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span
+                    class:list={[
+                      'font-body inline-flex items-center rounded-[4px] px-1.5 py-0.5 text-[9.5px] leading-none font-bold tracking-[0.6px] uppercase',
+                      KIND_TYPE_PILL_MAP[item.kind],
+                    ]}
+                  >
+                    {item.typeLabel}
+                  </span>
+                  {item.distanceLabel && item.distanceBand && (
+                    <span
+                      class:list={[
+                        'font-body inline-flex items-center rounded-[4px] px-1.5 py-0.5 text-[9.5px] leading-none font-bold',
+                        DISTANCE_CLASS_MAP[item.distanceBand],
+                      ]}
+                    >
+                      {item.distanceLabel}
+                    </span>
+                  )}
+                </div>
+                <span class="font-heading text-text group-hover:text-brand-accent truncate text-[14px] leading-tight font-bold transition-colors">
+                  {item.title}
+                </span>
+                {item.meta && (
+                  <span class="font-body text-text-muted truncate text-[11.5px] leading-snug">
+                    {item.meta}
+                  </span>
+                )}
+              </div>
+              {item.href &&
+                (item.external ? (
+                  <ArrowUpRight
+                    size={15}
+                    aria-hidden="true"
+                    class="text-text-muted group-hover:text-text shrink-0 transition-colors"
+                  />
+                ) : (
+                  <ChevronRight
+                    size={15}
+                    aria-hidden="true"
+                    class="text-text-muted group-hover:text-text shrink-0 transition-colors"
+                  />
+                ))}
+            </Element>
+          </Fragment>
+        );
+      })}
+  </div>
+
+  <div class="bg-surface-page border-border flex items-center justify-between gap-2 border-t px-4 py-2.5">
+    <span class="font-body text-text-muted text-[11px]">
+      {t('calendar.popover.hint')}
+    </span>
+
+    <a
+      href={preview?.monthJumpHref ?? '#schedule'}
+      data-popover-jump
+      class="font-body text-brand-accent hover:text-brand-accent-hover inline-flex shrink-0 items-center gap-1 rounded-[4px] text-[11px] font-semibold whitespace-nowrap transition-colors"
+    >
+      <span data-popover-jump-label>{preview?.monthJumpLabel ?? ''}</span>
+      <ArrowDown size={12} aria-hidden="true" class="shrink-0" />
+    </a>
+  </div>
+</div>
+
+{!preview && (
+  <template data-popover-icons>
+    <span data-icon-chevron>
+      <ChevronRight
+        size={15}
+        aria-hidden="true"
+        class="text-text-muted group-hover:text-text shrink-0 transition-colors"
+      />
+    </span>
+    <span data-icon-external>
+      <ArrowUpRight
+        size={15}
+        aria-hidden="true"
+        class="text-text-muted group-hover:text-text shrink-0 transition-colors"
+      />
+    </span>
+    <span
+      class="bg-dist-200 bg-dist-300 bg-dist-400 bg-dist-600 bg-dist-1000 text-on-dist bg-cal-fest bg-cal-fest-tint text-cal-fest-text bg-cal-holiday bg-cal-holiday-bg text-cal-holiday bg-cal-cycling bg-cal-cycling-bg text-cal-cycling border-brand-accent-tint-border"
+      aria-hidden="true"
+    />
+  </template>
+)}

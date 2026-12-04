@@ -162,6 +162,7 @@ function buildExternalClubSummaries(
   return clubs.map((club) => {
     const clubEvents = events.filter(
       (ev) =>
+        ev.type !== 'cycling' &&
         ev.clubAcpCode === club.acpCode &&
         (seasonYear === undefined || ev.seasonYear === seasonYear)
     );
@@ -434,7 +435,7 @@ export async function getDirectorySeasonStats(
       : getDefaultSeasonYear(now);
 
   const seasonExternalEvents = externalEventDefs.filter(
-    (ev) => ev.seasonYear === seasonYear
+    (ev) => ev.type !== 'cycling' && ev.seasonYear === seasonYear
   );
   const externalActiveCount = seasonExternalEvents.filter((ev) =>
     isExternalEventActive(ev, minskTodayIso)
@@ -518,6 +519,11 @@ export function filterDirectoryEvents(
             km <= distanceRange.maxDistanceKm)
       );
       if (!matchesDistance) return false;
+    }
+    if (filters.big) {
+      const matchesBig =
+        ev.type === 'fleche' || ev.distancesKm.some((km) => km >= 600);
+      if (!matchesBig) return false;
     }
     if (filters.type && ev.type !== filters.type) {
       return false;

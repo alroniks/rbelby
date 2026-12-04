@@ -1,0 +1,200 @@
+---
+/**
+ * EventCard per design/rbelby.pen: `Block / Event / Card` (`LL8gs`).
+ * Used by Home `Big rides` carousel (`ApFAD`) and block catalog showcase.
+ */
+import { MapPin, Timer, Users } from '@lucide/astro';
+import { useTranslatedPath, useTranslations } from '../../i18n/utils';
+import type { BrevlyLocale, PublicEvent } from '../../lib/brevly';
+import {
+  resolveDirectoryEventPresentation,
+  type DirectoryEvent,
+} from '../../lib/directory';
+import StatusChip from './StatusChip.astro';
+import {
+  formatEventCardDate,
+  formatMessage,
+  getEventDistances,
+  getEventStartPlace,
+  getEventTypeTag,
+  resolveAcpTimeLimitHours,
+  resolveEventCoverImage,
+  toDirectoryEvent,
+} from './event-helpers';
+
+interface Props {
+  event: PublicEvent | DirectoryEvent;
+  lang: BrevlyLocale;
+  now?: Date;
+  fluid?: boolean;
+  headingTag?: 'h3' | 'h4';
+  class?: string;
+}
+
+const {
+  event,
+  lang,
+  now = new Date(),
+  fluid = false,
+  headingTag = 'h3',
+  class: className,
+} = Astro.props;
+
+const t = useTranslations(lang);
+const translatePath = useTranslatedPath(lang);
+const dirEvent = toDirectoryEvent(event);
+const HeadingTag = headingTag;
+
+const distances = getEventDistances(dirEvent);
+const primaryDistance = distances[0];
+const kmUpper = t('event.unit.km').toUpperCase();
+const distanceLabel =
+  primaryDistance !== undefined
+    ? dirEvent.type === 'fleche' && primaryDistance === 360
+      ? `360+ ${kmUpper}`
+      : `${primaryDistance} ${kmUpper}`
+    : undefined;
+const typeTag = getEventTypeTag(dirEvent, t).toUpperCase();
+const coverSrc = resolveEventCoverImage(dirEvent);
+const dateText = formatEventCardDate(dirEvent, lang);
+const presentation = resolveDirectoryEventPresentation(dirEvent, now, lang, t);
+const statusLabel = presentation.status
+  ? t(`status.${presentation.status}`)
+  : undefined;
+
+const startPlace = getEventStartPlace(dirEvent);
+const startText =
+  dirEvent.type === 'fleche'
+    ? t('event.card.fleche_start')
+    : dirEvent.type === 'fest'
+      ? t('event.card.fest_start')
+      : startPlace
+        ? formatMessage(t('event.card.start_place'), { place: startPlace })
+        : undefined;
+
+const limitHours = resolveAcpTimeLimitHours(dirEvent);
+const limitText =
+  limitHours !== undefined
+    ? formatMessage(t('event.card.time_limit'), {
+        hours: new Intl.NumberFormat(lang === 'en' ? 'en-US' : 'ru-RU').format(
+          limitHours
+        ),
+      })
+    : undefined;
+
+const isInteractive =
+  presentation.actionKind !== 'none' && Boolean(presentation.href);
+const Element = isInteractive ? 'a' : 'article';
+const elementProps: Record<string, unknown> = isInteractive
+  ? presentation.actionKind === 'external'
+    ? {
+        href: presentation.href,
+        target: '_blank',
+        rel: 'noopener noreferrer nofollow',
+      }
+    : { href: translatePath(presentation.href!) }
+  : {};
+---
+
+<Element
+  {...elementProps}
+  class:list={[
+    'bg-surface border-border flex flex-col overflow-hidden rounded-lg border-2 text-left',
+    fluid
+      ? 'w-full'
+      : 'w-[300px] shrink-0 snap-start sm:w-[360px] lg:w-[384px]',
+    isInteractive &&
+      'group hover:border-border-strong hover:bg-surface-hover active:inset-shadow-pressed transition-colors focus-visible:-outline-offset-[3px]',
+    className,
+  ]}
+>
+  <div class="on-dark bg-brand-ink-deep relative flex h-[168px] w-full shrink-0 items-start justify-between p-4">
+    <img
+      src={coverSrc}
+      alt=""
+      aria-hidden="true"
+      loading="lazy"
+      decoding="async"
+      class="pointer-events-none absolute inset-0 size-full object-cover"
+    />
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/45 via-transparent to-black/25"
+    />
+
+    <div class="relative flex w-full items-start justify-between gap-2">
+      {distanceLabel ? (
+        <span class="bg-brand-ink text-brand-on-ink rounded-button font-heading px-3 pt-[6px] pb-[4px] text-[13px] leading-none font-extrabold whitespace-nowrap uppercase">
+          {distanceLabel}
+        </span>
+      ) : (
+        <span />
+      )}
+
+      <span class="bg-brand-accent text-brand-on-accent rounded-button font-heading px-3 pt-[6px] pb-[4px] text-[13px] leading-none font-extrabold whitespace-nowrap uppercase">
+        {typeTag}
+      </span>
+    </div>
+  </div>
+
+  <div class="flex flex-1 flex-col gap-4 px-6 pt-5 pb-6">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <span class="font-heading text-brand-accent text-[13px] leading-none font-extrabold tracking-[1px] uppercase">
+        {dateText}
+      </span>
+      {presentation.status && statusLabel && (
+        <StatusChip status={presentation.status} label={statusLabel} />
+      )}
+    </div>
+
+    <HeadingTag
+      class:list={[
+        'font-heading text-text text-[22px] leading-[1.1] font-extrabold wrap-break-word sm:text-[24px]',
+        isInteractive && 'group-hover:text-brand-accent transition-colors',
+      ]}
+    >
+      {dirEvent.name}
+    </HeadingTag>
+
+    <div class="mt-auto flex flex-col gap-2.5">
+      {dirEvent.clubName && (
+        <div class="flex items-center gap-2.5">
+          <Users
+            size={16}
+            aria-hidden="true"
+            class="text-text-subtle shrink-0"
+          />
+          <span class="font-body text-text-secondary truncate text-[13px] font-medium">
+            {dirEvent.clubName}
+          </span>
+        </div>
+      )}
+
+      {startText && (
+        <div class="flex items-center gap-2.5">
+          <MapPin
+            size={16}
+            aria-hidden="true"
+            class="text-text-subtle shrink-0"
+          />
+          <span class="font-body text-text-secondary truncate text-[13px] font-medium">
+            {startText}
+          </span>
+        </div>
+      )}
+
+      {limitText && (
+        <div class="flex items-center gap-2.5">
+          <Timer
+            size={16}
+            aria-hidden="true"
+            class="text-text-subtle shrink-0"
+          />
+          <span class="font-body text-text-secondary truncate text-[13px] font-medium">
+            {limitText}
+          </span>
+        </div>
+      )}
+    </div>
+  </div>
+</Element>
