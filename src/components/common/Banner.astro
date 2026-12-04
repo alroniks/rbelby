@@ -1,0 +1,253 @@
+---
+/**
+ * Banner per design/rbelby.pen: `Block / Common / Banner` (`F2TXc`).
+ * Consolidates `notice` (`HUlkO`), `status` (`YhZxw`), and `next-ride` (`DXOI1`).
+ */
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Ban,
+  CalendarClock,
+  CircleCheck,
+  CloudOff,
+  RotateCw,
+} from '@lucide/astro';
+import {
+  getLangFromUrl,
+  useTranslatedPath,
+  useTranslations,
+} from '../../i18n/utils';
+import type { BrevlyLocale, PublicEvent } from '../../lib/brevly';
+import { formatCalendarDate, interpolate } from '../event/event-page';
+
+interface Props {
+  kind?: 'notice' | 'status' | 'next-ride';
+  // Common
+  lang?: BrevlyLocale;
+  title?: string;
+  body?: string;
+  class?: string;
+  // `notice`
+  retryLabel?: string;
+  retryHref?: string;
+  // `status`
+  event?: PublicEvent;
+  tone?: 'cancel' | 'warn';
+  actionLabel?: string;
+  actionHref?: string;
+  // `next-ride`
+  eyebrow?: string;
+  countdown?: string;
+  linkLabel?: string;
+  linkHref?: string;
+  external?: boolean;
+}
+
+const {
+  kind = 'notice',
+  lang: explicitLang,
+  class: className,
+  retryHref = Astro.url.pathname + Astro.url.search,
+  event,
+  tone,
+  actionLabel,
+  actionHref,
+  eyebrow,
+  countdown,
+  linkLabel,
+  linkHref,
+  external = true,
+} = Astro.props;
+
+const lang = explicitLang ?? getLangFromUrl(Astro.url, Astro.originPathname);
+const t = useTranslations(lang);
+const translatePath = useTranslatedPath(lang);
+
+// Notice defaults
+const noticeTitle = Astro.props.title ?? t('data_notice.title');
+const noticeBody = Astro.props.body ?? t('data_notice.body');
+const noticeRetryLabel = Astro.props.retryLabel ?? t('data_notice.retry');
+
+// Status resolution (from `event` or explicit props)
+const isCancelled = event ? event.status === 'cancelled' : tone === 'cancel';
+const isPostponed = event ? event.status === 'postponed' : tone === 'warn';
+const shouldRenderStatus = kind !== 'status' || isCancelled || isPostponed;
+
+const cancelledTitle = event
+  ? event.type === 'fest'
+    ? t('event.status_banner.cancelled_fest')
+    : event.type === 'fleche'
+      ? t('event.status_banner.cancelled_fleche')
+      : t('event.status_banner.cancelled_brevet')
+  : t('event.status_banner.cancelled_brevet');
+
+const postponedDate = event?.window?.dateStart
+  ? formatCalendarDate(event.window.dateStart, lang, {
+      weekday: 'short',
+      month: 'short',
+      day: 'numeric',
+    })
+  : undefined;
+
+const statusTitle =
+  Astro.props.title ??
+  (isCancelled
+    ? cancelledTitle
+    : postponedDate
+      ? interpolate(t('event.status_banner.postponed_to'), {
+          date: postponedDate,
+        })
+      : t('event.status_banner.postponed_title'));
+
+const statusBody =
+  Astro.props.body ??
+  (event?.statusReason?.trim() ||
+    (isCancelled
+      ? t('event.status_banner.cancelled_fallback')
+      : t('event.status_banner.postponed_fallback')));
+
+const statusActionHref = actionHref ?? translatePath('/calendar', lang);
+const statusActionLabel = actionLabel ?? t('event.status_banner.other_events');
+
+// Next-ride defaults
+const nextRideEyebrow = eyebrow ?? t('banner.next_ride.eyebrow');
+const nextRideLinkLabel = linkLabel ?? t('banner.next_ride.link');
+---
+
+{kind === 'notice' && (
+  <div
+    role="status"
+    class:list={[
+      'bg-status-warn-bg border-status-warn flex w-full flex-col gap-3.5 rounded-md border px-5 py-4 sm:flex-row sm:items-center',
+      className,
+    ]}
+  >
+    <div class="flex min-w-0 flex-1 items-start gap-3.5 sm:items-center">
+      <CloudOff
+        size={18}
+        aria-hidden="true"
+        class="text-status-warn mt-0.5 shrink-0 sm:mt-0"
+      />
+      <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+        <p class="font-body text-status-warn text-[14px] leading-snug font-bold">
+          {noticeTitle}
+        </p>
+        {noticeBody && (
+          <p class="font-body text-text-secondary text-[13px] leading-[1.45]">
+            {noticeBody}
+          </p>
+        )}
+      </div>
+    </div>
+
+    <a
+      href={retryHref}
+      data-astro-reload
+      class="text-status-warn font-body inline-flex w-fit shrink-0 items-center gap-1.5 rounded-[4px] text-[13px] font-bold whitespace-nowrap underline-offset-4 hover:underline"
+    >
+      <RotateCw size={14} aria-hidden="true" class="shrink-0" />
+      <span>{noticeRetryLabel}</span>
+    </a>
+  </div>
+)}
+
+{kind === 'status' && shouldRenderStatus && (
+  <section
+    role="status"
+    class:list={[
+      'flex w-full flex-col gap-4 rounded-lg border px-5 py-[18px] sm:flex-row sm:items-center sm:gap-[18px] sm:px-6',
+      isCancelled
+        ? 'bg-status-cancel-bg border-status-cancel'
+        : 'bg-status-warn-bg border-status-warn',
+      className,
+    ]}
+  >
+    <div class="flex min-w-0 flex-1 items-start gap-4 sm:items-center">
+      <div class="bg-surface flex size-12 shrink-0 items-center justify-center rounded-full">
+        {isCancelled ? (
+          <Ban
+            size={22}
+            aria-hidden="true"
+            class="text-status-cancel shrink-0"
+          />
+        ) : (
+          <CalendarClock
+            size={22}
+            aria-hidden="true"
+            class="text-status-warn shrink-0"
+          />
+        )}
+      </div>
+
+      <div class="flex min-w-0 flex-1 flex-col gap-1">
+        <h2
+          class:list={[
+            'font-heading text-[18px] leading-tight font-black uppercase sm:text-[20px]',
+            isCancelled ? 'text-status-cancel' : 'text-status-warn',
+          ]}
+        >
+          {statusTitle}
+        </h2>
+        <p class="font-body text-text-secondary text-[14px] leading-[1.55]">
+          {statusBody}
+        </p>
+      </div>
+    </div>
+
+    <a
+      href={statusActionHref}
+      class="bg-surface border-border-strong text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-flex h-auto min-h-11 w-fit max-w-full shrink-0 items-center justify-center gap-2 border px-[18px] py-2.5 text-center text-[13px] leading-tight font-semibold tracking-[1px] whitespace-normal uppercase transition-colors sm:h-11 sm:py-0 sm:whitespace-nowrap"
+    >
+      <span>{statusActionLabel}</span>
+      <ArrowRight size={14} aria-hidden="true" class="shrink-0" />
+    </a>
+  </section>
+)}
+
+{kind === 'next-ride' && (
+  <section
+    class:list={[
+      'bg-status-success-bg border-status-success-border flex w-full flex-col gap-4 rounded-md border px-5 py-4 sm:flex-row sm:items-center',
+      className,
+    ]}
+  >
+    <div class="flex min-w-0 flex-1 items-center gap-4">
+      <div class="bg-surface flex size-10 shrink-0 items-center justify-center rounded-full">
+        <CircleCheck
+          size={20}
+          aria-hidden="true"
+          class="text-status-success shrink-0"
+        />
+      </div>
+      <div class="flex min-w-0 flex-1 flex-col gap-1">
+        <p class="font-body text-status-success text-[11px] leading-none font-bold tracking-[1.2px] uppercase">
+          {nextRideEyebrow}
+        </p>
+        {Astro.props.title && (
+          <p class="font-body text-text truncate text-[15px] leading-tight font-bold">
+            {Astro.props.title}
+          </p>
+        )}
+      </div>
+    </div>
+
+    <div class="flex shrink-0 items-center gap-4">
+      {countdown && (
+        <span class="font-heading heading-nudge text-text text-[22px] leading-none font-black whitespace-nowrap">
+          {countdown}
+        </span>
+      )}
+      {linkHref && (
+        <a
+          href={linkHref}
+          target={external ? '_blank' : undefined}
+          rel={external ? 'noopener noreferrer' : undefined}
+          class="bg-surface border-border-strong text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-flex h-9 shrink-0 items-center justify-center gap-1.5 border px-4 text-[12px] font-semibold tracking-[1px] whitespace-nowrap uppercase transition-colors"
+        >
+          <span>{nextRideLinkLabel}</span>
+          <ArrowUpRight size={14} aria-hidden="true" class="shrink-0" />
+        </a>
+      )}
+    </div>
+  </section>
+)}

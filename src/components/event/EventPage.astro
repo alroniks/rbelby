@@ -4,39 +4,42 @@
  * Handles `not_found` (404 view), `unavailable` (`DataNotice` in shell), and `ok`
  * (Cover, StatusBanner, QuickFacts, Main blocks, Sidebar, SEO meta, SportsEvent JSON-LD).
  */
+import { Calendar, Flag, Mountain, Route, Users } from '@lucide/astro';
 import { useTranslatedPath, useTranslations } from '../../i18n/utils';
 import Layout from '../../layouts/Layout.astro';
-import type { BrevlyLocale } from '../../lib/brevly';
+import type { BrevlyLocale, PublicEvent, Track } from '../../lib/brevly';
 import {
   buildAlternateUrls,
   hasIndexBlockingQueryParams,
   serializeJsonLd,
   type AlternateUrl,
 } from '../../lib/seo';
-import DataNotice from '../common/DataNotice.astro';
+import Banner from '../common/Banner.astro';
+import ControlTimeline from '../common/ControlTimeline.astro';
+import KeyFacts, { type KeyFactItem } from '../common/KeyFacts.astro';
 import NotFoundPage from '../common/NotFoundPage.astro';
 import PageHeader from '../common/PageHeader.astro';
-import AboutCard from './AboutCard.astro';
+import ProseCard from '../common/ProseCard.astro';
 import ActionCard from './ActionCard.astro';
 import Announcements from './Announcements.astro';
-import ControlTimeline from './ControlTimeline.astro';
 import {
   buildSportsEventJsonLd,
   formatDistancesSummary,
+  formatEventWindow,
+  formatNumber,
   interpolate,
+  pluralizeCount,
   type EventPageDataResult,
 } from './event-page';
 import EventCover from './EventCover.astro';
 import EventRules from './EventRules.astro';
 import FestSteps from './FestSteps.astro';
 import FlecheTeams from './FlecheTeams.astro';
-import QuickFacts from './QuickFacts.astro';
 import ResultsSummary from './ResultsSummary.astro';
 import RouteNavigation from './RouteNavigation.astro';
 import ShareCard from './ShareCard.astro';
 import Startlist from './Startlist.astro';
 import StartWindow from './StartWindow.astro';
-import StatusBanner from './StatusBanner.astro';
 import TrackOptions from './TrackOptions.astro';
 
 interface Props {
@@ -48,6 +51,88 @@ const { locale, result } = Astro.props;
 const t = useTranslations(locale);
 const translatePath = useTranslatedPath(locale);
 const origin = Astro.site?.toString() ?? Astro.url.origin;
+
+function buildEventFacts(
+  event: PublicEvent,
+  activeTrack?: Track
+): KeyFactItem[] {
+  const isFest = event.type === 'fest';
+  const isFleche = event.type === 'fleche';
+  const isFinished = event.status === 'finished';
+
+  const dateLabel = isFest
+    ? t('event.facts.window')
+    : isFinished
+      ? t('event.facts.ridden')
+      : t('event.facts.start');
+
+  const dateValue = event.window
+    ? formatEventWindow(event.window, locale, isFest, false)
+    : undefined;
+
+  const distanceLabel = isFleche
+    ? t('event.facts.min_distance')
+    : t('event.facts.distance');
+
+  const distanceValue = activeTrack
+    ? `${formatNumber(activeTrack.distanceKm, locale)} ${t('event.unit.km')}`
+    : formatDistancesSummary(event.tracks, t('event.unit.km'));
+
+  const elevationValue =
+    activeTrack?.elevationM !== undefined
+      ? `${formatNumber(activeTrack.elevationM, locale)} ${t('event.unit.m')}`
+      : undefined;
+
+  const finishersCount = event.resultsSummary?.published
+    ? event.resultsSummary.finishersCount
+    : undefined;
+
+  const finishersValue =
+    finishersCount !== undefined
+      ? `${formatNumber(finishersCount, locale)} ${pluralizeCount(finishersCount, locale, { one: t('event.facts.finisher_one'), few: t('event.facts.finisher_few'), many: t('event.facts.finisher_many') })}`
+      : undefined;
+
+  const registeredValue =
+    event.registrationCount !== undefined
+      ? `${formatNumber(event.registrationCount, locale)} ${pluralizeCount(event.registrationCount, locale, { one: t('event.facts.rider_one'), few: t('event.facts.rider_few'), many: t('event.facts.rider_many') })}`
+      : undefined;
+
+  return [
+    ...(dateValue
+      ? [{ icon: Calendar, label: dateLabel, value: dateValue }]
+      : []),
+    ...(distanceValue
+      ? [{ icon: Route, label: distanceLabel, value: distanceValue }]
+      : []),
+    ...(elevationValue
+      ? [
+          {
+            icon: Mountain,
+            label: t('event.facts.climbing'),
+            value: elevationValue,
+          },
+        ]
+      : []),
+    ...(finishersValue
+      ? [
+          {
+            icon: Flag,
+            label: t('event.facts.finishers'),
+            value: finishersValue,
+          },
+        ]
+      : []),
+    ...(registeredValue
+      ? [
+          {
+            icon: Users,
+            label: t('event.facts.registered'),
+            value: registeredValue,
+          },
+        ]
+      : []),
+  ];
+}
 
 let okContext:
   | {
@@ -138,9 +223,9 @@ if (result.kind === 'ok') {
       title={t('nav.brevets')}
       breadcrumbs={[{ label: t('nav.brevets'), href: '/calendar' }]}
     />
-    <main class="bg-surface w-full flex-1 py-10 sm:py-12">
+    <main class="bg-surface w-full flex-1 pt-10 pb-20 sm:pb-24">
       <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-6 px-4 sm:px-8 lg:px-12 xl:px-[120px]">
-        <DataNotice />
+        <Banner kind="notice" />
       </div>
     </main>
   </Layout>
@@ -165,13 +250,19 @@ if (result.kind === 'ok') {
 
       <main class="bg-surface w-full flex-1 pt-8 pb-20 sm:pb-24">
         <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-8 px-4 sm:px-8 lg:px-12 xl:px-[120px]">
-          <StatusBanner event={okContext.event} locale={locale} />
+          <Banner kind="status" event={okContext.event} lang={locale} />
 
-          <QuickFacts
-            event={okContext.event}
-            activeTrack={okContext.activeTrack}
-            locale={locale}
+          <KeyFacts
+            items={buildEventFacts(okContext.event, okContext.activeTrack)}
           />
+
+          <div class="flex flex-col gap-4 lg:hidden">
+            {okContext.event.type === 'fest' && okContext.event.window && (
+              <StartWindow window={okContext.event.window} locale={locale} />
+            )}
+
+            <ActionCard event={okContext.event} locale={locale} />
+          </div>
 
           <div class="grid grid-cols-[minmax(0,1fr)] items-start gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
             <div class="flex min-w-0 flex-col gap-6">
@@ -182,7 +273,12 @@ if (result.kind === 'ok') {
 
               <ResultsSummary event={okContext.event} locale={locale} />
 
-              <AboutCard description={okContext.event.description} />
+              <ProseCard
+                title={t('event.about.title')}
+                body={okContext.event.description}
+                collapsible
+                lang={locale}
+              />
 
               {okContext.event.type === 'fest' && <FestSteps variant="fest" />}
 
@@ -227,11 +323,16 @@ if (result.kind === 'ok') {
             </div>
 
             <div class="flex min-w-0 w-full flex-col gap-4 lg:sticky lg:top-6">
-              {okContext.event.type === 'fest' && okContext.event.window && (
-                <StartWindow window={okContext.event.window} locale={locale} />
-              )}
+              <div class="hidden lg:flex lg:flex-col lg:gap-4">
+                {okContext.event.type === 'fest' && okContext.event.window && (
+                  <StartWindow
+                    window={okContext.event.window}
+                    locale={locale}
+                  />
+                )}
 
-              <ActionCard event={okContext.event} locale={locale} />
+                <ActionCard event={okContext.event} locale={locale} />
+              </div>
 
               {okContext.event.status !== 'cancelled' && (
                 <ShareCard

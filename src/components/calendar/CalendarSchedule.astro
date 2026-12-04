@@ -20,7 +20,7 @@ import {
   resolveDirectoryEventPresentation,
 } from '../../lib/directory';
 import Button from '../Button.astro';
-import DataNotice from '../common/DataNotice.astro';
+import Banner from '../common/Banner.astro';
 import EmptyState from '../common/EmptyState.astro';
 import EventRow from '../common/EventRow.astro';
 import FestTile from '../common/FestTile.astro';
@@ -286,11 +286,12 @@ const itemListJsonLd = itemListPayload
   />
 </PageHeader>
 
-<main class="bg-surface w-full flex-1 py-10 sm:pt-12 sm:pb-24">
-  <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-8 px-4 sm:gap-10 sm:px-8 lg:px-12 xl:px-[120px]">
+<main class="bg-surface w-full flex-1 pt-10 pb-20 sm:pb-24">
+  <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-8 px-4 sm:px-8 lg:px-12 xl:px-[120px]">
     {!brevlyAvailable && allSeasonEvents.length === 0 ? (
       <>
-        <DataNotice
+        <Banner
+          kind="notice"
           lang={lang}
           title={t('data_notice.title')}
           body={t('data_notice.body')}
@@ -354,7 +355,7 @@ const itemListJsonLd = itemListPayload
             </Button>
           </EmptyState>
         </div>
-        <div class="flex w-full shrink-0 flex-col gap-3.5 lg:w-[380px]">
+        <div class="flex w-full shrink-0 flex-col gap-4 lg:w-[380px]">
           {sidebarFests.length > 0 && (
             <>
               <div class="flex min-h-7 items-center justify-between gap-3">
@@ -374,8 +375,6 @@ const itemListJsonLd = itemListPayload
                   anchorId={fest.key}
                 />
               ))}
-
-              <div class="h-3" aria-hidden="true" />
             </>
           )}
 
@@ -391,7 +390,8 @@ const itemListJsonLd = itemListPayload
     ) : (
       <>
         {!brevlyAvailable && (
-          <DataNotice
+          <Banner
+            kind="notice"
             lang={lang}
             title={t('data_notice.title')}
             body={t('data_notice.body')}
@@ -443,7 +443,7 @@ const itemListJsonLd = itemListPayload
         </div>
 
         <div class="flex flex-col gap-8 lg:flex-row lg:items-start">
-          <div class="flex min-w-0 flex-1 flex-col gap-7">
+          <div class="flex min-w-0 flex-1 flex-col gap-6">
             {visibleMonthGroups.length === 0 ? (
               filtered ? (
                 <EmptyState
@@ -557,7 +557,7 @@ const itemListJsonLd = itemListPayload
             )}
           </div>
 
-          <div class="flex w-full shrink-0 flex-col gap-3.5 lg:w-[380px]">
+          <div class="flex w-full shrink-0 flex-col gap-4 lg:w-[380px]">
             {sidebarFests.length > 0 && (
               <>
                 <div class="flex min-h-7 items-center justify-between gap-3">
@@ -577,8 +577,6 @@ const itemListJsonLd = itemListPayload
                     anchorId={fest.key}
                   />
                 ))}
-
-                <div class="h-3" aria-hidden="true" />
               </>
             )}
 

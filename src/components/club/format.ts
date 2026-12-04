@@ -113,6 +113,22 @@ export function formatClubCount(count: number, lang: BrevlyLocale): string {
   return new Intl.NumberFormat(INTL_LOCALE[lang]).format(count);
 }
 
+/** Formats a localized event count string using `Intl.PluralRules`. */
+export function formatClubEventsCount(
+  count: number,
+  lang: BrevlyLocale,
+  t: (key: string) => string
+): string {
+  const category = new Intl.PluralRules(INTL_LOCALE[lang]).select(count);
+  const key =
+    category === 'one'
+      ? 'home.clubs.events_one'
+      : category === 'few'
+        ? 'home.clubs.events_few'
+        : 'home.clubs.events_many';
+  return t(key).replace('{count}', String(count));
+}
+
 /** Formats a club's season kilometres concisely (`61K`, `12.5K`, or `850`). */
 export function formatCompactClubKm(km: number, lang: BrevlyLocale): string {
   if (km < 1000) {

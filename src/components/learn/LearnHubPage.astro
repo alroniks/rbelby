@@ -13,7 +13,7 @@ import {
 } from '../../lib/seo';
 import CtaBand from '../common/CtaBand.astro';
 import PageHeader from '../common/PageHeader.astro';
-import LearnCard from './LearnCard.astro';
+import LearnTopicCard from './LearnTopicCard.astro';
 import { type LearnLocale } from './learn-helpers';
 
 interface Props {
@@ -65,10 +65,10 @@ const collectionJsonLdHtml = serializeJsonLd(
   />
 
   <main class="bg-surface w-full flex-1">
-    <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-6 px-4 pt-12 pb-24 sm:px-8 lg:px-12 xl:px-[120px]">
+    <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-6 px-4 pt-10 pb-20 sm:px-8 sm:pb-24 lg:px-12 xl:px-[120px]">
       <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
         {pages.map(({ slug, entry }) => (
-          <LearnCard
+          <LearnTopicCard
             slug={slug}
             title={entry.data.title}
             description={entry.data.description}

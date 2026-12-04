@@ -1,9 +1,8 @@
 ---
 /**
- * ActionCard per design/rbelby.pen: `Block / Event / Action Card` (`B8kguo`).
- * Guest-only lifecycle states; open registration links verbatim to
- * `event.registerUrl`, while pre-open, closed, live, and finished states link
- * to `event.publicUrl` on Brevly until Spec 0026 adds `/events/{id}/results`.
+ * ActionCard per design/rbelby.pen: `Block / Event / Action Card` (`Ss3J7`).
+ * Supports explicit zero-hidden-layer state variants (`guest`, `registered`,
+ * `finished`, `cancelled`) matching `B8kguo`, `fiuTb`, `oTdW2`, and `qFte4`.
  */
 import { ArrowRight, ArrowUpRight, Users } from '@lucide/astro';
 import {
@@ -24,15 +23,41 @@ import {
 interface Props {
   event: PublicEvent;
   locale: BrevlyLocale;
+  state?: 'guest' | 'registered' | 'finished' | 'cancelled';
+  registration?: {
+    trackName: string;
+    startLabel: string;
+    manageHref?: string;
+  };
+  riderResult?: {
+    body?: string;
+    officialTime: string;
+    margin?: string;
+    resultHref?: string;
+  };
 }
 
-const { event, locale } = Astro.props;
+const {
+  event,
+  locale,
+  state: explicitState,
+  registration,
+  riderResult,
+} = Astro.props;
 const lang = getLangFromUrl(Astro.url, Astro.originPathname);
 const t = useTranslations(lang);
 const translatePath = useTranslatedPath(lang);
 
 const nowMs = Date.now();
 const regState = resolveRegistrationWindowState(event, nowMs);
+
+const resolvedState: 'guest' | 'registered' | 'finished' | 'cancelled' =
+  explicitState ??
+  (event.status === 'cancelled'
+    ? 'cancelled'
+    : riderResult
+      ? 'finished'
+      : 'guest');
 
 let title = t('event.action.open_title');
 let body = t('event.action.open_body');
@@ -41,17 +66,15 @@ let ctaLabel = t('event.action.register_on_brevly');
 let ctaHref: string | undefined = event.registerUrl || undefined;
 let isRegistrationOpenCta = Boolean(ctaHref);
 let ctaExternal = true;
-let ctaIcon: 'arrow-up-right' | 'arrow-right' | 'users' = 'arrow-up-right';
+let ctaIcon: 'arrow-up-right' | 'arrow-right' | 'users' | undefined =
+  'arrow-up-right';
 let footerLine: string | undefined = event.registrationClosesAt
   ? interpolate(t('event.action.closes_at'), {
       datetime: formatMinskDateTime(event.registrationClosesAt, locale, true),
     })
   : undefined;
-let microLine: string | undefined = ctaHref
-  ? t('event.action.micro')
-  : undefined;
 
-if (event.status === 'cancelled') {
+if (resolvedState === 'cancelled') {
   title = t('event.action.cancelled_title');
   body = t('event.action.cancelled_body');
   chipState = 'cancelled';
@@ -61,7 +84,28 @@ if (event.status === 'cancelled') {
   ctaExternal = false;
   ctaIcon = 'arrow-right';
   footerLine = undefined;
-  microLine = undefined;
+} else if (resolvedState === 'registered') {
+  title = t('event.action.registered_title');
+  body = '';
+  chipState = undefined;
+  ctaLabel = t('event.action.manage_registration');
+  ctaHref = registration?.manageHref ?? (event.publicUrl || undefined);
+  isRegistrationOpenCta = false;
+  ctaExternal = Boolean(ctaHref?.startsWith('http'));
+  ctaIcon = undefined;
+  footerLine = undefined;
+} else if (resolvedState === 'finished' && riderResult) {
+  title = t('event.action.finished_title');
+  body = riderResult.body ?? t('event.action.finished_results_body');
+  chipState = undefined;
+  ctaLabel = t('event.action.view_ride_result');
+  ctaHref =
+    riderResult.resultHref ??
+    translatePath(`/events/${event.id}/results`, locale);
+  isRegistrationOpenCta = false;
+  ctaExternal = false;
+  ctaIcon = 'arrow-right';
+  footerLine = undefined;
 } else if (event.status === 'finished') {
   const hasPublishedResults = Boolean(event.resultsSummary?.published);
   title = t('event.action.finished_title');
@@ -79,8 +123,6 @@ if (event.status === 'cancelled') {
   ctaExternal = !hasPublishedResults;
   ctaIcon = hasPublishedResults ? 'arrow-right' : 'arrow-up-right';
   footerLine = undefined;
-  microLine =
-    !hasPublishedResults && ctaHref ? t('event.action.micro') : undefined;
 } else if (event.status === 'live') {
   title = t('event.action.live_title');
   body = t('event.action.live_body');
@@ -91,7 +133,6 @@ if (event.status === 'cancelled') {
   ctaExternal = false;
   ctaIcon = 'arrow-right';
   footerLine = undefined;
-  microLine = undefined;
 } else if (
   (event.status === 'scheduled' || event.status === 'postponed') &&
   regState === 'closed'
@@ -108,7 +149,6 @@ if (event.status === 'cancelled') {
   ctaExternal = true;
   ctaIcon = 'arrow-up-right';
   footerLine = undefined;
-  microLine = ctaHref ? t('event.action.micro') : undefined;
 } else if (
   (event.status === 'scheduled' || event.status === 'postponed') &&
   regState === 'before_open' &&
@@ -126,7 +166,6 @@ if (event.status === 'cancelled') {
   isRegistrationOpenCta = false;
   ctaExternal = true;
   ctaIcon = 'arrow-up-right';
-  microLine = ctaHref ? t('event.action.micro') : undefined;
 } else if (event.status === 'postponed') {
   title = t('event.action.open_title');
   body = t('event.action.postponed_body');
@@ -143,6 +182,11 @@ if (event.status === 'cancelled') {
   ctaIcon = 'users';
 }
 
+const isCompactVariant =
+  resolvedState === 'cancelled' ||
+  resolvedState === 'registered' ||
+  (resolvedState === 'finished' && Boolean(riderResult));
+
 const glassAttrs = isRegistrationOpenCta
   ? glassEventAttrs('registration_clicked', {
       event_id: event.id,
@@ -153,15 +197,93 @@ const glassAttrs = isRegistrationOpenCta
   : {};
 ---
 
-<aside class="bg-surface border-border flex w-full flex-col gap-4 rounded-lg border-2 p-5 sm:p-6">
+<aside
+  class:list={[
+    'bg-surface border-border flex w-full flex-col rounded-lg border-2 p-5 sm:p-6',
+    isCompactVariant ? 'gap-3.5' : 'gap-4',
+  ]}
+>
   <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-    <h2 class="font-heading text-text min-w-0 text-[21px] leading-tight font-extrabold sm:text-[22px]">
+    <h2
+      class:list={[
+        'font-heading text-text min-w-0 leading-tight',
+        isCompactVariant
+          ? 'text-[18px] font-black uppercase'
+          : 'text-[21px] font-extrabold sm:text-[22px]',
+      ]}
+    >
       {title}
     </h2>
-    {chipState && <StatusChip status={chipState} />}
+
+    {resolvedState === 'registered' ? (
+      <span class="bg-status-success-bg text-status-success rounded-pill font-body inline-flex items-center px-2.5 py-1 text-[10px] leading-none font-extrabold tracking-[0.8px] whitespace-nowrap uppercase">
+        <span class="badge-text">{t('event.action.registered_chip')}</span>
+      </span>
+    ) : resolvedState === 'finished' && riderResult ? (
+      <span class="bg-status-success-bg text-status-success rounded-pill font-body inline-flex items-center px-2.5 py-1 text-[10px] leading-none font-extrabold tracking-[0.8px] whitespace-nowrap uppercase">
+        <span class="badge-text">{t('event.action.completed_chip')}</span>
+      </span>
+    ) : (
+      chipState && <StatusChip status={chipState} />
+    )}
   </div>
 
-  <p class="font-body text-text-muted text-[14px] leading-[1.55]">{body}</p>
+  {body && (
+    <p
+      class:list={[
+        'font-body text-text-muted',
+        isCompactVariant
+          ? 'text-[13px] leading-[1.5]'
+          : 'text-[14px] leading-[1.55]',
+      ]}
+    >
+      {body}
+    </p>
+  )}
+
+  {resolvedState === 'registered' && registration && (
+    <dl class="divide-border divide-y">
+      <div class="flex items-center justify-between gap-3 py-2">
+        <dt class="font-body text-text-subtle text-[12px] font-medium">
+          {t('event.action.track_label')}
+        </dt>
+        <dd class="font-body text-text text-[13px] font-bold">
+          {registration.trackName}
+        </dd>
+      </div>
+      <div class="flex items-center justify-between gap-3 py-2">
+        <dt class="font-body text-text-subtle text-[12px] font-medium">
+          {t('event.action.start_label')}
+        </dt>
+        <dd class="font-body text-text text-[13px] font-bold">
+          {registration.startLabel}
+        </dd>
+      </div>
+    </dl>
+  )}
+
+  {resolvedState === 'finished' && riderResult && (
+    <dl class="divide-border divide-y">
+      <div class="flex items-center justify-between gap-3 py-2">
+        <dt class="font-body text-text-subtle text-[12px] font-medium">
+          {t('event.action.official_time')}
+        </dt>
+        <dd class="font-body text-text text-[13px] font-bold">
+          {riderResult.officialTime}
+        </dd>
+      </div>
+      {riderResult.margin && (
+        <div class="flex items-center justify-between gap-3 py-2">
+          <dt class="font-body text-text-subtle text-[12px] font-medium">
+            {t('event.action.margin')}
+          </dt>
+          <dd class="font-body text-text text-[13px] font-bold">
+            {riderResult.margin}
+          </dd>
+        </div>
+      )}
+    </dl>
+  )}
 
   {ctaHref && (
     <a
@@ -169,7 +291,14 @@ const glassAttrs = isRegistrationOpenCta
       target={ctaExternal ? '_blank' : undefined}
       rel={ctaExternal ? 'noopener noreferrer' : undefined}
       {...glassAttrs}
-      class="bg-brand-accent hover:bg-brand-accent-hover active:bg-brand-accent-hover active:inset-shadow-pressed text-brand-on-accent rounded-button font-body inline-flex h-auto min-h-12 w-full max-w-full items-center justify-center gap-2 px-5 py-2.5 text-center text-[13px] leading-tight font-semibold tracking-[1px] whitespace-normal uppercase transition-colors sm:h-12 sm:py-0 sm:whitespace-nowrap"
+      class:list={[
+        'rounded-button font-body inline-flex w-full max-w-full items-center justify-center gap-2 text-center leading-tight uppercase transition-colors',
+        resolvedState === 'cancelled' || resolvedState === 'registered'
+          ? 'bg-surface border-border-strong text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed h-auto min-h-11 border px-5 py-2.5 text-[12px] font-extrabold tracking-[0.7px] sm:h-11 sm:py-0 sm:whitespace-nowrap'
+          : resolvedState === 'finished' && riderResult
+            ? 'bg-brand-accent hover:bg-brand-accent-hover active:bg-brand-accent-hover active:inset-shadow-pressed text-brand-on-accent h-auto min-h-11 px-5 py-2.5 text-[12px] font-extrabold tracking-[0.7px] sm:h-11 sm:py-0 sm:whitespace-nowrap'
+            : 'bg-brand-accent hover:bg-brand-accent-hover active:bg-brand-accent-hover active:inset-shadow-pressed text-brand-on-accent h-auto min-h-12 px-5 py-2.5 text-[13px] font-semibold tracking-[1px] whitespace-normal sm:h-12 sm:py-0 sm:whitespace-nowrap',
+      ]}
     >
       <span>{ctaLabel}</span>
       {ctaIcon === 'arrow-up-right' && (
@@ -187,12 +316,6 @@ const glassAttrs = isRegistrationOpenCta
   {footerLine && (
     <p class="font-body text-brand-accent text-center text-[13px] font-semibold">
       {footerLine}
-    </p>
-  )}
-
-  {ctaHref && microLine && (
-    <p class="font-body text-text-subtle text-center text-[11px] font-medium">
-      {microLine}
     </p>
   )}
 </aside>

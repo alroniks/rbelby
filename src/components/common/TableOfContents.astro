@@ -1,0 +1,232 @@
+---
+/**
+ * TableOfContents per design/rbelby.pen: `Block / Common / On This Page` (`xcNlH`).
+ * Shared across Learn detail pages (without share row) and article/blocks views (optional share row).
+ */
+import { Check, Link, Send } from '@lucide/astro';
+import type { MarkdownHeading } from 'astro';
+import { getLangFromUrl, useTranslations } from '../../i18n/utils';
+import { glassEventAttrs } from '../../lib/analytics';
+import type { BrevlyLocale } from '../../lib/brevly';
+
+interface Props {
+  headings: MarkdownHeading[];
+  label: string;
+  share?: {
+    url: string;
+    title: string;
+    locale?: BrevlyLocale;
+    target?: string;
+  };
+  class?: string;
+}
+
+const { headings, label, share, class: className } = Astro.props;
+const lang = share?.locale ?? getLangFromUrl(Astro.url, Astro.originPathname);
+const t = useTranslations(lang);
+const items = headings.filter((h) => h.depth === 2);
+
+const telegramHref = share
+  ? `https://t.me/share/url?url=${encodeURIComponent(share.url)}&text=${encodeURIComponent(share.title)}`
+  : undefined;
+---
+
+{items.length > 0 && (
+  <nav
+    data-on-this-page
+    aria-label={label}
+    class:list={[
+      'bg-surface border-border flex flex-col gap-3 rounded-lg border-2 p-6',
+      className,
+    ]}
+  >
+    <p class="font-body text-text-subtle text-[11px] leading-none font-bold tracking-[1.2px] uppercase">
+      {label}
+    </p>
+    <ul class="flex flex-col gap-3">
+      {items.map((item, index) => {
+        const isFirst = index === 0;
+        return (
+          <li>
+            <a
+              href={`#${item.slug}`}
+              data-toc-link={item.slug}
+              aria-current={isFirst ? 'location' : undefined}
+              class:list={[
+                'font-body block border-l-2 py-1.5 pl-3 text-[14px] leading-[1.35] transition-colors',
+                isFirst
+                  ? 'border-brand-accent text-text font-bold'
+                  : 'border-border text-text-muted hover:text-text font-medium',
+              ]}
+            >
+              {item.text}
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+
+    {share && telegramHref && (
+      <div class="border-border grid grid-cols-2 gap-2 border-t pt-2.5">
+        <a
+          href={telegramHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          {...glassEventAttrs('content_shared', {
+            target: share.target ?? 'guide',
+            method: 'telegram',
+            locale: lang,
+          })}
+          class="border-border-strong text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-flex h-[38px] min-w-0 items-center justify-center gap-1.5 border px-3 text-[13px] font-semibold transition-colors"
+        >
+          <Send size={14} aria-hidden="true" class="shrink-0" />
+          <span>{t('event.share.telegram')}</span>
+        </a>
+
+        <button
+          type="button"
+          data-copy-toc-link
+          data-copy-url={share.url}
+          data-share-target={share.target ?? 'guide'}
+          data-share-locale={lang}
+          class="border-border-strong text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-grid h-[38px] min-w-0 cursor-pointer grid-cols-[minmax(0,1fr)] items-center justify-items-center border px-3 text-[13px] font-semibold transition-colors"
+        >
+          <span
+            data-copy-state="idle"
+            class="col-start-1 row-start-1 inline-flex max-w-full items-center justify-center gap-1.5"
+          >
+            <Link size={14} aria-hidden="true" class="shrink-0" />
+            <span>{t('event.share.copy_link')}</span>
+          </span>
+          <span
+            data-copy-state="done"
+            aria-hidden="true"
+            class="invisible col-start-1 row-start-1 inline-flex max-w-full items-center justify-center gap-1.5"
+          >
+            <Check
+              size={14}
+              aria-hidden="true"
+              class="text-status-success shrink-0"
+            />
+            <span>{t('event.share.copied')}</span>
+          </span>
+        </button>
+      </div>
+    )}
+  </nav>
+)}
+
+<script>
+  import { captureCopyShare } from '../../lib/analytics';
+  import { showStackedButtonFeedback } from '../../lib/button-feedback';
+
+  const ACTIVE_CLASSES = ['border-brand-accent', 'text-text', 'font-bold'];
+  const INACTIVE_CLASSES = [
+    'border-border',
+    'text-text-muted',
+    'hover:text-text',
+    'font-medium',
+  ];
+
+  const observers: IntersectionObserver[] = [];
+
+  const clearObservers = () => {
+    while (observers.length > 0) {
+      observers.pop()?.disconnect();
+    }
+  };
+
+  const setActiveLink = (links: HTMLAnchorElement[], activeId: string) => {
+    for (const link of links) {
+      const isMatch = link.dataset.tocLink === activeId;
+      for (const cls of ACTIVE_CLASSES) link.classList.toggle(cls, isMatch);
+      for (const cls of INACTIVE_CLASSES) link.classList.toggle(cls, !isMatch);
+      if (isMatch) {
+        link.setAttribute('aria-current', 'location');
+      } else {
+        link.removeAttribute('aria-current');
+      }
+    }
+  };
+
+  const initTableOfContents = () => {
+    clearObservers();
+
+    for (const nav of document.querySelectorAll<HTMLElement>(
+      '[data-on-this-page]'
+    )) {
+      const copyBtn = nav.querySelector<HTMLButtonElement>(
+        '[data-copy-toc-link]'
+      );
+      if (copyBtn && copyBtn.dataset.bound !== '1') {
+        copyBtn.dataset.bound = '1';
+        copyBtn.addEventListener('click', async () => {
+          const url = copyBtn.dataset.copyUrl || window.location.href;
+          try {
+            await navigator.clipboard.writeText(url);
+            captureCopyShare(copyBtn);
+            showStackedButtonFeedback(copyBtn);
+          } catch {
+            // Clipboard permission denied or unavailable; leave URL unchanged.
+          }
+        });
+      }
+
+      const links = Array.from(
+        nav.querySelectorAll<HTMLAnchorElement>('[data-toc-link]')
+      );
+      if (links.length === 0) continue;
+
+      const targets = links
+        .map((link) => {
+          const id = link.dataset.tocLink;
+          return id ? document.getElementById(id) : null;
+        })
+        .filter((el): el is HTMLElement => el !== null);
+
+      if (targets.length === 0) continue;
+
+      const initialHash = window.location.hash.replace(/^#/, '');
+      if (initialHash && targets.some((t) => t.id === initialHash)) {
+        setActiveLink(links, initialHash);
+      }
+
+      if (nav.dataset.tocBound !== '1') {
+        nav.dataset.tocBound = '1';
+        for (const link of links) {
+          link.addEventListener('click', () => {
+            const id = link.dataset.tocLink;
+            if (id) setActiveLink(links, id);
+          });
+        }
+      }
+
+      const visibleIds = new Set<string>();
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              visibleIds.add(entry.target.id);
+            } else {
+              visibleIds.delete(entry.target.id);
+            }
+          }
+          const firstVisible = targets.find((t) => visibleIds.has(t.id));
+          if (firstVisible) {
+            setActiveLink(links, firstVisible.id);
+          }
+        },
+        { rootMargin: '-96px 0px -65% 0px', threshold: 0 }
+      );
+
+      for (const target of targets) {
+        observer.observe(target);
+      }
+      observers.push(observer);
+    }
+  };
+
+  initTableOfContents();
+  document.addEventListener('astro:page-load', initTableOfContents);
+  document.addEventListener('astro:before-swap', clearObservers);
+</script>

@@ -9,6 +9,7 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
+  ChevronDown,
   ChevronRight,
   CircleCheck,
   CircleMinus,
@@ -35,10 +36,12 @@ import {
   hasIndexBlockingQueryParams,
   serializeJsonLd,
 } from '../../lib/seo';
+import Banner from '../common/Banner.astro';
 import Breadcrumbs from '../common/Breadcrumbs.astro';
 import CtaBand from '../common/CtaBand.astro';
-import DataNotice from '../common/DataNotice.astro';
 import EmptyState from '../common/EmptyState.astro';
+import FilterToolbar from '../common/FilterToolbar.astro';
+import KeyFacts from '../common/KeyFacts.astro';
 import NotFoundPage from '../common/NotFoundPage.astro';
 import PageHeader from '../common/PageHeader.astro';
 import Pagination from '../common/Pagination.astro';
@@ -49,6 +52,7 @@ import {
   formatNumber,
   pluralizeCount,
 } from '../event/event-page';
+import ResultsTableHead from './ResultsTableHead.astro';
 import {
   INTL_LOCALE,
   buildControlCheckInSteps,
@@ -60,6 +64,7 @@ import {
   filterResultEntries,
   formatElapsedMinutes,
   formatMinskTime,
+  formatSignedMargin,
   getInitials,
   interpolateMessage,
   normalizeResultStatus,
@@ -267,9 +272,9 @@ const headerControls = activeTrack?.controls ?? [];
         { label: t('results.breadcrumb') },
       ]}
     />
-    <main class="bg-surface w-full flex-1 py-10 sm:py-12">
+    <main class="bg-surface w-full flex-1 pt-10 pb-20 sm:pb-24">
       <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-6 px-4 sm:px-8 lg:px-12 xl:px-[120px]">
-        <DataNotice />
+        <Banner kind="notice" />
       </div>
     </main>
   </Layout>
@@ -292,8 +297,8 @@ const headerControls = activeTrack?.controls ?? [];
         set:html={collectionJsonLdHtml}
       />
       <section class="bg-brand-band w-full">
-        <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-5 px-4 pt-8 pb-11 sm:px-8 lg:flex-row lg:items-end lg:justify-between lg:gap-10 xl:px-[120px]">
-          <div class="flex min-w-0 flex-1 flex-col gap-4">
+        <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-6 px-4 pt-10 pb-12 sm:px-8 lg:flex-row lg:items-end lg:justify-between lg:gap-12 xl:px-[120px]">
+          <div class="flex min-w-0 flex-1 flex-col gap-5">
             <Breadcrumbs
               items={[
                 { label: t('nav.brevets'), href: '/calendar' },
@@ -396,162 +401,65 @@ const headerControls = activeTrack?.controls ?? [];
             />
           ) : (
             <>
-              <section class="bg-surface border-border w-full rounded-lg border-2 px-5 py-[18px] sm:px-6">
-                {isFlecheMode ? (
-                  <dl class="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
-                    <div class="flex min-w-[160px] items-center gap-3">
-                      <div class="bg-surface-muted flex size-10 shrink-0 items-center justify-center rounded-full">
-                        <Users
-                          size={18}
-                          aria-hidden="true"
-                          class="text-brand-accent shrink-0"
-                        />
-                      </div>
-                      <div class="flex flex-col gap-0.5">
-                        <dt class="font-body text-text-subtle text-[10px] leading-none font-bold tracking-[1px] uppercase">
-                          {t('results.stats.teams')}
-                        </dt>
-                        <dd class="font-heading text-text text-[17px] leading-tight font-extrabold">
-                          {`${formatNumber(flecheStats.teamsCount, locale)}, ${formatNumber(flecheStats.ridersCount, locale)} ${pluralizeCount(flecheStats.ridersCount, locale, { one: t('event.facts.rider_one'), few: t('event.facts.rider_few'), many: t('event.facts.rider_many') })}`}
-                        </dd>
-                      </div>
-                    </div>
-
-                    <div class="flex min-w-[160px] items-center gap-3">
-                      <div class="bg-surface-muted flex size-10 shrink-0 items-center justify-center rounded-full">
-                        <Flag
-                          size={18}
-                          aria-hidden="true"
-                          class="text-brand-accent shrink-0"
-                        />
-                      </div>
-                      <div class="flex flex-col gap-0.5">
-                        <dt class="font-body text-text-subtle text-[10px] leading-none font-bold tracking-[1px] uppercase">
-                          {t('results.stats.teams_finished')}
-                        </dt>
-                        <dd class="font-heading text-text text-[17px] leading-tight font-extrabold">
-                          {formatNumber(flecheStats.teamsFinished, locale)}
-                        </dd>
-                      </div>
-                    </div>
-
-                    <div class="flex min-w-[160px] items-center gap-3">
-                      <div class="bg-surface-muted flex size-10 shrink-0 items-center justify-center rounded-full">
-                        <Route
-                          size={18}
-                          aria-hidden="true"
-                          class="text-brand-accent shrink-0"
-                        />
-                      </div>
-                      <div class="flex flex-col gap-0.5">
-                        <dt class="font-body text-text-subtle text-[10px] leading-none font-bold tracking-[1px] uppercase">
-                          {t('results.stats.km_ridden')}
-                        </dt>
-                        <dd class="font-heading text-text text-[17px] leading-tight font-extrabold">
-                          {formatNumber(flecheStats.kmRidden, locale)}
-                        </dd>
-                      </div>
-                    </div>
-
-                    <div class="flex min-w-[160px] items-center gap-3">
-                      <div class="bg-surface-muted flex size-10 shrink-0 items-center justify-center rounded-full">
-                        <CircleMinus
-                          size={18}
-                          aria-hidden="true"
-                          class="text-brand-accent shrink-0"
-                        />
-                      </div>
-                      <div class="flex flex-col gap-0.5">
-                        <dt class="font-body text-text-subtle text-[10px] leading-none font-bold tracking-[1px] uppercase">
-                          {t('results.stats.dnf')}
-                        </dt>
-                        <dd class="font-heading text-text text-[17px] leading-tight font-extrabold">
-                          {formatNumber(flecheStats.dnfOtl, locale)}
-                        </dd>
-                      </div>
-                    </div>
-                  </dl>
-                ) : (
-                  <dl class="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
-                    <div class="flex min-w-[160px] items-center gap-3">
-                      <div class="bg-surface-muted flex size-10 shrink-0 items-center justify-center rounded-full">
-                        <Users
-                          size={18}
-                          aria-hidden="true"
-                          class="text-brand-accent shrink-0"
-                        />
-                      </div>
-                      <div class="flex flex-col gap-0.5">
-                        <dt class="font-body text-text-subtle text-[10px] leading-none font-bold tracking-[1px] uppercase">
-                          {t('results.stats.started')}
-                        </dt>
-                        <dd class="font-heading text-text text-[17px] leading-tight font-extrabold">
-                          {`${formatNumber(stats.started, locale)} ${pluralizeCount(stats.started, locale, { one: t('event.facts.rider_one'), few: t('event.facts.rider_few'), many: t('event.facts.rider_many') })}`}
-                        </dd>
-                      </div>
-                    </div>
-
-                    {(stats.live > 0 || event.status === 'live') && (
-                      <div class="flex min-w-[160px] items-center gap-3">
-                        <div class="bg-surface-muted flex size-10 shrink-0 items-center justify-center rounded-full">
-                          <Radio
-                            size={18}
-                            aria-hidden="true"
-                            class="text-brand-accent shrink-0"
-                          />
-                        </div>
-                        <div class="flex flex-col gap-0.5">
-                          <dt class="font-body text-text-subtle text-[10px] leading-none font-bold tracking-[1px] uppercase">
-                            {t('results.stats.on_course')}
-                          </dt>
-                          <dd class="font-heading text-text text-[17px] leading-tight font-extrabold">
-                            {formatNumber(stats.live, locale)}
-                          </dd>
-                        </div>
-                      </div>
-                    )}
-
-                    <div class="flex min-w-[160px] items-center gap-3">
-                      <div class="bg-surface-muted flex size-10 shrink-0 items-center justify-center rounded-full">
-                        <Flag
-                          size={18}
-                          aria-hidden="true"
-                          class="text-brand-accent shrink-0"
-                        />
-                      </div>
-                      <div class="flex flex-col gap-0.5">
-                        <dt class="font-body text-text-subtle text-[10px] leading-none font-bold tracking-[1px] uppercase">
-                          {t('results.stats.finished')}
-                        </dt>
-                        <dd class="font-heading text-text text-[17px] leading-tight font-extrabold">
-                          {formatNumber(stats.finished, locale)}
-                        </dd>
-                      </div>
-                    </div>
-
-                    <div class="flex min-w-[160px] items-center gap-3">
-                      <div class="bg-surface-muted flex size-10 shrink-0 items-center justify-center rounded-full">
-                        <CircleMinus
-                          size={18}
-                          aria-hidden="true"
-                          class="text-brand-accent shrink-0"
-                        />
-                      </div>
-                      <div class="flex flex-col gap-0.5">
-                        <dt class="font-body text-text-subtle text-[10px] leading-none font-bold tracking-[1px] uppercase">
-                          {t('results.stats.dnf_otl')}
-                        </dt>
-                        <dd class="font-heading text-text text-[17px] leading-tight font-extrabold">
-                          {`${formatNumber(stats.dnf, locale)} / ${formatNumber(stats.otl, locale)}`}
-                        </dd>
-                      </div>
-                    </div>
-                  </dl>
-                )}
-              </section>
+              <KeyFacts
+                items={
+                  isFlecheMode
+                    ? [
+                        {
+                          icon: Users,
+                          label: t('results.stats.teams'),
+                          value: `${formatNumber(flecheStats.teamsCount, locale)}, ${formatNumber(flecheStats.ridersCount, locale)} ${pluralizeCount(flecheStats.ridersCount, locale, { one: t('event.facts.rider_one'), few: t('event.facts.rider_few'), many: t('event.facts.rider_many') })}`,
+                        },
+                        {
+                          icon: Flag,
+                          label: t('results.stats.teams_finished'),
+                          value: formatNumber(
+                            flecheStats.teamsFinished,
+                            locale
+                          ),
+                        },
+                        {
+                          icon: Route,
+                          label: t('results.stats.km_ridden'),
+                          value: formatNumber(flecheStats.kmRidden, locale),
+                        },
+                        {
+                          icon: CircleMinus,
+                          label: t('results.stats.dnf'),
+                          value: formatNumber(flecheStats.dnfOtl, locale),
+                        },
+                      ]
+                    : [
+                        {
+                          icon: Users,
+                          label: t('results.stats.started'),
+                          value: `${formatNumber(stats.started, locale)} ${pluralizeCount(stats.started, locale, { one: t('event.facts.rider_one'), few: t('event.facts.rider_few'), many: t('event.facts.rider_many') })}`,
+                        },
+                        ...(stats.live > 0 || event.status === 'live'
+                          ? [
+                              {
+                                icon: Radio,
+                                label: t('results.stats.on_course'),
+                                value: formatNumber(stats.live, locale),
+                              },
+                            ]
+                          : []),
+                        {
+                          icon: Flag,
+                          label: t('results.stats.finished'),
+                          value: formatNumber(stats.finished, locale),
+                        },
+                        {
+                          icon: CircleMinus,
+                          label: t('results.stats.dnf_otl'),
+                          value: `${formatNumber(stats.dnf, locale)} / ${formatNumber(stats.otl, locale)}`,
+                        },
+                      ]
+                }
+              />
 
               <section class="flex flex-col gap-3">
-                <div class="flex flex-col justify-between gap-3 lg:flex-row lg:items-center">
+                <FilterToolbar>
                   <div class="flex flex-wrap items-center gap-2">
                     {statusTabs.map((tab) => {
                       const isActive = filters.status === tab.id;
@@ -564,7 +472,7 @@ const headerControls = activeTrack?.controls ?? [];
                           })}
                           aria-current={isActive ? 'page' : undefined}
                           class:list={[
-                            'rounded-button font-body inline-flex h-[38px] items-center gap-2 px-4 text-[12px] font-semibold tracking-[0.8px] whitespace-nowrap uppercase transition-colors',
+                            'rounded-button font-body inline-flex h-9 items-center gap-2 px-4 text-[12px] font-semibold tracking-[0.8px] whitespace-nowrap uppercase transition-colors',
                             isActive
                               ? 'bg-brand-ink text-brand-on-ink'
                               : 'border-border-strong bg-surface text-text hover:border-text hover:bg-surface-hover border',
@@ -588,6 +496,8 @@ const headerControls = activeTrack?.controls ?? [];
                     })}
                   </div>
 
+                  <div class="hidden h-px flex-1 lg:block" aria-hidden="true" />
+
                   <form
                     action={baseResultsPath}
                     method="get"
@@ -603,14 +513,14 @@ const headerControls = activeTrack?.controls ?? [];
                     )}
 
                     {!isFlecheMode && event.tracks.length > 1 && (
-                      <label class="inline-flex min-w-0 max-w-full items-center">
+                      <label class="border-border-strong bg-surface hover:border-text rounded-button relative inline-flex h-11 min-w-0 max-w-full items-center border transition-colors">
                         <span class="sr-only">
                           {t('results.toolbar.all_tracks')}
                         </span>
                         <select
                           name="track"
                           data-auto-submit
-                          class="border-border-strong bg-surface text-text hover:border-text rounded-button font-body h-10 max-w-full truncate border px-3.5 pt-px pb-0 text-[13px] leading-none font-semibold transition-colors"
+                          class="font-body text-text h-full max-w-full cursor-pointer truncate appearance-none bg-transparent pt-px pr-8 pb-0 pl-3.5 text-[13px] leading-none font-semibold focus:outline-none"
                         >
                           <option value="">
                             {t('results.toolbar.all_tracks')}
@@ -624,18 +534,28 @@ const headerControls = activeTrack?.controls ?? [];
                             </option>
                           ))}
                         </select>
+                        <ChevronDown
+                          size={14}
+                          aria-hidden="true"
+                          class="text-text-subtle pointer-events-none absolute right-3"
+                        />
                       </label>
                     )}
 
                     {distinctClubs.length > 1 && (
-                      <label class="inline-flex min-w-0 max-w-full items-center">
+                      <label class="border-border-strong bg-surface hover:border-text rounded-button relative inline-flex h-11 min-w-0 max-w-full items-center gap-2 border pr-8 pl-3.5 transition-colors sm:max-w-[220px]">
                         <span class="sr-only">
                           {t('results.toolbar.all_clubs')}
                         </span>
+                        <Users
+                          size={15}
+                          aria-hidden="true"
+                          class="text-brand-accent shrink-0"
+                        />
                         <select
                           name="club"
                           data-auto-submit
-                          class="border-border-strong bg-surface text-text hover:border-text rounded-button font-body h-10 max-w-full truncate border px-3.5 pt-px pb-0 text-[13px] leading-none font-semibold transition-colors sm:max-w-[220px]"
+                          class="font-body text-text h-full min-w-0 flex-1 cursor-pointer truncate appearance-none bg-transparent pt-px pb-0 text-[13px] leading-none font-semibold focus:outline-none"
                         >
                           <option value="">
                             {t('results.toolbar.all_clubs')}
@@ -649,40 +569,47 @@ const headerControls = activeTrack?.controls ?? [];
                             </option>
                           ))}
                         </select>
+                        <ChevronDown
+                          size={14}
+                          aria-hidden="true"
+                          class="text-text-subtle pointer-events-none absolute right-3"
+                        />
                       </label>
                     )}
 
-                    <div class="relative w-full sm:w-[240px]">
-                      <label for="results-search" class="sr-only">
-                        {isFlecheMode
-                          ? t('results.toolbar.search_teams_placeholder')
-                          : t('results.toolbar.search_placeholder')}
-                      </label>
-                      <Search
-                        size={15}
-                        aria-hidden="true"
-                        class="text-text-subtle pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2"
-                      />
-                      <input
-                        id="results-search"
-                        type="search"
-                        name="q"
-                        value={filters.q ?? ''}
-                        placeholder={
-                          isFlecheMode
+                    <div class="flex w-full items-center gap-2 sm:w-auto">
+                      <div class="relative min-w-0 flex-1 sm:w-[240px] sm:flex-initial">
+                        <label for="results-search" class="sr-only">
+                          {isFlecheMode
                             ? t('results.toolbar.search_teams_placeholder')
-                            : t('results.toolbar.search_placeholder')
-                        }
-                        class="border-border-strong bg-surface text-text placeholder:text-text-subtle hover:border-text rounded-button font-body h-10 w-full appearance-none border pt-px pr-3.5 pb-0 pl-9 text-[13px] leading-none font-medium transition-colors"
-                      />
-                    </div>
+                            : t('results.toolbar.search_placeholder')}
+                        </label>
+                        <Search
+                          size={15}
+                          aria-hidden="true"
+                          class="text-text-subtle pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2"
+                        />
+                        <input
+                          id="results-search"
+                          type="search"
+                          name="q"
+                          value={filters.q ?? ''}
+                          placeholder={
+                            isFlecheMode
+                              ? t('results.toolbar.search_teams_placeholder')
+                              : t('results.toolbar.search_placeholder')
+                          }
+                          class="border-border-strong bg-surface text-text placeholder:text-text-subtle hover:border-text rounded-button font-body h-11 w-full appearance-none border pt-px pr-3.5 pb-0 pl-9 text-[13px] leading-none font-medium transition-colors"
+                        />
+                      </div>
 
-                    <button
-                      type="submit"
-                      class="bg-brand-accent hover:bg-brand-accent-hover active:inset-shadow-pressed text-brand-on-accent rounded-button font-body inline-flex h-10 items-center justify-center px-4 text-[12px] font-semibold tracking-[0.8px] uppercase transition-colors"
-                    >
-                      {t('results.toolbar.apply')}
-                    </button>
+                      <button
+                        type="submit"
+                        class="bg-brand-accent hover:bg-brand-accent-hover active:inset-shadow-pressed text-brand-on-accent rounded-button font-body inline-flex h-11 shrink-0 items-center justify-center px-4 text-[12px] font-semibold tracking-[0.8px] uppercase transition-colors"
+                      >
+                        {t('results.toolbar.apply')}
+                      </button>
+                    </div>
 
                     {hasActiveFilters && (
                       <a
@@ -693,7 +620,7 @@ const headerControls = activeTrack?.controls ?? [];
                       </a>
                     )}
                   </form>
-                </div>
+                </FilterToolbar>
 
                 <p class="font-body text-text-subtle text-[12px] font-medium">
                   {t('results.toolbar.sort_note')}
@@ -711,20 +638,7 @@ const headerControls = activeTrack?.controls ?? [];
                   />
                 ) : (
                   <section class="bg-surface border-border overflow-hidden rounded-lg border-2">
-                    <div class="bg-surface-page border-border hidden items-center gap-5 border-b px-6 py-3 md:grid md:grid-cols-[minmax(220px,1.2fr)_minmax(200px,1.4fr)_110px_130px]">
-                      <span class="font-body text-text-subtle text-[10px] font-bold tracking-[1px] uppercase">
-                        {t('results.table.col_team')}
-                      </span>
-                      <span class="font-body text-text-subtle text-[10px] font-bold tracking-[1px] uppercase">
-                        {t('results.table.col_members')}
-                      </span>
-                      <span class="font-body text-text-subtle text-[10px] font-bold tracking-[1px] uppercase">
-                        {t('results.table.col_distance')}
-                      </span>
-                      <span class="font-body text-text-subtle text-right text-[10px] font-bold tracking-[1px] uppercase">
-                        {t('results.table.col_state')}
-                      </span>
-                    </div>
+                    <ResultsTableHead mode="fleche" locale={locale} />
 
                     <div class="divide-border divide-y">
                       {paginatedTeams.items.map((team) => {
@@ -733,7 +647,7 @@ const headerControls = activeTrack?.controls ?? [];
                           (m) => normalizeResultStatus(m.status) === 'finished'
                         ).length;
                         return (
-                          <article class="flex flex-col gap-4 px-5 py-4 md:grid md:grid-cols-[minmax(220px,1.2fr)_minmax(200px,1.4fr)_110px_130px] md:items-center md:gap-5 md:px-6">
+                          <article class="flex flex-col gap-4 px-5 py-3.5 md:grid md:grid-cols-[minmax(220px,1.2fr)_minmax(200px,1.4fr)_120px_130px] md:items-center md:gap-5 md:px-6">
                             <div class="flex min-w-0 flex-col gap-1">
                               <h2 class="font-heading text-text truncate text-[17px] leading-snug font-extrabold">
                                 {team.teamName}
@@ -783,7 +697,7 @@ const headerControls = activeTrack?.controls ?? [];
                               </p>
                             </div>
 
-                            <div class="flex flex-col gap-0.5">
+                            <div class="flex flex-col gap-0.5 md:items-end md:text-right">
                               <span class="font-heading text-text text-[18px] leading-tight font-extrabold whitespace-nowrap">
                                 {`${formatNumber(team.distanceKm, locale)} ${t('event.unit.km')}`}
                               </span>
@@ -811,44 +725,12 @@ const headerControls = activeTrack?.controls ?? [];
                 />
               ) : (
                 <section class="bg-surface border-border overflow-hidden rounded-lg border-2">
-                  <div class="bg-surface-page border-border hidden items-center gap-5 border-b px-6 py-3 lg:grid lg:grid-cols-[240px_minmax(280px,1fr)_120px_140px]">
-                    <span class="font-body text-text-subtle text-[10px] font-bold tracking-[1px] uppercase">
-                      {t('results.table.col_rider')}
-                    </span>
-
-                    {headerControls.length > 0 ? (
-                      <div class="flex items-center justify-between gap-2">
-                        {headerControls.map((ctrl, idx) => (
-                          <div class="flex min-w-[60px] flex-col items-center gap-0.5 text-center">
-                            <span class="font-body text-text-muted text-[10px] font-bold tracking-[0.5px] uppercase">
-                              {idx === 0
-                                ? t('results.table.start')
-                                : idx === headerControls.length - 1
-                                  ? t('results.table.finish')
-                                  : interpolateMessage(
-                                      t('results.table.control_short'),
-                                      { index: idx }
-                                    )}
-                            </span>
-                            <span class="font-body text-text-subtle max-w-[84px] truncate text-[10px] font-medium">
-                              {ctrl.name}
-                            </span>
-                          </div>
-                        ))}
-                      </div>
-                    ) : (
-                      <span class="font-body text-text-subtle text-[10px] font-bold tracking-[1px] uppercase">
-                        {t('results.table.col_controls')}
-                      </span>
-                    )}
-
-                    <span class="font-body text-text-subtle text-[10px] font-bold tracking-[1px] uppercase">
-                      {t('results.table.col_time')}
-                    </span>
-                    <span class="font-body text-text-subtle text-right text-[10px] font-bold tracking-[1px] uppercase">
-                      {t('results.table.col_state')}
-                    </span>
-                  </div>
+                  <ResultsTableHead
+                    mode="individual"
+                    controls={headerControls}
+                    locale={locale}
+                    totalDistanceKm={activeTrack?.distanceKm}
+                  />
 
                   <div class="divide-border divide-y">
                     {paginatedEntries.items.map((entry) => {
@@ -866,9 +748,15 @@ const headerControls = activeTrack?.controls ?? [];
                       const elapsedLabel = formatElapsedMinutes(
                         entry.elapsedMinutes
                       );
+                      const legCount = Math.max(0, steps.length - 1);
+                      const checkedLegsCount = Math.max(
+                        0,
+                        steps.filter((s) => Boolean(s.checkedInAt)).length - 1
+                      );
+                      const otlStepIndex = steps.findIndex((s) => s.isOtlStep);
 
                       return (
-                        <article class="flex flex-col gap-4 px-5 py-4 lg:grid lg:grid-cols-[240px_minmax(280px,1fr)_120px_140px] lg:items-center lg:gap-5 lg:px-6">
+                        <article class="flex flex-col gap-4 px-5 py-3 lg:grid lg:grid-cols-[240px_minmax(300px,1fr)_110px_130px] lg:items-center lg:gap-5 lg:px-6">
                           <div class="flex min-w-0 items-center gap-3">
                             <div
                               aria-hidden="true"
@@ -903,68 +791,136 @@ const headerControls = activeTrack?.controls ?? [];
                                     .join(', ')}
                                 </p>
                               )}
+
+                              {legCount > 0 && (
+                                <div
+                                  aria-hidden="true"
+                                  class="flex items-center gap-[3px] pt-1"
+                                >
+                                  {Array.from(
+                                    { length: legCount },
+                                    (_, legIdx) => {
+                                      const completed =
+                                        legIdx < checkedLegsCount;
+                                      const isOtlLeg =
+                                        entryStatus === 'otl' &&
+                                        otlStepIndex === legIdx + 1;
+                                      return (
+                                        <span
+                                          class:list={[
+                                            'h-1 w-[22px] rounded-[2px]',
+                                            isOtlLeg
+                                              ? 'bg-status-warn'
+                                              : completed
+                                                ? entryStatus === 'finished'
+                                                  ? 'bg-status-success'
+                                                  : 'bg-brand-accent'
+                                                : 'bg-surface-muted',
+                                          ]}
+                                        />
+                                      );
+                                    }
+                                  )}
+                                </div>
+                              )}
                             </div>
                           </div>
 
-                          <div class="overflow-x-auto">
+                          <div class="bg-surface-page rounded-md p-2 lg:overflow-x-auto lg:rounded-none lg:bg-transparent lg:p-0">
                             {steps.length > 0 ? (
-                              <ol class="flex min-w-max items-start justify-between gap-1.5 lg:min-w-full">
+                              <div
+                                class="grid grid-cols-4 items-start gap-x-2 gap-y-2.5 sm:grid-cols-6 lg:min-w-full lg:grid-cols-[repeat(var(--cp-cols),minmax(56px,1fr))] lg:items-center lg:gap-2"
+                                style={`--cp-cols: ${steps.length};`}
+                              >
                                 {steps.map((step, idx) => {
                                   const isChecked = Boolean(step.checkedInAt);
                                   const timeLabel = formatMinskTime(
                                     step.checkedInAt,
                                     locale
                                   );
+                                  const marginText =
+                                    idx > 0 && isChecked
+                                      ? formatSignedMargin(
+                                          step.marginMinutes,
+                                          locale
+                                        )
+                                      : undefined;
+                                  const isFinishGreen =
+                                    entryStatus === 'finished' &&
+                                    step.isFinish &&
+                                    isChecked;
+                                  const cpCode =
+                                    idx === 0
+                                      ? 'S'
+                                      : step.isFinish
+                                        ? 'F'
+                                        : String(idx);
+
                                   return (
-                                    <Fragment>
-                                      <li class="flex min-w-[54px] shrink-0 flex-col items-center gap-1.5 text-center">
+                                    <div
+                                      title={`${step.name} (${step.distanceKm} ${t('event.unit.km')})`}
+                                      class="flex flex-col items-center justify-center gap-1 text-center lg:gap-0.5"
+                                    >
+                                      <span
+                                        aria-hidden="true"
+                                        class:list={[
+                                          'font-heading flex size-[18px] items-center justify-center rounded-[5px] text-[10px] leading-none font-extrabold lg:hidden',
+                                          idx === 0
+                                            ? 'bg-brand-ink text-brand-on-ink'
+                                            : isFinishGreen
+                                              ? 'bg-status-success text-brand-on-accent'
+                                              : step.isOtlStep
+                                                ? 'bg-status-warn-bg text-status-warn'
+                                                : 'bg-surface-muted text-text-secondary',
+                                        ]}
+                                      >
+                                        {cpCode}
+                                      </span>
+                                      {step.isDnfStopNext ? (
+                                        <span class="bg-surface-muted text-text-muted font-body inline-flex items-center justify-center rounded-[6px] px-2 py-0.5 text-[11px] leading-tight font-bold uppercase">
+                                          {t('status.dnf')}
+                                        </span>
+                                      ) : step.isOtlStep ? (
+                                        <span class="bg-status-warn-bg text-status-warn font-heading inline-flex items-center justify-center rounded-[6px] px-2 py-0.5 text-[14px] leading-tight font-extrabold whitespace-nowrap">
+                                          {timeLabel}
+                                        </span>
+                                      ) : (
                                         <span
-                                          title={`${step.name} (${step.distanceKm} ${t('event.unit.km')})`}
                                           class:list={[
-                                            'mt-1 block size-2.5 rounded-full',
+                                            'inline-flex items-center justify-center rounded-[6px] px-2 py-0.5 leading-tight whitespace-nowrap',
                                             step.isLatestChecked
-                                              ? 'bg-brand-accent ring-brand-accent-tint-border ring-4'
-                                              : isChecked
-                                                ? 'bg-brand-accent'
-                                                : 'border-border-strong bg-surface border-[1.5px]',
-                                          ]}
-                                        />
-                                        <span
-                                          class:list={[
-                                            'font-heading text-[13px] leading-none font-extrabold whitespace-nowrap',
-                                            step.isLatestChecked
-                                              ? 'text-brand-accent'
-                                              : isChecked
-                                                ? 'text-text'
-                                                : 'text-text-subtle font-medium',
+                                              ? 'font-heading text-brand-accent text-[14px] font-black'
+                                              : isFinishGreen
+                                                ? 'font-heading text-status-success text-[14px] font-extrabold'
+                                                : isChecked
+                                                  ? 'font-heading text-text text-[14px] font-bold'
+                                                  : 'font-body text-text-subtle text-[14px] font-medium',
                                           ]}
                                         >
                                           {timeLabel}
                                         </span>
-                                      </li>
-
-                                      {idx < steps.length - 1 && (
-                                        <li
-                                          aria-hidden="true"
-                                          class="mt-2 flex min-w-3 flex-1 items-center"
-                                        >
-                                          <span
-                                            class:list={[
-                                              'block h-[2px] w-full rounded-full',
-                                              isChecked &&
-                                              Boolean(
-                                                steps[idx + 1]?.checkedInAt
-                                              )
-                                                ? 'bg-brand-accent'
-                                                : 'bg-border-strong',
-                                            ]}
-                                          />
-                                        </li>
                                       )}
-                                    </Fragment>
+
+                                      {marginText && (
+                                        <span
+                                          class:list={[
+                                            'font-body text-[10.5px] leading-none font-semibold whitespace-nowrap',
+                                            step.marginMinutes !== undefined &&
+                                            step.marginMinutes < 0
+                                              ? 'text-status-warn'
+                                              : step.isLatestChecked ||
+                                                  isFinishGreen
+                                                ? 'text-status-success'
+                                                : 'text-text-subtle',
+                                          ]}
+                                        >
+                                          {marginText}
+                                        </span>
+                                      )}
+                                    </div>
                                   );
                                 })}
-                              </ol>
+                              </div>
                             ) : (
                               <span class="font-body text-text-subtle text-[12px] font-medium">
                                 —
@@ -975,7 +931,7 @@ const headerControls = activeTrack?.controls ?? [];
                           <div class="flex items-center justify-between gap-3 lg:flex-col lg:items-start lg:gap-0.5">
                             <a
                               href={rideHref}
-                              class="font-heading text-text hover:text-brand-accent text-[18px] leading-tight font-extrabold whitespace-nowrap transition-colors"
+                              class="font-heading text-text hover:text-brand-accent text-[17px] leading-tight font-extrabold whitespace-nowrap transition-colors"
                             >
                               {elapsedLabel}
                             </a>

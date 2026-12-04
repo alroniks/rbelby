@@ -3,6 +3,7 @@ import type {
   ControlPoint,
   PublicControlSplit,
   PublicFlecheTeamResult,
+  PublicRegionalRider,
   PublicResultEntry,
   PublicRiderRide,
   Track,
@@ -56,6 +57,11 @@ export interface ControlCheckInStep {
   checkedInAt?: string;
   openTimeOffset?: string;
   closeTimeOffset?: string;
+  legDeltaKm?: number;
+  legMinutes?: number;
+  marginMinutes?: number;
+  isOtlStep: boolean;
+  isDnfStopNext: boolean;
   isStart: boolean;
   isFinish: boolean;
   isLatestChecked: boolean;
@@ -93,7 +99,10 @@ export interface SuperRandonneurStep {
 export interface SuperRandonneurStatus {
   steps: SuperRandonneurStep[];
   completed: Record<SuperRandonneurTarget, boolean>;
+  counts: Record<SuperRandonneurTarget, number>;
   doneCount: number;
+  seriesCount: number;
+  state: 'earned' | 'partial' | 'empty';
   remainingTargets: SuperRandonneurTarget[];
   isSuperRandonneur: boolean;
 }
@@ -166,6 +175,67 @@ export function formatElapsedMinutes(minutes?: number): string {
   const hours = Math.floor(rounded / 60);
   const mins = rounded % 60;
   return `${hours}:${String(mins).padStart(2, '0')}`;
+}
+
+/** Parses control open/close offset (`"+13:30"` or `"06:30"`) into total minutes, or `undefined`. */
+export function parseOffsetMinutes(offset?: string): number | undefined {
+  const trimmed = offset?.trim();
+  if (!trimmed) return undefined;
+  const match = /^\+?(\d+):(\d{2})$/.exec(trimmed);
+  if (!match) return undefined;
+  const hours = Number.parseInt(match[1], 10);
+  const mins = Number.parseInt(match[2], 10);
+  if (!Number.isFinite(hours) || !Number.isFinite(mins) || mins >= 60) {
+    return undefined;
+  }
+  return hours * 60 + mins;
+}
+
+const DURATION_UNITS: Record<
+  BrevlyLocale,
+  { h: string; mCompact: string; mLong: string }
+> = {
+  en: { h: 'h', mCompact: 'm', mLong: 'min' },
+  ru: { h: 'ч', mCompact: 'м', mLong: 'мин' },
+  be: { h: 'г', mCompact: 'хв', mLong: 'хв' },
+};
+
+/** Formats unsigned minute duration (`170` -> `'2h 50m'` compact or `'2 h 50 min'` long). */
+export function formatUnsignedDuration(
+  minutes?: number,
+  locale: BrevlyLocale = 'ru',
+  style: 'compact' | 'long' = 'compact'
+): string | undefined {
+  if (typeof minutes !== 'number' || !Number.isFinite(minutes) || minutes < 0) {
+    return undefined;
+  }
+  const rounded = Math.round(minutes);
+  const hours = Math.floor(rounded / 60);
+  const mins = rounded % 60;
+  const units = DURATION_UNITS[locale];
+  const mUnit = style === 'long' ? units.mLong : units.mCompact;
+
+  if (style === 'long') {
+    if (hours === 0) return `${mins} ${mUnit}`;
+    if (mins === 0) return `${hours} ${units.h}`;
+    return `${hours} ${units.h} ${String(mins).padStart(2, '0')} ${mUnit}`;
+  }
+  if (hours === 0) return `${mins}${mUnit}`;
+  return `${hours}${units.h} ${String(mins).padStart(2, '0')}${mUnit}`;
+}
+
+/** Formats signed margin in minutes relative to close limit (`+1h 18m`, `-16m`, `+0m`). */
+export function formatSignedMargin(
+  minutes?: number,
+  locale: BrevlyLocale = 'ru'
+): string | undefined {
+  if (typeof minutes !== 'number' || !Number.isFinite(minutes)) {
+    return undefined;
+  }
+  const rounded = Math.round(minutes);
+  const sign = rounded < 0 ? '-' : '+';
+  const compact = formatUnsignedDuration(Math.abs(rounded), locale, 'compact');
+  return compact ? `${sign}${compact}` : undefined;
 }
 
 function stripTrailingDots(value: string): string {
@@ -245,7 +315,10 @@ export function buildControlCheckInSteps(
   }
 
   let rawSteps: Array<
-    Omit<ControlCheckInStep, 'isStart' | 'isFinish' | 'isLatestChecked'>
+    Omit<
+      ControlCheckInStep,
+      'isStart' | 'isFinish' | 'isLatestChecked' | 'isOtlStep' | 'isDnfStopNext'
+    >
   >;
 
   const trackControls: readonly ControlPoint[] = track?.controls ?? [];
@@ -280,12 +353,59 @@ export function buildControlCheckInSteps(
     if (step.checkedInAt) lastCheckedIdx = idx;
   });
 
-  return rawSteps.map((step, idx) => ({
-    ...step,
-    isStart: idx === 0,
-    isFinish: idx === rawSteps.length - 1,
-    isLatestChecked: normalizedStatus === 'live' && idx === lastCheckedIdx,
-  }));
+  const startMs = rawSteps[0]?.checkedInAt
+    ? Date.parse(rawSteps[0].checkedInAt)
+    : Number.NaN;
+
+  const enriched = rawSteps.map((step, idx) => {
+    const prev = idx > 0 ? rawSteps[idx - 1] : undefined;
+    const legDeltaKm =
+      prev !== undefined
+        ? Math.max(0, Math.round((step.distanceKm - prev.distanceKm) * 10) / 10)
+        : undefined;
+
+    const currMs = step.checkedInAt ? Date.parse(step.checkedInAt) : Number.NaN;
+    const prevMs = prev?.checkedInAt
+      ? Date.parse(prev.checkedInAt)
+      : Number.NaN;
+    const legMinutes =
+      Number.isFinite(currMs) && Number.isFinite(prevMs) && currMs >= prevMs
+        ? Math.round((currMs - prevMs) / 60000)
+        : undefined;
+
+    const closeOffsetMin = parseOffsetMinutes(step.closeTimeOffset);
+    const marginMinutes =
+      idx > 0 &&
+      Number.isFinite(startMs) &&
+      Number.isFinite(currMs) &&
+      closeOffsetMin !== undefined
+        ? closeOffsetMin - Math.round((currMs - startMs) / 60000)
+        : undefined;
+
+    return {
+      ...step,
+      ...(legDeltaKm !== undefined ? { legDeltaKm } : {}),
+      ...(legMinutes !== undefined ? { legMinutes } : {}),
+      ...(marginMinutes !== undefined ? { marginMinutes } : {}),
+      isStart: idx === 0,
+      isFinish: idx === rawSteps.length - 1,
+      isLatestChecked: normalizedStatus === 'live' && idx === lastCheckedIdx,
+      isOtlStep: false,
+      isDnfStopNext: normalizedStatus === 'dnf' && idx === lastCheckedIdx + 1,
+    };
+  });
+
+  if (normalizedStatus === 'otl') {
+    const firstNegativeIdx = enriched.findIndex(
+      (s) => s.marginMinutes !== undefined && s.marginMinutes < 0
+    );
+    const otlIdx = firstNegativeIdx >= 0 ? firstNegativeIdx : lastCheckedIdx;
+    if (otlIdx >= 0 && enriched[otlIdx]) {
+      enriched[otlIdx] = { ...enriched[otlIdx], isOtlStep: true };
+    }
+  }
+
+  return enriched;
 }
 
 /** Parses URL query filters (`?track=`, `?status=`, `?club=`, `?q=`, `?page=`) safely. */
@@ -612,20 +732,27 @@ export function computeSeasonDistanceBreakdown(
 export function computeSuperRandonneurStatus(
   rides: readonly PublicRiderRide[]
 ): SuperRandonneurStatus {
-  const completed: Record<SuperRandonneurTarget, boolean> = {
-    200: false,
-    300: false,
-    400: false,
-    600: false,
+  const counts: Record<SuperRandonneurTarget, number> = {
+    200: 0,
+    300: 0,
+    400: 0,
+    600: 0,
   };
 
   for (const ride of rides) {
     const band = getDistanceBand(ride.distanceKm);
-    if (band === '200') completed[200] = true;
-    else if (band === '300') completed[300] = true;
-    else if (band === '400') completed[400] = true;
-    else if (ride.distanceKm >= 600) completed[600] = true;
+    if (band === '200') counts[200]++;
+    else if (band === '300') counts[300]++;
+    else if (band === '400') counts[400]++;
+    else if (ride.distanceKm >= 600) counts[600]++;
   }
+
+  const completed: Record<SuperRandonneurTarget, boolean> = {
+    200: counts[200] > 0,
+    300: counts[300] > 0,
+    400: counts[400] > 0,
+    600: counts[600] > 0,
+  };
 
   const steps: SuperRandonneurStep[] = SUPER_RANDONNEUR_TARGETS.map(
     (distanceKm) => ({
@@ -637,14 +764,163 @@ export function computeSuperRandonneurStatus(
     (target) => !completed[target]
   );
   const doneCount = SUPER_RANDONNEUR_TARGETS.length - remainingTargets.length;
+  const seriesCount = Math.min(
+    counts[200],
+    counts[300],
+    counts[400],
+    counts[600]
+  );
+  const state: 'earned' | 'partial' | 'empty' =
+    doneCount === SUPER_RANDONNEUR_TARGETS.length
+      ? 'earned'
+      : doneCount > 0
+        ? 'partial'
+        : 'empty';
 
   return {
     steps,
     completed,
+    counts,
     doneCount,
+    seriesCount,
+    state,
     remainingTargets,
     isSuperRandonneur: doneCount === SUPER_RANDONNEUR_TARGETS.length,
   };
+}
+
+export interface RideHistoricalImpact {
+  careerFinishOrdinal?: number;
+  earliestYear?: number;
+  seasonYear?: number;
+  seasonTotalKm?: number;
+  prevSeasonKm?: number;
+  srStatus?: SuperRandonneurStatus;
+}
+
+function compareRideIds(a?: string, b?: string): number {
+  const ta = a?.trim() ?? '';
+  const tb = b?.trim() ?? '';
+  if (ta === tb) return 0;
+  if (/^\d+$/.test(ta) && /^\d+$/.test(tb)) {
+    if (ta.length !== tb.length) return ta.length - tb.length;
+    return ta < tb ? -1 : 1;
+  }
+  return ta.localeCompare(tb);
+}
+
+/**
+ * Resolves a rider's career ordinal, season kilometre totals, and Super Randonneur
+ * status strictly as of the selected ride result, omitting claims that cannot be
+ * established from the returned ride list.
+ */
+export function resolveRideHistoricalImpact(params: {
+  rider?: Pick<PublicRegionalRider, 'completedRidesCount' | 'rides'>;
+  entry: Pick<
+    PublicResultEntry,
+    'resultId' | 'distanceKm' | 'homologationNumber'
+  >;
+  eventId: string;
+  eventType?: string;
+  eventDateStart?: string;
+}): RideHistoricalImpact {
+  const { rider, entry, eventId, eventType, eventDateStart } = params;
+  if (!rider || rider.rides.length === 0) return {};
+
+  const validRides = rider.rides.filter((r) =>
+    Boolean(parseIsoDateUtc(r.date))
+  );
+  if (validRides.length === 0) return {};
+
+  let targetRide = entry.resultId
+    ? validRides.find(
+        (r) => Boolean(r.resultId) && r.resultId === entry.resultId
+      )
+    : undefined;
+
+  if (!targetRide && entry.homologationNumber) {
+    targetRide = validRides.find(
+      (r) => !r.resultId && r.homologationNumber === entry.homologationNumber
+    );
+  }
+
+  if (
+    !targetRide &&
+    eventDateStart &&
+    Boolean(parseIsoDateUtc(eventDateStart))
+  ) {
+    const startDay = eventDateStart.slice(0, 10);
+    const candidates = validRides.filter(
+      (r) =>
+        !r.resultId &&
+        r.eventId === eventId &&
+        r.distanceKm === entry.distanceKm &&
+        r.date.slice(0, 10) === startDay
+    );
+    if (candidates.length === 1) {
+      targetRide = candidates[0];
+    }
+  }
+
+  if (!targetRide) return {};
+
+  const targetDay = targetRide.date.slice(0, 10);
+  const hasAmbiguousSameDayRide = validRides.some(
+    (other) =>
+      other !== targetRide &&
+      other.date.slice(0, 10) === targetDay &&
+      !(other.resultId && targetRide.resultId)
+  );
+  if (hasAmbiguousSameDayRide) return {};
+
+  const sortedAsc = [...validRides].sort((a, b) => {
+    const da = a.date.slice(0, 10);
+    const db = b.date.slice(0, 10);
+    if (da !== db) return da < db ? -1 : 1;
+    const byResultId = compareRideIds(a.resultId, b.resultId);
+    if (byResultId !== 0) return byResultId;
+    return compareRideIds(a.eventId, b.eventId);
+  });
+
+  const targetIndex = sortedAsc.indexOf(targetRide);
+  if (targetIndex < 0) return {};
+
+  const ridesThroughTarget = sortedAsc.slice(0, targetIndex + 1);
+  const hasCompleteCareerHistory =
+    rider.completedRidesCount <= validRides.length &&
+    validRides.length === rider.rides.length;
+
+  const result: RideHistoricalImpact = {};
+
+  if (hasCompleteCareerHistory) {
+    result.careerFinishOrdinal = ridesThroughTarget.length;
+    const firstYear = Number.parseInt(sortedAsc[0].date.slice(0, 4), 10);
+    if (Number.isFinite(firstYear)) {
+      result.earliestYear = firstYear;
+    }
+  }
+
+  const targetSeason = getAcpSeasonForDate(targetRide.date);
+  const firstSeason = getAcpSeasonForDate(sortedAsc[0].date);
+  const hasCompleteTargetSeason =
+    targetSeason !== undefined &&
+    (hasCompleteCareerHistory ||
+      (firstSeason !== undefined && firstSeason < targetSeason));
+
+  if (hasCompleteTargetSeason && targetSeason !== undefined) {
+    const seasonRides = ridesThroughTarget.filter(
+      (r) => getAcpSeasonForDate(r.date) === targetSeason
+    );
+    const seasonTotalKm = seasonRides.reduce((sum, r) => sum + r.distanceKm, 0);
+    result.seasonYear = targetSeason;
+    result.seasonTotalKm = seasonTotalKm;
+    result.prevSeasonKm = Math.max(0, seasonTotalKm - targetRide.distanceKm);
+    if (eventType === 'brevet') {
+      result.srStatus = computeSuperRandonneurStatus(seasonRides);
+    }
+  }
+
+  return result;
 }
 
 /** Replaces `{key}` placeholders in localized copy templates. */

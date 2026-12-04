@@ -18,6 +18,7 @@ import {
   extractClubSeasonYears,
   formatClubCity,
   formatClubCount,
+  formatClubEventsCount,
   formatClubNextStartDate,
   formatCompactClubKm,
   getClubInitials,
@@ -111,9 +112,12 @@ describe('getClubInitials', () => {
   });
 });
 
-describe('formatCompactClubKm & formatClubCount', () => {
-  it('formats integers and compact thousands cleanly per locale', () => {
+describe('formatCompactClubKm, formatClubCount & formatClubEventsCount', () => {
+  it('formats integers, pluralized event counts, and compact thousands cleanly per locale', () => {
+    const tEn = useTranslations('en');
     expect(formatClubCount(128, 'en')).toBe('128');
+    expect(formatClubEventsCount(1, 'en', tEn)).toBe('1 event');
+    expect(formatClubEventsCount(3, 'en', tEn)).toBe('3 events');
     expect(formatCompactClubKm(850, 'en')).toBe('850');
     expect(formatCompactClubKm(9000, 'en')).toBe('9K');
     expect(formatCompactClubKm(61000, 'ru')).toBe('61K');

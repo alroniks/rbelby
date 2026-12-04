@@ -5,6 +5,7 @@
  * Extended window, Fest date, Cycling event), span-respecting corner radii, overlap
  * corner dots, and an interactive `DayPopover` (`J5O1Si`) on marked days.
  */
+import { ChevronLeft, ChevronRight } from '@lucide/astro';
 import type { BrevlyLocale, PublicEvent } from '../../lib/brevly';
 import type { DirectoryEvent } from '../../lib/directory/types';
 import { serializeInlineJson } from '../../lib/seo';
@@ -176,6 +177,27 @@ for (const month of months) {
 
 const serializedPayloads = serializeInlineJson(dayPayloads);
 
+const todayIso = new Date().toISOString().slice(0, 10);
+const currentMonthKey = todayIso.slice(0, 7);
+const hasEventInMonth = (m: (typeof months)[number]) =>
+  m.days.some(
+    (d) => d.kind === 'brevet' || d.kind === 'fest_date' || d.kind === 'window'
+  );
+const initialMonthIndex = (() => {
+  if (filters.month) {
+    const idx = months.findIndex((m) => m.monthKey === filters.month);
+    if (idx >= 0) return idx;
+  }
+  const upcomingIdx = months.findIndex(
+    (m) => m.monthKey >= currentMonthKey && hasEventInMonth(m)
+  );
+  if (upcomingIdx >= 0) return upcomingIdx;
+  const currentIdx = months.findIndex((m) => m.monthKey === currentMonthKey);
+  if (currentIdx >= 0) return currentIdx;
+  const firstActiveIdx = months.findIndex(hasEventInMonth);
+  return firstActiveIdx >= 0 ? firstActiveIdx : 0;
+})();
+
 const OVERLAP_DOT_CLASS: Record<OverviewOverlapDotKind, string> = {
   accent: 'bg-brand-accent',
   lime: 'bg-cal-overlap-lime',
@@ -212,8 +234,9 @@ const legendItems = [
 
 <section
   data-year-overview
+  data-initial-month-index={String(initialMonthIndex)}
   class:list={[
-    'bg-surface border-border relative flex w-full flex-col gap-[18px] rounded-md border p-5 sm:p-6',
+    'bg-surface border-border relative flex w-full flex-col gap-[18px] rounded-lg border-2 p-5 sm:p-7',
     className,
   ]}
 >
@@ -240,14 +263,47 @@ const legendItems = [
     </div>
   </div>
 
-  <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6">
-    {months.map((month) => {
+  <div
+    data-overview-mobile-nav
+    class="flex items-center justify-between gap-2 sm:hidden"
+  >
+    <button
+      type="button"
+      data-overview-prev
+      aria-label={t('calendar.overview.prev_month')}
+      class="bg-surface-muted text-text hover:bg-surface-hover flex size-8 shrink-0 items-center justify-center rounded-full transition-colors disabled:opacity-35"
+    >
+      <ChevronLeft size={16} aria-hidden="true" />
+    </button>
+    <span
+      data-overview-month-label
+      class="font-heading text-text text-[15px] leading-none font-extrabold uppercase"
+    >
+      {months[initialMonthIndex]?.shortLabel ?? ''}
+    </span>
+    <button
+      type="button"
+      data-overview-next
+      aria-label={t('calendar.overview.next_month')}
+      class="bg-surface-muted text-text hover:bg-surface-hover flex size-8 shrink-0 items-center justify-center rounded-full transition-colors disabled:opacity-35"
+    >
+      <ChevronRight size={16} aria-hidden="true" />
+    </button>
+  </div>
+
+  <div
+    data-overview-track
+    class="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible md:grid-cols-3 lg:grid-cols-6"
+  >
+    {months.map((month, monthIdx) => {
       const isSelected = filters.month === month.monthKey;
       const monthHref = resolveMonthHref(month.monthKey);
       return (
         <div
+          data-overview-month={String(monthIdx)}
+          data-overview-month-name={month.shortLabel}
           class:list={[
-            'flex flex-col gap-0.5 rounded-sm transition-colors',
+            'flex w-full shrink-0 snap-center flex-col gap-1 rounded-sm transition-colors sm:w-auto sm:shrink sm:gap-0.5',
             isSelected &&
               'bg-brand-accent-tint ring-brand-accent-tint-border p-1.5 ring-1',
           ]}
@@ -255,16 +311,16 @@ const legendItems = [
           <a
             href={monthHref}
             data-filter-control={`overview-month:${month.monthKey}`}
-            class="font-body text-text hover:text-brand-accent mb-0.5 w-fit rounded-[4px] text-[12px] font-semibold transition-colors"
+            class="font-body text-text hover:text-brand-accent mb-0.5 hidden w-fit rounded-[4px] text-[12px] font-semibold transition-colors sm:inline-block"
           >
             {month.shortLabel}
           </a>
 
-          <div class="grid grid-cols-7 gap-0.5">
+          <div class="grid grid-cols-7 gap-1 sm:gap-0.5">
             {month.weekdayLabels.map((label, colIndex) => (
               <span
                 class:list={[
-                  'font-body text-center text-[9px] leading-4',
+                  'font-body text-center text-[11px] leading-6 sm:text-[9px] sm:leading-4',
                   colIndex === 5
                     ? 'text-text font-bold'
                     : 'text-text-muted font-medium',
@@ -275,18 +331,18 @@ const legendItems = [
             ))}
 
             {Array.from({ length: month.leadingBlanks }).map(() => (
-              <span class="h-5" aria-hidden="true" />
+              <span class="h-9 sm:h-5" aria-hidden="true" />
             ))}
 
             {month.days.map((cell) => {
               const radiusClass = !cell.inSpan
-                ? 'rounded-[4px]'
+                ? 'rounded-[6px] sm:rounded-[4px]'
                 : cell.isRangeStart && cell.isRangeEnd
-                  ? 'rounded-[4px]'
+                  ? 'rounded-[6px] sm:rounded-[4px]'
                   : cell.isRangeStart
-                    ? 'rounded-l-[4px] rounded-r-none'
+                    ? 'rounded-l-[6px] rounded-r-none sm:rounded-l-[4px]'
                     : cell.isRangeEnd
-                      ? 'rounded-r-[4px] rounded-l-none'
+                      ? 'rounded-r-[6px] rounded-l-none sm:rounded-r-[4px]'
                       : 'rounded-none';
 
               const styleClass =
@@ -323,7 +379,7 @@ const legendItems = [
                   aria-expanded="false"
                   title={tooltip}
                   class:list={[
-                    'font-body relative flex h-5 items-center justify-center text-[10px] leading-none transition-colors hover:opacity-85 aria-expanded:z-10 aria-expanded:ring-[1.5px] aria-expanded:ring-cal-selected-ring',
+                    'font-body relative flex h-9 items-center justify-center text-[12px] leading-none transition-colors hover:opacity-85 aria-expanded:z-10 aria-expanded:ring-[1.5px] aria-expanded:ring-cal-selected-ring sm:h-5 sm:text-[10px]',
                     radiusClass,
                     styleClass,
                   ]}
@@ -333,7 +389,7 @@ const legendItems = [
                     <span
                       aria-hidden="true"
                       class:list={[
-                        'pointer-events-none absolute top-[2px] right-[2px] size-1 rounded-full',
+                        'pointer-events-none absolute top-[3px] right-[3px] size-1.5 rounded-full sm:top-[2px] sm:right-[2px] sm:size-1',
                         OVERLAP_DOT_CLASS[cell.overlapDot],
                       ]}
                     />
@@ -342,7 +398,7 @@ const legendItems = [
               ) : (
                 <span
                   class:list={[
-                    'font-body flex h-5 items-center justify-center text-[10px] leading-none',
+                    'font-body flex h-9 items-center justify-center text-[12px] leading-none sm:h-5 sm:text-[10px]',
                     radiusClass,
                     styleClass,
                   ]}
@@ -355,6 +411,26 @@ const legendItems = [
         </div>
       );
     })}
+  </div>
+
+  <div
+    data-overview-dots
+    class="flex items-center justify-center gap-1.5 sm:hidden"
+  >
+    {months.map((month, idx) => (
+      <button
+        type="button"
+        data-overview-dot={String(idx)}
+        aria-label={month.shortLabel}
+        aria-current={idx === initialMonthIndex ? 'true' : undefined}
+        class:list={[
+          'h-1.5 rounded-full transition-all',
+          idx === initialMonthIndex
+            ? 'bg-brand-accent w-4'
+            : 'bg-border-strong w-1.5',
+        ]}
+      />
+    ))}
   </div>
 
   <DayPopover lang={lang} />
@@ -390,7 +466,7 @@ const legendItems = [
     brevet: 'bg-brand-accent',
     fleche: 'bg-brand-accent',
     window: 'bg-brand-accent',
-    fest_date: 'bg-cal-fest',
+    fest_date: 'bg-brand-ink',
     cycling: 'bg-cal-cycling',
     holiday: 'bg-cal-holiday',
   };
@@ -400,7 +476,7 @@ const legendItems = [
     fleche: 'bg-brand-accent-tint text-brand-accent',
     window:
       'bg-brand-accent-tint border border-brand-accent-tint-border text-brand-accent',
-    fest_date: 'bg-cal-fest-tint text-cal-fest-text',
+    fest_date: 'bg-cal-fest-tint text-brand-ink',
     cycling: 'bg-cal-cycling-bg text-cal-cycling',
     holiday: 'bg-cal-holiday-bg text-cal-holiday',
   };
@@ -409,8 +485,8 @@ const legendItems = [
     NonNullable<DayItemPayload['distanceBand']>,
     string
   > = {
-    '200': 'bg-dist-200 text-on-dist',
-    '300': 'bg-dist-300 text-on-dist',
+    '200': 'bg-dist-200 text-brand-on-accent',
+    '300': 'bg-dist-300 text-brand-on-ink',
     '400': 'bg-dist-400 text-on-dist',
     '600': 'bg-dist-600 text-on-dist',
     '1000': 'bg-dist-1000 text-on-dist',
@@ -475,6 +551,12 @@ const legendItems = [
       };
 
       const positionPopover = (trigger: HTMLElement) => {
+        if (window.innerWidth < 640) {
+          popover.style.left = '';
+          popover.style.top = '';
+          popover.hidden = false;
+          return;
+        }
         const rootRect = root.getBoundingClientRect();
         const trigRect = trigger.getBoundingClientRect();
         popover.hidden = false;
@@ -504,6 +586,107 @@ const legendItems = [
         popover.style.left = `${Math.round(left)}px`;
         popover.style.top = `${Math.round(top)}px`;
       };
+
+      const track = root.querySelector<HTMLElement>('[data-overview-track]');
+      const prevBtn = root.querySelector<HTMLButtonElement>(
+        '[data-overview-prev]'
+      );
+      const nextBtn = root.querySelector<HTMLButtonElement>(
+        '[data-overview-next]'
+      );
+      const monthLabelEl = root.querySelector<HTMLElement>(
+        '[data-overview-month-label]'
+      );
+      const monthEls = Array.from(
+        root.querySelectorAll<HTMLElement>('[data-overview-month]')
+      );
+      const dotEls = Array.from(
+        root.querySelectorAll<HTMLButtonElement>('[data-overview-dot]')
+      );
+
+      if (track && monthEls.length > 0) {
+        let currentIndex = Math.max(
+          0,
+          Math.min(
+            Number(root.dataset.initialMonthIndex || 0),
+            monthEls.length - 1
+          )
+        );
+
+        const syncMobileNav = (idx: number) => {
+          currentIndex = idx;
+          const activeMonth = monthEls[idx];
+          if (monthLabelEl && activeMonth) {
+            monthLabelEl.textContent =
+              activeMonth.dataset.overviewMonthName || '';
+          }
+          if (prevBtn) prevBtn.disabled = idx <= 0;
+          if (nextBtn) nextBtn.disabled = idx >= monthEls.length - 1;
+          dotEls.forEach((dot, i) => {
+            const isCurrent = i === idx;
+            dot.classList.toggle('bg-brand-accent', isCurrent);
+            dot.classList.toggle('w-4', isCurrent);
+            dot.classList.toggle('bg-border-strong', !isCurrent);
+            dot.classList.toggle('w-1.5', !isCurrent);
+            if (isCurrent) {
+              dot.setAttribute('aria-current', 'true');
+            } else {
+              dot.removeAttribute('aria-current');
+            }
+          });
+        };
+
+        const goToMonth = (idx: number, instant = false) => {
+          const clamped = Math.max(0, Math.min(idx, monthEls.length - 1));
+          const width = track.clientWidth;
+          if (width > 0) {
+            track.scrollTo({
+              left: clamped * width,
+              behavior: instant ? 'auto' : 'smooth',
+            });
+          }
+          syncMobileNav(clamped);
+          if (!popover.hidden && window.innerWidth < 640) {
+            closePopover(false);
+          }
+        };
+
+        prevBtn?.addEventListener('click', () => goToMonth(currentIndex - 1));
+        nextBtn?.addEventListener('click', () => goToMonth(currentIndex + 1));
+        dotEls.forEach((dot, i) => {
+          dot.addEventListener('click', () => goToMonth(i));
+        });
+
+        let scrollRaf = 0;
+        track.addEventListener(
+          'scroll',
+          () => {
+            if (scrollRaf) return;
+            scrollRaf = requestAnimationFrame(() => {
+              scrollRaf = 0;
+              const width = track.clientWidth;
+              if (width <= 0) return;
+              const idx = Math.max(
+                0,
+                Math.min(
+                  Math.round(track.scrollLeft / width),
+                  monthEls.length - 1
+                )
+              );
+              if (idx !== currentIndex) {
+                syncMobileNav(idx);
+              }
+            });
+          },
+          { passive: true }
+        );
+
+        if (window.innerWidth < 640) {
+          requestAnimationFrame(() => goToMonth(currentIndex, true));
+        } else {
+          syncMobileNav(currentIndex);
+        }
+      }
 
       const openPopover = (btn: HTMLButtonElement) => {
         const isoDate = btn.dataset.overviewDay;

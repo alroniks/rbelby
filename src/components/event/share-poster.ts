@@ -220,7 +220,7 @@ function drawBackground(ctx: CanvasRenderingContext2D): void {
 
   const bottomShade = ctx.createLinearGradient(0, 1180, 0, POSTER_HEIGHT);
   bottomShade.addColorStop(0, 'rgba(18, 53, 42, 0)');
-  bottomShade.addColorStop(1, 'rgba(12, 36, 29, 0.62)');
+  bottomShade.addColorStop(1, 'rgba(18, 53, 42, 0.62)');
   ctx.fillStyle = bottomShade;
   ctx.fillRect(0, 0, POSTER_WIDTH, POSTER_HEIGHT);
 }

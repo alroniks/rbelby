@@ -14,9 +14,9 @@ import {
 } from '../../lib/seo';
 import PageHeader from '../common/PageHeader.astro';
 import SupportCard from '../common/SupportCard.astro';
-import LearnCard from './LearnCard.astro';
+import TableOfContents from '../common/TableOfContents.astro';
 import { getMoreInLearn, type LearnLocale } from './learn-helpers';
-import OnThisPage from './OnThisPage.astro';
+import LearnTopicCard from './LearnTopicCard.astro';
 
 interface Props {
   lang: LearnLocale;
@@ -82,7 +82,7 @@ const articleJsonLdHtml = serializeJsonLd(
   />
 
   <main class="bg-surface w-full flex-1">
-    <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-8 px-4 pt-12 pb-18 sm:px-8 lg:flex-row lg:items-start lg:px-12 xl:px-[120px]">
+    <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-8 px-4 pt-10 pb-18 sm:px-8 lg:flex-row lg:items-start lg:px-12 xl:px-[120px]">
       <article
         class:list={[
           'min-w-0 flex-1 flex flex-col gap-[22px]',
@@ -113,8 +113,18 @@ const articleJsonLdHtml = serializeJsonLd(
       </article>
 
       {(h2Headings.length > 0 || slug === 'about') && (
-        <aside class="flex min-w-0 w-full shrink-0 flex-col gap-4 lg:sticky lg:top-6 lg:w-[380px]">
-          <OnThisPage headings={h2Headings} label={t('learn.on_this_page')} />
+        <aside
+          class:list={[
+            'min-w-0 w-full shrink-0 flex-col gap-4 lg:sticky lg:top-6 lg:flex lg:w-[380px]',
+            slug === 'about' ? 'flex' : 'hidden',
+          ]}
+        >
+          <div class="hidden lg:block">
+            <TableOfContents
+              headings={h2Headings}
+              label={t('learn.on_this_page')}
+            />
+          </div>
           {slug === 'about' && <SupportCard />}
         </aside>
       )}
@@ -122,13 +132,13 @@ const articleJsonLdHtml = serializeJsonLd(
 
     {morePages.length > 0 && (
       <section class="bg-brand-band w-full">
-        <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-5 px-4 pt-14 pb-22 sm:px-8 lg:px-12 xl:px-[120px]">
+        <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-5 px-4 pt-14 pb-20 sm:px-8 sm:pb-24 lg:px-12 xl:px-[120px]">
           <h2 class="font-heading text-text text-[24px] leading-[1.15] font-black uppercase">
             {t('learn.more_in_learn')}
           </h2>
           <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {morePages.map(({ slug: itemSlug, entry: itemEntry }) => (
-              <LearnCard
+              <LearnTopicCard
                 slug={itemSlug}
                 title={itemEntry.data.title}
                 description={itemEntry.data.description}

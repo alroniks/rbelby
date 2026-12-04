@@ -21,32 +21,25 @@ const links = await getSiteLinks();
 
 <section
   class:list={[
-    'bg-surface-page flex w-full rounded-lg',
+    'flex w-full rounded-lg',
     variant === 'card'
-      ? 'min-h-[260px] flex-col items-start justify-between gap-4 px-6 py-7 sm:px-9 sm:py-8'
-      : 'flex-col gap-5 p-6 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:px-8',
+      ? 'bg-surface border-border flex-col items-start justify-between gap-5 border-2 px-6 py-7 sm:px-9 sm:py-8'
+      : 'bg-surface-page flex-col gap-5 p-6 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:px-8',
     className,
   ]}
 >
   {variant === 'card' ? (
-    <>
-      <div class="bg-surface flex size-12 shrink-0 items-center justify-center rounded-full">
-        <Heart
-          size={20}
-          aria-hidden="true"
-          class="text-brand-accent shrink-0"
-        />
-      </div>
-
-      <div class="flex min-w-0 flex-col gap-1.5">
-        <h3 class="font-heading text-text text-[18px] leading-[1.25] font-extrabold">
-          {t('support.band.title')}
-        </h3>
-        <p class="font-body text-text-secondary text-[14px] leading-[1.5]">
-          {t('support.band.body')}
-        </p>
-      </div>
-    </>
+    <div class="flex min-w-0 w-full flex-col gap-2">
+      <p class="font-body text-brand-accent text-[11px] leading-none font-bold tracking-[1.2px] uppercase">
+        {t('support.band.eyebrow')}
+      </p>
+      <h2 class="font-heading text-text text-[24px] leading-[1.1] font-black uppercase sm:text-[26px]">
+        {t('support.band.card_title')}
+      </h2>
+      <p class="font-body text-text-muted text-[14px] leading-[1.55]">
+        {t('support.band.body')}
+      </p>
+    </div>
   ) : (
     <div class="flex min-w-0 flex-1 items-start gap-4 sm:items-center sm:gap-6">
       <div class="bg-surface flex size-12 shrink-0 items-center justify-center rounded-full">
@@ -72,9 +65,18 @@ const links = await getSiteLinks();
     href={links.tribute}
     target="_blank"
     rel="noopener noreferrer"
-    class="border-brand-accent text-brand-accent hover:bg-brand-accent-tint active:bg-brand-accent-tint active:inset-shadow-pressed rounded-button font-body inline-flex h-auto min-h-11 w-fit max-w-full shrink-0 items-center justify-center gap-2 border-2 px-[22px] py-2.5 text-center text-[13px] leading-tight font-bold tracking-[1px] whitespace-normal uppercase transition-colors sm:h-11 sm:py-0 sm:whitespace-nowrap"
+    class:list={[
+      'rounded-button font-body inline-flex w-fit max-w-full shrink-0 items-center justify-center gap-2 text-center text-[13px] leading-tight uppercase transition-colors',
+      variant === 'card'
+        ? 'bg-brand-accent hover:bg-brand-accent-hover active:bg-brand-accent-hover active:inset-shadow-pressed text-brand-on-accent h-auto min-h-12 px-6 py-2.5 font-extrabold tracking-[0.8px] whitespace-normal sm:h-12 sm:py-0 sm:whitespace-nowrap'
+        : 'border-brand-accent text-brand-accent hover:bg-brand-accent-tint active:bg-brand-accent-tint active:inset-shadow-pressed h-auto min-h-11 border-2 px-[22px] py-2.5 font-bold tracking-[1px] whitespace-normal sm:h-11 sm:py-0 sm:whitespace-nowrap',
+    ]}
   >
-    <Heart size={14} aria-hidden="true" class="shrink-0" />
+    <Heart
+      size={variant === 'card' ? 15 : 14}
+      aria-hidden="true"
+      class="shrink-0"
+    />
     <span>{t('support.band.cta')}</span>
   </a>
 </section>

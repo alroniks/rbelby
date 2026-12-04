@@ -99,29 +99,3 @@ export function getEventFilterTags(
 
   return [...tags];
 }
-
-/** Extracts 2-letter uppercase initials for a club monogram badge. */
-export function getClubInitials(name: string): string {
-  const words = name.trim().split(/\s+/).filter(Boolean);
-  if (words.length === 0) return 'RB';
-  if (words.length === 1) {
-    return [...words[0]].slice(0, 2).join('').toUpperCase();
-  }
-  return ([...words[0]][0] + [...words[1]][0]).toUpperCase();
-}
-
-/** Formats a localized event count string using `Intl.PluralRules`. */
-export function formatClubEventsCount(
-  count: number,
-  lang: BrevlyLocale,
-  t: (key: string) => string
-): string {
-  const category = new Intl.PluralRules(LOCALE_TAG[lang]).select(count);
-  const key =
-    category === 'one'
-      ? 'home.clubs.events_one'
-      : category === 'few'
-        ? 'home.clubs.events_few'
-        : 'home.clubs.events_many';
-  return t(key).replace('{count}', String(count));
-}

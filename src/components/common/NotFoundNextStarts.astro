@@ -7,7 +7,7 @@
 import { useTranslatedPath, useTranslations } from '../../i18n/utils';
 import type { BrevlyLocale } from '../../lib/brevly';
 import { listDirectoryEvents } from '../../lib/directory';
-import DataNotice from './DataNotice.astro';
+import Banner from './Banner.astro';
 import EventRow from './EventRow.astro';
 import SectionHeader from './SectionHeader.astro';
 
@@ -41,7 +41,8 @@ const rows = result.data.filter((ev) => ev.type !== 'cycling').slice(0, 3);
       />
 
       {!result.brevlyAvailable && (
-        <DataNotice
+        <Banner
+          kind="notice"
           title={t('data_notice.title')}
           body={t('data_notice.body')}
           retryLabel={t('data_notice.retry')}
