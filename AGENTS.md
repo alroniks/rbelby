@@ -9,7 +9,7 @@ You must treat `docs/CONSTITUTION.md` as the ultimate source of truth for all ar
 1. **NO REACT (`.tsx` or `.jsx`)**: Do not use React components. The project uses **Astro** (`.astro`) components exclusively for UI layout.
 2. **Vanilla JS**: Client-side interactivity MUST be handled via vanilla JavaScript. Do not install frontend frameworks.
 3. **Tailwind CSS 4**: Use utility classes. Avoid global CSS where possible.
-4. **Content as Data**: Do not hardcode content into components. Events, clubs, results and riders come live from Brevly's public API through `src/lib/brevly/` only ([ADR-0003](docs/adr/0003-live-data-from-brevly.md)). Learn pages, authors and site config live in `rbelby/` and are read via `src/content.config.ts`.
+4. **Content as Data**: Do not hardcode content into components. Live events, Brevly-managed clubs, results, and riders come from Brevly's public API through `src/lib/brevly/` ([ADR-0003](docs/adr/0003-live-data-from-brevly.md)), supplemented by non-Brevly Belarusian ACP clubs and rides in `rbelby/data/external-*.json` via `src/lib/directory/` ([ADR-0005](docs/adr/0005-external-directory-supplement-and-rpc-cache.md)). Learn pages, authors, and per-locale site config—including curated regional/seasonal summary statistics ([ADR-0004](docs/adr/0004-flat-per-locale-site-config.md), [ADR-0006](docs/adr/0006-curated-regional-season-stats.md))—live in `rbelby/` and are read via `src/content.config.ts`.
 5. **Prerendered by default**: Live detail pages render on demand on Cloudflare Workers; live list blocks are `server:defer` islands. Keep client-side JavaScript to a minimum.
 
 ## 🔄 Development Workflow
@@ -41,6 +41,7 @@ When building or testing locally:
 ## 🗺️ Navigation Guide
 
 - `src/lib/brevly/`: The only client for Brevly's public read API (events, clubs, results, riders).
+- `src/lib/directory/`: Merges live Brevly clubs and events with external ACP directory JSON from `rbelby/data/`.
 - `rbelby/`: The Obsidian Vault with editorial content (Learn pages, authors, flat per-locale site config in `rbelby/site/`).
 - `src/content.config.ts`: Defines how Astro loads content from `rbelby/`.
 - `DESIGN.md`: Semantic colour, typography, radius, and interaction tokens (raw `rb-*` palette tokens are forbidden outside `src/styles/global.css`).

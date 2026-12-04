@@ -16,7 +16,7 @@
 
 - **Data:**
   - Extend `externalClubSchema` and directory club types with optional `ridersCount` and `seasonKm`; backfill `city` onto `BrevlyDirectoryClub` by matching `acpCode` against external club entries while leaving `ridersCount`/`seasonKm` undefined on Brevly clubs until `brevly.public.v1` exposes them.
-  - Store curated season kilometres bars, milestone tiles, fallback cities count, and regional riders count in `rbelby/site/{ru,be,en}/clubs-in-numbers.json`, validated by `siteClubsInNumbersSchema` in `src/content.config.ts`.
+  - Store curated season kilometres bars, milestone tiles, fallback cities count, and regional riders count in `rbelby/site/{ru,be,en}/clubs-in-numbers.json`, validated by `siteClubsInNumbersSchema` in `src/content.config.ts` (per ADR-0004 and ADR-0006).
   - Hybrid `PageHeader` stats: compute `events` and `cities` live from the merged directory (falling back to `citiesCountFallback` only when no club has a city) and read `riders` from `clubs-in-numbers.json`.
 - **Rendering:**
   - Switch `/clubs`, `/be/clubs`, and `/en/clubs` index pages to `prerender = false` and add them to `astro.config.mjs` sitemap `customPages` so URL query params (`?q=`, `?city=`, `?sort=`) are resolved server-side inside `ClubsDirectoryIsland` and enhanced with instant client-side Vanilla JS filtering/sorting (plus `MutationObserver` for `server:defer` hydration).

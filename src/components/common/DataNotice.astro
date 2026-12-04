@@ -6,24 +6,30 @@
  */
 import { CloudOff, RotateCw } from '@lucide/astro';
 import { getLangFromUrl, useTranslations } from '../../i18n/utils';
+import type { BrevlyLocale } from '../../lib/brevly';
 
 interface Props {
   title?: string;
   body?: string;
   retryLabel?: string;
   retryHref?: string;
+  lang?: BrevlyLocale;
   class?: string;
 }
 
-const lang = getLangFromUrl(Astro.url, Astro.originPathname);
+const {
+  lang: explicitLang,
+  retryHref = Astro.url.pathname + Astro.url.search,
+  class: className,
+} = Astro.props;
+
+const lang = explicitLang ?? getLangFromUrl(Astro.url, Astro.originPathname);
 const t = useTranslations(lang);
 
 const {
   title = t('data_notice.title'),
   body = t('data_notice.body'),
   retryLabel = t('data_notice.retry'),
-  retryHref = Astro.url.pathname + Astro.url.search,
-  class: className,
 } = Astro.props;
 ---
 

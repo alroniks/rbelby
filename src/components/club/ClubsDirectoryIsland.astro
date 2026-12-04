@@ -95,6 +95,8 @@ const sortLabels: Record<ClubsDirectorySort, string> = {
   title={pageTitle}
   lead={t('clubs.lead')}
   breadcrumbs={[{ label: pageTitle }]}
+  lang={lang}
+  currentPath={clubsPath}
 >
   <div slot="actions" class="flex flex-wrap items-center gap-6">
     <div class="flex flex-col items-start gap-0.5 lg:items-end">
@@ -138,6 +140,7 @@ const sortLabels: Record<ClubsDirectorySort, string> = {
           body={t('data_notice.body')}
           retryLabel={t('data_notice.retry')}
           retryHref={retryHref}
+          lang={lang}
         />
       )}
 
@@ -147,6 +150,7 @@ const sortLabels: Record<ClubsDirectorySort, string> = {
             icon={Flag}
             title={t('clubs.directory.empty.title')}
             description={t('clubs.directory.empty.description')}
+            lang={lang}
           >
             <Button
               slot="actions"
@@ -355,6 +359,7 @@ const sortLabels: Record<ClubsDirectorySort, string> = {
         actionLabel={t('clubs.cta.action')}
         actionHref={BREVLY_URLS.home}
         icon={Plus}
+        lang={lang}
       />
     </div>
   </section>
@@ -521,7 +526,7 @@ const sortLabels: Record<ClubsDirectorySort, string> = {
 
     if (updateHistory) {
       window.history.replaceState(
-        null,
+        window.history.state,
         '',
         buildNextUrl(clubsPath, rawQuery, activeCity, activeSort)
       );

@@ -6,6 +6,7 @@ import type { LucideProps } from '@lucide/astro';
 import { CalendarClock } from '@lucide/astro';
 import { resolveSiteHref } from '../../content.config';
 import { getLangFromUrl, useTranslatedPath } from '../../i18n/utils';
+import type { BrevlyLocale } from '../../lib/brevly';
 import Button from '../Button.astro';
 
 interface Props {
@@ -17,6 +18,7 @@ interface Props {
   primaryIcon?: (props: LucideProps) => unknown;
   secondaryLabel?: string;
   secondaryHref?: string;
+  lang?: BrevlyLocale;
   class?: string;
 }
 
@@ -29,10 +31,11 @@ const {
   primaryIcon,
   secondaryLabel,
   secondaryHref,
+  lang: explicitLang,
   class: className,
 } = Astro.props;
 
-const lang = getLangFromUrl(Astro.url, Astro.originPathname);
+const lang = explicitLang ?? getLangFromUrl(Astro.url, Astro.originPathname);
 const translatePath = useTranslatedPath(lang);
 
 const primaryResolved = primaryHref

@@ -87,6 +87,8 @@ const collectionJsonLdHtml = serializeJsonLd(
         title={pageTitle}
         lead={t('clubs.lead')}
         breadcrumbs={[{ label: pageTitle }]}
+        lang={lang}
+        currentPath={canonicalPath}
       />
 
       <main class="bg-surface flex w-full flex-1 flex-col">
@@ -107,6 +109,7 @@ const collectionJsonLdHtml = serializeJsonLd(
               actionLabel={t('clubs.cta.action')}
               actionHref={BREVLY_URLS.home}
               icon={Plus}
+              lang={lang}
             />
           </div>
         </section>
