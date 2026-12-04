@@ -50,20 +50,22 @@ Specs 0006–0009 are superseded by the live pages below; 0010–0016 of the old
 
 ## M2 · After the MVP — 2027
 
-**Progress:** 6/10 specs done
+**Progress:** 8/12 specs done
 
-| #                                                         | Spec                                              | Readiness                  | Depends on       |
-| --------------------------------------------------------- | ------------------------------------------------- | -------------------------- | ---------------- |
-| [0026](./done/0026-results-riders.done.md)                | Results & regional rider pages                    | Done                       | 0022             |
-| [0027](./0027-journal.md)                                 | Journal                                           | Placeholder                | 0019             |
-| [0028](./done/0028-search.done.md)                        | Site search                                       | Done                       | 0025             |
-| [0029](./0029-calendar-map.md)                            | Calendar map                                      | Blocked (Brevly 0095)      | 0021             |
-| [0030](./0030-public-home-cutover.md)                     | Public Home cut-over                              | Blocked (Brevly 0058/0047) | 0026             |
-| [0033](./done/0033-seo-opengraph-structured-data.done.md) | Technical SEO, OpenGraph & structured data        | Done                       | 0026, 0028, 0032 |
-| [0034](./done/0034-mobile-responsive-polish.done.md)      | Mobile responsive layout & overflow fixes         | Done                       | 0021–0028        |
-| [0035](./done/0035-design-alignment-sync.done.md)         | Public site design sync & page alignment          | Done                       | 0019–0034        |
-| [0036](./0036-flagship-banner-nearest-starts.md)          | Flagship banner: pinned slides and nearest starts | Placeholder                | 0032             |
-| [0037](./done/0037-clubs-directory-alignment.done.md)     | Clubs directory design alignment                  | Done                       | 0023, 0032, 0035 |
+| #                                                           | Spec                                                 | Readiness                  | Depends on             |
+| ----------------------------------------------------------- | ---------------------------------------------------- | -------------------------- | ---------------------- |
+| [0026](./done/0026-results-riders.done.md)                  | Results & regional rider pages                       | Done                       | 0022                   |
+| [0027](./0027-journal.md)                                   | Journal                                              | Placeholder                | 0019                   |
+| [0028](./done/0028-search.done.md)                          | Site search                                          | Done                       | 0025                   |
+| [0029](./0029-calendar-map.md)                              | Calendar map                                         | Blocked (Brevly 0095)      | 0021                   |
+| [0030](./0030-public-home-cutover.md)                       | Public Home cut-over                                 | Blocked (Brevly 0058/0047) | 0026                   |
+| [0033](./done/0033-seo-opengraph-structured-data.done.md)   | Technical SEO, OpenGraph & structured data           | Done                       | 0026, 0028, 0032       |
+| [0034](./done/0034-mobile-responsive-polish.done.md)        | Mobile responsive layout & overflow fixes            | Done                       | 0021–0028              |
+| [0035](./done/0035-design-alignment-sync.done.md)           | Public site design sync & page alignment             | Done                       | 0019–0034              |
+| [0036](./0036-flagship-banner-nearest-starts.md)            | Flagship banner: pinned slides and nearest starts    | Placeholder                | 0032                   |
+| [0037](./done/0037-clubs-directory-alignment.done.md)       | Clubs directory design alignment                     | Done                       | 0023, 0032, 0035       |
+| [0038](./done/0038-calendar-actions-and-pagination.done.md) | Calendar season switcher, iCal subscribe & Show more | Done                       | 0021, 0032, 0035       |
+| [0039](./done/0039-club-stats-and-season-switchers.done.md) | Club detail stats blocks & season switchers          | Done                       | 0023, 0026, 0037, 0038 |
 
 ---
 

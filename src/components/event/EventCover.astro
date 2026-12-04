@@ -165,7 +165,7 @@ const breadcrumbJsonLdHtml = JSON.stringify(breadcrumbJsonLd).replace(
     <div class="flex min-w-0 flex-col gap-4">
       <div class="flex flex-wrap items-center gap-2.5">
         {statePill && (
-          <span class="bg-brand-on-ink text-brand-ink rounded-button font-body inline-flex max-w-full items-center gap-1.5 px-3 py-1.5 text-[11px] leading-snug font-extrabold tracking-[1px] whitespace-normal uppercase sm:leading-none sm:whitespace-nowrap">
+          <span class="bg-brand-on-ink text-brand-ink rounded-button font-body inline-flex min-h-[26px] max-w-full items-center gap-1.5 px-3 py-1 text-[11px] leading-snug font-extrabold tracking-[1px] whitespace-normal uppercase sm:h-[26px] sm:py-0 sm:leading-none sm:whitespace-nowrap">
             {statePill.icon === 'radio' && (
               <Radio size={13} aria-hidden="true" class="shrink-0" />
             )}
@@ -182,11 +182,11 @@ const breadcrumbJsonLdHtml = JSON.stringify(breadcrumbJsonLd).replace(
           </span>
         )}
 
-        <span class="bg-brand-accent-on-dark text-brand-on-accent-on-dark rounded-button font-body inline-flex items-center px-3 py-1.5 text-[11px] leading-none font-extrabold tracking-[1px] whitespace-nowrap uppercase">
+        <span class="bg-brand-accent-on-dark text-brand-on-accent-on-dark rounded-button font-body inline-flex h-[26px] items-center px-3 text-[11px] leading-none font-extrabold tracking-[1px] whitespace-nowrap uppercase">
           <span class="badge-text">{t('event.cover.acp_certified')}</span>
         </span>
 
-        <span class="bg-brand-on-ink/15 border-brand-on-ink/40 text-brand-on-ink rounded-button inline-flex max-w-full items-center border px-3 py-1.5 text-[13px] leading-snug font-extrabold whitespace-normal uppercase sm:leading-none sm:whitespace-nowrap">
+        <span class="bg-brand-on-ink/15 border-brand-on-ink/40 text-brand-on-ink rounded-button inline-flex min-h-[26px] max-w-full items-center border px-3 py-1 text-[13px] leading-snug font-extrabold whitespace-normal uppercase sm:h-[26px] sm:py-0 sm:leading-none sm:whitespace-nowrap">
           <span class="heading-badge-text">{typeBadge}</span>
         </span>
 

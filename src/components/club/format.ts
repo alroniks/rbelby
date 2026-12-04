@@ -1,5 +1,6 @@
-import type { BrevlyLocale } from '../../lib/brevly';
+import type { BrevlyLocale, PublicEvent } from '../../lib/brevly';
 import type { DirectoryClub } from '../../lib/directory/types';
+import { getAcpSeasonForDate } from '../results/results-helpers';
 
 export const INTL_LOCALE: Record<BrevlyLocale, string> = {
   ru: 'ru-RU',
@@ -348,4 +349,165 @@ export function sortDirectoryClubs(
     }
     return compareByAcpThenName(a, b, lang);
   });
+}
+
+/** Formats a club's next start date (`Weekday, Month Day`) in UTC, stripping dots and capitalizing the first letter. */
+export function formatClubNextStartDate(
+  isoOrDate: string | undefined,
+  lang: BrevlyLocale
+): string | undefined {
+  const parsed = parseUtcDate(isoOrDate);
+  if (!parsed) return undefined;
+  const formatted = new Intl.DateTimeFormat(INTL_LOCALE[lang], {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+    timeZone: 'UTC',
+  })
+    .format(parsed)
+    .replace(/\./g, '')
+    .trim();
+  if (!formatted) return undefined;
+  const [first, ...rest] = [...formatted];
+  return `${first.toLocaleUpperCase(INTL_LOCALE[lang])}${rest.join('')}`;
+}
+
+/** Collects distinct ACP season years from a club's upcoming and past events, sorted descending. */
+export function extractClubSeasonYears(
+  upcomingEvents: readonly PublicEvent[],
+  pastEvents: readonly PublicEvent[],
+  currentSeasonYear: number
+): number[] {
+  const allEvents = [...upcomingEvents, ...pastEvents];
+  const nonCancelled = allEvents.filter((ev) => ev.status !== 'cancelled');
+  const source = nonCancelled.length > 0 ? nonCancelled : allEvents;
+  const years = new Set<number>();
+
+  for (const ev of source) {
+    const season = getAcpSeasonForDate(ev.window?.dateStart ?? '');
+    if (season !== undefined) {
+      years.add(season);
+    }
+  }
+
+  if (years.size === 0) {
+    return [currentSeasonYear];
+  }
+  return [...years].sort((a, b) => b - a);
+}
+
+/** Resolves the default and active ACP season year for `/clubs/[id]`. */
+export function resolveClubSelectedSeason(
+  availableSeasons: readonly number[],
+  currentSeasonYear: number,
+  requestedSeasonParam?: string | null
+): { defaultSeason: number; selectedSeason: number } {
+  const defaultSeason = availableSeasons.includes(currentSeasonYear)
+    ? currentSeasonYear
+    : (availableSeasons[0] ?? currentSeasonYear);
+
+  const raw = requestedSeasonParam?.trim() ?? '';
+  const parsed = /^\d{4}$/.test(raw) ? Number.parseInt(raw, 10) : undefined;
+  const selectedSeason =
+    parsed !== undefined && availableSeasons.includes(parsed)
+      ? parsed
+      : defaultSeason;
+
+  return { defaultSeason, selectedSeason };
+}
+
+/** Builds a `/clubs/[id]` link, omitting `?season=` when pointing to the default season. */
+export function buildClubDetailHref(
+  clubPath: string,
+  season: number | undefined,
+  defaultSeason: number
+): string {
+  if (season === undefined || season === defaultSeason) {
+    return clubPath;
+  }
+  return `${clubPath}?season=${season}`;
+}
+
+export interface ClubSeasonSummary {
+  nextStartLabel?: string;
+  seasonEventsCount: number;
+  seasonPastEvents: PublicEvent[];
+  finishesCount?: number;
+}
+
+/** Computes season-scoped summary stats and past events for `/clubs/[id]`. */
+export function computeClubSeasonSummary(params: {
+  upcomingEvents: readonly PublicEvent[];
+  pastEvents: readonly PublicEvent[];
+  selectedSeason: number;
+  lang: BrevlyLocale;
+}): ClubSeasonSummary {
+  const { upcomingEvents, pastEvents, selectedSeason, lang } = params;
+
+  const byId = new Map<string, PublicEvent>();
+  for (const ev of upcomingEvents) {
+    byId.set(ev.id, ev);
+  }
+  for (const ev of pastEvents) {
+    if (!byId.has(ev.id)) {
+      byId.set(ev.id, ev);
+    }
+  }
+
+  const seasonEvents = [...byId.values()].filter(
+    (ev) =>
+      getAcpSeasonForDate(ev.window?.dateStart ?? '') === selectedSeason &&
+      ev.status !== 'cancelled'
+  );
+
+  const seasonPastEvents = pastEvents
+    .filter(
+      (ev) => getAcpSeasonForDate(ev.window?.dateStart ?? '') === selectedSeason
+    )
+    .sort((a, b) => {
+      const da = a.window?.dateStart ?? '';
+      const db = b.window?.dateStart ?? '';
+      if (da !== db) return db.localeCompare(da);
+      return b.id.localeCompare(a.id);
+    });
+
+  const publishedEvents = seasonEvents.filter(
+    (ev) => ev.resultsSummary?.published
+  );
+  const nonCancelledSeasonPastCount = seasonPastEvents.filter(
+    (ev) => ev.status !== 'cancelled'
+  ).length;
+
+  let finishesCount: number | undefined;
+  if (publishedEvents.length > 0) {
+    finishesCount = publishedEvents.reduce(
+      (sum, ev) => sum + (ev.resultsSummary?.finishersCount ?? 0),
+      0
+    );
+  } else if (nonCancelledSeasonPastCount === 0) {
+    finishesCount = 0;
+  } else {
+    finishesCount = undefined;
+  }
+
+  const nextUpcoming = [...upcomingEvents]
+    .filter((ev) => ev.status !== 'cancelled' && Boolean(ev.window?.dateStart))
+    .sort((a, b) => {
+      const da = a.window?.dateStart ?? '';
+      const db = b.window?.dateStart ?? '';
+      if (da !== db) return da.localeCompare(db);
+      return a.id.localeCompare(b.id);
+    })[0];
+
+  const nextStartLabel = formatClubNextStartDate(
+    nextUpcoming?.window?.dateStart,
+    lang
+  );
+
+  return {
+    nextStartLabel,
+    seasonEventsCount: seasonEvents.length,
+    seasonPastEvents,
+    finishesCount,
+  };
 }

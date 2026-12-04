@@ -124,14 +124,14 @@ const elementProps: Record<string, unknown> = isInteractive
 
     <div class="relative flex w-full items-start justify-between gap-2">
       {distanceLabel ? (
-        <span class="bg-brand-ink text-brand-on-ink rounded-button inline-flex items-center px-3 py-[5px] text-[13px] leading-none font-extrabold whitespace-nowrap uppercase">
+        <span class="bg-brand-ink text-brand-on-ink rounded-button inline-flex h-6 items-center px-3 text-[13px] leading-none font-extrabold whitespace-nowrap uppercase">
           <span class="heading-badge-text">{distanceLabel}</span>
         </span>
       ) : (
         <span />
       )}
 
-      <span class="bg-brand-accent text-brand-on-accent rounded-button inline-flex items-center px-3 py-[5px] text-[13px] leading-none font-extrabold whitespace-nowrap uppercase">
+      <span class="bg-brand-accent text-brand-on-accent rounded-button inline-flex h-6 items-center px-3 text-[13px] leading-none font-extrabold whitespace-nowrap uppercase">
         <span class="heading-badge-text">{typeTag}</span>
       </span>
     </div>

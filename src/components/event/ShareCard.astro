@@ -104,85 +104,102 @@ const telegramShareHref = `https://t.me/share/url?url=${encodeURIComponent(canon
       type="button"
       data-copy-event-link
       data-copy-url={canonicalUrl}
-      data-copy-label={t('event.share.copy_link')}
-      data-copied-label={t('event.share.copied')}
       data-share-target="event"
       data-share-event-id={event.id}
       data-share-locale={locale}
-      class="border-border-strong text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-flex h-10 min-w-0 cursor-pointer items-center justify-center gap-2 border px-3 text-[13px] font-semibold transition-colors"
+      class="border-border-strong text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-grid h-10 min-w-0 cursor-pointer grid-cols-[minmax(0,1fr)] items-center justify-items-center border px-3 text-[13px] font-semibold transition-colors"
     >
-      <Link
-        size={14}
+      <span
+        data-copy-state="idle"
+        class="col-start-1 row-start-1 inline-flex max-w-full items-center justify-center gap-2"
+      >
+        <Link size={14} aria-hidden="true" class="shrink-0" />
+        <span>{t('event.share.copy_link')}</span>
+      </span>
+      <span
+        data-copy-state="done"
         aria-hidden="true"
-        data-copy-icon="idle"
-        class="shrink-0"
-      />
-      <Check
-        size={14}
-        aria-hidden="true"
-        data-copy-icon="done"
-        class="text-status-success hidden shrink-0"
-      />
-      <span data-copy-text>{t('event.share.copy_link')}</span>
+        class="invisible col-start-1 row-start-1 inline-flex max-w-full items-center justify-center gap-2"
+      >
+        <Check
+          size={14}
+          aria-hidden="true"
+          class="text-status-success shrink-0"
+        />
+        <span>{t('event.share.copied')}</span>
+      </span>
     </button>
 
     <button
       type="button"
       data-share-event-story
-      data-story-label={t('event.share.story')}
-      data-saved-label={t('event.share.saved')}
-      class="border-border-strong text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-flex h-10 min-w-0 cursor-pointer items-center justify-center gap-2 border px-3 text-[13px] font-semibold transition-colors disabled:pointer-events-none disabled:opacity-55"
+      class="border-border-strong text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-grid h-10 min-w-0 cursor-pointer grid-cols-[minmax(0,1fr)] items-center justify-items-center border px-3 text-[13px] font-semibold transition-colors disabled:pointer-events-none disabled:opacity-55"
     >
-      <svg
-        data-story-icon="idle"
-        class="size-3.5 shrink-0"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
+      <span
+        data-story-state="idle"
+        class="col-start-1 row-start-1 inline-flex max-w-full items-center justify-center gap-2"
       >
-        <rect width="20" height="20" x="2" y="2" rx="5" ry="5"></rect>
-        <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
-        <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"></line>
-      </svg>
-      <Check
-        size={14}
+        <svg
+          class="size-3.5 shrink-0"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <rect width="20" height="20" x="2" y="2" rx="5" ry="5"></rect>
+          <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+          <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"></line>
+        </svg>
+        <span>{t('event.share.story')}</span>
+      </span>
+      <span
+        data-story-state="done"
         aria-hidden="true"
-        data-story-icon="done"
-        class="text-status-success hidden shrink-0"
-      />
-      <span data-story-text>{t('event.share.story')}</span>
+        class="invisible col-start-1 row-start-1 inline-flex max-w-full items-center justify-center gap-2"
+      >
+        <Check
+          size={14}
+          aria-hidden="true"
+          class="text-status-success shrink-0"
+        />
+        <span>{t('event.share.saved')}</span>
+      </span>
     </button>
 
     <button
       type="button"
       data-save-event-poster
-      data-save-label={t('event.share.save_image')}
-      data-saved-label={t('event.share.saved')}
-      class="border-border-strong text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-flex h-10 min-w-0 cursor-pointer items-center justify-center gap-2 border px-3 text-[13px] font-semibold transition-colors disabled:pointer-events-none disabled:opacity-55"
+      class="border-border-strong text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-grid h-10 min-w-0 cursor-pointer grid-cols-[minmax(0,1fr)] items-center justify-items-center border px-3 text-[13px] font-semibold transition-colors disabled:pointer-events-none disabled:opacity-55"
     >
-      <Download
-        size={14}
+      <span
+        data-save-state="idle"
+        class="col-start-1 row-start-1 inline-flex max-w-full items-center justify-center gap-2"
+      >
+        <Download size={14} aria-hidden="true" class="shrink-0" />
+        <span>{t('event.share.save_image')}</span>
+      </span>
+      <span
+        data-save-state="done"
         aria-hidden="true"
-        data-save-icon="idle"
-        class="shrink-0"
-      />
-      <Check
-        size={14}
-        aria-hidden="true"
-        data-save-icon="done"
-        class="text-status-success hidden shrink-0"
-      />
-      <span data-save-text>{t('event.share.save_image')}</span>
+        class="invisible col-start-1 row-start-1 inline-flex max-w-full items-center justify-center gap-2"
+      >
+        <Check
+          size={14}
+          aria-hidden="true"
+          class="text-status-success shrink-0"
+        />
+        <span>{t('event.share.saved')}</span>
+      </span>
     </button>
   </div>
 </aside>
 
 <script>
   import { captureCopyShare, captureGlassEvent } from '../../lib/analytics';
+  import { showStackedButtonFeedback } from '../../lib/button-feedback';
   import {
     canSharePosterFiles,
     createPosterStore,
@@ -200,38 +217,6 @@ const telegramShareHref = `https://t.me/share/url?url=${encodeURIComponent(canon
       event_id: card.dataset.shareEventId,
       locale: card.dataset.shareLocale,
     });
-  };
-
-  const feedbackTimers = new WeakMap<HTMLButtonElement, number>();
-
-  const showButtonFeedback = (
-    btn: HTMLButtonElement,
-    prefix: 'copy' | 'story' | 'save',
-    idleLabel: string,
-    doneLabel: string
-  ) => {
-    const textEl = btn.querySelector<HTMLElement>(`[data-${prefix}-text]`);
-    const idleIcon = btn.querySelector<HTMLElement>(
-      `[data-${prefix}-icon="idle"]`
-    );
-    const doneIcon = btn.querySelector<HTMLElement>(
-      `[data-${prefix}-icon="done"]`
-    );
-
-    const prevTimer = feedbackTimers.get(btn);
-    if (prevTimer) window.clearTimeout(prevTimer);
-
-    if (textEl) textEl.textContent = doneLabel;
-    idleIcon?.classList.add('hidden');
-    doneIcon?.classList.remove('hidden');
-
-    const timer = window.setTimeout(() => {
-      if (textEl) textEl.textContent = idleLabel;
-      idleIcon?.classList.remove('hidden');
-      doneIcon?.classList.add('hidden');
-      feedbackTimers.delete(btn);
-    }, 2000);
-    feedbackTimers.set(btn, timer);
   };
 
   const readPosterData = (card: HTMLElement): EventPosterData => {
@@ -275,13 +260,11 @@ const telegramShareHref = `https://t.me/share/url?url=${encodeURIComponent(canon
 
         btn.addEventListener('click', async () => {
           const url = btn.dataset.copyUrl || window.location.href;
-          const idleLabel = btn.dataset.copyLabel || 'Copy link';
-          const copiedLabel = btn.dataset.copiedLabel || 'Copied';
 
           try {
             await navigator.clipboard.writeText(url);
             captureCopyShare(btn);
-            showButtonFeedback(btn, 'copy', idleLabel, copiedLabel);
+            showStackedButtonFeedback(btn, 'copy');
           } catch {
             // Clipboard permission denied or unavailable; leave URL unchanged.
           }
@@ -322,16 +305,7 @@ const telegramShareHref = `https://t.me/share/url?url=${encodeURIComponent(canon
     prefix: 'story' | 'save'
   ) => {
     triggerPngDownload(ready.blob, ready.filename);
-    const idleLabel =
-      prefix === 'story'
-        ? btn.dataset.storyLabel || 'Story'
-        : btn.dataset.saveLabel || 'Save image';
-    showButtonFeedback(
-      btn,
-      prefix,
-      idleLabel,
-      btn.dataset.savedLabel || 'Saved'
-    );
+    showStackedButtonFeedback(btn, prefix);
   };
 
   const bindShareCards = () => {

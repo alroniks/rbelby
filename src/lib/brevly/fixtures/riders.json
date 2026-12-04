@@ -11,8 +11,8 @@
       "createdAt": "2021-01-15T00:00:00Z",
       "publicUrl": "https://brevly.app/by/clubs/2100000000001"
     },
-    "completedRidesCount": 2,
-    "totalDistanceKm": 500,
+    "completedRidesCount": 3,
+    "totalDistanceKm": 900,
     "awards": ["Super Randonneur 2026"],
     "rides": [
       {
@@ -32,6 +32,14 @@
         "elapsedMinutes": 815,
         "homologationNumber": "BY-2026-300-015",
         "resultId": "6100000000005"
+      },
+      {
+        "eventId": "4100000000001",
+        "eventName": "Полесское кольцо 400",
+        "date": "2025-08-16",
+        "distanceKm": 400,
+        "elapsedMinutes": 1190,
+        "homologationNumber": "BY-2025-400-008"
       }
     ],
     "globalProfileUrl": "https://brevly.app/riders/8100000000001"

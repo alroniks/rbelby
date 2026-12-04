@@ -1,0 +1,119 @@
+---
+/**
+ * ClubSeasonKilometres per design/rbelby.pen: `Block / Club / Season Kilometres` (`SVtdZ`).
+ * Renders a per-member season distance breakdown when Brevly provides it, or an honest
+ * `Soon` notice card awaiting Brevly spec 0095.
+ */
+import { ArrowRight } from '@lucide/astro';
+import { useTranslatedPath, useTranslations } from '../../i18n/utils';
+import type { BrevlyLocale } from '../../lib/brevly';
+import { formatMessage } from '../common/event-helpers';
+import { formatClubCount, getClubInitials } from './format';
+
+export interface ClubRiderKmRow {
+  id?: string;
+  name: string;
+  km: number;
+}
+
+interface Props {
+  lang: BrevlyLocale;
+  seasonYear: number;
+  riders?: readonly ClubRiderKmRow[];
+  totalRidersCount?: number;
+}
+
+const { lang, seasonYear, riders, totalRidersCount } = Astro.props;
+
+const t = useTranslations(lang);
+const translatePath = useTranslatedPath(lang);
+const hasRiders = Boolean(riders && riders.length > 0);
+const maxKm = hasRiders ? Math.max(1, ...riders!.map((row) => row.km)) : 1;
+---
+
+<section
+  data-club-season-km
+  class="bg-surface border-border flex w-full flex-col gap-3.5 rounded-lg border-2 p-5 sm:p-7"
+>
+  <div class="flex flex-col gap-1.5">
+    <h2 class="font-heading text-text text-[20px] leading-tight font-black uppercase sm:text-[24px] sm:leading-none">
+      {t('clubs.detail.season_km.title')}
+    </h2>
+    <p class="font-body text-text-muted text-[13px] leading-[1.5] font-medium">
+      {formatMessage(t('clubs.detail.season_km.subtitle'), {
+        year: seasonYear,
+      })}
+    </p>
+  </div>
+
+  {hasRiders && riders ? (
+    <div class="flex flex-col gap-3.5">
+      {riders.map((row) => {
+        const barWidthPct =
+          row.km > 0
+            ? Math.max(
+                4,
+                Math.min(100, Math.round((row.km / maxKm) * 1000) / 10)
+              )
+            : 0;
+        const riderHref = row.id
+          ? translatePath(`/riders/${row.id}`)
+          : undefined;
+        return (
+          <div class="flex items-center gap-3 sm:gap-3.5">
+            <span
+              aria-hidden="true"
+              class="bg-surface-muted font-body text-text-muted flex size-8 shrink-0 items-center justify-center rounded-full text-[11px] font-bold"
+            >
+              {getClubInitials(row.name)}
+            </span>
+            {riderHref ? (
+              <a
+                href={riderHref}
+                class="font-body text-text hover:text-brand-accent w-[120px] shrink-0 truncate rounded-[4px] text-[13px] font-bold transition-colors sm:w-[150px] sm:text-[14px]"
+              >
+                {row.name}
+              </a>
+            ) : (
+              <span class="font-body text-text w-[120px] shrink-0 truncate text-[13px] font-bold sm:w-[150px] sm:text-[14px]">
+                {row.name}
+              </span>
+            )}
+            <div
+              aria-hidden="true"
+              class="bg-surface-muted h-2 min-w-0 flex-1 overflow-hidden rounded-[4px]"
+            >
+              <div
+                class="bg-brand-accent h-full rounded-[4px]"
+                style={`width: ${barWidthPct}%`}
+              />
+            </div>
+            <span class="font-heading text-text w-[74px] shrink-0 text-right text-[14px] font-extrabold whitespace-nowrap sm:w-[90px] sm:text-[15px]">
+              {`${formatClubCount(row.km, lang)} ${t('event.unit.km')}`}
+            </span>
+          </div>
+        );
+      })}
+
+      {totalRidersCount !== undefined && totalRidersCount > riders.length && (
+        <span class="font-body text-brand-accent inline-flex items-center gap-1.5 pt-1 text-[12px] font-semibold tracking-[1px] uppercase">
+          <span>
+            {formatMessage(t('clubs.detail.season_km.all_riders'), {
+              count: formatClubCount(totalRidersCount, lang),
+            })}
+          </span>
+          <ArrowRight size={14} aria-hidden="true" class="shrink-0" />
+        </span>
+      )}
+    </div>
+  ) : (
+    <div class="bg-surface-page flex flex-wrap items-center gap-3 rounded-md px-4 py-3.5">
+      <span class="bg-surface border-border-strong rounded-button font-body text-text-subtle inline-flex h-[22px] shrink-0 items-center border px-2.5 text-[10px] leading-none font-bold tracking-[0.8px] uppercase">
+        <span class="badge-text">{t('clubs.card.soon')}</span>
+      </span>
+      <p class="font-body text-text-muted min-w-0 flex-1 text-[13px] leading-[1.5] font-medium">
+        {t('clubs.detail.season_km.soon_body')}
+      </p>
+    </div>
+  )}
+</section>

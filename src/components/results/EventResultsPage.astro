@@ -350,26 +350,34 @@ const headerControls = activeTrack?.controls ?? [];
               type="button"
               data-copy-results-link
               data-copy-url={canonicalUrl}
-              data-copy-label={t('results.actions.share')}
-              data-copied-label={t('results.actions.copied')}
               data-share-target="event_results"
               data-share-event-id={event.id}
               data-share-locale={locale}
-              class="border-border-strong bg-surface text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-flex h-auto min-h-11 max-w-full items-center justify-center gap-2 border px-[18px] py-2.5 text-center text-[13px] leading-tight font-semibold tracking-[0.8px] whitespace-normal uppercase transition-colors sm:h-11 sm:py-0 sm:whitespace-nowrap"
+              class="border-border-strong bg-surface text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-grid h-auto min-h-11 max-w-full cursor-pointer grid-cols-[minmax(0,1fr)] items-center justify-items-center border px-[18px] py-2.5 text-center text-[13px] leading-tight font-semibold tracking-[0.8px] whitespace-normal uppercase transition-colors sm:h-11 sm:py-0 sm:whitespace-nowrap"
             >
-              <Share2
-                size={15}
+              <span
+                data-copy-state="idle"
+                class="col-start-1 row-start-1 inline-flex max-w-full items-center justify-center gap-2"
+              >
+                <Share2
+                  size={15}
+                  aria-hidden="true"
+                  class="text-brand-accent shrink-0"
+                />
+                <span>{t('results.actions.share')}</span>
+              </span>
+              <span
+                data-copy-state="done"
                 aria-hidden="true"
-                data-copy-icon="idle"
-                class="text-brand-accent shrink-0"
-              />
-              <Check
-                size={15}
-                aria-hidden="true"
-                data-copy-icon="done"
-                class="text-status-success hidden shrink-0"
-              />
-              <span data-copy-text>{t('results.actions.share')}</span>
+                class="invisible col-start-1 row-start-1 inline-flex max-w-full items-center justify-center gap-2"
+              >
+                <Check
+                  size={15}
+                  aria-hidden="true"
+                  class="text-status-success shrink-0"
+                />
+                <span>{t('results.actions.copied')}</span>
+              </span>
             </button>
           </div>
         </div>
@@ -583,6 +591,7 @@ const headerControls = activeTrack?.controls ?? [];
                   <form
                     action={baseResultsPath}
                     method="get"
+                    data-results-filter-form
                     class="flex flex-wrap items-center gap-2.5"
                   >
                     {filters.status !== 'all' && (
@@ -1056,16 +1065,54 @@ const headerControls = activeTrack?.controls ?? [];
 )}
 
 <script>
+  import { navigate } from 'astro:transitions/client';
   import { captureCopyShare } from '../../lib/analytics';
+  import { showStackedButtonFeedback } from '../../lib/button-feedback';
+
+  const submitResultsFilterForm = (
+    form: HTMLFormElement,
+    sourceElement: HTMLElement
+  ) => {
+    const action = form.getAttribute('action') || window.location.pathname;
+    const params = new URLSearchParams();
+    const data = new FormData(form);
+    for (const [key, rawVal] of data.entries()) {
+      const val = String(rawVal).trim();
+      if (!val) continue;
+      if (key === 'status' && val === 'all') continue;
+      params.append(key, val);
+    }
+    const qs = params.toString();
+    const targetHref = qs ? `${action}?${qs}` : action;
+    void navigate(targetHref, { sourceElement });
+  };
 
   const bindResultsToolbar = () => {
+    document
+      .querySelectorAll<HTMLFormElement>('form[data-results-filter-form]')
+      .forEach((form) => {
+        if (form.dataset.bound === '1') return;
+        form.dataset.bound = '1';
+        form.addEventListener('submit', (event) => {
+          event.preventDefault();
+          const submitter =
+            event instanceof SubmitEvent &&
+            event.submitter instanceof HTMLElement
+              ? event.submitter
+              : form;
+          submitResultsFilterForm(form, submitter);
+        });
+      });
+
     document
       .querySelectorAll<HTMLSelectElement>('select[data-auto-submit]')
       .forEach((select) => {
         if (select.dataset.bound === '1') return;
         select.dataset.bound = '1';
         select.addEventListener('change', () => {
-          select.form?.submit();
+          if (select.form) {
+            submitResultsFilterForm(select.form, select);
+          }
         });
       });
 
@@ -1077,28 +1124,11 @@ const headerControls = activeTrack?.controls ?? [];
 
         btn.addEventListener('click', async () => {
           const url = btn.dataset.copyUrl || window.location.href;
-          const idleLabel = btn.dataset.copyLabel || 'Share';
-          const copiedLabel = btn.dataset.copiedLabel || 'Copied';
-          const textEl = btn.querySelector<HTMLElement>('[data-copy-text]');
-          const idleIcon = btn.querySelector<HTMLElement>(
-            '[data-copy-icon="idle"]'
-          );
-          const doneIcon = btn.querySelector<HTMLElement>(
-            '[data-copy-icon="done"]'
-          );
 
           try {
             await navigator.clipboard.writeText(url);
             captureCopyShare(btn);
-            if (textEl) textEl.textContent = copiedLabel;
-            idleIcon?.classList.add('hidden');
-            doneIcon?.classList.remove('hidden');
-
-            window.setTimeout(() => {
-              if (textEl) textEl.textContent = idleLabel;
-              idleIcon?.classList.remove('hidden');
-              doneIcon?.classList.add('hidden');
-            }, 2000);
+            showStackedButtonFeedback(btn);
           } catch {
             // Clipboard permission denied or unavailable; leave URL unchanged.
           }

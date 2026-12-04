@@ -1,13 +1,17 @@
 ---
 /**
  * Live schedule `server:defer` island for the Calendar page (ADR-0003, ADR-0005).
- * Fetches `listDirectoryEvents` once alongside `getRegion` and filters in memory.
- * Renders `FlagshipSlider` -> `YearOverview` -> `CalendarFinder` -> Results (`ocjTT` / `VKWxg`).
- * Receives explicit `lang`, `calendarPath`, and `retryHref` props because
- * `Astro.url` inside a server island points to `/_server-islands/...`.
+ * Fetches `listDirectoryEvents` once alongside `getRegion`, computes available ACP
+ * seasons, filters by active season and Finder query params, renders `PageHeader`
+ * (`Season` switcher + `Subscribe`), `FlagshipSlider`, `YearOverview`, `CalendarFinder`,
+ * month groups (with 20-item month-boundary `Show more` toggle), and `AlertsCard`.
  */
-import { BellRing, CalendarClock } from '@lucide/astro';
-import { getSiteLinks, type SiteFlagshipSlide } from '../../content.config';
+import { BellRing, CalendarClock, ChevronDown } from '@lucide/astro';
+import {
+  getSiteFlagships,
+  getSiteLinks,
+  type SiteFlagshipSlide,
+} from '../../content.config';
 import { useTranslatedPath, useTranslations } from '../../i18n/utils';
 import { getRegion, type BrevlyLocale } from '../../lib/brevly';
 import {
@@ -20,18 +24,24 @@ import DataNotice from '../common/DataNotice.astro';
 import EmptyState from '../common/EmptyState.astro';
 import EventRow from '../common/EventRow.astro';
 import FestTile from '../common/FestTile.astro';
+import PageHeader from '../common/PageHeader.astro';
 import AlertsCard from './AlertsCard.astro';
 import CalendarFinder from './CalendarFinder.astro';
+import CalendarHeaderActions from './CalendarHeaderActions.astro';
 import FlagshipSlider from './FlagshipSlider.astro';
 import MonthDivider from './MonthDivider.astro';
 import YearOverview from './YearOverview.astro';
 import {
   buildCalendarHref,
   buildCalendarItemListJsonLd,
+  extractAvailableSeasonYears,
   formatMessage,
+  formatMonthRangeLabel,
   formatMonthYearLong,
+  getEventAcpSeasonYear,
   groupEventsByMonth,
   hasActiveFilters,
+  partitionMonthGroupsForShowMore,
   selectPluralForm,
   type CalendarFilters,
 } from './calendar-helpers';
@@ -43,7 +53,7 @@ interface Props {
   calendarPath: string;
   retryHref: string;
   defaultSeasonYear: number;
-  flagshipSlides: SiteFlagshipSlide[];
+  flagshipSlides?: SiteFlagshipSlide[];
 }
 
 const {
@@ -60,20 +70,28 @@ const translatePath = useTranslatedPath(lang);
 const now = new Date();
 const filtered = hasActiveFilters(filters);
 
-const [eventsResult, regionResult, links] = await Promise.all([
+const [eventsResult, regionResult, links, loadedFlagships] = await Promise.all([
   listDirectoryEvents({ locale: lang, now }),
   getRegion({ locale: lang }),
   getSiteLinks(),
+  flagshipSlides ? Promise.resolve(undefined) : getSiteFlagships(lang),
 ]);
+const resolvedFlagshipSlides = flagshipSlides ?? loadedFlagships?.slides ?? [];
 
-const seasonYear =
+const regionSeasonYear =
   regionResult.status === 'ok' && regionResult.data.seasonYear > 0
     ? regionResult.data.seasonYear
     : defaultSeasonYear;
 
+const seasonYear = filters.season ?? regionSeasonYear;
+const availableSeasons = extractAvailableSeasonYears(
+  eventsResult.data,
+  regionSeasonYear
+);
+
 const brevlyAvailable = eventsResult.brevlyAvailable;
 const rawSeasonEvents = eventsResult.data.filter(
-  (ev) => ev.source === 'brevly' || ev.seasonYear === seasonYear
+  (ev) => getEventAcpSeasonYear(ev) === seasonYear
 );
 const allSeasonEvents = rawSeasonEvents.filter((ev) => ev.type !== 'cycling');
 const events = filterDirectoryEvents(allSeasonEvents, filters, now, lang, t);
@@ -96,6 +114,36 @@ const showSidebarFests = !filters.month && filters.type !== 'fest';
 const visibleMonthGroups = showSidebarFests
   ? monthGroups.filter((group) => group.rides.length > 0)
   : monthGroups;
+const showMorePartition = partitionMonthGroupsForShowMore(visibleMonthGroups, {
+  showSidebarFests,
+  showAll: filters.all,
+});
+const showMoreLabel =
+  showMorePartition.hiddenCount > 0 &&
+  showMorePartition.firstHiddenMonthKey &&
+  showMorePartition.lastHiddenMonthKey
+    ? formatMessage(
+        selectPluralForm(lang, showMorePartition.hiddenCount, {
+          one: t('calendar.show_more.one'),
+          few: t('calendar.show_more.few'),
+          many: t('calendar.show_more.many'),
+          other: t('calendar.show_more.other'),
+        }),
+        {
+          count: showMorePartition.hiddenCount,
+          months: formatMonthRangeLabel(
+            showMorePartition.firstHiddenMonthKey,
+            showMorePartition.lastHiddenMonthKey,
+            lang
+          ),
+        }
+      )
+    : '';
+const showAllHref = buildCalendarHref(calendarPath, {
+  ...filters,
+  all: true,
+});
+
 const sidebarFests = showSidebarFests
   ? allSeasonEvents.filter((ev) => {
       if (ev.type !== 'fest') return false;
@@ -183,6 +231,27 @@ const resultsSubtitle = filtered
   : t('calendar.results.season_sub');
 
 const origin = Astro.site?.toString() ?? Astro.url.origin;
+const baseIcsPath = translatePath('/calendar.ics');
+const seasonIcsQuery =
+  filters.season !== undefined && filters.season !== regionSeasonYear
+    ? `?season=${filters.season}`
+    : '';
+const icsHref = `${baseIcsPath}${seasonIcsQuery}`;
+const icsUrl = new URL(icsHref, origin).href;
+const webcalUrl = icsUrl.replace(/^https?:/, 'webcal:');
+const downloadHref = `${baseIcsPath}${seasonIcsQuery ? `${seasonIcsQuery}&download=1` : '?download=1'}`;
+
+const pageTitle = formatMessage(t('calendar.title'), { year: seasonYear });
+const pageLead = formatMessage(t('calendar.lead'), {
+  year: seasonYear,
+  prevYear: seasonYear - 1,
+});
+const showFlagships =
+  resolvedFlagshipSlides.length > 0 && seasonYear === regionSeasonYear;
+const resetFiltersHref = buildCalendarHref(calendarPath, {
+  season: filters.season,
+});
+
 const itemListPayload = buildCalendarItemListJsonLd({
   events,
   name: resultsTitle,
@@ -196,248 +265,457 @@ const itemListJsonLd = itemListPayload
   : null;
 ---
 
-{!brevlyAvailable && allSeasonEvents.length === 0 ? (
-  <>
-    <DataNotice
-      title={t('data_notice.title')}
-      body={t('data_notice.body')}
-      retryLabel={t('data_notice.retry')}
-      retryHref={retryHref}
-    />
+<PageHeader
+  title={pageTitle}
+  lead={pageLead}
+  breadcrumbs={[{ label: t('calendar.breadcrumb') }]}
+  lang={lang}
+  currentPath={calendarPath}
+>
+  <CalendarHeaderActions
+    slot="actions"
+    lang={lang}
+    seasonYear={seasonYear}
+    availableSeasons={availableSeasons}
+    defaultSeasonYear={regionSeasonYear}
+    calendarPath={calendarPath}
+    icsHref={icsHref}
+    icsUrl={icsUrl}
+    webcalUrl={webcalUrl}
+    downloadHref={downloadHref}
+  />
+</PageHeader>
 
-    {flagshipSlides.length > 0 && (
-      <FlagshipSlider slides={flagshipSlides} lang={lang} />
-    )}
+<main class="bg-surface w-full flex-1 py-10 sm:pt-12 sm:pb-24">
+  <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-8 px-4 sm:gap-10 sm:px-8 lg:px-12 xl:px-[120px]">
+    {!brevlyAvailable && allSeasonEvents.length === 0 ? (
+      <>
+        <DataNotice
+          lang={lang}
+          title={t('data_notice.title')}
+          body={t('data_notice.body')}
+          retryLabel={t('data_notice.retry')}
+          retryHref={retryHref}
+        />
 
-    <YearOverview
-      seasonYear={seasonYear}
-      events={overviewEvents}
-      visibleMonthKeys={visibleMonthGroups.map((g) => g.monthKey)}
-      renderedEventKeys={renderedEventKeys}
-      filters={filters}
-      calendarPath={calendarPath}
-      lang={lang}
-    />
+        {showFlagships && (
+          <FlagshipSlider slides={resolvedFlagshipSlides} lang={lang} />
+        )}
 
-    <CalendarFinder
-      filters={filters}
-      seasonYear={seasonYear}
-      calendarPath={calendarPath}
-      lang={lang}
-    />
+        <YearOverview
+          seasonYear={seasonYear}
+          events={overviewEvents}
+          visibleMonthKeys={visibleMonthGroups.map((g) => g.monthKey)}
+          renderedEventKeys={renderedEventKeys}
+          filters={filters}
+          calendarPath={calendarPath}
+          lang={lang}
+        />
 
-    <div class="w-full lg:w-[380px]">
-      <AlertsCard lang={lang} />
-    </div>
-  </>
-) : brevlyAvailable &&
-  allSeasonEvents.length === 0 &&
-  overviewEvents.length === 0 &&
-  !filtered ? (
-  <div class="flex flex-col gap-8 lg:flex-row lg:items-start">
-    <div class="min-w-0 flex-1">
-      <EmptyState
-        title={t('calendar.empty.season_title')}
-        description={t('calendar.empty.season_body')}
-        icon={CalendarClock}
-      >
-        <Button
-          slot="actions"
-          variant="primary"
-          href={links.channel}
-          target="_blank"
-          rel="noopener noreferrer"
-          icon={BellRing}
-          iconPosition="start"
-        >
-          {t('calendar.empty.season_cta')}
-        </Button>
-      </EmptyState>
-    </div>
-    <div class="flex w-full shrink-0 flex-col gap-3.5 lg:w-[380px]">
-      {sidebarFests.length > 0 && (
-        <>
-          <div class="flex min-h-7 items-center justify-between gap-3">
-            <h3 class="font-heading text-text text-[20px] leading-tight font-extrabold">
-              {t('calendar.fest.sidebar_title')}
-            </h3>
-            <span class="font-body text-brand-accent text-[11px] leading-none font-bold tracking-[1.2px] whitespace-nowrap uppercase">
-              {t('calendar.fest.sidebar_eyebrow')}
-            </span>
+        <CalendarFinder
+          filters={filters}
+          seasonYear={seasonYear}
+          calendarPath={calendarPath}
+          lang={lang}
+        />
+
+        <div class="w-full lg:w-[380px]">
+          <AlertsCard
+            lang={lang}
+            icsHref={icsHref}
+            icsUrl={icsUrl}
+            webcalUrl={webcalUrl}
+            downloadHref={downloadHref}
+          />
+        </div>
+      </>
+    ) : brevlyAvailable &&
+      allSeasonEvents.length === 0 &&
+      overviewEvents.length === 0 &&
+      !filtered ? (
+      <div class="flex flex-col gap-8 lg:flex-row lg:items-start">
+        <div class="min-w-0 flex-1">
+          <EmptyState
+            lang={lang}
+            title={t('calendar.empty.season_title')}
+            description={t('calendar.empty.season_body')}
+            icon={CalendarClock}
+          >
+            <Button
+              slot="actions"
+              variant="primary"
+              href={links.channel}
+              target="_blank"
+              rel="noopener noreferrer"
+              icon={BellRing}
+              iconPosition="start"
+            >
+              {t('calendar.empty.season_cta')}
+            </Button>
+          </EmptyState>
+        </div>
+        <div class="flex w-full shrink-0 flex-col gap-3.5 lg:w-[380px]">
+          {sidebarFests.length > 0 && (
+            <>
+              <div class="flex min-h-7 items-center justify-between gap-3">
+                <h3 class="font-heading text-text text-[20px] leading-tight font-extrabold">
+                  {t('calendar.fest.sidebar_title')}
+                </h3>
+                <span class="font-body text-brand-accent text-[11px] leading-none font-bold tracking-[1.2px] whitespace-nowrap uppercase">
+                  {t('calendar.fest.sidebar_eyebrow')}
+                </span>
+              </div>
+
+              {sidebarFests.map((fest) => (
+                <FestTile
+                  event={fest}
+                  lang={lang}
+                  now={now}
+                  anchorId={fest.key}
+                />
+              ))}
+
+              <div class="h-3" aria-hidden="true" />
+            </>
+          )}
+
+          <AlertsCard
+            lang={lang}
+            icsHref={icsHref}
+            icsUrl={icsUrl}
+            webcalUrl={webcalUrl}
+            downloadHref={downloadHref}
+          />
+        </div>
+      </div>
+    ) : (
+      <>
+        {!brevlyAvailable && (
+          <DataNotice
+            lang={lang}
+            title={t('data_notice.title')}
+            body={t('data_notice.body')}
+            retryLabel={t('data_notice.retry')}
+            retryHref={retryHref}
+          />
+        )}
+
+        {showFlagships && (
+          <FlagshipSlider slides={resolvedFlagshipSlides} lang={lang} />
+        )}
+
+        <YearOverview
+          seasonYear={seasonYear}
+          events={overviewEvents}
+          visibleMonthKeys={visibleMonthGroups.map((g) => g.monthKey)}
+          renderedEventKeys={renderedEventKeys}
+          filters={filters}
+          calendarPath={calendarPath}
+          lang={lang}
+        />
+
+        <CalendarFinder
+          filters={filters}
+          seasonYear={seasonYear}
+          calendarPath={calendarPath}
+          lang={lang}
+          matchedCount={
+            allSeasonEvents.length > 0 || filtered ? events.length : undefined
+          }
+          totalCount={
+            allSeasonEvents.length > 0 || filtered
+              ? allSeasonEvents.length
+              : undefined
+          }
+        />
+
+        <div id="schedule" class="flex scroll-mt-24 flex-col gap-1.5 pt-2">
+          {(allSeasonEvents.length > 0 || filtered) && (
+            <>
+              <h2 class="font-heading text-text text-[26px] leading-tight font-black uppercase sm:text-[32px]">
+                {resultsTitle}
+              </h2>
+              <p class="font-body text-text-muted text-[13px] font-medium">
+                {resultsSubtitle}
+              </p>
+            </>
+          )}
+        </div>
+
+        <div class="flex flex-col gap-8 lg:flex-row lg:items-start">
+          <div class="flex min-w-0 flex-1 flex-col gap-7">
+            {visibleMonthGroups.length === 0 ? (
+              filtered ? (
+                <EmptyState
+                  lang={lang}
+                  title={t('calendar.empty.filtered_title')}
+                  description={t('calendar.empty.filtered_body')}
+                  icon={CalendarClock}
+                >
+                  <Button
+                    slot="actions"
+                    variant="primary"
+                    href={resetFiltersHref}
+                  >
+                    {t('calendar.empty.filtered_cta')}
+                  </Button>
+                </EmptyState>
+              ) : (
+                <EmptyState
+                  lang={lang}
+                  title={t('calendar.empty.season_title')}
+                  description={t('calendar.empty.season_body')}
+                  icon={CalendarClock}
+                >
+                  <Button
+                    slot="actions"
+                    variant="primary"
+                    href={links.channel}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    icon={BellRing}
+                    iconPosition="start"
+                  >
+                    {t('calendar.empty.season_cta')}
+                  </Button>
+                </EmptyState>
+              )
+            ) : (
+              <>
+                {visibleMonthGroups.map((group, idx) => {
+                  const isInitiallyHidden =
+                    idx >= showMorePartition.hiddenFromIndex;
+                  return (
+                    <section
+                      id={`month-${group.monthKey}`}
+                      hidden={isInitiallyHidden || undefined}
+                      data-calendar-more-month={
+                        isInitiallyHidden ? '' : undefined
+                      }
+                      class="flex scroll-mt-24 flex-col gap-3.5"
+                    >
+                      <MonthDivider
+                        monthKey={group.monthKey}
+                        count={
+                          showSidebarFests
+                            ? group.rides.length
+                            : group.events.length
+                        }
+                        lang={lang}
+                      />
+
+                      {group.rides.length > 0 && (
+                        <div class="bg-surface border-border overflow-hidden rounded-lg border-2">
+                          {group.rides.map((ev) => (
+                            <EventRow
+                              event={ev}
+                              lang={lang}
+                              now={now}
+                              variant="calendar"
+                              anchorId={ev.key}
+                            />
+                          ))}
+                        </div>
+                      )}
+
+                      {!showSidebarFests && group.fests.length > 0 && (
+                        <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                          {group.fests.map((ev) => (
+                            <FestTile
+                              event={ev}
+                              lang={lang}
+                              now={now}
+                              anchorId={ev.key}
+                            />
+                          ))}
+                        </div>
+                      )}
+                    </section>
+                  );
+                })}
+
+                {showMorePartition.hiddenCount > 0 && showMoreLabel && (
+                  <div
+                    data-calendar-show-more-wrap
+                    class="flex justify-center pt-2"
+                  >
+                    <a
+                      href={showAllHref}
+                      data-calendar-show-more
+                      class="border-brand-accent text-brand-accent hover:bg-brand-accent-tint active:inset-shadow-pressed rounded-button font-body inline-flex h-11 items-center justify-center gap-2 border px-[22px] text-[13px] leading-none font-semibold tracking-[1px] uppercase transition-colors"
+                    >
+                      <span class="badge-text">{showMoreLabel}</span>
+                      <ChevronDown
+                        size={14}
+                        aria-hidden="true"
+                        class="shrink-0"
+                      />
+                    </a>
+                  </div>
+                )}
+              </>
+            )}
           </div>
 
-          {sidebarFests.map((fest) => (
-            <FestTile event={fest} lang={lang} now={now} anchorId={fest.key} />
-          ))}
+          <div class="flex w-full shrink-0 flex-col gap-3.5 lg:w-[380px]">
+            {sidebarFests.length > 0 && (
+              <>
+                <div class="flex min-h-7 items-center justify-between gap-3">
+                  <h3 class="font-heading text-text text-[20px] leading-tight font-extrabold">
+                    {t('calendar.fest.sidebar_title')}
+                  </h3>
+                  <span class="font-body text-brand-accent text-[11px] leading-none font-bold tracking-[1.2px] whitespace-nowrap uppercase">
+                    {t('calendar.fest.sidebar_eyebrow')}
+                  </span>
+                </div>
 
-          <div class="h-3" aria-hidden="true" />
-        </>
-      )}
+                {sidebarFests.map((fest) => (
+                  <FestTile
+                    event={fest}
+                    lang={lang}
+                    now={now}
+                    anchorId={fest.key}
+                  />
+                ))}
 
-      <AlertsCard lang={lang} />
-    </div>
+                <div class="h-3" aria-hidden="true" />
+              </>
+            )}
+
+            <AlertsCard
+              lang={lang}
+              icsHref={icsHref}
+              icsUrl={icsUrl}
+              webcalUrl={webcalUrl}
+              downloadHref={downloadHref}
+            />
+          </div>
+        </div>
+      </>
+    )}
   </div>
-) : (
-  <>
-    {!brevlyAvailable && (
-      <DataNotice
-        title={t('data_notice.title')}
-        body={t('data_notice.body')}
-        retryLabel={t('data_notice.retry')}
-        retryHref={retryHref}
-      />
-    )}
-
-    {flagshipSlides.length > 0 && (
-      <FlagshipSlider slides={flagshipSlides} lang={lang} />
-    )}
-
-    <YearOverview
-      seasonYear={seasonYear}
-      events={overviewEvents}
-      visibleMonthKeys={visibleMonthGroups.map((g) => g.monthKey)}
-      renderedEventKeys={renderedEventKeys}
-      filters={filters}
-      calendarPath={calendarPath}
-      lang={lang}
-    />
-
-    <CalendarFinder
-      filters={filters}
-      seasonYear={seasonYear}
-      calendarPath={calendarPath}
-      lang={lang}
-      matchedCount={
-        allSeasonEvents.length > 0 || filtered ? events.length : undefined
-      }
-      totalCount={
-        allSeasonEvents.length > 0 || filtered
-          ? allSeasonEvents.length
-          : undefined
-      }
-    />
-
-    <div id="schedule" class="flex scroll-mt-24 flex-col gap-1.5 pt-2">
-      {(allSeasonEvents.length > 0 || filtered) && (
-        <>
-          <h2 class="font-heading text-text text-[26px] leading-tight font-black uppercase sm:text-[32px]">
-            {resultsTitle}
-          </h2>
-          <p class="font-body text-text-muted text-[13px] font-medium">
-            {resultsSubtitle}
-          </p>
-        </>
-      )}
-    </div>
-
-    <div class="flex flex-col gap-8 lg:flex-row lg:items-start">
-      <div class="flex min-w-0 flex-1 flex-col gap-7">
-        {visibleMonthGroups.length === 0 ? (
-          filtered ? (
-            <EmptyState
-              title={t('calendar.empty.filtered_title')}
-              description={t('calendar.empty.filtered_body')}
-              icon={CalendarClock}
-            >
-              <Button slot="actions" variant="primary" href={calendarPath}>
-                {t('calendar.empty.filtered_cta')}
-              </Button>
-            </EmptyState>
-          ) : (
-            <EmptyState
-              title={t('calendar.empty.season_title')}
-              description={t('calendar.empty.season_body')}
-              icon={CalendarClock}
-            >
-              <Button
-                slot="actions"
-                variant="primary"
-                href={links.channel}
-                target="_blank"
-                rel="noopener noreferrer"
-                icon={BellRing}
-                iconPosition="start"
-              >
-                {t('calendar.empty.season_cta')}
-              </Button>
-            </EmptyState>
-          )
-        ) : (
-          visibleMonthGroups.map((group) => (
-            <section
-              id={`month-${group.monthKey}`}
-              class="flex scroll-mt-24 flex-col gap-3.5"
-            >
-              <MonthDivider
-                monthKey={group.monthKey}
-                count={
-                  showSidebarFests ? group.rides.length : group.events.length
-                }
-                lang={lang}
-              />
-
-              {group.rides.length > 0 && (
-                <div class="bg-surface border-border overflow-hidden rounded-lg border-2">
-                  {group.rides.map((ev) => (
-                    <EventRow
-                      event={ev}
-                      lang={lang}
-                      now={now}
-                      variant="calendar"
-                      anchorId={ev.key}
-                    />
-                  ))}
-                </div>
-              )}
-
-              {!showSidebarFests && group.fests.length > 0 && (
-                <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-                  {group.fests.map((ev) => (
-                    <FestTile
-                      event={ev}
-                      lang={lang}
-                      now={now}
-                      anchorId={ev.key}
-                    />
-                  ))}
-                </div>
-              )}
-            </section>
-          ))
-        )}
-      </div>
-
-      <div class="flex w-full shrink-0 flex-col gap-3.5 lg:w-[380px]">
-        {sidebarFests.length > 0 && (
-          <>
-            <div class="flex min-h-7 items-center justify-between gap-3">
-              <h3 class="font-heading text-text text-[20px] leading-tight font-extrabold">
-                {t('calendar.fest.sidebar_title')}
-              </h3>
-              <span class="font-body text-brand-accent text-[11px] leading-none font-bold tracking-[1.2px] whitespace-nowrap uppercase">
-                {t('calendar.fest.sidebar_eyebrow')}
-              </span>
-            </div>
-
-            {sidebarFests.map((fest) => (
-              <FestTile
-                event={fest}
-                lang={lang}
-                now={now}
-                anchorId={fest.key}
-              />
-            ))}
-
-            <div class="h-3" aria-hidden="true" />
-          </>
-        )}
-
-        <AlertsCard lang={lang} />
-      </div>
-    </div>
-  </>
-)}
+</main>
 
 {itemListJsonLd && (
   <script is:inline type="application/ld+json" set:html={itemListJsonLd} />
 )}
+
+<script>
+  import { navigate } from 'astro:transitions/client';
+
+  function revealHiddenCalendarMonths() {
+    document
+      .querySelectorAll<HTMLElement>('[data-calendar-more-month][hidden]')
+      .forEach((section) => {
+        section.hidden = false;
+      });
+    document
+      .querySelectorAll<HTMLElement>('[data-calendar-show-more-wrap]')
+      .forEach((wrap) => {
+        wrap.hidden = true;
+      });
+  }
+
+  function revealForTargetHash(rawHash: string): HTMLElement | null {
+    if (!rawHash || !rawHash.startsWith('#')) return null;
+    let id = rawHash.slice(1);
+    try {
+      id = decodeURIComponent(id);
+    } catch {
+      // Keep raw id when percent-decoding fails.
+    }
+    if (!id) return null;
+    const target = document.getElementById(id);
+    if (target?.closest('[data-calendar-more-month][hidden]')) {
+      revealHiddenCalendarMonths();
+      return target;
+    }
+    return null;
+  }
+
+  function initCalendarControls() {
+    document
+      .querySelectorAll<HTMLSelectElement>('[data-calendar-season-select]')
+      .forEach((select) => {
+        if (select.dataset.bound === '1') return;
+        select.dataset.bound = '1';
+        select.addEventListener('change', () => {
+          const opt = select.selectedOptions[0];
+          const href = opt?.dataset.href;
+          if (href) {
+            void navigate(href, { sourceElement: select });
+          }
+        });
+      });
+
+    document
+      .querySelectorAll<HTMLAnchorElement>('[data-calendar-show-more]')
+      .forEach((btn) => {
+        if (btn.dataset.bound === '1') return;
+        btn.dataset.bound = '1';
+        btn.addEventListener('click', (event) => {
+          if (
+            event.defaultPrevented ||
+            event.metaKey ||
+            event.ctrlKey ||
+            event.shiftKey ||
+            event.altKey ||
+            event.button !== 0
+          ) {
+            return;
+          }
+          event.preventDefault();
+          revealHiddenCalendarMonths();
+        });
+      });
+
+    const revealed = revealForTargetHash(window.location.hash);
+    if (revealed) {
+      revealed.scrollIntoView();
+    }
+
+    const win = window as unknown as Record<string, unknown>;
+    if (!win.__rbelCalendarHashRevealBound) {
+      win.__rbelCalendarHashRevealBound = true;
+      document.addEventListener('click', (event) => {
+        const target = event.target;
+        if (!(target instanceof Element)) return;
+        const link = target.closest<HTMLAnchorElement>('a[href*="#"]');
+        if (!link) return;
+        const href = link.getAttribute('href') || '';
+        const hashIdx = href.indexOf('#');
+        if (hashIdx === -1) return;
+        if (hashIdx > 0) {
+          try {
+            const url = new URL(href, window.location.href);
+            if (url.pathname !== window.location.pathname) return;
+          } catch {
+            return;
+          }
+        }
+        revealForTargetHash(href.slice(hashIdx));
+      });
+    }
+  }
+
+  initCalendarControls();
+  document.addEventListener('astro:page-load', initCalendarControls);
+
+  const win = window as unknown as Record<string, unknown>;
+  if (!win.__rbelCalendarScheduleObserver) {
+    win.__rbelCalendarScheduleObserver = true;
+    const observer = new MutationObserver(() => {
+      if (
+        document.querySelector(
+          '[data-calendar-season-select]:not([data-bound="1"]), [data-calendar-show-more]:not([data-bound="1"])'
+        )
+      ) {
+        initCalendarControls();
+      }
+    });
+    observer.observe(document.documentElement, {
+      childList: true,
+      subtree: true,
+    });
+  }
+</script>

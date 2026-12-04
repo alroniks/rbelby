@@ -1,23 +1,36 @@
 ---
 /**
  * AlertsCard per design/rbelby.pen: `Block / Calendar / Alerts Card` (`ujUlm`).
- * Header row aligns title (left) and circular BellRing icon (right).
+ * Header row aligns title (left) and circular BellRing icon (right), followed
+ * by primary lime Subscribe (iCal) CTA and dark-outline Telegram alerts button.
  */
-import { BellRing, Send } from '@lucide/astro';
+import { BellRing, CalendarPlus, Send } from '@lucide/astro';
 import { getSiteLinks } from '../../content.config';
 import type { BrevlyLocale } from '../../lib/brevly';
 import { glassEventAttrs } from '../../lib/analytics';
-import { useTranslations } from '../../i18n/utils';
-import Button from '../Button.astro';
+import { useTranslatedPath, useTranslations } from '../../i18n/utils';
 
 interface Props {
   lang: BrevlyLocale;
+  icsHref?: string;
+  icsUrl?: string;
+  webcalUrl?: string;
+  downloadHref?: string;
   class?: string;
 }
 
-const { lang, class: className } = Astro.props;
+const {
+  lang,
+  icsHref,
+  icsUrl,
+  webcalUrl,
+  downloadHref,
+  class: className,
+} = Astro.props;
 const t = useTranslations(lang);
+const translatePath = useTranslatedPath(lang);
 const links = await getSiteLinks();
+const resolvedIcsHref = icsHref ?? translatePath('/calendar.ics');
 ---
 
 <aside
@@ -43,18 +56,30 @@ const links = await getSiteLinks();
     {t('calendar.alerts.body')}
   </p>
 
-  <Button
-    variant="cta-on-dark"
+  <a
+    href={resolvedIcsHref}
+    data-astro-reload
+    data-calendar-subscribe-trigger
+    data-ics-url={icsUrl}
+    data-webcal-url={webcalUrl}
+    data-download-href={downloadHref}
+    class="bg-brand-accent-on-dark hover:bg-brand-accent-on-dark-hover active:inset-shadow-pressed text-brand-on-accent-on-dark rounded-button font-body inline-flex h-11 w-full items-center justify-center gap-2 px-5 text-[13px] leading-none font-semibold tracking-[1px] uppercase transition-colors"
+  >
+    <CalendarPlus size={15} aria-hidden="true" class="shrink-0" />
+    <span class="badge-text">{t('calendar.alerts.subscribe_cta')}</span>
+  </a>
+
+  <a
     href={links.channel}
     target="_blank"
     rel="noopener noreferrer"
-    icon={Send}
     {...glassEventAttrs('telegram_alerts_clicked', {
       source: 'calendar_alerts',
       locale: lang,
     })}
-    class="w-full"
+    class="border-brand-on-ink/25 hover:border-brand-on-ink/45 hover:bg-brand-on-ink/10 active:inset-shadow-pressed text-brand-on-ink rounded-button font-body inline-flex h-11 w-full items-center justify-center gap-2 border px-5 text-[13px] leading-none font-semibold tracking-[1px] uppercase transition-colors"
   >
-    {t('calendar.alerts.telegram_cta')}
-  </Button>
+    <Send size={15} aria-hidden="true" class="shrink-0" />
+    <span class="badge-text">{t('calendar.alerts.telegram_cta')}</span>
+  </a>
 </aside>

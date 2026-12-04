@@ -1,0 +1,108 @@
+---
+/**
+ * Header action controls per design/rbelby.pen: `yqjPc` `PageHeader / Actions`.
+ * Renders an interactive Season dropdown when rides span multiple ACP seasons
+ * (or a static pill when only one season exists) alongside the Subscribe button.
+ * The PDF button from design remains intentionally omitted.
+ */
+import { Calendar, CalendarPlus, ChevronDown } from '@lucide/astro';
+import { useTranslations } from '../../i18n/utils';
+import type { BrevlyLocale } from '../../lib/brevly';
+import { buildCalendarHref, formatMessage } from './calendar-helpers';
+
+interface Props {
+  lang: BrevlyLocale;
+  seasonYear: number;
+  availableSeasons: readonly number[];
+  defaultSeasonYear: number;
+  calendarPath: string;
+  icsHref: string;
+  icsUrl?: string;
+  webcalUrl?: string;
+  downloadHref?: string;
+}
+
+const {
+  lang,
+  seasonYear,
+  availableSeasons,
+  defaultSeasonYear,
+  calendarPath,
+  icsHref,
+  icsUrl,
+  webcalUrl,
+  downloadHref,
+} = Astro.props;
+
+const t = useTranslations(lang);
+const orderedSeasons = availableSeasons.includes(seasonYear)
+  ? availableSeasons
+  : [seasonYear, ...availableSeasons].sort((a, b) => b - a);
+const isInteractive = orderedSeasons.length > 1;
+const seasonLabel = formatMessage(t('calendar.actions.season'), {
+  year: seasonYear,
+});
+---
+
+<div class="flex flex-wrap items-center gap-2.5">
+  {isInteractive ? (
+    <label class="border-border-strong bg-surface hover:border-text focus-within:border-text rounded-button relative inline-flex h-11 cursor-pointer items-center gap-2 border pr-9 pl-[18px] transition-colors">
+      <Calendar
+        size={15}
+        aria-hidden="true"
+        class="text-brand-accent pointer-events-none shrink-0"
+      />
+      <select
+        data-calendar-season-select
+        aria-label={t('calendar.actions.season_label')}
+        class="font-body text-text h-full cursor-pointer appearance-none bg-transparent pt-px pb-0 text-[13px] leading-none font-semibold tracking-[0.8px] uppercase focus:outline-none"
+      >
+        {orderedSeasons.map((yr) => (
+          <option
+            value={String(yr)}
+            selected={yr === seasonYear}
+            data-href={buildCalendarHref(calendarPath, {
+              season: yr === defaultSeasonYear ? undefined : yr,
+            })}
+          >
+            {formatMessage(t('calendar.actions.season'), { year: yr })}
+          </option>
+        ))}
+      </select>
+      <ChevronDown
+        size={14}
+        aria-hidden="true"
+        class="text-text-subtle pointer-events-none absolute right-3.5 shrink-0"
+      />
+    </label>
+  ) : (
+    <span
+      data-season-static
+      class="border-border-strong bg-surface text-text rounded-button font-body inline-flex h-11 items-center gap-2 border px-[18px] text-[13px] leading-none font-semibold tracking-[0.8px] whitespace-nowrap uppercase"
+    >
+      <Calendar
+        size={15}
+        aria-hidden="true"
+        class="text-brand-accent shrink-0"
+      />
+      <span class="badge-text">{seasonLabel}</span>
+    </span>
+  )}
+
+  <a
+    href={icsHref}
+    data-astro-reload
+    data-calendar-subscribe-trigger
+    data-ics-url={icsUrl}
+    data-webcal-url={webcalUrl}
+    data-download-href={downloadHref}
+    class="border-border-strong bg-surface text-text hover:border-text hover:bg-surface-hover active:inset-shadow-pressed rounded-button font-body inline-flex h-11 items-center gap-2 border px-[18px] text-[13px] leading-none font-semibold tracking-[0.8px] whitespace-nowrap uppercase transition-colors"
+  >
+    <CalendarPlus
+      size={15}
+      aria-hidden="true"
+      class="text-brand-accent shrink-0"
+    />
+    <span class="badge-text">{t('calendar.actions.subscribe')}</span>
+  </a>
+</div>

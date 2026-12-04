@@ -44,6 +44,7 @@ import Breadcrumbs from '../common/Breadcrumbs.astro';
 import EmptyState from '../common/EmptyState.astro';
 import NotFoundPage from '../common/NotFoundPage.astro';
 import PageHeader from '../common/PageHeader.astro';
+import SeasonPicker from '../common/SeasonPicker.astro';
 import StatusChip from '../common/StatusChip.astro';
 import DataNotice from '../common/DataNotice.astro';
 import { formatEventStartParts } from '../common/event-helpers';
@@ -372,31 +373,14 @@ const BAND_FILL_CLASSES: Record<string, string> = {
                   </p>
                 </div>
 
-                {seasonGroups.length > 1 && (
-                  <nav
-                    aria-label={t('rider.season_story.picker_label')}
-                    class="flex flex-wrap items-center gap-1.5"
-                  >
-                    {seasonGroups.map((group) => {
-                      const isSelected =
-                        group.season === selectedSeasonGroup.season;
-                      return (
-                        <a
-                          href={`${riderPath}?season=${group.season}`}
-                          aria-current={isSelected ? 'true' : undefined}
-                          class:list={[
-                            'rounded-button font-body inline-flex h-9 items-center px-3.5 text-[12px] font-bold tracking-[0.6px] whitespace-nowrap transition-colors',
-                            isSelected
-                              ? 'bg-brand-ink text-brand-on-ink'
-                              : 'border-border-strong bg-surface text-text hover:border-text hover:bg-surface-hover border',
-                          ]}
-                        >
-                          {group.season}
-                        </a>
-                      );
-                    })}
-                  </nav>
-                )}
+                <SeasonPicker
+                  lang={locale}
+                  seasons={seasonGroups.map((group) => group.season)}
+                  selectedSeason={selectedSeasonGroup.season}
+                  defaultSeason={seasonGroups[0].season}
+                  basePath={riderPath}
+                  ariaLabel={t('rider.season_story.picker_label')}
+                />
               </div>
 
               <div class="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[240px_minmax(0,1fr)_340px] lg:gap-8">
@@ -813,26 +797,30 @@ const BAND_FILL_CLASSES: Record<string, string> = {
                     type="button"
                     data-copy-rider-link
                     data-copy-url={canonicalUrl}
-                    data-copy-label={t('event.share.copy_link')}
-                    data-copied-label={t('event.share.copied')}
                     data-share-target="rider"
                     data-share-rider-id={rider.id}
                     data-share-locale={locale}
-                    class="border-border-strong text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-flex h-10 min-w-0 items-center justify-center gap-2 border px-3 text-[13px] font-semibold transition-colors"
+                    class="border-border-strong text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-grid h-10 min-w-0 cursor-pointer grid-cols-[minmax(0,1fr)] items-center justify-items-center border px-3 text-[13px] font-semibold transition-colors"
                   >
-                    <Link
-                      size={14}
+                    <span
+                      data-copy-state="idle"
+                      class="col-start-1 row-start-1 inline-flex max-w-full items-center justify-center gap-2"
+                    >
+                      <Link size={14} aria-hidden="true" class="shrink-0" />
+                      <span>{t('event.share.copy_link')}</span>
+                    </span>
+                    <span
+                      data-copy-state="done"
                       aria-hidden="true"
-                      data-copy-icon="idle"
-                      class="shrink-0"
-                    />
-                    <Check
-                      size={14}
-                      aria-hidden="true"
-                      data-copy-icon="done"
-                      class="text-status-success hidden shrink-0"
-                    />
-                    <span data-copy-text>{t('event.share.copy_link')}</span>
+                      class="invisible col-start-1 row-start-1 inline-flex max-w-full items-center justify-center gap-2"
+                    >
+                      <Check
+                        size={14}
+                        aria-hidden="true"
+                        class="text-status-success shrink-0"
+                      />
+                      <span>{t('event.share.copied')}</span>
+                    </span>
                   </button>
 
                   <button
@@ -883,6 +871,7 @@ const BAND_FILL_CLASSES: Record<string, string> = {
 
 <script>
   import { captureCopyShare } from '../../lib/analytics';
+  import { showStackedButtonFeedback } from '../../lib/button-feedback';
 
   const bindRiderCopyButtons = () => {
     document
@@ -893,28 +882,11 @@ const BAND_FILL_CLASSES: Record<string, string> = {
 
         btn.addEventListener('click', async () => {
           const url = btn.dataset.copyUrl || window.location.href;
-          const idleLabel = btn.dataset.copyLabel || 'Copy link';
-          const copiedLabel = btn.dataset.copiedLabel || 'Copied';
-          const textEl = btn.querySelector<HTMLElement>('[data-copy-text]');
-          const idleIcon = btn.querySelector<HTMLElement>(
-            '[data-copy-icon="idle"]'
-          );
-          const doneIcon = btn.querySelector<HTMLElement>(
-            '[data-copy-icon="done"]'
-          );
 
           try {
             await navigator.clipboard.writeText(url);
             captureCopyShare(btn);
-            if (textEl) textEl.textContent = copiedLabel;
-            idleIcon?.classList.add('hidden');
-            doneIcon?.classList.remove('hidden');
-
-            window.setTimeout(() => {
-              if (textEl) textEl.textContent = idleLabel;
-              idleIcon?.classList.remove('hidden');
-              doneIcon?.classList.add('hidden');
-            }, 2000);
+            showStackedButtonFeedback(btn);
           } catch {
             // Clipboard permission denied or unavailable; leave URL unchanged.
           }

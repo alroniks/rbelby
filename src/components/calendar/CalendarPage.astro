@@ -1,11 +1,10 @@
 ---
 /**
  * Shared live Calendar page shell rendered by `/calendar`, `/be/calendar`, `/en/calendar`.
- * Static shell (`PageHeader`) wraps the `server:defer` `CalendarSchedule` island, which
- * owns edge-state visibility (`AH4z2`, `YFw8b`), `FlagshipSlider`, and `CalendarFinder`;
+ * Renders `CalendarSchedule` as a `server:defer` island owning the header actions
+ * (`Season` switcher + `Subscribe`), `FlagshipSlider`, `CalendarFinder`, and month list;
  * filter query parameters are resolved server-side without JS.
  */
-import { getSiteFlagships } from '../../content.config';
 import {
   getLangFromUrl,
   useTranslatedPath,
@@ -19,7 +18,9 @@ import {
   serializeJsonLd,
 } from '../../lib/seo';
 import PageHeader from '../common/PageHeader.astro';
+import CalendarHeaderActions from './CalendarHeaderActions.astro';
 import CalendarSchedule from './CalendarSchedule.astro';
+import CalendarSubscribeDialog from './CalendarSubscribeDialog.astro';
 import {
   buildCalendarHref,
   formatMessage,
@@ -34,24 +35,34 @@ const translatePath = useTranslatedPath(lang);
 const calendarPath = translatePath('/calendar');
 const filters = parseCalendarFilters(Astro.url.searchParams);
 const retryHref = buildCalendarHref(calendarPath, filters);
-const seasonYear = getDefaultSeasonYear();
-const flagships = await getSiteFlagships(lang);
+const defaultSeasonYear = getDefaultSeasonYear();
+const seasonYear = filters.season ?? defaultSeasonYear;
+
+const baseIcsPath = translatePath('/calendar.ics');
+const seasonQuery =
+  filters.season !== undefined ? `?season=${filters.season}` : '';
+const icsHref = `${baseIcsPath}${seasonQuery}`;
+const origin = Astro.site?.toString() ?? Astro.url.origin;
+const icsUrl = new URL(icsHref, origin).href;
+const webcalUrl = icsUrl.replace(/^https?:/, 'webcal:');
+const downloadHref = `${baseIcsPath}${seasonQuery ? `${seasonQuery}&download=1` : '?download=1'}`;
 
 const pageTitle = formatMessage(t('calendar.title'), { year: seasonYear });
 const pageLead = formatMessage(t('calendar.lead'), {
   year: seasonYear,
   prevYear: seasonYear - 1,
 });
-const origin = Astro.site?.toString() ?? Astro.url.origin;
 const canonicalUrl = new URL(calendarPath, origin).href;
 const alternateUrls = buildAlternateUrls('/calendar', origin, translatePath);
 const robotsDirective = hasIndexBlockingQueryParams(Astro.url.searchParams, [
+  'season',
   'month',
   'distance',
   'type',
   'weekends',
   'open',
   'big',
+  'all',
 ])
   ? 'noindex, follow'
   : undefined;
@@ -78,30 +89,53 @@ const collectionJsonLdHtml = serializeJsonLd(
     type="application/ld+json"
     set:html={collectionJsonLdHtml}
   />
-  <PageHeader
-    title={pageTitle}
-    lead={pageLead}
-    breadcrumbs={[{ label: t('calendar.breadcrumb') }]}
-  />
-
-  <main class="bg-surface w-full flex-1 py-10 sm:pt-12 sm:pb-24">
-    <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-8 px-4 sm:gap-10 sm:px-8 lg:px-12 xl:px-[120px]">
-      <CalendarSchedule
-        server:defer
+  <CalendarSchedule
+    server:defer
+    lang={lang}
+    filters={filters}
+    calendarPath={calendarPath}
+    retryHref={retryHref}
+    defaultSeasonYear={defaultSeasonYear}
+  >
+    <Fragment slot="fallback">
+      <PageHeader
+        title={pageTitle}
+        lead={pageLead}
+        breadcrumbs={[{ label: t('calendar.breadcrumb') }]}
         lang={lang}
-        filters={filters}
-        calendarPath={calendarPath}
-        retryHref={retryHref}
-        defaultSeasonYear={seasonYear}
-        flagshipSlides={flagships.slides}
+        currentPath={calendarPath}
       >
-        <p
-          slot="fallback"
-          class="font-body text-text-muted bg-surface border-border rounded-md border px-5 py-6 text-[14px]"
-        >
-          {t('calendar.loading')}
-        </p>
-      </CalendarSchedule>
-    </div>
-  </main>
+        <CalendarHeaderActions
+          slot="actions"
+          lang={lang}
+          seasonYear={seasonYear}
+          availableSeasons={[seasonYear]}
+          defaultSeasonYear={defaultSeasonYear}
+          calendarPath={calendarPath}
+          icsHref={icsHref}
+          icsUrl={icsUrl}
+          webcalUrl={webcalUrl}
+          downloadHref={downloadHref}
+        />
+      </PageHeader>
+
+      <main class="bg-surface w-full flex-1 py-10 sm:pt-12 sm:pb-24">
+        <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-8 px-4 sm:gap-10 sm:px-8 lg:px-12 xl:px-[120px]">
+          <p
+            aria-busy="true"
+            class="font-body text-text-muted bg-surface border-border rounded-md border px-5 py-6 text-[14px]"
+          >
+            {t('calendar.loading')}
+          </p>
+        </div>
+      </main>
+    </Fragment>
+  </CalendarSchedule>
+
+  <CalendarSubscribeDialog
+    lang={lang}
+    icsUrl={icsUrl}
+    webcalUrl={webcalUrl}
+    downloadHref={downloadHref}
+  />
 </Layout>

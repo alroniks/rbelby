@@ -273,6 +273,7 @@ const legendItems = [
         >
           <a
             href={monthHref}
+            data-filter-control={`overview-month:${month.monthKey}`}
             class="font-body text-text hover:text-brand-accent mb-0.5 w-fit rounded-[4px] text-[12px] font-semibold transition-colors"
           >
             {month.shortLabel}
@@ -581,13 +582,13 @@ const legendItems = [
             badges.className = 'flex flex-wrap items-center gap-1.5';
 
             const typePill = document.createElement('span');
-            typePill.className = `font-body inline-flex items-center rounded-[4px] px-1.5 pt-[3px] pb-0.5 text-[9.5px] leading-none font-bold tracking-[0.6px] uppercase ${TYPE_PILL_MAP[item.kind]}`;
+            typePill.className = `font-body inline-flex h-[18px] items-center rounded-[4px] px-1.5 pt-px pb-0 text-[9.5px] leading-none font-bold tracking-[0.6px] uppercase ${TYPE_PILL_MAP[item.kind]}`;
             typePill.textContent = item.typeLabel;
             badges.appendChild(typePill);
 
             if (item.distanceLabel && item.distanceBand) {
               const distPill = document.createElement('span');
-              distPill.className = `font-body inline-flex items-center rounded-[4px] px-1.5 pt-[3px] pb-0.5 text-[9.5px] leading-none font-bold ${DIST_MAP[item.distanceBand]}`;
+              distPill.className = `font-body inline-flex h-[18px] items-center rounded-[4px] px-1.5 pt-px pb-0 text-[9.5px] leading-none font-bold ${DIST_MAP[item.distanceBand]}`;
               distPill.textContent = item.distanceLabel;
               badges.appendChild(distPill);
             }
