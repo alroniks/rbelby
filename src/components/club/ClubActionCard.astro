@@ -6,6 +6,7 @@
 import { ArrowUpRight } from '@lucide/astro';
 import { useTranslations } from '../../i18n/utils';
 import type { BrevlyLocale, PublicClub } from '../../lib/brevly';
+import { glassEventAttrs } from '../../lib/analytics';
 import Button from '../Button.astro';
 
 interface Props {
@@ -35,6 +36,11 @@ const t = useTranslations(lang);
     target="_blank"
     rel="noopener noreferrer"
     icon={ArrowUpRight}
+    {...glassEventAttrs('club_join_clicked', {
+      club_id: club.id,
+      source: 'club_action_card',
+      locale: lang,
+    })}
     class="w-full text-[13px] tracking-[1px] uppercase"
   >
     {t('clubs.detail.join.cta')}

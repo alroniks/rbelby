@@ -7,6 +7,7 @@
 import { Check, Download, Link, Send } from '@lucide/astro';
 import { getLangFromUrl, useTranslations } from '../../i18n/utils';
 import type { BrevlyLocale, PublicEvent } from '../../lib/brevly';
+import { glassEventAttrs } from '../../lib/analytics';
 import {
   formatClubCode,
   formatDistancesSummary,
@@ -85,6 +86,12 @@ const telegramShareHref = `https://t.me/share/url?url=${encodeURIComponent(canon
       href={telegramShareHref}
       target="_blank"
       rel="noopener noreferrer"
+      {...glassEventAttrs('content_shared', {
+        target: 'event',
+        method: 'telegram',
+        event_id: event.id,
+        locale,
+      })}
       class="border-border-strong text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-flex h-10 min-w-0 items-center justify-center gap-2 border px-3 text-[13px] font-semibold transition-colors"
     >
       <Send size={14} aria-hidden="true" class="shrink-0" />
@@ -97,6 +104,12 @@ const telegramShareHref = `https://t.me/share/url?url=${encodeURIComponent(canon
       data-copy-url={canonicalUrl}
       data-copy-label={t('event.share.copy_link')}
       data-copied-label={t('event.share.copied')}
+      {...glassEventAttrs('content_shared', {
+        target: 'event',
+        method: 'copy_link',
+        event_id: event.id,
+        locale,
+      })}
       class="border-border-strong text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-flex h-10 min-w-0 cursor-pointer items-center justify-center gap-2 border px-3 text-[13px] font-semibold transition-colors"
     >
       <Link
@@ -119,6 +132,12 @@ const telegramShareHref = `https://t.me/share/url?url=${encodeURIComponent(canon
       data-share-event-story
       data-story-label={t('event.share.story')}
       data-saved-label={t('event.share.saved')}
+      {...glassEventAttrs('content_shared', {
+        target: 'event',
+        method: 'story',
+        event_id: event.id,
+        locale,
+      })}
       class="border-border-strong text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-flex h-10 min-w-0 cursor-pointer items-center justify-center gap-2 border px-3 text-[13px] font-semibold transition-colors disabled:pointer-events-none disabled:opacity-55"
     >
       <svg
@@ -150,6 +169,12 @@ const telegramShareHref = `https://t.me/share/url?url=${encodeURIComponent(canon
       data-save-event-poster
       data-save-label={t('event.share.save_image')}
       data-saved-label={t('event.share.saved')}
+      {...glassEventAttrs('content_shared', {
+        target: 'event',
+        method: 'save_image',
+        event_id: event.id,
+        locale,
+      })}
       class="border-border-strong text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-flex h-10 min-w-0 cursor-pointer items-center justify-center gap-2 border px-3 text-[13px] font-semibold transition-colors disabled:pointer-events-none disabled:opacity-55"
     >
       <Download

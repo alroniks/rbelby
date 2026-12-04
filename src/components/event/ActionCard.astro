@@ -12,6 +12,7 @@ import {
   useTranslations,
 } from '../../i18n/utils';
 import type { BrevlyLocale, PublicEvent } from '../../lib/brevly';
+import { glassEventAttrs } from '../../lib/analytics';
 import StatusChip, { type StatusChipState } from '../common/StatusChip.astro';
 import {
   formatMinskDateTime,
@@ -38,6 +39,7 @@ let body = t('event.action.open_body');
 let chipState: StatusChipState | undefined = 'open';
 let ctaLabel = t('event.action.register_on_brevly');
 let ctaHref: string | undefined = event.registerUrl || undefined;
+let isRegistrationOpenCta = Boolean(ctaHref);
 let ctaExternal = true;
 let ctaIcon: 'arrow-up-right' | 'arrow-right' | 'users' = 'arrow-up-right';
 let footerLine: string | undefined = event.registrationClosesAt
@@ -55,6 +57,7 @@ if (event.status === 'cancelled') {
   chipState = 'cancelled';
   ctaLabel = t('event.action.see_other_events');
   ctaHref = translatePath('/calendar', locale);
+  isRegistrationOpenCta = false;
   ctaExternal = false;
   ctaIcon = 'arrow-right';
   footerLine = undefined;
@@ -72,6 +75,7 @@ if (event.status === 'cancelled') {
   ctaHref = hasPublishedResults
     ? translatePath(`/events/${event.id}/results`, locale)
     : event.publicUrl || undefined;
+  isRegistrationOpenCta = false;
   ctaExternal = !hasPublishedResults;
   ctaIcon = hasPublishedResults ? 'arrow-right' : 'arrow-up-right';
   footerLine = undefined;
@@ -83,6 +87,7 @@ if (event.status === 'cancelled') {
   chipState = 'live';
   ctaLabel = t('event.action.follow_live');
   ctaHref = translatePath(`/events/${event.id}/results`, locale);
+  isRegistrationOpenCta = false;
   ctaExternal = false;
   ctaIcon = 'arrow-right';
   footerLine = undefined;
@@ -99,6 +104,7 @@ if (event.status === 'cancelled') {
   chipState = event.status === 'postponed' ? 'postponed' : undefined;
   ctaLabel = t('event.action.open_on_brevly');
   ctaHref = event.publicUrl || undefined;
+  isRegistrationOpenCta = false;
   ctaExternal = true;
   ctaIcon = 'arrow-up-right';
   footerLine = undefined;
@@ -117,6 +123,7 @@ if (event.status === 'cancelled') {
   chipState = 'soon';
   ctaLabel = t('event.action.open_on_brevly');
   ctaHref = event.publicUrl || event.registerUrl || undefined;
+  isRegistrationOpenCta = false;
   ctaExternal = true;
   ctaIcon = 'arrow-up-right';
   microLine = ctaHref ? t('event.action.micro') : undefined;
@@ -135,6 +142,15 @@ if (event.status === 'cancelled') {
   ctaLabel = t('event.action.register_team');
   ctaIcon = 'users';
 }
+
+const glassAttrs = isRegistrationOpenCta
+  ? glassEventAttrs('registration_clicked', {
+      event_id: event.id,
+      event_type: event.type,
+      source: 'action_card',
+      locale,
+    })
+  : {};
 ---
 
 <aside class="bg-surface border-border flex w-full flex-col gap-4 rounded-lg border-2 p-5 sm:p-6">
@@ -152,6 +168,7 @@ if (event.status === 'cancelled') {
       href={ctaHref}
       target={ctaExternal ? '_blank' : undefined}
       rel={ctaExternal ? 'noopener noreferrer' : undefined}
+      {...glassAttrs}
       class="bg-brand-accent hover:bg-brand-accent-hover active:bg-brand-accent-hover active:inset-shadow-pressed text-brand-on-accent rounded-button font-body inline-flex h-auto min-h-12 w-full max-w-full items-center justify-center gap-2 px-5 py-2.5 text-center text-[13px] leading-tight font-semibold tracking-[1px] whitespace-normal uppercase transition-colors sm:h-12 sm:py-0 sm:whitespace-nowrap"
     >
       <span>{ctaLabel}</span>

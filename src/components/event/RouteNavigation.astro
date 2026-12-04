@@ -7,6 +7,7 @@
 import { Download } from '@lucide/astro';
 import { getLangFromUrl, useTranslations } from '../../i18n/utils';
 import type { BrevlyLocale, Track } from '../../lib/brevly';
+import { glassEventAttrs } from '../../lib/analytics';
 import { formatNumber, interpolate } from './event-page';
 
 interface Props {
@@ -77,6 +78,12 @@ const lastControl =
         href={track.gpxUrl}
         target="_blank"
         rel="noopener noreferrer"
+        {...glassEventAttrs('gpx_downloaded', {
+          track_id: track.id,
+          distance_km: Math.round(track.distanceKm),
+          source: 'route_navigation',
+          locale,
+        })}
         class="bg-brand-accent-tint border-brand-accent-tint-border text-brand-accent hover:bg-brand-accent hover:text-brand-on-accent rounded-button font-body inline-flex h-10 items-center justify-center gap-2 border px-4 text-[13px] font-semibold tracking-[0.6px] uppercase transition-colors"
       >
         <Download size={14} aria-hidden="true" class="shrink-0" />

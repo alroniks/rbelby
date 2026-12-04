@@ -6,6 +6,7 @@
 import { Download } from '@lucide/astro';
 import { getLangFromUrl, useTranslations } from '../../i18n/utils';
 import type { BrevlyLocale, Track } from '../../lib/brevly';
+import { glassEventAttrs } from '../../lib/analytics';
 import DistanceBadge from '../common/DistanceBadge.astro';
 import { formatNumber, interpolate } from './event-page';
 
@@ -97,6 +98,12 @@ function formatTrackRouteSummary(track: Track): string | undefined {
                   href={track.gpxUrl}
                   target="_blank"
                   rel="noopener noreferrer"
+                  {...glassEventAttrs('gpx_downloaded', {
+                    track_id: track.id,
+                    distance_km: Math.round(track.distanceKm),
+                    source: 'track_options',
+                    locale,
+                  })}
                   class="border-border-strong text-text hover:border-text hover:bg-surface-hover rounded-button font-body inline-flex h-[34px] items-center justify-center gap-2 border px-4 text-[13px] font-semibold tracking-[0.6px] uppercase transition-colors"
                 >
                   <Download size={14} aria-hidden="true" class="shrink-0" />
