@@ -24,6 +24,8 @@ export const externalClubSchema = z.strictObject({
   }),
   name: z.string().trim().min(1),
   city: z.string().trim().min(1).optional(),
+  ridersCount: z.number().int().nonnegative().optional(),
+  seasonKm: z.number().int().nonnegative().optional(),
   externalUrl: httpUrlSchema.optional(),
 });
 

@@ -22,8 +22,8 @@ const socialLinkClass =
 const columns = [
   { title: shell.rideTitle, links: shell.rideLinks },
   { title: shell.learnTitle, links: shell.learnLinks },
-  { title: shell.aboutTitle, links: shell.aboutLinks },
 ];
+const aboutHref = resolveSiteHref(shell.aboutLink.href, translatePath);
 ---
 
 <footer class="on-dark bg-brand-ink text-brand-on-ink mt-auto w-full">
@@ -118,8 +118,8 @@ const columns = [
                     <span class="font-body text-brand-on-ink-muted/50 text-[14px] wrap-break-word sm:text-[15px]">
                       {item.label}
                     </span>
-                    <span class="border-brand-on-ink/20 rounded-pill text-brand-on-ink-muted/70 font-body border px-1.5 py-0.5 text-[10px] leading-none font-bold tracking-[0.8px] uppercase">
-                      {t('common.soon')}
+                    <span class="border-brand-on-ink/20 rounded-pill text-brand-on-ink-muted/70 font-body inline-flex items-center border px-1.5 py-0.5 text-[10px] leading-none font-bold tracking-[0.8px] uppercase">
+                      <span class="badge-text">{t('common.soon')}</span>
                     </span>
                   </div>
                 );
@@ -145,20 +145,10 @@ const columns = [
           {`© ${currentYear} ${t('footer.copyright')}`}
         </span>
         <a
-          href={BREVLY_URLS.terms}
-          target="_blank"
-          rel="noopener noreferrer"
+          {...aboutHref}
           class="font-body text-brand-on-ink-muted hover:text-brand-on-ink rounded-[4px] text-[13px] transition-colors"
         >
-          {t('footer.terms')}
-        </a>
-        <a
-          href={BREVLY_URLS.privacy}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="font-body text-brand-on-ink-muted hover:text-brand-on-ink rounded-[4px] text-[13px] transition-colors"
-        >
-          {t('footer.privacy')}
+          {shell.aboutLink.label}
         </a>
       </div>
 

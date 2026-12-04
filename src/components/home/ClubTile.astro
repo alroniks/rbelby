@@ -58,18 +58,20 @@ const elementProps: Record<string, unknown> = isInternal
 >
   <div class="flex min-h-[22px] flex-wrap items-center gap-x-1.5 gap-y-1">
     {club.acpCode && (
-      <span class="bg-surface border-border-strong rounded-button font-body text-text-muted inline-flex items-center border px-[9px] py-1 text-[10px] leading-[1.1] font-bold tracking-[0.6px] whitespace-nowrap uppercase">
-        {formatMessage(t('clubs.badge.acp'), { code: club.acpCode })}
+      <span class="bg-surface border-border-strong rounded-button font-body text-text-muted inline-flex items-center border px-[9px] py-1 text-[10px] leading-none font-bold tracking-[0.6px] whitespace-nowrap uppercase">
+        <span class="badge-text">
+          {formatMessage(t('clubs.badge.acp'), { code: club.acpCode })}
+        </span>
       </span>
     )}
     {club.source === 'brevly' && (
-      <span class="bg-surface border-border-strong rounded-button font-body text-text inline-flex items-center gap-[5px] border px-2.5 py-1 text-[10px] leading-[1.1] font-bold tracking-[0.8px] whitespace-nowrap uppercase">
+      <span class="bg-surface border-border-strong rounded-button font-body text-text inline-flex items-center gap-[5px] border px-2.5 py-1 text-[10px] leading-none font-bold tracking-[0.8px] whitespace-nowrap uppercase">
         <CircleCheck
           size={11}
           aria-hidden="true"
           class="text-status-success shrink-0"
         />
-        <span>{t('clubs.badge.on_brevly')}</span>
+        <span class="badge-text">{t('clubs.badge.on_brevly')}</span>
       </span>
     )}
     <span class="ml-auto inline-flex items-center gap-1.5">
@@ -98,9 +100,9 @@ const elementProps: Record<string, unknown> = isInternal
     ) : (
       <div
         aria-hidden="true"
-        class="bg-surface border-border-strong flex size-12 shrink-0 items-center justify-center rounded-full border pt-px"
+        class="bg-surface border-border-strong flex size-12 shrink-0 items-center justify-center rounded-full border"
       >
-        <span class="font-heading text-brand-ink text-[17px] leading-none font-black">
+        <span class="heading-badge-text text-brand-ink text-[17px] leading-none font-black">
           {initials}
         </span>
       </div>
@@ -115,8 +117,8 @@ const elementProps: Record<string, unknown> = isInternal
         <span class="font-body text-text-subtle text-[10px] leading-none font-bold tracking-[1px] uppercase">
           {t('home.clubs.next')}
         </span>
-        <span class="bg-brand-accent text-brand-on-accent rounded-button font-body inline-flex items-center px-2.5 py-1 text-[11px] leading-[1.2] font-bold tracking-[1px] whitespace-nowrap uppercase">
-          {nextLabel}
+        <span class="bg-brand-accent text-brand-on-accent rounded-button font-body inline-flex items-center px-2.5 py-1 text-[11px] leading-none font-bold tracking-[1px] whitespace-nowrap uppercase">
+          <span class="badge-text">{nextLabel}</span>
         </span>
       </div>
     )}

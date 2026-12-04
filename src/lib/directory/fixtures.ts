@@ -7,20 +7,41 @@ import type { ExternalClub, ExternalEvent } from './schemas';
  */
 export const SAMPLE_EXTERNAL_CLUBS: ExternalClub[] = [
   {
+    acpCode: '520001',
+    name: 'Eight Cycling Club',
+    city: 'Minsk',
+  },
+  {
     acpCode: '520002',
     name: 'Siabry Randonneurs',
     city: 'Minsk',
+    ridersCount: 128,
+    seasonKm: 61000,
     externalUrl: 'https://forum.poehali.net/',
   },
   {
     acpCode: '520004',
     name: 'Hrodna Audax',
     city: 'Hrodna',
+    ridersCount: 52,
+    seasonKm: 22000,
+  },
+  {
+    acpCode: '520010',
+    name: 'Polotsk Randonneurs',
+    city: 'Polotsk',
+  },
+  {
+    acpCode: '520016',
+    name: 'Brest Randonneurs',
+    city: 'Brest',
   },
   {
     acpCode: '520017',
     name: 'Polesie Randonneurs (Legacy)',
     city: 'Gomel',
+    ridersCount: 64,
+    seasonKm: 28000,
     externalUrl: 'https://forum.poehali.net/',
   },
 ];

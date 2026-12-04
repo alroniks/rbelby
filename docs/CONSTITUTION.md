@@ -6,7 +6,7 @@ This document is the **ultimate source of truth** for the core principles, archi
 
 ### 1. Content as Data (Brevly + Obsidian Vault)
 
-Per [ADR-0003](adr/0003-live-data-from-brevly.md) and [ADR-0005](adr/0005-external-directory-supplement-and-rpc-cache.md), live event data (regions, Brevly-hosted clubs, events, tracks, startlists, results, riders) MUST come from Brevly's public read API (`brevly.public.v1`) through the single client in `src/lib/brevly/`. Non-Brevly Belarusian ACP clubs and rides are supplemented in `rbelby/data/external-clubs.json` and `rbelby/data/external-events.json` for list and count views only, without internal `/clubs/[id]` or `/events/[id]` detail pages. Editorial content (journal, Learn pages, authors, site config) MUST live in the `rbelby/` markdown/json directory. The Astro website is a presentation layer for both. No content should be hardcoded in the UI components. Registration and every account action link to brevly.app.
+Per [ADR-0003](adr/0003-live-data-from-brevly.md), [ADR-0005](adr/0005-external-directory-supplement-and-rpc-cache.md), and [ADR-0006](adr/0006-curated-regional-season-stats.md), live event data (regions, Brevly-hosted clubs, events, tracks, startlists, results, riders) MUST come from Brevly's public read API (`brevly.public.v1`) through the single client in `src/lib/brevly/`. Non-Brevly Belarusian ACP clubs and rides are supplemented in `rbelby/data/external-clubs.json` and `rbelby/data/external-events.json` for list and count views only, without internal `/clubs/[id]` or `/events/[id]` detail pages. Editorial content (journal, Learn pages, authors, site config—including curated regional/seasonal summary statistics in `rbelby/site/` per ADR-0006) MUST live in the `rbelby/` markdown/json directory. The Astro website is a presentation layer for both. No content should be hardcoded in the UI components. Registration and every account action link to brevly.app.
 
 ### 2. Internationalization (i18n)
 
@@ -46,7 +46,7 @@ Two sources feed one Astro site:
 
 ## IV. Debt & Future Considerations
 
-- **Brevly API gaps**: Some designed blocks need fields Brevly doesn't expose yet (see Brevly spec 0095 and `docs/specs/README.md`); they stay hidden until then.
+- **Brevly API gaps**: Live per-entity blocks and fields Brevly doesn't expose yet stay hidden (or show an explicit `Soon` placeholder on shared directory cards) until upstream adds them (see Brevly spec 0095 and `docs/specs/README.md`), while regional and completed-season overview statistics may read curated values from `rbelby/site/` per [ADR-0006](adr/0006-curated-regional-season-stats.md) until tracked endpoints ship (`0031-01`).
 - **Testing**: Only the Brevly API client is unit-tested; pages are verified by `astro check` and the build.
 
 ## V. Governance

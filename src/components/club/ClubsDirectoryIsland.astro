@@ -1,14 +1,25 @@
 ---
 /**
  * Server island loading merged Belarusian ACP clubs via `listDirectoryClubs` and
- * rendering the full `/clubs` body in `Pm4EK` order: Notice / Club Cards / EmptyState
- * -> `Why Join` -> `Numbers & CTA` (`ClubsInNumbers` + `CtaBand`).
- * Explicit `lang` and `retryHref` props are required because `Astro.url`
- * resolves to `/_server-islands/...` inside deferred islands.
+ * rendering the full `/clubs` screen in `Pm4EK` order: `PageHeader` (with live
+ * `Events` + `Cities` and curated `Riders`) -> Notice / Toolbar / Club Cards /
+ * EmptyState -> `Why Join` -> `Numbers & CTA` (`ClubsInNumbers` + `CtaBand`).
+ * Explicit props are required because `Astro.url` resolves to `/_server-islands/...`
+ * inside deferred islands.
  */
-import { Calendar, Flag, Plus } from '@lucide/astro';
+import {
+  ArrowDownUp,
+  Calendar,
+  ChevronDown,
+  Flag,
+  Plus,
+  Search,
+} from '@lucide/astro';
 import { BREVLY_URLS } from '../../config';
-import { getSiteClubsWhyJoin } from '../../content.config';
+import {
+  getSiteClubsInNumbers,
+  getSiteClubsWhyJoin,
+} from '../../content.config';
 import { useTranslatedPath, useTranslations } from '../../i18n/utils';
 import { getRegion, type BrevlyLocale } from '../../lib/brevly';
 import { listDirectoryClubs } from '../../lib/directory';
@@ -17,83 +28,613 @@ import { getDefaultSeasonYear } from '../calendar/calendar-helpers';
 import CtaBand from '../common/CtaBand.astro';
 import DataNotice from '../common/DataNotice.astro';
 import EmptyState from '../common/EmptyState.astro';
+import PageHeader from '../common/PageHeader.astro';
 import ClubCard from './ClubCard.astro';
 import ClubsInNumbers from './ClubsInNumbers.astro';
 import ClubsWhyJoin from './ClubsWhyJoin.astro';
+import {
+  CLUB_SORT_OPTIONS,
+  INTL_LOCALE,
+  buildClubSearchHaystack,
+  buildClubsHref,
+  clubMatchesDirectoryFilters,
+  computeClubsHeaderStats,
+  extractCityChipOptions,
+  formatClubCount,
+  normalizeCityKey,
+  sortDirectoryClubs,
+  type ClubsDirectoryFilters,
+  type ClubsDirectorySort,
+} from './format';
 
 interface Props {
   lang: BrevlyLocale;
+  filters: ClubsDirectoryFilters;
+  clubsPath: string;
   retryHref: string;
 }
 
-const { lang, retryHref } = Astro.props;
+const { lang, filters, clubsPath, retryHref } = Astro.props;
 
 const t = useTranslations(lang);
 const translatePath = useTranslatedPath(lang);
+const pageTitle = t('clubs.title');
 const now = new Date();
-const [regionResult, whyJoin] = await Promise.all([
+const [regionResult, whyJoin, inNumbers] = await Promise.all([
   getRegion({ locale: lang }),
   getSiteClubsWhyJoin(lang),
+  getSiteClubsInNumbers(lang),
 ]);
 const seasonYear =
   regionResult.status === 'ok' && regionResult.data.seasonYear > 0
     ? regionResult.data.seasonYear
     : getDefaultSeasonYear(now);
 const result = await listDirectoryClubs({ locale: lang, seasonYear, now });
+const headerStats = computeClubsHeaderStats(
+  result.data,
+  inNumbers.citiesCountFallback
+);
+const cityChips = extractCityChipOptions(result.data, t);
+const sortedClubs = sortDirectoryClubs(result.data, filters.sort, lang);
+const matchedKeys = new Set(
+  sortedClubs
+    .filter((club) => clubMatchesDirectoryFilters(club, filters, t))
+    .map((club) => `${club.source}:${club.acpCode ?? ''}:${club.name}`)
+);
+const initialMatchCount = matchedKeys.size;
+
+const sortLabels: Record<ClubsDirectorySort, string> = {
+  acp: t('clubs.toolbar.sort.acp'),
+  name: t('clubs.toolbar.sort.name'),
+  events: t('clubs.toolbar.sort.events'),
+  next: t('clubs.toolbar.sort.next'),
+};
 ---
 
-<section class="bg-surface w-full">
-  <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-7 px-4 pt-10 pb-20 sm:px-8 lg:px-12 xl:px-[120px]">
-    {!result.brevlyAvailable && (
-      <DataNotice
-        title={t('data_notice.title')}
-        body={t('data_notice.body')}
-        retryLabel={t('data_notice.retry')}
-        retryHref={retryHref}
-      />
-    )}
+<PageHeader
+  title={pageTitle}
+  lead={t('clubs.lead')}
+  breadcrumbs={[{ label: pageTitle }]}
+  lang={lang}
+  currentPath={clubsPath}
+>
+  <div slot="actions" class="flex flex-wrap items-center gap-6">
+    <div class="flex flex-col items-start gap-0.5 lg:items-end">
+      <span class="font-heading text-text text-[26px] leading-none font-black sm:text-[30px]">
+        {inNumbers.ridersCount}
+      </span>
+      <span class="font-body text-text-subtle text-[10px] leading-none font-bold tracking-[1px] uppercase">
+        {t('clubs.header.riders')}
+      </span>
+    </div>
+    <div class="flex flex-col items-start gap-0.5 lg:items-end">
+      <span class="font-heading text-text text-[26px] leading-none font-black sm:text-[30px]">
+        {formatClubCount(headerStats.eventsCount, lang)}
+      </span>
+      <span class="font-body text-text-subtle text-[10px] leading-none font-bold tracking-[1px] uppercase">
+        {t('clubs.header.events')}
+      </span>
+    </div>
+    <div class="flex flex-col items-start gap-0.5 lg:items-end">
+      <span class="font-heading text-text text-[26px] leading-none font-black sm:text-[30px]">
+        {formatClubCount(headerStats.citiesCount, lang)}
+      </span>
+      <span class="font-body text-text-subtle text-[10px] leading-none font-bold tracking-[1px] uppercase">
+        {t('clubs.header.cities')}
+      </span>
+    </div>
+  </div>
+</PageHeader>
 
-    {result.data.length === 0 ? (
-      result.brevlyAvailable && (
-        <EmptyState
-          icon={Flag}
-          title={t('clubs.directory.empty.title')}
-          description={t('clubs.directory.empty.description')}
-        >
-          <Button
-            slot="actions"
-            variant="primary"
-            href={translatePath('/calendar')}
-            icon={Calendar}
-            iconPosition="start"
+<main class="bg-surface flex w-full flex-1 flex-col">
+  <section
+    class="bg-surface w-full"
+    data-clubs-directory
+    data-clubs-path={clubsPath}
+    data-locale={INTL_LOCALE[lang]}
+  >
+    <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-7 px-4 pt-10 pb-20 sm:px-8 lg:px-12 xl:px-[120px]">
+      {!result.brevlyAvailable && (
+        <DataNotice
+          title={t('data_notice.title')}
+          body={t('data_notice.body')}
+          retryLabel={t('data_notice.retry')}
+          retryHref={retryHref}
+          lang={lang}
+        />
+      )}
+
+      {result.data.length === 0 ? (
+        result.brevlyAvailable && (
+          <EmptyState
+            icon={Flag}
+            title={t('clubs.directory.empty.title')}
+            description={t('clubs.directory.empty.description')}
+            lang={lang}
           >
-            {t('clubs.directory.empty.see_events')}
-          </Button>
-        </EmptyState>
-      )
-    ) : (
-      <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {result.data.map((club) => (
-          <ClubCard club={club} lang={lang} />
-        ))}
-      </div>
-    )}
-  </div>
-</section>
+            <Button
+              slot="actions"
+              variant="primary"
+              href={translatePath('/calendar')}
+              icon={Calendar}
+              iconPosition="start"
+            >
+              {t('clubs.directory.empty.see_events')}
+            </Button>
+          </EmptyState>
+        )
+      ) : (
+        <>
+          <form
+            method="get"
+            action={clubsPath}
+            aria-label={t('clubs.toolbar.label')}
+            data-clubs-toolbar
+            class="flex flex-wrap items-center gap-2.5"
+          >
+            <input
+              type="hidden"
+              name="city"
+              value={filters.city ?? ''}
+              data-clubs-city-input
+            />
 
-<ClubsWhyJoin content={whyJoin} />
+            <label class="border-border-strong bg-surface focus-within:border-text rounded-button flex h-[42px] w-full items-center gap-2 border px-4 transition-colors sm:w-[280px]">
+              <Search
+                size={15}
+                aria-hidden="true"
+                class="text-text-subtle shrink-0"
+              />
+              <input
+                type="search"
+                name="q"
+                value={filters.q ?? ''}
+                placeholder={t('clubs.toolbar.search_placeholder')}
+                aria-label={t('clubs.toolbar.search_label')}
+                data-clubs-search
+                class="font-body text-text placeholder:text-text-subtle h-full w-full min-w-0 appearance-none bg-transparent pt-px pb-0 text-[13px] leading-none font-medium focus:outline-none"
+              />
+            </label>
 
-<section class="bg-surface w-full">
-  <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-8 px-4 pt-16 pb-20 sm:px-8 lg:px-12 lg:pt-20 lg:pb-24 xl:px-[120px]">
-    {result.data.length > 0 && (
-      <ClubsInNumbers clubs={result.data} lang={lang} />
-    )}
-    <CtaBand
-      title={t('clubs.cta.title')}
-      description={t('clubs.cta.description')}
-      actionLabel={t('clubs.cta.action')}
-      actionHref={BREVLY_URLS.home}
-      icon={Plus}
-    />
-  </div>
-</section>
+            <div class="flex flex-wrap items-center gap-2">
+              <a
+                href={buildClubsHref(clubsPath, {
+                  ...filters,
+                  city: undefined,
+                })}
+                data-city-chip=""
+                aria-current={!filters.city ? 'true' : undefined}
+                class:list={[
+                  'rounded-button font-body inline-flex h-[38px] items-center gap-2 border px-3.5 transition-colors',
+                  !filters.city
+                    ? 'bg-brand-ink text-brand-on-ink border-transparent'
+                    : 'bg-surface border-border-strong text-text hover:border-text hover:bg-surface-hover',
+                ]}
+              >
+                <span class="badge-text text-[12px] leading-none font-semibold tracking-[0.8px] uppercase">
+                  {t('clubs.toolbar.all_cities')}
+                </span>
+                <span
+                  data-chip-count
+                  class:list={[
+                    'badge-text text-[12px] leading-none font-medium',
+                    !filters.city
+                      ? 'text-brand-on-ink-muted'
+                      : 'text-text-subtle',
+                  ]}
+                >
+                  {formatClubCount(result.data.length, lang)}
+                </span>
+              </a>
+
+              {cityChips.map((opt) => {
+                const isActive = filters.city === opt.key;
+                return (
+                  <a
+                    href={buildClubsHref(clubsPath, {
+                      ...filters,
+                      city: isActive ? undefined : opt.key,
+                    })}
+                    data-city-chip={opt.key}
+                    aria-current={isActive ? 'true' : undefined}
+                    class:list={[
+                      'rounded-button font-body inline-flex h-[38px] items-center gap-2 border px-3.5 transition-colors',
+                      isActive
+                        ? 'bg-brand-ink text-brand-on-ink border-transparent'
+                        : 'bg-surface border-border-strong text-text hover:border-text hover:bg-surface-hover',
+                    ]}
+                  >
+                    <span class="badge-text text-[12px] leading-none font-semibold tracking-[0.8px] uppercase">
+                      {opt.label}
+                    </span>
+                    <span
+                      data-chip-count
+                      class:list={[
+                        'badge-text text-[12px] leading-none font-medium',
+                        isActive
+                          ? 'text-brand-on-ink-muted'
+                          : 'text-text-subtle',
+                      ]}
+                    >
+                      {formatClubCount(opt.count, lang)}
+                    </span>
+                  </a>
+                );
+              })}
+            </div>
+
+            <div class="hidden h-px flex-1 lg:block" aria-hidden="true"></div>
+
+            <label class="border-border-strong bg-surface hover:border-text rounded-button relative inline-flex h-[42px] items-center gap-2 border px-4 transition-colors">
+              <ArrowDownUp
+                size={15}
+                aria-hidden="true"
+                class="text-brand-accent shrink-0"
+              />
+              <select
+                name="sort"
+                aria-label={t('clubs.toolbar.sort_label')}
+                data-clubs-sort
+                class="font-body text-text h-full cursor-pointer appearance-none bg-transparent pt-px pb-0 pr-5 text-[13px] leading-none font-semibold focus:outline-none"
+              >
+                {CLUB_SORT_OPTIONS.map((option) => (
+                  <option value={option} selected={filters.sort === option}>
+                    {sortLabels[option]}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown
+                size={14}
+                aria-hidden="true"
+                class="text-text-subtle pointer-events-none absolute right-3.5"
+              />
+            </label>
+
+            <noscript>
+              <Button type="submit" variant="secondary">
+                {t('clubs.toolbar.apply')}
+              </Button>
+            </noscript>
+          </form>
+
+          <div
+            data-clubs-grid
+            class:list={[
+              'grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3',
+              initialMatchCount === 0 && 'hidden',
+            ]}
+          >
+            {sortedClubs.map((club) => {
+              const cardKey = `${club.source}:${club.acpCode ?? ''}:${club.name}`;
+              const matches = matchedKeys.has(cardKey);
+              return (
+                <ClubCard
+                  club={club}
+                  lang={lang}
+                  statsYear={inNumbers.statsYear}
+                  hidden={!matches}
+                  dataAttributes={{
+                    'data-club-card': '',
+                    'data-acp-code': club.acpCode ?? '',
+                    'data-name': club.name,
+                    'data-city-key': normalizeCityKey(club.city),
+                    'data-events-count': club.eventsCount,
+                    'data-next-start': club.nextStartDate ?? '',
+                    'data-search': buildClubSearchHaystack(club, t),
+                  }}
+                />
+              );
+            })}
+          </div>
+
+          <div
+            data-clubs-no-match
+            hidden={initialMatchCount > 0 || undefined}
+            class="bg-surface-muted border-border flex flex-col items-center justify-center gap-3 rounded-lg border px-6 py-12 text-center"
+          >
+            <p class="font-body text-text-muted text-[14px] font-medium">
+              {t('clubs.toolbar.no_matches')}
+            </p>
+            <a
+              href={clubsPath}
+              data-clubs-reset
+              class="font-body text-brand-accent text-[13px] font-semibold underline-offset-4 hover:underline"
+            >
+              {t('clubs.toolbar.reset')}
+            </a>
+          </div>
+        </>
+      )}
+    </div>
+  </section>
+
+  <ClubsWhyJoin content={whyJoin} />
+
+  <section class="bg-surface w-full">
+    <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-8 px-4 pt-16 pb-20 sm:px-8 lg:px-12 lg:pt-20 lg:pb-24 xl:px-[120px]">
+      <ClubsInNumbers content={inNumbers} />
+      <CtaBand
+        title={t('clubs.cta.title')}
+        description={t('clubs.cta.description')}
+        actionLabel={t('clubs.cta.action')}
+        actionHref={BREVLY_URLS.home}
+        icon={Plus}
+        lang={lang}
+      />
+    </div>
+  </section>
+</main>
+
+<script>
+  const ACTIVE_CHIP_CLASSES = [
+    'bg-brand-ink',
+    'text-brand-on-ink',
+    'border-transparent',
+  ];
+  const INACTIVE_CHIP_CLASSES = [
+    'bg-surface',
+    'border-border-strong',
+    'text-text',
+    'hover:border-text',
+    'hover:bg-surface-hover',
+  ];
+
+  function foldSearchValue(value: string): string {
+    return value.normalize('NFC').toLowerCase().replace(/ё/g, 'е');
+  }
+
+  function buildNextUrl(
+    basePath: string,
+    q: string,
+    city: string,
+    sort: string
+  ): string {
+    const params = new URLSearchParams();
+    if (q) params.set('q', q);
+    if (city) params.set('city', city);
+    if (sort && sort !== 'acp') params.set('sort', sort);
+    const qs = params.toString();
+    return qs ? `${basePath}?${qs}` : basePath;
+  }
+
+  function compareCardsByAcp(
+    a: HTMLElement,
+    b: HTMLElement,
+    locale: string
+  ): number {
+    const codeA = a.dataset.acpCode ?? '';
+    const codeB = b.dataset.acpCode ?? '';
+    if (codeA && codeB) {
+      const codeOrder = codeA.localeCompare(codeB, 'en', { numeric: true });
+      if (codeOrder !== 0) return codeOrder;
+    } else if (codeA) {
+      return -1;
+    } else if (codeB) {
+      return 1;
+    }
+    return (a.dataset.name ?? '').localeCompare(b.dataset.name ?? '', locale);
+  }
+
+  function sortClubCardElements(
+    cards: HTMLElement[],
+    sort: string,
+    locale: string
+  ): HTMLElement[] {
+    return [...cards].sort((a, b) => {
+      if (sort === 'name') {
+        const nameOrder = (a.dataset.name ?? '').localeCompare(
+          b.dataset.name ?? '',
+          locale
+        );
+        return nameOrder !== 0 ? nameOrder : compareCardsByAcp(a, b, locale);
+      }
+      if (sort === 'events') {
+        const eventsOrder =
+          Number(b.dataset.eventsCount ?? 0) -
+          Number(a.dataset.eventsCount ?? 0);
+        return eventsOrder !== 0
+          ? eventsOrder
+          : compareCardsByAcp(a, b, locale);
+      }
+      if (sort === 'next') {
+        const nextA = a.dataset.nextStart ?? '';
+        const nextB = b.dataset.nextStart ?? '';
+        if (nextA && nextB) {
+          const nextOrder = nextA.localeCompare(nextB);
+          return nextOrder !== 0 ? nextOrder : compareCardsByAcp(a, b, locale);
+        }
+        if (nextA) return -1;
+        if (nextB) return 1;
+        return compareCardsByAcp(a, b, locale);
+      }
+      return compareCardsByAcp(a, b, locale);
+    });
+  }
+
+  function syncDirectoryState(root: HTMLElement, updateHistory: boolean): void {
+    const searchInput = root.querySelector<HTMLInputElement>(
+      '[data-clubs-search]'
+    );
+    const cityInput = root.querySelector<HTMLInputElement>(
+      '[data-clubs-city-input]'
+    );
+    const sortSelect =
+      root.querySelector<HTMLSelectElement>('[data-clubs-sort]');
+    const grid = root.querySelector<HTMLElement>('[data-clubs-grid]');
+    const noMatchEl = root.querySelector<HTMLElement>('[data-clubs-no-match]');
+    if (!searchInput || !cityInput || !sortSelect || !grid || !noMatchEl) {
+      return;
+    }
+
+    const clubsPath = root.dataset.clubsPath || window.location.pathname;
+    const locale = root.dataset.locale || 'ru-RU';
+    const rawQuery = searchInput.value
+      .trim()
+      .replace(/\s+/g, ' ')
+      .slice(0, 80)
+      .trimEnd();
+    const tokens = foldSearchValue(rawQuery).split(/\s+/).filter(Boolean);
+    const activeCity = cityInput.value.trim();
+    const activeSort = sortSelect.value || 'acp';
+
+    const cards = [...grid.querySelectorAll<HTMLElement>('[data-club-card]')];
+    const sortedCards = sortClubCardElements(cards, activeSort, locale);
+    let visibleCount = 0;
+
+    for (const card of sortedCards) {
+      const cardCity = card.dataset.cityKey ?? '';
+      const haystack = card.dataset.search ?? '';
+      const matchesCity = !activeCity || cardCity === activeCity;
+      const matchesSearch =
+        tokens.length === 0 || tokens.every((tok) => haystack.includes(tok));
+      const visible = matchesCity && matchesSearch;
+      card.hidden = !visible;
+      if (visible) visibleCount += 1;
+      grid.appendChild(card);
+    }
+
+    grid.classList.toggle('hidden', visibleCount === 0);
+    noMatchEl.hidden = visibleCount > 0;
+
+    root
+      .querySelectorAll<HTMLAnchorElement>('[data-city-chip]')
+      .forEach((chip) => {
+        const chipCity = chip.dataset.cityChip ?? '';
+        const isActive = chipCity === activeCity;
+        if (isActive) {
+          chip.setAttribute('aria-current', 'true');
+          chip.classList.remove(...INACTIVE_CHIP_CLASSES);
+          chip.classList.add(...ACTIVE_CHIP_CLASSES);
+        } else {
+          chip.removeAttribute('aria-current');
+          chip.classList.remove(...ACTIVE_CHIP_CLASSES);
+          chip.classList.add(...INACTIVE_CHIP_CLASSES);
+        }
+
+        const countEl = chip.querySelector<HTMLElement>('[data-chip-count]');
+        if (countEl) {
+          countEl.classList.toggle('text-brand-on-ink-muted', isActive);
+          countEl.classList.toggle('text-text-subtle', !isActive);
+        }
+
+        const hrefCity = chipCity && isActive ? '' : chipCity;
+        chip.setAttribute(
+          'href',
+          buildNextUrl(clubsPath, rawQuery, hrefCity, activeSort)
+        );
+      });
+
+    if (updateHistory) {
+      window.history.replaceState(
+        window.history.state,
+        '',
+        buildNextUrl(clubsPath, rawQuery, activeCity, activeSort)
+      );
+    }
+  }
+
+  function initClubsDirectory() {
+    document
+      .querySelectorAll<HTMLElement>('[data-clubs-directory]')
+      .forEach((root) => {
+        if (root.dataset.clubsBound === '1') return;
+        root.dataset.clubsBound = '1';
+
+        const toolbar = root.querySelector<HTMLFormElement>(
+          '[data-clubs-toolbar]'
+        );
+        const searchInput = root.querySelector<HTMLInputElement>(
+          '[data-clubs-search]'
+        );
+        const cityInput = root.querySelector<HTMLInputElement>(
+          '[data-clubs-city-input]'
+        );
+        const sortSelect =
+          root.querySelector<HTMLSelectElement>('[data-clubs-sort]');
+
+        if (!toolbar || !searchInput || !cityInput || !sortSelect) return;
+
+        toolbar.addEventListener('submit', (event) => {
+          event.preventDefault();
+          syncDirectoryState(root, true);
+        });
+
+        searchInput.addEventListener('input', () => {
+          syncDirectoryState(root, true);
+        });
+
+        sortSelect.addEventListener('change', () => {
+          syncDirectoryState(root, true);
+        });
+
+        root
+          .querySelectorAll<HTMLAnchorElement>('[data-city-chip]')
+          .forEach((chip) => {
+            chip.addEventListener('click', (event) => {
+              if (
+                event.defaultPrevented ||
+                event.metaKey ||
+                event.ctrlKey ||
+                event.shiftKey ||
+                event.altKey ||
+                event.button !== 0
+              ) {
+                return;
+              }
+              event.preventDefault();
+              const clickedCity = chip.dataset.cityChip ?? '';
+              cityInput.value =
+                clickedCity && cityInput.value === clickedCity
+                  ? ''
+                  : clickedCity;
+              syncDirectoryState(root, true);
+            });
+          });
+
+        root
+          .querySelectorAll<HTMLAnchorElement>('[data-clubs-reset]')
+          .forEach((resetLink) => {
+            resetLink.addEventListener('click', (event) => {
+              if (
+                event.defaultPrevented ||
+                event.metaKey ||
+                event.ctrlKey ||
+                event.shiftKey ||
+                event.altKey ||
+                event.button !== 0
+              ) {
+                return;
+              }
+              event.preventDefault();
+              searchInput.value = '';
+              cityInput.value = '';
+              sortSelect.value = 'acp';
+              syncDirectoryState(root, true);
+            });
+          });
+
+        syncDirectoryState(root, false);
+      });
+  }
+
+  initClubsDirectory();
+  document.addEventListener('astro:page-load', initClubsDirectory);
+
+  const win = window as unknown as Record<string, unknown>;
+  if (!win.__rbelClubsToolbarObserver) {
+    win.__rbelClubsToolbarObserver = true;
+    const observer = new MutationObserver(() => {
+      if (
+        document.querySelector(
+          '[data-clubs-directory]:not([data-clubs-bound="1"])'
+        )
+      ) {
+        initClubsDirectory();
+      }
+    });
+    observer.observe(document.documentElement, {
+      childList: true,
+      subtree: true,
+    });
+  }
+</script>

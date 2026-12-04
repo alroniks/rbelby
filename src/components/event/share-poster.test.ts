@@ -155,9 +155,9 @@ describe('share-poster helpers', () => {
     const { ctx, textCalls, mocks } = createMockCanvasContext();
     const data: EventPosterData = {
       title: 'Минская весна',
-      typeBadge: 'BRM · ACP',
+      typeBadge: 'BRM, ACP',
       dateText: 'сб, 15 мая',
-      distancesText: '200 · 300 км',
+      distancesText: '200 / 300 км',
       distanceLabel: 'Дистанция',
       clubName: 'Сябры Рандоннёры',
       clubCode: 'ACP 540001',
@@ -173,10 +173,10 @@ describe('share-poster helpers', () => {
     const renderedText = textCalls.map((call) => call.text);
     expect(mocks.fillRect).toHaveBeenCalledWith(0, 0, 1080, 1920);
     expect(renderedText).toContain('RBEL.BY');
-    expect(renderedText).toContain('BRM · ACP');
+    expect(renderedText).toContain('BRM, ACP');
     expect(renderedText).toContain('СБ, 15 МАЯ');
     expect(renderedText.some((t) => t.includes('МИНСКАЯ ВЕСНА'))).toBe(true);
-    expect(renderedText).toContain('200 · 300 км');
+    expect(renderedText).toContain('200 / 300 км');
     expect(renderedText).toContain('Сябры Рандоннёры');
     expect(renderedText).toContain('ACP 540001');
     expect(renderedText).toContain('rbel.by/events/4100000000001');

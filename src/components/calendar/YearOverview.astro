@@ -172,7 +172,7 @@ for (const month of months) {
         kind: item.kind,
         typeLabel: resolveTypeLabel(item.kind),
         title,
-        meta: metaParts.join(' · '),
+        meta: metaParts.join(', '),
         ...(distanceLabel && distanceBand
           ? { distanceLabel, distanceBand }
           : {}),
@@ -331,7 +331,7 @@ const legendItems = [
                       .map((item) =>
                         item.titleKey ? t(item.titleKey) : item.title
                       )
-                      .join(' · ')
+                      .join(', ')
                   : undefined;
 
               return hasPopover ? (
@@ -581,13 +581,13 @@ const legendItems = [
             badges.className = 'flex flex-wrap items-center gap-1.5';
 
             const typePill = document.createElement('span');
-            typePill.className = `font-body inline-flex items-center rounded-[4px] px-1.5 py-0.5 text-[9.5px] leading-none font-bold tracking-[0.6px] uppercase ${TYPE_PILL_MAP[item.kind]}`;
+            typePill.className = `font-body inline-flex items-center rounded-[4px] px-1.5 pt-[3px] pb-0.5 text-[9.5px] leading-none font-bold tracking-[0.6px] uppercase ${TYPE_PILL_MAP[item.kind]}`;
             typePill.textContent = item.typeLabel;
             badges.appendChild(typePill);
 
             if (item.distanceLabel && item.distanceBand) {
               const distPill = document.createElement('span');
-              distPill.className = `font-body inline-flex items-center rounded-[4px] px-1.5 py-0.5 text-[9.5px] leading-none font-bold ${DIST_MAP[item.distanceBand]}`;
+              distPill.className = `font-body inline-flex items-center rounded-[4px] px-1.5 pt-[3px] pb-0.5 text-[9.5px] leading-none font-bold ${DIST_MAP[item.distanceBand]}`;
               distPill.textContent = item.distanceLabel;
               badges.appendChild(distPill);
             }

@@ -2,16 +2,26 @@
 /**
  * PageHeader per design/rbelby.pen: `Block / Common / Page Header` (`TNL1O`).
  */
+import type { BrevlyLocale } from '../../lib/brevly';
 import Breadcrumbs, { type Crumb } from './Breadcrumbs.astro';
 
 interface Props {
   title: string;
   lead?: string;
   breadcrumbs?: Crumb[];
+  lang?: BrevlyLocale;
+  currentPath?: string;
   class?: string;
 }
 
-const { title, lead, breadcrumbs, class: className } = Astro.props;
+const {
+  title,
+  lead,
+  breadcrumbs,
+  lang,
+  currentPath,
+  class: className,
+} = Astro.props;
 const hasActions = Astro.slots.has('actions');
 ---
 
@@ -19,7 +29,11 @@ const hasActions = Astro.slots.has('actions');
   <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-6 px-4 pt-10 pb-14 sm:px-8 lg:flex-row lg:items-end lg:justify-between lg:gap-12 xl:px-[120px]">
     <div class="flex min-w-0 flex-1 flex-col gap-5">
       {breadcrumbs && breadcrumbs.length > 0 && (
-        <Breadcrumbs items={breadcrumbs} />
+        <Breadcrumbs
+          items={breadcrumbs}
+          lang={lang}
+          currentPath={currentPath}
+        />
       )}
       <h1 class="font-heading text-text max-w-full text-[clamp(1.625rem,7vw,2.25rem)] leading-none font-black tracking-[-0.5px] uppercase wrap-break-word sm:text-[44px] lg:text-[56px]">
         {title}

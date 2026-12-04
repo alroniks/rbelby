@@ -128,7 +128,7 @@ export function formatEventWindow(
   return `${start} – ${end}`;
 }
 
-/** Formats an ISO instant in `Europe/Minsk` with 24-hour time (`Apr 16 · 23:59`). */
+/** Formats an ISO instant in `Europe/Minsk` with 24-hour time (`Apr 16, 23:59`). */
 export function formatMinskDateTime(
   isoTimestamp: string,
   locale: BrevlyLocale,
@@ -151,7 +151,7 @@ export function formatMinskDateTime(
     timeZone: MINSK_TIME_ZONE,
   }).format(date);
 
-  return `${datePart} · ${timePart}`;
+  return `${datePart}, ${timePart}`;
 }
 
 /** Formats a short calendar date (`Apr 1`) for an ISO timestamp in `Europe/Minsk`. */

@@ -89,7 +89,7 @@ const KIND_TYPE_PILL_MAP: Record<RenderedPopoverItem['kind'], string> = {
       </span>
       <span
         data-popover-count
-        class="bg-surface-page text-text-muted rounded-pill font-body shrink-0 px-2 pt-0.5 pb-1 text-[11px] leading-none font-semibold"
+        class="bg-surface-page text-text-muted rounded-pill font-body inline-flex shrink-0 items-center px-2.5 pt-[5px] pb-[3px] text-[11px] leading-none font-semibold"
       >
         {preview?.countLabel ?? ''}
       </span>
@@ -142,7 +142,7 @@ const KIND_TYPE_PILL_MAP: Record<RenderedPopoverItem['kind'], string> = {
                 <div class="flex flex-wrap items-center gap-1.5">
                   <span
                     class:list={[
-                      'font-body inline-flex items-center rounded-[4px] px-1.5 py-0.5 text-[9.5px] leading-none font-bold tracking-[0.6px] uppercase',
+                      'font-body inline-flex items-center rounded-[4px] px-1.5 pt-[3px] pb-0.5 text-[9.5px] leading-none font-bold tracking-[0.6px] uppercase',
                       KIND_TYPE_PILL_MAP[item.kind],
                     ]}
                   >
@@ -151,7 +151,7 @@ const KIND_TYPE_PILL_MAP: Record<RenderedPopoverItem['kind'], string> = {
                   {item.distanceLabel && item.distanceBand && (
                     <span
                       class:list={[
-                        'font-body inline-flex items-center rounded-[4px] px-1.5 py-0.5 text-[9.5px] leading-none font-bold',
+                        'font-body inline-flex items-center rounded-[4px] px-1.5 pt-[3px] pb-0.5 text-[9.5px] leading-none font-bold',
                         DISTANCE_CLASS_MAP[item.distanceBand],
                       ]}
                     >

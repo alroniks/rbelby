@@ -115,7 +115,7 @@ const numberFormat = new Intl.NumberFormat(LOCALE_TAGS[lang]);
                       : 'rounded-[2px]',
               ]}
               style={`width: ${pct.toFixed(2)}%`}
-              title={`${band.label} · ${numberFormat.format(band.count)}`}
+              title={`${band.label}: ${numberFormat.format(band.count)}`}
             />
           );
         })}
@@ -133,7 +133,7 @@ const numberFormat = new Intl.NumberFormat(LOCALE_TAGS[lang]);
                 ]}
               />
               <span class="font-body text-brand-on-ink-muted/80 text-[12px] font-semibold">
-                {`${band.label} · ${numberFormat.format(band.count)}`}
+                {`${band.label}: ${numberFormat.format(band.count)}`}
               </span>
             </li>
           ))}

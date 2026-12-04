@@ -150,6 +150,8 @@ describe('Directory schemas & JSON parsers', () => {
           acpCode: '520002',
           name: 'Siabry Randonneurs',
           city: 'Minsk',
+          ridersCount: 128,
+          seasonKm: 61000,
           externalUrl: 'https://forum.poehali.net/',
         },
       ])
@@ -160,9 +162,22 @@ describe('Directory schemas & JSON parsers', () => {
         acpCode: '520002',
         name: 'Siabry Randonneurs',
         city: 'Minsk',
+        ridersCount: 128,
+        seasonKm: 61000,
         externalUrl: 'https://forum.poehali.net/',
       },
     ]);
+
+    expect(() =>
+      parseExternalClubsArray([
+        { acpCode: '520002', name: 'Club A', ridersCount: -1 },
+      ])
+    ).toThrow();
+    expect(() =>
+      parseExternalClubsArray([
+        { acpCode: '520002', name: 'Club A', seasonKm: 12.5 },
+      ])
+    ).toThrow();
 
     const events = parseExternalEventsFile(
       JSON.stringify([
@@ -1023,5 +1038,48 @@ describe('Directory sample fixtures & production guard', () => {
     );
     expect(prodClubs.brevlyAvailable).toBe(false);
     expect(prodClubs.data).toEqual([]);
+  });
+
+  it('propagates external ridersCount/seasonKm and backfills city onto ACP-matched Brevly clubs without copying stats', async () => {
+    const transport = buildTestTransport({
+      clubs: [
+        {
+          id: '2100000000001',
+          name: 'Eight Cycling Club',
+          code: '520001',
+          eventsCount: 4,
+          nextStartDate: '2027-05-02',
+        },
+      ],
+    });
+    const externalClubs: ExternalClub[] = [
+      {
+        acpCode: '520001',
+        name: 'ECC Legacy',
+        city: 'Minsk',
+        ridersCount: 999,
+        seasonKm: 99000,
+      },
+      {
+        acpCode: '520002',
+        name: 'Siabry Randonneurs',
+        city: 'Gomel',
+        ridersCount: 128,
+        seasonKm: 61000,
+      },
+    ];
+    const result = await listDirectoryClubs(
+      { locale: 'en', now: new Date('2027-04-01T10:00:00Z') },
+      { isProd: true, transport, externalClubs, externalEvents: [] }
+    );
+
+    const brevlyClub = result.data.find((c) => c.acpCode === '520001');
+    const externalClub = result.data.find((c) => c.acpCode === '520002');
+    expect(brevlyClub?.city).toBe('Minsk');
+    expect(brevlyClub?.ridersCount).toBeUndefined();
+    expect(brevlyClub?.seasonKm).toBeUndefined();
+    expect(externalClub?.city).toBe('Gomel');
+    expect(externalClub?.ridersCount).toBe(128);
+    expect(externalClub?.seasonKm).toBe(61000);
   });
 });

@@ -38,8 +38,8 @@ const messages: Record<string, string> = {
   'calendar.row.finishers_few': '{count} finishers',
   'calendar.row.finishers_many': '{count} finishers',
   'calendar.row.finishers_other': '{count} finishers',
-  'calendar.fest.opens_date': 'opens {date} · ride any day',
-  'calendar.fest.days_left': '{days} left · ride any day',
+  'calendar.fest.opens_date': 'opens {date}, ride any day',
+  'calendar.fest.days_left': '{days} left, ride any day',
   'calendar.fest.window_closed': 'window closed',
 };
 
@@ -373,7 +373,7 @@ describe('resolveFestProgress', () => {
       resolveFestProgress(fest, new Date('2027-04-23T20:59:00Z'), 'en', t)
     ).toEqual({
       progressPct: 0,
-      label: 'opens Apr 24 · ride any day',
+      label: 'opens Apr 24, ride any day',
     });
 
     // 21:30Z on Apr 23 is 00:30 on Apr 24 in Europe/Minsk -> day 1 of 7 (7 days left).
@@ -381,7 +381,7 @@ describe('resolveFestProgress', () => {
       resolveFestProgress(fest, new Date('2027-04-23T21:30:00Z'), 'en', t)
     ).toEqual({
       progressPct: 14,
-      label: '7 days left · ride any day',
+      label: '7 days left, ride any day',
     });
 
     expect(

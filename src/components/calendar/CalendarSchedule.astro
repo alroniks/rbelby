@@ -179,7 +179,7 @@ const resultsTitle = filtered
     );
 
 const resultsSubtitle = filtered
-  ? filterSummaryParts.join(' · ')
+  ? filterSummaryParts.join(', ')
   : t('calendar.results.season_sub');
 
 const origin = Astro.site?.toString() ?? Astro.url.origin;

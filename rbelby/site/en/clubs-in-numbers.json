@@ -1,0 +1,34 @@
+{
+  "statsYear": 2026,
+  "ridersCount": "683",
+  "citiesCountFallback": 6,
+  "kilometres": {
+    "title": "Kilometres ridden in 2026",
+    "subtitle": "From finished brevets and fests. 235,000 km together across Belarus.",
+    "clubs": [
+      { "name": "Minsk Cycling Club", "km": 96000, "kmLabel": "96K km" },
+      { "name": "Siabry Randonneurs", "km": 61000, "kmLabel": "61K km" },
+      { "name": "Gomel Brevet Club", "km": 28000, "kmLabel": "28K km" },
+      { "name": "Hrodna Audax", "km": 22000, "kmLabel": "22K km" },
+      { "name": "Brest Randonneurs", "km": 19000, "kmLabel": "19K km" },
+      { "name": "Viciebsk Riders", "km": 9000, "kmLabel": "9K km" }
+    ]
+  },
+  "tiles": [
+    {
+      "icon": "user-plus",
+      "value": "54",
+      "label": "new riders joined a club this season"
+    },
+    {
+      "icon": "sparkles",
+      "value": "81",
+      "label": "first brevet finishes"
+    },
+    {
+      "icon": "award",
+      "value": "37",
+      "label": "Super Randonneurs in 2026"
+    }
+  ]
+}

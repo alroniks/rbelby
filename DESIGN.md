@@ -45,8 +45,8 @@ System tokens, fixed across brands:
 
 ## Type
 
-- **Headings:** Overpass 700/800/900 (`font-heading`), often uppercase. Overpass sits low in its box; headings and `.heading-nudge` shift it up by `0.035em`.
-- **Body and UI:** Montserrat 400–800 (`font-body`; `font-sans` maps to it).
+- **Headings:** Overpass 700/800/900 (`font-heading`), often uppercase. Overpass sits low in its box; headings and `.heading-nudge` shift it up by `0.035em`, while inner text inside Overpass badges and monogram circles uses `.heading-badge-text` (`0.095em`).
+- **Body and UI:** Montserrat 400–800 (`font-body`; `font-sans` maps to it). Compact uppercase pill labels (`9.5px–12px`) use `.badge-text` (`0.05em`) for optical vertical centering.
 - Both fonts are self-hosted through Astro's Fonts API (`fonts` in `astro.config.mjs`), with `latin` and `cyrillic` subsets in `woff2`. There is no request to Google Fonts.
 - The design also uses JetBrains Mono and Inter in annotation captions only; the site doesn't load them.
 

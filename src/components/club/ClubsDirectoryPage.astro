@@ -4,19 +4,25 @@
  */
 import { Plus } from '@lucide/astro';
 import { BREVLY_URLS } from '../../config';
-import { getSiteClubsWhyJoin } from '../../content.config';
+import {
+  getSiteClubsInNumbers,
+  getSiteClubsWhyJoin,
+} from '../../content.config';
 import { useTranslatedPath, useTranslations } from '../../i18n/utils';
 import Layout from '../../layouts/Layout.astro';
 import type { BrevlyLocale } from '../../lib/brevly';
 import {
   buildAlternateUrls,
   buildCollectionPageJsonLd,
+  hasIndexBlockingQueryParams,
   serializeJsonLd,
 } from '../../lib/seo';
 import CtaBand from '../common/CtaBand.astro';
 import PageHeader from '../common/PageHeader.astro';
 import ClubsDirectoryIsland from './ClubsDirectoryIsland.astro';
+import ClubsInNumbers from './ClubsInNumbers.astro';
 import ClubsWhyJoin from './ClubsWhyJoin.astro';
+import { buildClubsHref, parseClubsDirectoryFilters } from './format';
 
 interface Props {
   lang: BrevlyLocale;
@@ -26,13 +32,25 @@ const { lang } = Astro.props;
 const t = useTranslations(lang);
 const translatePath = useTranslatedPath(lang);
 
-const whyJoin = await getSiteClubsWhyJoin(lang);
+const [whyJoin, inNumbers] = await Promise.all([
+  getSiteClubsWhyJoin(lang),
+  getSiteClubsInNumbers(lang),
+]);
 const canonicalPath = translatePath('/clubs');
+const filters = parseClubsDirectoryFilters(Astro.url.searchParams);
+const retryHref = buildClubsHref(canonicalPath, filters);
 const origin = Astro.site?.toString() ?? Astro.url.origin;
 const canonicalUrl = new URL(canonicalPath, origin).href;
 const alternateUrls = buildAlternateUrls('/clubs', origin, translatePath);
 const pageTitle = t('clubs.title');
 const pageDescription = t('clubs.meta_description');
+const robotsDirective = hasIndexBlockingQueryParams(Astro.url.searchParams, [
+  'q',
+  'city',
+  'sort',
+])
+  ? 'noindex, follow'
+  : undefined;
 
 const collectionJsonLdHtml = serializeJsonLd(
   buildCollectionPageJsonLd({
@@ -49,6 +67,7 @@ const collectionJsonLdHtml = serializeJsonLd(
   description={pageDescription}
   canonicalUrl={canonicalUrl}
   alternateUrls={alternateUrls}
+  robots={robotsDirective}
 >
   <script
     slot="head"
@@ -56,15 +75,23 @@ const collectionJsonLdHtml = serializeJsonLd(
     type="application/ld+json"
     set:html={collectionJsonLdHtml}
   />
-  <PageHeader
-    title={pageTitle}
-    lead={t('clubs.lead')}
-    breadcrumbs={[{ label: pageTitle }]}
-  />
+  <ClubsDirectoryIsland
+    server:defer
+    lang={lang}
+    filters={filters}
+    clubsPath={canonicalPath}
+    retryHref={retryHref}
+  >
+    <Fragment slot="fallback">
+      <PageHeader
+        title={pageTitle}
+        lead={t('clubs.lead')}
+        breadcrumbs={[{ label: pageTitle }]}
+        lang={lang}
+        currentPath={canonicalPath}
+      />
 
-  <main class="bg-surface flex w-full flex-1 flex-col">
-    <ClubsDirectoryIsland server:defer lang={lang} retryHref={canonicalPath}>
-      <Fragment slot="fallback">
+      <main class="bg-surface flex w-full flex-1 flex-col">
         <section class="bg-surface w-full">
           <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-7 px-4 pt-10 pb-20 sm:px-8 lg:px-12 xl:px-[120px]">
             <div class="min-h-24" aria-busy="true"></div>
@@ -75,16 +102,18 @@ const collectionJsonLdHtml = serializeJsonLd(
 
         <section class="bg-surface w-full">
           <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-8 px-4 pt-16 pb-20 sm:px-8 lg:px-12 lg:pt-20 lg:pb-24 xl:px-[120px]">
+            <ClubsInNumbers content={inNumbers} />
             <CtaBand
               title={t('clubs.cta.title')}
               description={t('clubs.cta.description')}
               actionLabel={t('clubs.cta.action')}
               actionHref={BREVLY_URLS.home}
               icon={Plus}
+              lang={lang}
             />
           </div>
         </section>
-      </Fragment>
-    </ClubsDirectoryIsland>
-  </main>
+      </main>
+    </Fragment>
+  </ClubsDirectoryIsland>
 </Layout>

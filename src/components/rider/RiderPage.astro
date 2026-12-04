@@ -426,7 +426,7 @@ const BAND_FILL_CLASSES: Record<string, string> = {
                       <div
                         class:list={['h-full', BAND_FILL_CLASSES[item.band]]}
                         style={`width: ${Math.max(item.sharePercent, 4)}%`}
-                        title={`${item.band === '1000' ? t('rider.season_story.band_1000') : `${item.band} ${t('event.unit.km')}`} · ${formatNumber(item.totalKm, locale)} ${t('event.unit.km')}`}
+                        title={`${item.band === '1000' ? t('rider.season_story.band_1000') : `${item.band} ${t('event.unit.km')}`}: ${formatNumber(item.totalKm, locale)} ${t('event.unit.km')}`}
                       />
                     ))}
                   </div>
@@ -708,7 +708,7 @@ const BAND_FILL_CLASSES: Record<string, string> = {
                               {group.season}
                             </span>
                             <span class="font-body text-text-muted text-[12px] font-semibold">
-                              {`${formatNumber(group.totalKm, locale)} ${t('event.unit.km')} · ${groupFinishes}`}
+                              {`${formatNumber(group.totalKm, locale)} ${t('event.unit.km')}, ${groupFinishes}`}
                             </span>
                           </div>
                           <div class="bg-surface-muted h-2 w-full overflow-hidden rounded-[4px]">
@@ -735,7 +735,7 @@ const BAND_FILL_CLASSES: Record<string, string> = {
                       aria-hidden="true"
                       class="bg-surface-muted border-border-strong flex size-12 shrink-0 items-center justify-center rounded-full border"
                     >
-                      <span class="font-heading text-brand-ink text-[16px] leading-none font-black">
+                      <span class="heading-badge-text text-brand-ink text-[16px] leading-none font-black">
                         {getClubInitials(primaryClub.name)}
                       </span>
                     </div>
@@ -753,7 +753,7 @@ const BAND_FILL_CLASSES: Record<string, string> = {
                             : undefined,
                         ]
                           .filter(Boolean)
-                          .join(' · ')}
+                          .join(', ')}
                       </p>
                     </div>
                   </div>
@@ -787,7 +787,7 @@ const BAND_FILL_CLASSES: Record<string, string> = {
                       {rider.displayName}
                     </p>
                     <p class="font-body text-brand-on-ink/75 text-[12px] font-semibold">
-                      {`${finishesText} · ${formatNumber(rider.totalDistanceKm, locale)} ${t('event.unit.km')} · rbel.by`}
+                      {`${finishesText}, ${formatNumber(rider.totalDistanceKm, locale)} ${t('event.unit.km')}, rbel.by`}
                     </p>
                   </div>
                 </div>

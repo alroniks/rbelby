@@ -1,65 +1,83 @@
 ---
 /**
  * ClubsInNumbers per design/rbelby.pen: `Block / Clubs / In Numbers` (`avo44`).
- * Shows only counts derivable from `ListClubs`; club km chart and rider
- * milestone tiles stay hidden until Brevly exposes stats (spec 0095).
+ * Renders curated season kilometres per club and milestone tiles from
+ * `rbelby/site/{ru,be,en}/clubs-in-numbers.json` until Brevly exposes live club stats.
  */
-import { CalendarDays, Flag, Users } from '@lucide/astro';
-import { useTranslations } from '../../i18n/utils';
-import type { BrevlyLocale, PublicClubSummary } from '../../lib/brevly';
-import type { DirectoryClub } from '../../lib/directory/types';
+import type { LucideProps } from '@lucide/astro';
+import { Award, Sparkles, UserPlus } from '@lucide/astro';
+import type {
+  ClubsInNumbersTileIcon,
+  SiteClubsInNumbers,
+} from '../../content.config';
 
 interface Props {
-  clubs: ReadonlyArray<PublicClubSummary | DirectoryClub>;
-  lang: BrevlyLocale;
+  content: SiteClubsInNumbers;
+  class?: string;
 }
 
-const { clubs, lang } = Astro.props;
-const t = useTranslations(lang);
+const { content, class: className } = Astro.props;
 
-const activeClubsCount = clubs.length;
-const publishedEventsCount = clubs.reduce(
-  (sum, club) => sum + club.eventsCount,
-  0
-);
-const upcomingClubsCount = clubs.filter((club) =>
-  Boolean(club.nextStartDate)
-).length;
+const iconMap: Record<ClubsInNumbersTileIcon, (props: LucideProps) => unknown> =
+  {
+    'user-plus': UserPlus,
+    sparkles: Sparkles,
+    award: Award,
+  };
 
-const tiles = [
-  {
-    icon: Users,
-    value: activeClubsCount,
-    label: t('clubs.in_numbers.active_clubs'),
-  },
-  {
-    icon: CalendarDays,
-    value: publishedEventsCount,
-    label: t('clubs.in_numbers.published_events'),
-  },
-  {
-    icon: Flag,
-    value: upcomingClubsCount,
-    label: t('clubs.in_numbers.clubs_with_upcoming'),
-  },
-];
+const maxKm = Math.max(1, ...content.kilometres.clubs.map((club) => club.km));
 ---
 
-<section class="flex flex-col gap-6">
-  <div class="flex flex-col gap-2.5">
-    <p class="font-body text-brand-accent text-[12px] leading-none font-bold tracking-[1.5px] uppercase">
-      {t('clubs.in_numbers.eyebrow')}
-    </p>
-    <h2 class="font-heading text-text text-[28px] leading-[1.05] font-black uppercase sm:text-[32px]">
-      {t('clubs.in_numbers.title')}
-    </h2>
+<section
+  class:list={['flex flex-col gap-6 lg:flex-row lg:items-stretch', className]}
+>
+  <div class="bg-surface border-border flex min-w-0 flex-1 flex-col gap-4 rounded-lg border-2 p-6 sm:p-7">
+    <div class="flex flex-col gap-1.5">
+      <h2 class="font-heading text-text text-[22px] leading-[1.1] font-black uppercase sm:text-[24px]">
+        {content.kilometres.title}
+      </h2>
+      <p class="font-body text-text-muted text-[13px] leading-snug font-medium">
+        {content.kilometres.subtitle}
+      </p>
+    </div>
+
+    <div class="flex flex-col gap-4">
+      {content.kilometres.clubs.map((club) => {
+        const barWidthPct =
+          club.km > 0
+            ? Math.max(
+                2,
+                Math.min(100, Math.round((club.km / maxKm) * 78 * 10) / 10)
+              )
+            : 0;
+        return (
+          <div class="flex items-center gap-3 sm:gap-3.5">
+            <span class="font-body text-text w-[130px] shrink-0 truncate text-[13px] font-bold sm:w-[170px] sm:text-[14px]">
+              {club.name}
+            </span>
+            <div
+              aria-hidden="true"
+              class="bg-surface-muted h-2.5 min-w-0 flex-1 overflow-hidden rounded-[5px]"
+            >
+              <div
+                class="bg-brand-accent h-full rounded-[5px]"
+                style={`width: ${barWidthPct}%`}
+              />
+            </div>
+            <span class="font-heading text-text w-[68px] shrink-0 text-right text-[14px] font-extrabold sm:w-[80px] sm:text-[15px]">
+              {club.kmLabel}
+            </span>
+          </div>
+        );
+      })}
+    </div>
   </div>
 
-  <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
-    {tiles.map((tile) => {
-      const Icon = tile.icon;
+  <div class="flex flex-col gap-4 lg:w-[380px] lg:shrink-0">
+    {content.tiles.map((tile) => {
+      const Icon = iconMap[tile.icon];
       return (
-        <div class="bg-surface border-border flex items-center gap-4 rounded-lg border-2 p-[22px]">
+        <div class="bg-surface border-border flex flex-1 items-center gap-4 rounded-lg border-2 p-[22px]">
           <div class="bg-surface-muted flex size-12 shrink-0 items-center justify-center rounded-full">
             <Icon size={22} aria-hidden="true" class="text-brand-accent" />
           </div>

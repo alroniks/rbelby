@@ -120,7 +120,7 @@ const eventDateText =
 
 const statusLabel = t(`status.${entryStatus}`);
 const heroPillLabel = eventDateText
-  ? `${statusLabel} · ${eventDateText}`
+  ? `${statusLabel}, ${eventDateText}`
   : statusLabel;
 
 const nextStarts = event
@@ -199,7 +199,7 @@ const webPageJsonLdHtml =
           description: seoDescription,
           url: canonicalUrl,
           inLanguage: locale,
-          resultsParentName: `${event.name} · ${t('results.breadcrumb')}`,
+          resultsParentName: `${event.name} — ${t('results.breadcrumb')}`,
           resultsParentUrl: new URL(allResultsHref, origin).href,
           event: {
             name: event.name,
@@ -356,7 +356,7 @@ const eventCardMeta = [
                       class="shrink-0"
                     />
                   )}
-                  <span class="min-w-0">{heroPillLabel}</span>
+                  <span class="badge-text min-w-0">{heroPillLabel}</span>
                 </span>
               </div>
 
@@ -367,9 +367,11 @@ const eventCardMeta = [
               <div class="flex flex-wrap items-center gap-3">
                 <div
                   aria-hidden="true"
-                  class="bg-brand-on-ink text-brand-ink font-heading flex size-12 shrink-0 items-center justify-center rounded-full text-[16px] leading-none font-black"
+                  class="bg-brand-on-ink text-brand-ink flex size-12 shrink-0 items-center justify-center rounded-full text-[16px] leading-none font-black"
                 >
-                  {getInitials(entry.riderName)}
+                  <span class="heading-badge-text">
+                    {getInitials(entry.riderName)}
+                  </span>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-[15px] font-semibold">
@@ -387,25 +389,15 @@ const eventCardMeta = [
                   )}
 
                   {clubName && (
-                    <>
-                      <span aria-hidden="true" class="text-brand-on-ink/50">
-                        ·
-                      </span>
-                      <span class="font-body text-brand-on-ink/85">
-                        {clubName}
-                      </span>
-                    </>
+                    <span class="font-body text-brand-on-ink/85">
+                      {`, ${clubName}`}
+                    </span>
                   )}
 
                   {entry.homologationNumber && (
-                    <>
-                      <span aria-hidden="true" class="text-brand-on-ink/50">
-                        ·
-                      </span>
-                      <span class="font-body text-brand-on-ink/85">
-                        {entry.homologationNumber}
-                      </span>
-                    </>
+                    <span class="font-body text-brand-on-ink/85">
+                      {`, ${entry.homologationNumber}`}
+                    </span>
                   )}
                 </div>
               </div>
@@ -623,7 +615,7 @@ const eventCardMeta = [
                                     : undefined,
                                 ]
                                   .filter(Boolean)
-                                  .join(' · ')}
+                                  .join(', ')}
                               </span>
                             </div>
 
@@ -730,7 +722,7 @@ const eventCardMeta = [
 
                     <div class="relative flex flex-col gap-2">
                       <span class="bg-brand-accent-on-dark text-brand-on-accent-on-dark rounded-button font-body inline-flex w-fit items-center px-2.5 py-1 text-[10px] leading-none font-extrabold tracking-[1px] uppercase">
-                        {statusLabel}
+                        <span class="badge-text">{statusLabel}</span>
                       </span>
                       <p class="font-heading text-brand-on-ink text-[26px] leading-none font-black uppercase wrap-break-word">
                         {event.name}
@@ -741,7 +733,7 @@ const eventCardMeta = [
                           `${formatNumber(entry.distanceKm, locale)} ${t('event.unit.km')}`,
                         ]
                           .filter(Boolean)
-                          .join(' · ')}
+                          .join(', ')}
                       </p>
                       <p class="font-heading text-brand-accent-on-dark pt-1 text-[64px] leading-[0.9] font-black">
                         {elapsedLabel}
@@ -760,7 +752,7 @@ const eventCardMeta = [
                       <p class="font-body text-brand-on-ink/65 text-[10px] font-medium">
                         {[clubName, `${t('footer.powered_by')} Brevly`]
                           .filter(Boolean)
-                          .join(' · ')}
+                          .join(', ')}
                       </p>
                     </div>
                   </div>
@@ -862,7 +854,7 @@ const eventCardMeta = [
                 </h2>
                 {eventCardMeta.length > 0 && (
                   <p class="font-body text-text-muted text-[13px] font-medium">
-                    {eventCardMeta.join(' · ')}
+                    {eventCardMeta.join(', ')}
                   </p>
                 )}
                 <div class="flex flex-wrap items-center gap-4 pt-1">

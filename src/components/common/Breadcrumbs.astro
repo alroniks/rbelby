@@ -10,6 +10,7 @@ import {
   useTranslatedPath,
   useTranslations,
 } from '../../i18n/utils';
+import type { BrevlyLocale } from '../../lib/brevly';
 
 export interface Crumb {
   label: string;
@@ -18,14 +19,22 @@ export interface Crumb {
 
 interface Props {
   items: Crumb[];
+  lang?: BrevlyLocale;
+  currentPath?: string;
   class?: string;
 }
 
-const { items, class: className } = Astro.props;
+const {
+  items,
+  lang: explicitLang,
+  currentPath,
+  class: className,
+} = Astro.props;
 
-const lang = getLangFromUrl(Astro.url, Astro.originPathname);
+const lang = explicitLang ?? getLangFromUrl(Astro.url, Astro.originPathname);
 const t = useTranslations(lang);
 const translatePath = useTranslatedPath(lang);
+const fallbackPath = currentPath ?? Astro.url.pathname;
 
 const crumbs: Array<{ label: string; link?: ResolvedSiteLink }> = [
   { label: t('nav.home'), link: { href: translatePath('/') } },
@@ -43,7 +52,7 @@ const jsonLd = {
     '@type': 'ListItem',
     position: index + 1,
     name: crumb.label,
-    item: new URL(crumb.link?.href ?? Astro.url.pathname, origin).href,
+    item: new URL(crumb.link?.href ?? fallbackPath, origin).href,
   })),
 };
 

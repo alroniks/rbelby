@@ -36,7 +36,7 @@ const typeBadge =
     ? t('event.cover.type_fleche')
     : isFest
       ? t('event.cover.type_fest')
-      : `${t('event.cover.type_brevet')} · ${t('event.cover.acp_certified')}`;
+      : `${t('event.cover.type_brevet')}, ${t('event.cover.acp_certified')}`;
 const metaParts = [distancesText, clubName, 'rbel.by'].filter(Boolean);
 
 const telegramShareHref = `https://t.me/share/url?url=${encodeURIComponent(canonicalUrl)}&text=${encodeURIComponent(event.name)}`;
@@ -78,7 +78,7 @@ const telegramShareHref = `https://t.me/share/url?url=${encodeURIComponent(canon
         {event.name}
       </p>
       <p class="font-body text-brand-on-ink/75 text-[12px] font-semibold">
-        {metaParts.join(' · ')}
+        {metaParts.join(', ')}
       </p>
     </div>
   </div>
