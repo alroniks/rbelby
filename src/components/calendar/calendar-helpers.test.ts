@@ -698,10 +698,47 @@ describe('groupEventsByMonth', () => {
       clubAcpCode: '520002',
       status: 'scheduled',
     };
+    const junCyclingSoloNoUrl: ExternalDirectoryEvent = {
+      source: 'external',
+      key: 'event-ext-cycling-jun-19',
+      slug: 'cycling-jun-19',
+      seasonYear: 2027,
+      name: 'Solo Gravel Ride',
+      type: 'cycling',
+      dateStart: '2027-06-19',
+      dateEnd: '2027-06-19',
+      distancesKm: [95],
+      clubName: 'Siabry Randonneurs',
+      clubAcpCode: '520002',
+      status: 'scheduled',
+    };
+    const junCyclingWithUrl: ExternalDirectoryEvent = {
+      source: 'external',
+      key: 'event-ext-cycling-jun-20',
+      slug: 'cycling-jun-20',
+      seasonYear: 2027,
+      name: 'Gran Fondo Minsk',
+      type: 'cycling',
+      dateStart: '2027-06-20',
+      dateEnd: '2027-06-20',
+      distancesKm: [130],
+      clubName: 'Siabry Randonneurs',
+      clubAcpCode: '520002',
+      status: 'scheduled',
+      announcementUrl: 'https://example.com/gran-fondo',
+    };
 
     const overview = buildYearOverviewData(
       2027,
-      [overnight300, brevet600, mayWindowFest, mayBrevet, junCycling],
+      [
+        overnight300,
+        brevet600,
+        mayWindowFest,
+        mayBrevet,
+        junCycling,
+        junCyclingSoloNoUrl,
+        junCyclingWithUrl,
+      ],
       'en'
     );
 
@@ -731,13 +768,29 @@ describe('groupEventsByMonth', () => {
     const jun = overview.find((m) => m.monthKey === '2027-06')!;
     const jun12 = jun.days.find((d) => d.isoDate === '2027-06-12')!;
     const jun13 = jun.days.find((d) => d.isoDate === '2027-06-13')!;
+    const jun19 = jun.days.find((d) => d.isoDate === '2027-06-19')!;
+    const jun20 = jun.days.find((d) => d.isoDate === '2027-06-20')!;
     expect(jun12.kind).toBe('brevet');
     expect(jun12.inSpan).toBe(true);
     expect(jun12.isRangeStart).toBe(true);
     expect(jun12.isRangeEnd).toBe(false);
     expect(jun12.overlapDot).toBe('cycling');
+    const jun12Cycling = jun12.items.find((i) => i.kind === 'cycling');
+    expect(jun12Cycling).toBeDefined();
+    expect(jun12Cycling?.target).toBeUndefined();
+    expect(jun12Cycling?.externalUrl).toBeUndefined();
     expect(jun13.kind).toBe('brevet');
     expect(jun13.isRangeEnd).toBe(true);
+    expect(jun19.kind).toBe('cycling');
+    expect(jun19.firstEventTarget).toBeUndefined();
+    expect(jun19.items[0].kind).toBe('cycling');
+    expect(jun19.items[0].target).toBeUndefined();
+    expect(jun19.items[0].externalUrl).toBeUndefined();
+    expect(jun20.kind).toBe('cycling');
+    expect(jun20.firstEventTarget).toBeUndefined();
+    expect(jun20.items[0].kind).toBe('cycling');
+    expect(jun20.items[0].target).toBeUndefined();
+    expect(jun20.items[0].externalUrl).toBe('https://example.com/gran-fondo');
   });
 });
 

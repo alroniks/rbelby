@@ -457,9 +457,14 @@ function getWeekdayShortHeaders(lang: BrevlyLocale): string[] {
   );
 }
 
-function toOverviewTarget(ev: DirectoryEvent): YearOverviewDayTarget {
+function toOverviewTarget(
+  ev: DirectoryEvent
+): YearOverviewDayTarget | undefined {
   if (ev.source === 'brevly') {
     return { kind: 'internal', id: ev.id };
+  }
+  if (ev.type === 'cycling') {
+    return undefined;
   }
   return {
     kind: 'anchor',
@@ -657,6 +662,7 @@ export function buildYearOverviewData(
           layer.kind === 'brevet' && ev.type === 'fleche'
             ? 'fleche'
             : layer.kind;
+        const target = toOverviewTarget(ev);
 
         return {
           kind: itemKind,
@@ -672,7 +678,7 @@ export function buildYearOverviewData(
               }
             : {}),
           ...(primaryDist !== undefined ? { distanceKm: primaryDist } : {}),
-          target: toOverviewTarget(ev),
+          ...(target ? { target } : {}),
           ...(externalUrl ? { externalUrl } : {}),
         };
       });

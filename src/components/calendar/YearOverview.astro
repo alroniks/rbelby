@@ -105,7 +105,7 @@ function resolveItemHref(
   if (item.externalUrl) {
     return { href: item.externalUrl, external: true };
   }
-  if (item.target?.kind === 'anchor') {
+  if (item.target?.kind === 'anchor' && item.kind !== 'cycling') {
     const inDom = renderedSet
       ? renderedSet.has(item.target.anchorId)
       : (!filters.month || filters.month === monthKey) &&

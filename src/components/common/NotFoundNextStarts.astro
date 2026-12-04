@@ -26,7 +26,7 @@ const result = await listDirectoryEvents({
   locale: lang,
   now,
 });
-const rows = result.data.slice(0, 3);
+const rows = result.data.filter((ev) => ev.type !== 'cycling').slice(0, 3);
 ---
 
 {rows.length > 0 && (
