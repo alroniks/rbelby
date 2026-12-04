@@ -23,6 +23,7 @@ import {
 } from '@lucide/astro';
 import { useTranslatedPath, useTranslations } from '../../i18n/utils';
 import Layout from '../../layouts/Layout.astro';
+import { glassEventAttrs } from '../../lib/analytics';
 import type {
   BrevlyLocale,
   BrevlyResult,
@@ -796,6 +797,12 @@ const BAND_FILL_CLASSES: Record<string, string> = {
                     href={telegramShareHref}
                     target="_blank"
                     rel="noopener noreferrer"
+                    {...glassEventAttrs('content_shared', {
+                      target: 'rider',
+                      method: 'telegram',
+                      rider_id: rider.id,
+                      locale,
+                    })}
                     class="border-border-strong text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-flex h-10 min-w-0 items-center justify-center gap-2 border px-3 text-[13px] font-semibold transition-colors"
                   >
                     <Send size={14} aria-hidden="true" class="shrink-0" />
@@ -808,6 +815,9 @@ const BAND_FILL_CLASSES: Record<string, string> = {
                     data-copy-url={canonicalUrl}
                     data-copy-label={t('event.share.copy_link')}
                     data-copied-label={t('event.share.copied')}
+                    data-share-target="rider"
+                    data-share-rider-id={rider.id}
+                    data-share-locale={locale}
                     class="border-border-strong text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-flex h-10 min-w-0 items-center justify-center gap-2 border px-3 text-[13px] font-semibold transition-colors"
                   >
                     <Link
@@ -872,6 +882,8 @@ const BAND_FILL_CLASSES: Record<string, string> = {
 )}
 
 <script>
+  import { captureCopyShare } from '../../lib/analytics';
+
   const bindRiderCopyButtons = () => {
     document
       .querySelectorAll<HTMLButtonElement>('[data-copy-rider-link]')
@@ -893,6 +905,7 @@ const BAND_FILL_CLASSES: Record<string, string> = {
 
           try {
             await navigator.clipboard.writeText(url);
+            captureCopyShare(btn);
             if (textEl) textEl.textContent = copiedLabel;
             idleIcon?.classList.add('hidden');
             doneIcon?.classList.remove('hidden');

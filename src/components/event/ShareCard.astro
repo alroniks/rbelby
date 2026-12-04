@@ -7,6 +7,7 @@
 import { Check, Download, Link, Send } from '@lucide/astro';
 import { getLangFromUrl, useTranslations } from '../../i18n/utils';
 import type { BrevlyLocale, PublicEvent } from '../../lib/brevly';
+import { glassEventAttrs } from '../../lib/analytics';
 import {
   formatClubCode,
   formatDistancesSummary,
@@ -43,6 +44,8 @@ const telegramShareHref = `https://t.me/share/url?url=${encodeURIComponent(canon
 
 <aside
   data-share-card
+  data-share-event-id={event.id}
+  data-share-locale={locale}
   data-poster-title={event.name}
   data-poster-type-badge={typeBadge}
   data-poster-date={dateText}
@@ -85,6 +88,12 @@ const telegramShareHref = `https://t.me/share/url?url=${encodeURIComponent(canon
       href={telegramShareHref}
       target="_blank"
       rel="noopener noreferrer"
+      {...glassEventAttrs('content_shared', {
+        target: 'event',
+        method: 'telegram',
+        event_id: event.id,
+        locale,
+      })}
       class="border-border-strong text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-flex h-10 min-w-0 items-center justify-center gap-2 border px-3 text-[13px] font-semibold transition-colors"
     >
       <Send size={14} aria-hidden="true" class="shrink-0" />
@@ -97,6 +106,9 @@ const telegramShareHref = `https://t.me/share/url?url=${encodeURIComponent(canon
       data-copy-url={canonicalUrl}
       data-copy-label={t('event.share.copy_link')}
       data-copied-label={t('event.share.copied')}
+      data-share-target="event"
+      data-share-event-id={event.id}
+      data-share-locale={locale}
       class="border-border-strong text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-flex h-10 min-w-0 cursor-pointer items-center justify-center gap-2 border px-3 text-[13px] font-semibold transition-colors"
     >
       <Link
@@ -170,12 +182,25 @@ const telegramShareHref = `https://t.me/share/url?url=${encodeURIComponent(canon
 </aside>
 
 <script>
+  import { captureCopyShare, captureGlassEvent } from '../../lib/analytics';
   import {
     canSharePosterFiles,
     createPosterStore,
     type EventPosterData,
     type PreparedEventPoster,
   } from './share-poster';
+
+  const trackEventShare = (
+    card: HTMLElement,
+    method: 'story' | 'save_image'
+  ) => {
+    captureGlassEvent('content_shared', {
+      target: 'event',
+      method,
+      event_id: card.dataset.shareEventId,
+      locale: card.dataset.shareLocale,
+    });
+  };
 
   const feedbackTimers = new WeakMap<HTMLButtonElement, number>();
 
@@ -255,6 +280,7 @@ const telegramShareHref = `https://t.me/share/url?url=${encodeURIComponent(canon
 
           try {
             await navigator.clipboard.writeText(url);
+            captureCopyShare(btn);
             showButtonFeedback(btn, 'copy', idleLabel, copiedLabel);
           } catch {
             // Clipboard permission denied or unavailable; leave URL unchanged.
@@ -349,6 +375,18 @@ const telegramShareHref = `https://t.me/share/url?url=${encodeURIComponent(canon
         }
 
         if (storyBtn) {
+          const shareOrDownloadStory = async (
+            ready: PreparedEventPoster
+          ): Promise<boolean> => {
+            const outcome = await invokeNativeShare(ready);
+            if (outcome === 'shared') return true;
+            if (outcome === 'fallback') {
+              downloadPoster(ready, storyBtn, 'story');
+              return true;
+            }
+            return false;
+          };
+
           storyBtn.addEventListener('click', async () => {
             if (card.dataset.posterBusy === '1') return;
             card.dataset.posterBusy = '1';
@@ -359,19 +397,18 @@ const telegramShareHref = `https://t.me/share/url?url=${encodeURIComponent(canon
                 const cached = posterStore.getReady();
                 if (cached) {
                   // Invoke Web Share synchronously within transient user activation.
-                  const outcome = await invokeNativeShare(cached);
-                  if (outcome === 'fallback') {
-                    downloadPoster(cached, storyBtn, 'story');
+                  if (await shareOrDownloadStory(cached)) {
+                    trackEventShare(card, 'story');
                   }
                   return;
                 }
 
                 const prepared = await posterStore.prepare();
-                if (navigator.userActivation?.isActive !== false) {
-                  const outcome = await invokeNativeShare(prepared);
-                  if (outcome === 'fallback') {
-                    downloadPoster(prepared, storyBtn, 'story');
-                  }
+                if (
+                  navigator.userActivation?.isActive !== false &&
+                  (await shareOrDownloadStory(prepared))
+                ) {
+                  trackEventShare(card, 'story');
                 }
                 return;
               }
@@ -379,6 +416,7 @@ const telegramShareHref = `https://t.me/share/url?url=${encodeURIComponent(canon
               const prepared =
                 posterStore.getReady() ?? (await posterStore.prepare());
               downloadPoster(prepared, storyBtn, 'story');
+              trackEventShare(card, 'story');
             } catch {
               // Poster export unavailable in this browser context.
             } finally {
@@ -398,6 +436,7 @@ const telegramShareHref = `https://t.me/share/url?url=${encodeURIComponent(canon
               const prepared =
                 posterStore.getReady() ?? (await posterStore.prepare());
               downloadPoster(prepared, saveBtn, 'save');
+              trackEventShare(card, 'save_image');
             } catch {
               // Poster export unavailable in this browser context.
             } finally {

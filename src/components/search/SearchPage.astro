@@ -21,6 +21,7 @@ import {
 import { getLearnPages } from '../../content.config';
 import { useTranslatedPath, useTranslations } from '../../i18n/utils';
 import Layout from '../../layouts/Layout.astro';
+import { glassEventAttrs } from '../../lib/analytics';
 import type { BrevlyLocale } from '../../lib/brevly';
 import { listDirectoryClubs, listDirectoryEvents } from '../../lib/directory';
 import { buildAlternateUrls, hasIndexBlockingQueryParams } from '../../lib/seo';
@@ -166,6 +167,9 @@ const learnIconComponents = {
         action={baseSearchPath}
         method="get"
         role="search"
+        data-search-form
+        data-search-tab={activeTab}
+        data-search-locale={locale}
         class="border-brand-accent bg-surface has-[input:focus-visible]:outline-brand-ink rounded-button flex h-16 w-full items-center gap-3.5 border-2 px-5 has-[input:focus-visible]:outline-3 sm:px-6"
       >
         {activeTab !== 'all' && (
@@ -249,6 +253,11 @@ const learnIconComponents = {
           {suggestionChips.map((chip) => (
             <a
               href={buildSearchHref(baseSearchPath, { q: chip })}
+              {...glassEventAttrs('search_submitted', {
+                source: 'suggestion',
+                tab: activeTab,
+                locale,
+              })}
               class="bg-surface border-border-strong text-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-flex h-9 items-center border px-3.5 text-[12px] font-semibold tracking-[0.5px] transition-colors"
             >
               {chip}
@@ -599,3 +608,27 @@ const learnIconComponents = {
     </div>
   </main>
 </Layout>
+
+<script>
+  import { captureGlassEvent } from '../../lib/analytics';
+
+  const bindSearchAnalytics = () => {
+    const form = document.querySelector<HTMLFormElement>('[data-search-form]');
+    if (!form || form.dataset.analyticsBound === 'true') return;
+    form.dataset.analyticsBound = 'true';
+
+    form.addEventListener('submit', () => {
+      const input = form.querySelector<HTMLInputElement>('input[name="q"]');
+      if (!input || input.value.trim() === '') return;
+
+      captureGlassEvent('search_submitted', {
+        source: 'form',
+        tab: form.dataset.searchTab || 'all',
+        locale: form.dataset.searchLocale,
+      });
+    });
+  };
+
+  bindSearchAnalytics();
+  document.addEventListener('astro:page-load', bindSearchAnalytics);
+</script>

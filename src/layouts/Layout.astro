@@ -97,6 +97,11 @@ const siteNoticeKey = showSiteNotice
 <!doctype html>
 <html lang={lang}>
   <head>
+    <script>
+      import { installViewTransitionGuard } from '../lib/view-transitions';
+
+      installViewTransitionGuard();
+    </script>
     <ClientRouter />
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />

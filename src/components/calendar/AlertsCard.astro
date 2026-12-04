@@ -6,6 +6,7 @@
 import { BellRing, Send } from '@lucide/astro';
 import { getSiteLinks } from '../../content.config';
 import type { BrevlyLocale } from '../../lib/brevly';
+import { glassEventAttrs } from '../../lib/analytics';
 import { useTranslations } from '../../i18n/utils';
 import Button from '../Button.astro';
 
@@ -48,6 +49,10 @@ const links = await getSiteLinks();
     target="_blank"
     rel="noopener noreferrer"
     icon={Send}
+    {...glassEventAttrs('telegram_alerts_clicked', {
+      source: 'calendar_alerts',
+      locale: lang,
+    })}
     class="w-full"
   >
     {t('calendar.alerts.telegram_cta')}

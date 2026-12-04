@@ -2,6 +2,7 @@
 import { LogIn, Menu, Moon, Search, Sun, X } from '@lucide/astro';
 import { BREVLY_URLS } from '../config';
 import { getSiteLinks } from '../content.config';
+import { glassEventAttrs } from '../lib/analytics';
 import {
   getLangFromUrl,
   languages,
@@ -161,6 +162,10 @@ const langLinkClass = (active: boolean) =>
       {signInEnabled ? (
         <a
           href={BREVLY_URLS.signIn}
+          {...glassEventAttrs('sign_in_clicked', {
+            source: 'navbar_desktop',
+            locale: lang,
+          })}
           class:list={[signInClass, 'hidden lg:inline-flex']}
         >
           <LogIn size={14} aria-hidden="true" class="shrink-0" />
@@ -247,6 +252,10 @@ const langLinkClass = (active: boolean) =>
         {signInEnabled ? (
           <a
             href={BREVLY_URLS.signIn}
+            {...glassEventAttrs('sign_in_clicked', {
+              source: 'navbar_mobile',
+              locale: lang,
+            })}
             class:list={[signInClass, 'inline-flex']}
           >
             <LogIn size={14} aria-hidden="true" class="shrink-0" />
