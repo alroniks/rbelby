@@ -9,7 +9,7 @@ import { useTranslatedPath, useTranslations } from '../../i18n/utils';
 import type { BrevlyLocale } from '../../lib/brevly';
 import { listDirectoryEvents } from '../../lib/directory';
 import Button from '../Button.astro';
-import DataNotice from '../common/DataNotice.astro';
+import Banner from '../common/Banner.astro';
 import EmptyState from '../common/EmptyState.astro';
 import EventRow from '../common/EventRow.astro';
 import FestTile from '../common/FestTile.astro';
@@ -82,7 +82,8 @@ const viewAllLabel =
 
   {events.length === 0 ? (
     !result.brevlyAvailable ? (
-      <DataNotice
+      <Banner
+        kind="notice"
         title={t('data_notice.title')}
         body={t('data_notice.body')}
         retryLabel={t('data_notice.retry')}
@@ -101,7 +102,8 @@ const viewAllLabel =
   ) : (
     <>
       {!result.brevlyAvailable && (
-        <DataNotice
+        <Banner
+          kind="notice"
           title={t('data_notice.title')}
           body={t('data_notice.body')}
           retryLabel={t('data_notice.retry')}
@@ -135,7 +137,7 @@ const viewAllLabel =
         {visibleFestEvents.length > 0 && (
           <aside
             class:list={[
-              'flex w-full flex-col gap-3.5',
+              'flex w-full flex-col gap-4',
               visibleNonFestEvents.length > 0 && 'lg:w-[380px] lg:shrink-0',
             ]}
           >

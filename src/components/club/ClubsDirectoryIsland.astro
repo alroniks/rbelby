@@ -25,9 +25,10 @@ import { getRegion, type BrevlyLocale } from '../../lib/brevly';
 import { listDirectoryClubs } from '../../lib/directory';
 import Button from '../Button.astro';
 import { getDefaultSeasonYear } from '../calendar/calendar-helpers';
+import Banner from '../common/Banner.astro';
 import CtaBand from '../common/CtaBand.astro';
-import DataNotice from '../common/DataNotice.astro';
 import EmptyState from '../common/EmptyState.astro';
+import FilterToolbar from '../common/FilterToolbar.astro';
 import PageHeader from '../common/PageHeader.astro';
 import ClubCard from './ClubCard.astro';
 import ClubsInNumbers from './ClubsInNumbers.astro';
@@ -133,9 +134,10 @@ const sortLabels: Record<ClubsDirectorySort, string> = {
     data-clubs-path={clubsPath}
     data-locale={INTL_LOCALE[lang]}
   >
-    <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-7 px-4 pt-10 pb-20 sm:px-8 lg:px-12 xl:px-[120px]">
+    <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-8 px-4 pt-10 pb-20 sm:px-8 lg:px-12 xl:px-[120px]">
       {!result.brevlyAvailable && (
-        <DataNotice
+        <Banner
+          kind="notice"
           title={t('data_notice.title')}
           body={t('data_notice.body')}
           retryLabel={t('data_notice.retry')}
@@ -165,12 +167,12 @@ const sortLabels: Record<ClubsDirectorySort, string> = {
         )
       ) : (
         <>
-          <form
+          <FilterToolbar
+            as="form"
             method="get"
             action={clubsPath}
-            aria-label={t('clubs.toolbar.label')}
-            data-clubs-toolbar
-            class="flex flex-wrap items-center gap-2.5"
+            ariaLabel={t('clubs.toolbar.label')}
+            dataAttributes={{ 'data-clubs-toolbar': '' }}
           >
             <input
               type="hidden"
@@ -179,7 +181,7 @@ const sortLabels: Record<ClubsDirectorySort, string> = {
               data-clubs-city-input
             />
 
-            <label class="border-border-strong bg-surface focus-within:border-text rounded-button flex h-[42px] w-full items-center gap-2 border px-4 transition-colors sm:w-[280px]">
+            <label class="border-border-strong bg-surface focus-within:border-text rounded-button flex h-11 w-full items-center gap-2 border px-4 transition-colors sm:w-[280px]">
               <Search
                 size={15}
                 aria-hidden="true"
@@ -205,7 +207,7 @@ const sortLabels: Record<ClubsDirectorySort, string> = {
                 data-city-chip=""
                 aria-current={!filters.city ? 'true' : undefined}
                 class:list={[
-                  'rounded-button font-body inline-flex h-[38px] items-center gap-2 border px-3.5 transition-colors',
+                  'rounded-button font-body inline-flex h-9 items-center gap-2 border px-3.5 transition-colors',
                   !filters.city
                     ? 'bg-brand-ink text-brand-on-ink border-transparent'
                     : 'bg-surface border-border-strong text-text hover:border-text hover:bg-surface-hover',
@@ -238,7 +240,7 @@ const sortLabels: Record<ClubsDirectorySort, string> = {
                     data-city-chip={opt.key}
                     aria-current={isActive ? 'true' : undefined}
                     class:list={[
-                      'rounded-button font-body inline-flex h-[38px] items-center gap-2 border px-3.5 transition-colors',
+                      'rounded-button font-body inline-flex h-9 items-center gap-2 border px-3.5 transition-colors',
                       isActive
                         ? 'bg-brand-ink text-brand-on-ink border-transparent'
                         : 'bg-surface border-border-strong text-text hover:border-text hover:bg-surface-hover',
@@ -265,7 +267,7 @@ const sortLabels: Record<ClubsDirectorySort, string> = {
 
             <div class="hidden h-px flex-1 lg:block" aria-hidden="true"></div>
 
-            <label class="border-border-strong bg-surface hover:border-text rounded-button relative inline-flex h-[42px] items-center gap-2 border px-4 transition-colors">
+            <label class="border-border-strong bg-surface hover:border-text rounded-button relative inline-flex h-11 items-center gap-2 border px-4 transition-colors">
               <ArrowDownUp
                 size={15}
                 aria-hidden="true"
@@ -295,7 +297,7 @@ const sortLabels: Record<ClubsDirectorySort, string> = {
                 {t('clubs.toolbar.apply')}
               </Button>
             </noscript>
-          </form>
+          </FilterToolbar>
 
           <div
             data-clubs-grid

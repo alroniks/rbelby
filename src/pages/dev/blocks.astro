@@ -5,32 +5,53 @@ import {
   ArrowRight,
   BellRing,
   CalendarPlus,
+  Flag,
+  Mountain,
+  Route,
+  Search,
   Send,
+  Users,
 } from '@lucide/astro';
 import Button from '../../components/Button.astro';
+import Nav from '../../components/Nav.astro';
 import AlertsCard from '../../components/calendar/AlertsCard.astro';
 import DayPopover from '../../components/calendar/DayPopover.astro';
 import YearOverview from '../../components/calendar/YearOverview.astro';
 import ClubCard from '../../components/club/ClubCard.astro';
 import ClubsInNumbers from '../../components/club/ClubsInNumbers.astro';
+import Banner from '../../components/common/Banner.astro';
+import BarLeaderboard from '../../components/common/BarLeaderboard.astro';
 import Breadcrumbs from '../../components/common/Breadcrumbs.astro';
+import ControlTimeline from '../../components/common/ControlTimeline.astro';
 import CtaBand from '../../components/common/CtaBand.astro';
-import DataNotice from '../../components/common/DataNotice.astro';
 import DistanceBadge from '../../components/common/DistanceBadge.astro';
 import EmptyState from '../../components/common/EmptyState.astro';
 import EventCard from '../../components/common/EventCard.astro';
 import EventRow from '../../components/common/EventRow.astro';
+import FilterToolbar from '../../components/common/FilterToolbar.astro';
+import KeyFacts from '../../components/common/KeyFacts.astro';
+import LegPopover from '../../components/common/LegPopover.astro';
 import NoticeBar from '../../components/common/NoticeBar.astro';
 import PageHeader from '../../components/common/PageHeader.astro';
 import Pagination from '../../components/common/Pagination.astro';
+import ProseCard from '../../components/common/ProseCard.astro';
 import SectionHeader from '../../components/common/SectionHeader.astro';
 import StatusChip, {
   type StatusChipState,
 } from '../../components/common/StatusChip.astro';
 import SupportBand from '../../components/common/SupportBand.astro';
 import SupportCard from '../../components/common/SupportCard.astro';
-import ControlTimeline from '../../components/event/ControlTimeline.astro';
-import LegPopover from '../../components/event/LegPopover.astro';
+import TableOfContents from '../../components/common/TableOfContents.astro';
+import ActionCard from '../../components/event/ActionCard.astro';
+import RouteNavigation from '../../components/event/RouteNavigation.astro';
+import LearnTopicCard from '../../components/learn/LearnTopicCard.astro';
+import ResultImpact from '../../components/results/ResultImpact.astro';
+import ResultsTableHead from '../../components/results/ResultsTableHead.astro';
+import {
+  buildControlCheckInSteps,
+  computeSuperRandonneurStatus,
+} from '../../components/results/results-helpers';
+import SrRosette from '../../components/rider/SrRosette.astro';
 import {
   getSiteClubsInNumbers,
   getSiteLinks,
@@ -43,6 +64,8 @@ import {
   DateWindowSchema,
   PublicClubSummarySchema,
   PublicEventSchema,
+  PublicResultEntrySchema,
+  PublicRiderRideSchema,
   TrackSchema,
 } from '../../lib/brevly';
 import type { DirectoryClub, DirectoryEvent } from '../../lib/directory/types';
@@ -220,6 +243,126 @@ const sampleClubs: DirectoryClub[] = [
     nextStartDate: '2027-04-17',
     externalUrl: 'https://forum.poehali.net/',
   },
+];
+
+const sampleTrackReady = create(TrackSchema, {
+  id: 'trk-dev-ready',
+  name: 'Classic 300',
+  distanceKm: 302,
+  elevationM: 2140,
+  gpxUrl: 'https://brevly.app/tracks/300.gpx',
+  controls: sampleBrevet.tracks[0].controls,
+});
+
+const sampleTrackPending = create(TrackSchema, {
+  id: 'trk-dev-pending',
+  name: 'Classic 300',
+  distanceKm: 300,
+  controls: sampleBrevet.tracks[0].controls,
+});
+
+const sampleResultEntry = create(PublicResultEntrySchema, {
+  resultId: 'res-dev-1',
+  riderName: 'Ivan K.',
+  clubName: 'Siabry Randonneurs',
+  trackId: 'trk-dev-1',
+  distanceKm: 200,
+  status: 'finished',
+  elapsedMinutes: 642,
+  homologationNumber: 'BY-27-0142',
+  splits: [
+    {
+      sequence: 1,
+      controlName: 'Hrodna (start)',
+      distanceKm: 0,
+      checkedInAt: '2027-04-17T04:00:00Z',
+    },
+    {
+      sequence: 2,
+      controlName: 'Lahojsk, fuel station',
+      distanceKm: 62,
+      checkedInAt: '2027-04-17T06:50:00Z',
+    },
+    {
+      sequence: 3,
+      controlName: 'Doksycy, cafe Kryvicy',
+      distanceKm: 151,
+      checkedInAt: '2027-04-17T10:12:00Z',
+    },
+    {
+      sequence: 4,
+      controlName: 'Hrodna (finish)',
+      distanceKm: 200,
+      checkedInAt: '2027-04-17T14:42:00Z',
+    },
+  ],
+});
+
+const sampleResultSteps = buildControlCheckInSteps(
+  sampleResultEntry,
+  sampleBrevet.tracks[0]
+);
+
+const srEarnedStatus = computeSuperRandonneurStatus([
+  create(PublicRiderRideSchema, {
+    eventId: 'e1',
+    eventName: '200',
+    date: '2027-04-10',
+    distanceKm: 200,
+  }),
+  create(PublicRiderRideSchema, {
+    eventId: 'e2',
+    eventName: '200b',
+    date: '2027-04-24',
+    distanceKm: 200,
+  }),
+  create(PublicRiderRideSchema, {
+    eventId: 'e3',
+    eventName: '300',
+    date: '2027-05-15',
+    distanceKm: 300,
+  }),
+  create(PublicRiderRideSchema, {
+    eventId: 'e4',
+    eventName: '400',
+    date: '2027-06-05',
+    distanceKm: 400,
+  }),
+  create(PublicRiderRideSchema, {
+    eventId: 'e5',
+    eventName: '600',
+    date: '2027-07-03',
+    distanceKm: 600,
+  }),
+]);
+
+const srPartialStatus = computeSuperRandonneurStatus([
+  create(PublicRiderRideSchema, {
+    eventId: 'e1',
+    eventName: '200',
+    date: '2027-04-10',
+    distanceKm: 200,
+  }),
+  create(PublicRiderRideSchema, {
+    eventId: 'e2',
+    eventName: '200b',
+    date: '2027-04-24',
+    distanceKm: 200,
+  }),
+  create(PublicRiderRideSchema, {
+    eventId: 'e3',
+    eventName: '300',
+    date: '2027-05-15',
+    distanceKm: 300,
+  }),
+]);
+
+const srEmptyStatus = computeSuperRandonneurStatus([]);
+
+const sampleTocHeadings = [
+  { depth: 2, slug: 'what-is-brevet', text: 'What is a brevet' },
+  { depth: 2, slug: 'time-limits', text: 'Time limits and controls' },
+  { depth: 2, slug: 'what-to-bring', text: 'What to bring on the bike' },
 ];
 ---
 
@@ -416,11 +559,215 @@ const sampleClubs: DirectoryClub[] = [
 
       <section class="flex flex-col gap-4">
         <h2 class="font-heading text-text text-[20px] font-extrabold uppercase">
-          Control Timeline (Variant B)
+          Control Timeline (`schedule` & `result`)
         </h2>
         <ControlTimeline
           controls={sampleBrevet.tracks[0].controls}
           locale={lang}
+        />
+        <ControlTimeline
+          mode="result"
+          steps={sampleResultSteps}
+          entryStatus="finished"
+          elapsedMinutes={642}
+          distanceKm={200}
+          eventName={sampleBrevet.name}
+          locale={lang}
+        />
+      </section>
+
+      <section class="flex flex-col gap-4">
+        <h2 class="font-heading text-text text-[20px] font-extrabold uppercase">
+          Unified Nav (`guest`, `signed-in`, `sign-in-disabled`)
+        </h2>
+        <div class="border-border flex flex-col gap-4 overflow-hidden rounded-lg border">
+          <Nav state="guest" interactive={false} />
+          <Nav
+            state="signed-in"
+            account={{
+              name: 'Ivan K.',
+              initials: 'IK',
+              href: '/riders/8100000000001',
+            }}
+            interactive={false}
+          />
+          <Nav state="sign-in-disabled" interactive={false} />
+        </div>
+      </section>
+
+      <section class="flex flex-col gap-4">
+        <h2 class="font-heading text-text text-[20px] font-extrabold uppercase">
+          Key Facts, Prose Card & Learn Topic Cards
+        </h2>
+        <KeyFacts
+          items={[
+            { icon: Route, label: 'Distance', value: '200 km' },
+            { icon: Mountain, label: 'Climbing', value: '1,240 m' },
+            { icon: Flag, label: 'Finishers', value: '42 finishers' },
+            { icon: Users, label: 'Registered', value: '58 riders' },
+          ]}
+        />
+        <div class="grid gap-6 lg:grid-cols-2">
+          <ProseCard
+            title="About the route"
+            body="Quiet paved backroads north of Hrodna with two warm café controls and a flat river valley finish."
+            collapsible
+            lang={lang}
+          />
+          <ProseCard
+            title="Club story"
+            body="Founded in 2014 by riders who wanted regular spring 200 km starts within train reach."
+            lang={lang}
+          />
+        </div>
+        <div class="grid gap-6 lg:grid-cols-2">
+          <LearnTopicCard
+            slug="what-is-a-brevet"
+            title="What is a brevet?"
+            description="Self-supported timed rides from 200 to 1200 km with generous time limits and ACP homologation."
+            icon="compass"
+            lang={lang}
+          />
+          <TableOfContents
+            headings={sampleTocHeadings}
+            label="On this page"
+            share={{
+              url: 'https://rbel.by/learn/what-is-a-brevet',
+              title: 'What is a brevet?',
+              locale: lang,
+            }}
+          />
+        </div>
+      </section>
+
+      <section class="flex flex-col gap-4">
+        <h2 class="font-heading text-text text-[20px] font-extrabold uppercase">
+          Route & Navigation Variants & Action Card States
+        </h2>
+        <div class="flex flex-col gap-6">
+          <RouteNavigation
+            track={sampleTrackReady}
+            locale={lang}
+            variant="ready"
+          />
+          <RouteNavigation
+            track={sampleTrackReady}
+            locale={lang}
+            variant="updated"
+            updatedTitle="Track updated"
+            updatedBody="Minor roadworks detour (+2 km). Re-download before start."
+          />
+          <RouteNavigation
+            track={sampleTrackPending}
+            locale={lang}
+            variant="pending"
+          />
+        </div>
+        <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+          <ActionCard event={sampleBrevet} locale={lang} state="guest" />
+          <ActionCard
+            event={sampleBrevet}
+            locale={lang}
+            state="registered"
+            registration={{
+              trackName: 'Hrodna 200',
+              startLabel: 'Sat, Apr 17, 07:00',
+            }}
+          />
+          <ActionCard
+            event={sampleBrevet}
+            locale={lang}
+            state="finished"
+            riderResult={{
+              officialTime: '10:42',
+              margin: '+2h 48m',
+              resultHref: '/results/6100000000001',
+            }}
+          />
+          <ActionCard event={sampleBrevet} locale={lang} state="cancelled" />
+        </div>
+      </section>
+
+      <section class="flex flex-col gap-4">
+        <h2 class="font-heading text-text text-[20px] font-extrabold uppercase">
+          SR Rosette & Result Impact
+        </h2>
+        <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
+          <SrRosette status={srEarnedStatus} seasonYear={2027} locale={lang} />
+          <SrRosette status={srPartialStatus} seasonYear={2027} locale={lang} />
+          <SrRosette status={srEmptyStatus} seasonYear={2027} locale={lang} />
+        </div>
+        <ResultImpact
+          locale={lang}
+          milestones={[
+            {
+              icon: 'flame',
+              title: 'Finish #14',
+              subtitle: 'In Belarus since 2023',
+            },
+            {
+              icon: 'gauge',
+              title: '18.7 km/h overall pace',
+              subtitle: 'Elapsed 10 h 42 min over 200 km',
+            },
+          ]}
+          srProgress={{
+            status: srPartialStatus,
+            seasonYear: 2027,
+            caption: '300 km locked today, 400 km, 600 km to go.',
+          }}
+        />
+        <ResultImpact
+          locale={lang}
+          milestones={[
+            {
+              icon: 'moon',
+              title: 'Finished in the night',
+              subtitle: 'Finished at 01:42 on Dec 20',
+            },
+          ]}
+        />
+      </section>
+
+      <section class="flex flex-col gap-4">
+        <h2 class="font-heading text-text text-[20px] font-extrabold uppercase">
+          Filter Toolbar, Results Head & Bar Leaderboard
+        </h2>
+        <FilterToolbar>
+          <span class="bg-brand-ink text-brand-on-ink rounded-button font-body inline-flex h-9 items-center px-4 text-[12px] font-semibold uppercase">
+            All 86
+          </span>
+          <div class="relative w-full sm:w-[220px]">
+            <Search
+              size={15}
+              aria-hidden="true"
+              class="text-text-subtle pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2"
+            />
+            <input
+              type="search"
+              placeholder="Find a rider"
+              class="border-border-strong bg-surface text-text rounded-button font-body h-11 w-full border pr-3.5 pl-9 text-[13px]"
+            />
+          </div>
+        </FilterToolbar>
+        <div class="border-border overflow-hidden rounded-lg border-2">
+          <ResultsTableHead
+            mode="individual"
+            controls={sampleBrevet.tracks[0].controls}
+            locale={lang}
+            totalDistanceKm={200}
+          />
+        </div>
+        <div class="border-border overflow-hidden rounded-lg border-2">
+          <ResultsTableHead mode="fleche" locale={lang} />
+        </div>
+        <BarLeaderboard
+          title="Season kilometres"
+          subtitle="From finished brevets in 2027."
+          rows={[
+            { name: 'Ivan K.', value: 4820, valueLabel: '4,820 km' },
+            { name: 'Darya S.', value: 3960, valueLabel: '3,960 km' },
+          ]}
         />
       </section>
 
@@ -464,13 +811,29 @@ const sampleClubs: DirectoryClub[] = [
 
       <section class="flex flex-col gap-4">
         <h2 class="font-heading text-text text-[20px] font-extrabold uppercase">
-          Data Notice
+          Unified Banner (`notice`, `status`, `next-ride`)
         </h2>
-        <DataNotice />
-        <DataNotice
+        <Banner kind="notice" />
+        <Banner
+          kind="notice"
           title="Custom live notice override"
           body="This club's upcoming starts could not be loaded right now. Try refreshing in a moment."
           retryLabel="Reload page"
+        />
+        <Banner
+          kind="status"
+          tone="warn"
+          title="Postponed to Jun 12"
+          body="Same route and controls, updated start date."
+          actionLabel="Full calendar"
+          actionHref="/calendar"
+        />
+        <Banner
+          kind="next-ride"
+          title="Winter Solstice 300, Sat Dec 19, Start 07:00"
+          countdown="64 days"
+          linkHref="/events/4100000000001"
+          lang={lang}
         />
       </section>
 
@@ -515,7 +878,7 @@ const sampleClubs: DirectoryClub[] = [
 
       <section class="flex flex-col gap-6">
         <h2 class="font-heading text-text text-[20px] font-extrabold uppercase">
-          Club Cards & Clubs In Numbers
+          Club Cards (`full` & `compact`) & Clubs In Numbers
         </h2>
         <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           {sampleClubs.map((club) => (
@@ -524,6 +887,11 @@ const sampleClubs: DirectoryClub[] = [
               lang={lang}
               statsYear={clubsInNumbers.statsYear}
             />
+          ))}
+        </div>
+        <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+          {sampleClubs.map((club) => (
+            <ClubCard club={club} lang={lang} density="compact" />
           ))}
         </div>
         <ClubsInNumbers content={clubsInNumbers} />

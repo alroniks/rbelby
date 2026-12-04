@@ -1,0 +1,95 @@
+---
+/**
+ * ResultImpact per design/rbelby.pen: `Block / Result / Impact` (`SBau0`).
+ * Split card with divided milestones on the left (`Ru0vd` `sr-progress` with embedded
+ * `SrRosette`) or full-width milestones (`a9pL84` `milestones-only`) for non-SR rides.
+ */
+import { Award, Flame, Gauge, Moon, Route } from '@lucide/astro';
+import { getLangFromUrl, useTranslations } from '../../i18n/utils';
+import type { BrevlyLocale } from '../../lib/brevly';
+import SrRosette from '../rider/SrRosette.astro';
+import type { SuperRandonneurStatus } from './results-helpers';
+
+export interface ResultImpactMilestone {
+  icon: 'flame' | 'moon' | 'gauge' | 'route' | 'award';
+  title: string;
+  subtitle: string;
+}
+
+interface Props {
+  milestones: readonly ResultImpactMilestone[];
+  srProgress?: {
+    status: SuperRandonneurStatus;
+    seasonYear: number;
+    caption: string;
+  };
+  locale?: BrevlyLocale;
+  class?: string;
+}
+
+const {
+  milestones,
+  srProgress,
+  locale: explicitLocale,
+  class: className,
+} = Astro.props;
+const locale =
+  explicitLocale ?? getLangFromUrl(Astro.url, Astro.originPathname);
+const t = useTranslations(locale);
+
+const iconMap = {
+  flame: Flame,
+  moon: Moon,
+  gauge: Gauge,
+  route: Route,
+  award: Award,
+} as const;
+---
+
+{milestones.length > 0 && (
+  <section
+    class:list={[
+      'bg-surface border-border flex w-full flex-col gap-7 rounded-lg border-2 p-5 sm:p-7 lg:flex-row lg:items-center',
+      className,
+    ]}
+  >
+    <div class="flex min-w-0 flex-1 flex-col gap-4">
+      <h2 class="font-heading text-text text-[22px] leading-tight font-black uppercase sm:text-[24px]">
+        {t('results.ride.impact.title')}
+      </h2>
+
+      <ul class="divide-border divide-y">
+        {milestones.map((item) => {
+          const Icon = iconMap[item.icon];
+          return (
+            <li class="flex items-center gap-3.5 py-3 first:pt-0 last:pb-0">
+              <div class="bg-brand-highlight text-brand-on-highlight rounded-pill flex size-9 shrink-0 items-center justify-center">
+                <Icon size={16} aria-hidden="true" class="shrink-0" />
+              </div>
+              <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+                <p class="font-heading text-text text-[16px] leading-tight font-extrabold">
+                  {item.title}
+                </p>
+                <p class="font-body text-text-muted text-[12px] leading-snug font-medium">
+                  {item.subtitle}
+                </p>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+
+    {srProgress && (
+      <div class="border-border w-full border-t pt-5 lg:w-[356px] lg:shrink-0 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6">
+        <SrRosette
+          embedded
+          status={srProgress.status}
+          seasonYear={srProgress.seasonYear}
+          caption={srProgress.caption}
+          locale={locale}
+        />
+      </div>
+    )}
+  </section>
+)}

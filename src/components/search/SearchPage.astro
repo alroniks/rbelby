@@ -28,7 +28,7 @@ import { buildAlternateUrls, hasIndexBlockingQueryParams } from '../../lib/seo';
 import AlertsCard from '../calendar/AlertsCard.astro';
 import { getDefaultSeasonYear } from '../calendar/calendar-helpers';
 import { getClubInitials } from '../club/format';
-import DataNotice from '../common/DataNotice.astro';
+import Banner from '../common/Banner.astro';
 import EmptyState from '../common/EmptyState.astro';
 import EventRow from '../common/EventRow.astro';
 import { formatMessage, selectPluralForm } from '../common/event-helpers';
@@ -159,8 +159,8 @@ const learnIconComponents = {
   alternateUrls={alternateUrls}
   robots={hasSearchParams ? 'noindex, follow' : undefined}
 >
-  <section class="bg-brand-band w-full pt-10 pb-8 sm:pt-12">
-    <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-4 px-4 sm:px-8 lg:px-12 xl:px-[120px]">
+  <section class="bg-brand-band w-full py-10">
+    <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-5 px-4 sm:px-8 lg:px-12 xl:px-[120px]">
       <h1 class="sr-only">{t('search.title')}</h1>
 
       <form
@@ -268,9 +268,9 @@ const learnIconComponents = {
     </div>
   </section>
 
-  <main class="bg-surface w-full flex-1 pt-9 pb-20 sm:pb-24">
+  <main class="bg-surface w-full flex-1 pt-10 pb-20 sm:pb-24">
     <div class="mx-auto grid w-full max-w-[1440px] grid-cols-[minmax(0,1fr)] items-start gap-8 px-4 sm:px-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:px-12 xl:px-[120px]">
-      <div class="flex min-w-0 flex-col gap-8">
+      <div class="flex min-w-0 flex-col gap-6">
         {query === '' ? (
           <section class="flex flex-col gap-3">
             <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
@@ -316,7 +316,10 @@ const learnIconComponents = {
         ) : (
           <>
             {!brevlyAvailable && (
-              <DataNotice retryHref={Astro.url.pathname + Astro.url.search} />
+              <Banner
+                kind="notice"
+                retryHref={Astro.url.pathname + Astro.url.search}
+              />
             )}
 
             {hasNoResults ? (
@@ -600,7 +603,7 @@ const learnIconComponents = {
           </p>
           <a
             href={calendarHref}
-            class="border-brand-accent text-brand-accent hover:bg-brand-accent-tint active:bg-brand-accent-tint active:inset-shadow-pressed rounded-button font-body inline-flex h-auto min-h-[42px] w-fit max-w-full items-center justify-center gap-2 border px-[18px] py-2.5 text-center text-[12px] leading-tight font-semibold tracking-[1px] whitespace-normal uppercase transition-colors sm:h-[42px] sm:py-0 sm:whitespace-nowrap"
+            class="border-brand-accent text-brand-accent hover:bg-brand-accent-tint active:bg-brand-accent-tint active:inset-shadow-pressed rounded-button font-body inline-flex h-auto min-h-11 w-fit max-w-full items-center justify-center gap-2 border px-[18px] py-2.5 text-center text-[12px] leading-tight font-semibold tracking-[1px] whitespace-normal uppercase transition-colors sm:h-11 sm:py-0 sm:whitespace-nowrap"
           >
             <span>{t('search.tips.cta')}</span>
             <ArrowRight size={14} aria-hidden="true" class="shrink-0" />

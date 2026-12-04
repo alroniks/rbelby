@@ -9,6 +9,7 @@ import {
   ChevronDown,
   CircleDot,
   Layers,
+  SlidersHorizontal,
 } from '@lucide/astro';
 import type { BrevlyLocale } from '../../lib/brevly';
 import { useTranslations } from '../../i18n/utils';
@@ -86,188 +87,228 @@ const openHref = buildCalendarHref(calendarPath, {
   action={calendarPath}
   aria-label={t('calendar.finder.label')}
   data-calendar-finder
+  data-finder-open={activeFilters ? 'true' : 'false'}
   class:list={[
-    'bg-surface border-border flex w-full flex-col gap-4 rounded-lg border-2 p-5',
+    'bg-surface border-border flex w-full flex-col gap-4 rounded-lg border-2 p-4 sm:p-5',
     className,
   ]}
 >
-  {filters.season !== undefined && (
-    <input type="hidden" name="season" value={String(filters.season)} />
-  )}
-  {filters.distance && (
-    <input type="hidden" name="distance" value={filters.distance} />
-  )}
-  {filters.weekends && <input type="hidden" name="weekends" value="1" />}
-  {filters.open && <input type="hidden" name="open" value="1" />}
-  {filters.big && <input type="hidden" name="big" value="1" />}
-
-  <div class="flex flex-col gap-3 md:flex-row md:items-center">
-    <div class="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-2">
-      <label class="border-border-strong hover:border-text rounded-button bg-surface relative flex h-12 items-center gap-2.5 border px-4 transition-colors">
-        <Calendar
-          size={15}
-          aria-hidden="true"
-          class="text-brand-accent shrink-0"
-        />
-        <span class="flex min-w-0 flex-1 flex-col">
-          <span class="font-body text-text-subtle text-[10px] leading-none font-bold tracking-[1px] uppercase">
-            {t('calendar.finder.when')}
-          </span>
-          <select
-            name="month"
-            data-filter-control="month"
-            class="font-body text-text w-full cursor-pointer appearance-none bg-transparent pr-5 text-[13px] font-semibold focus:outline-none"
-          >
-            <option value="">{t('calendar.finder.any_month')}</option>
-            {monthOptions.map((monthKey) => (
-              <option value={monthKey} selected={filters.month === monthKey}>
-                {formatMonthYearLong(monthKey, lang)}
-              </option>
-            ))}
-          </select>
+  <button
+    type="button"
+    data-finder-toggle
+    aria-expanded={activeFilters ? 'true' : 'false'}
+    class="flex w-full items-center justify-between gap-3 sm:hidden"
+  >
+    <span class="inline-flex items-center gap-2">
+      <SlidersHorizontal
+        size={15}
+        aria-hidden="true"
+        class="text-brand-accent shrink-0"
+      />
+      <span class="font-body text-text text-[13px] font-bold">
+        {t('calendar.finder.label')}
+      </span>
+    </span>
+    <span class="inline-flex items-center gap-1.5">
+      {showCount && (
+        <span class="font-body text-text-muted text-[12px] font-semibold">
+          {countSummary}
         </span>
-        <ChevronDown
-          size={14}
-          aria-hidden="true"
-          class="text-text-subtle pointer-events-none shrink-0"
-        />
-      </label>
+      )}
+      <ChevronDown
+        size={15}
+        aria-hidden="true"
+        data-finder-chevron
+        class:list={[
+          'text-text-muted shrink-0 transition-transform',
+          activeFilters && 'rotate-180',
+        ]}
+      />
+    </span>
+  </button>
 
-      <label class="border-border-strong hover:border-text rounded-button bg-surface relative flex h-12 items-center gap-2.5 border px-4 transition-colors">
-        <Layers
-          size={15}
-          aria-hidden="true"
-          class="text-brand-accent shrink-0"
-        />
-        <span class="flex min-w-0 flex-1 flex-col">
-          <span class="font-body text-text-subtle text-[10px] leading-none font-bold tracking-[1px] uppercase">
-            {t('calendar.finder.type')}
+  <div
+    data-finder-body
+    class:list={['flex-col gap-4 sm:flex', activeFilters ? 'flex' : 'hidden']}
+  >
+    {filters.season !== undefined && (
+      <input type="hidden" name="season" value={String(filters.season)} />
+    )}
+    {filters.distance && (
+      <input type="hidden" name="distance" value={filters.distance} />
+    )}
+    {filters.weekends && <input type="hidden" name="weekends" value="1" />}
+    {filters.open && <input type="hidden" name="open" value="1" />}
+    {filters.big && <input type="hidden" name="big" value="1" />}
+
+    <div class="flex flex-col gap-3 md:flex-row md:items-center">
+      <div class="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-2">
+        <label class="border-border-strong hover:border-text rounded-button bg-surface relative flex h-12 items-center gap-2.5 border px-4 transition-colors">
+          <Calendar
+            size={15}
+            aria-hidden="true"
+            class="text-brand-accent shrink-0"
+          />
+          <span class="flex min-w-0 flex-1 flex-col">
+            <span class="font-body text-text-subtle text-[10px] leading-none font-bold tracking-[1px] uppercase">
+              {t('calendar.finder.when')}
+            </span>
+            <select
+              name="month"
+              data-filter-control="month"
+              class="font-body text-text w-full cursor-pointer appearance-none bg-transparent pr-5 text-[13px] font-semibold focus:outline-none"
+            >
+              <option value="">{t('calendar.finder.any_month')}</option>
+              {monthOptions.map((monthKey) => (
+                <option value={monthKey} selected={filters.month === monthKey}>
+                  {formatMonthYearLong(monthKey, lang)}
+                </option>
+              ))}
+            </select>
           </span>
-          <select
-            name="type"
-            data-filter-control="type"
-            class="font-body text-text w-full cursor-pointer appearance-none bg-transparent pr-5 text-[13px] font-semibold focus:outline-none"
-          >
-            <option value="">{t('calendar.finder.all_types')}</option>
-            {EVENT_TYPES.map((eventType) => (
-              <option value={eventType} selected={filters.type === eventType}>
-                {typeLabels[eventType]}
-              </option>
-            ))}
-          </select>
-        </span>
-        <ChevronDown
-          size={14}
-          aria-hidden="true"
-          class="text-text-subtle pointer-events-none shrink-0"
-        />
-      </label>
+          <ChevronDown
+            size={14}
+            aria-hidden="true"
+            class="text-text-subtle pointer-events-none shrink-0"
+          />
+        </label>
+
+        <label class="border-border-strong hover:border-text rounded-button bg-surface relative flex h-12 items-center gap-2.5 border px-4 transition-colors">
+          <Layers
+            size={15}
+            aria-hidden="true"
+            class="text-brand-accent shrink-0"
+          />
+          <span class="flex min-w-0 flex-1 flex-col">
+            <span class="font-body text-text-subtle text-[10px] leading-none font-bold tracking-[1px] uppercase">
+              {t('calendar.finder.type')}
+            </span>
+            <select
+              name="type"
+              data-filter-control="type"
+              class="font-body text-text w-full cursor-pointer appearance-none bg-transparent pr-5 text-[13px] font-semibold focus:outline-none"
+            >
+              <option value="">{t('calendar.finder.all_types')}</option>
+              {EVENT_TYPES.map((eventType) => (
+                <option value={eventType} selected={filters.type === eventType}>
+                  {typeLabels[eventType]}
+                </option>
+              ))}
+            </select>
+          </span>
+          <ChevronDown
+            size={14}
+            aria-hidden="true"
+            class="text-text-subtle pointer-events-none shrink-0"
+          />
+        </label>
+      </div>
+
+      <noscript>
+        <Button type="submit" variant="primary" class="shrink-0">
+          {t('calendar.finder.apply')}
+        </Button>
+      </noscript>
     </div>
 
-    <noscript>
-      <Button type="submit" variant="primary" class="shrink-0">
-        {t('calendar.finder.apply')}
-      </Button>
-    </noscript>
-  </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="font-body text-text-muted mr-1 text-[12px] font-semibold">
+        {t('calendar.finder.distance')}
+      </span>
 
-  <div class="flex flex-wrap items-center gap-2">
-    <span class="font-body text-text-muted mr-1 text-[12px] font-semibold">
-      {t('calendar.finder.distance')}
-    </span>
-
-    {DISTANCE_BANDS.map((band) => {
-      const isActive = filters.distance === band;
-      const chipHref = buildCalendarHref(calendarPath, {
-        ...filters,
-        big: undefined,
-        distance: isActive ? undefined : band,
-      });
-      const label = band === '1000' ? '1000+' : band;
-      return (
-        <a
-          href={chipHref}
-          data-filter-control={`distance:${band}`}
-          aria-label={formatMessage(t('calendar.finder.distance_km_label'), {
-            km: label,
-          })}
-          aria-current={isActive ? 'true' : undefined}
-          class:list={[
-            'rounded-button font-body inline-flex h-8 items-center justify-center border px-3 text-[13px] font-semibold transition-colors',
-            isActive
-              ? 'bg-brand-accent-tint border-brand-accent-tint-border text-brand-accent'
-              : 'border-border-strong text-text hover:border-text hover:bg-surface-hover',
-          ]}
-        >
-          {label}
-        </a>
-      );
-    })}
-
-    <span aria-hidden="true" class="bg-border-strong h-5 w-px shrink-0" />
-
-    <a
-      href={weekendsHref}
-      data-filter-control="weekends"
-      aria-current={filters.weekends ? 'true' : undefined}
-      class:list={[
-        'rounded-button font-body inline-flex h-8 items-center gap-1.5 border px-3 text-[13px] font-semibold transition-colors',
-        filters.weekends
-          ? 'bg-brand-accent-tint border-brand-accent-tint-border text-brand-accent'
-          : 'border-border-strong text-text hover:border-text hover:bg-surface-hover',
-      ]}
-    >
-      <CalendarDays
-        size={13}
-        aria-hidden="true"
-        class:list={[
-          'shrink-0',
-          filters.weekends ? 'text-brand-accent' : 'text-text-muted',
-        ]}
-      />
-      <span>{t('calendar.finder.weekends_only')}</span>
-    </a>
-
-    <a
-      href={openHref}
-      data-filter-control="open"
-      aria-current={filters.open ? 'true' : undefined}
-      class:list={[
-        'rounded-button font-body inline-flex h-8 items-center gap-1.5 border px-3 text-[13px] font-semibold transition-colors',
-        filters.open
-          ? 'bg-brand-accent-tint border-brand-accent-tint-border text-brand-accent'
-          : 'border-border-strong text-text hover:border-text hover:bg-surface-hover',
-      ]}
-    >
-      <CircleDot
-        size={13}
-        aria-hidden="true"
-        class:list={[
-          'shrink-0',
-          filters.open ? 'text-brand-accent' : 'text-text-muted',
-        ]}
-      />
-      <span>{t('calendar.finder.registration_open')}</span>
-    </a>
-
-    {(showCount || activeFilters) && (
-      <div class="ml-auto flex items-center gap-3">
-        {showCount && (
-          <span class="font-body text-text text-[13px] font-semibold">
-            {countSummary}
-          </span>
-        )}
-        {activeFilters && (
+      {DISTANCE_BANDS.map((band) => {
+        const isActive = filters.distance === band;
+        const chipHref = buildCalendarHref(calendarPath, {
+          ...filters,
+          big: undefined,
+          distance: isActive ? undefined : band,
+        });
+        const label = band === '1000' ? '1000+' : band;
+        return (
           <a
-            href={buildCalendarHref(calendarPath, { season: filters.season })}
-            data-filter-control="reset"
-            class="font-body text-brand-accent rounded-[4px] px-1 text-[13px] font-semibold underline-offset-4 hover:underline"
+            href={chipHref}
+            data-filter-control={`distance:${band}`}
+            aria-label={formatMessage(t('calendar.finder.distance_km_label'), {
+              km: label,
+            })}
+            aria-current={isActive ? 'true' : undefined}
+            class:list={[
+              'rounded-button font-body inline-flex h-9 items-center justify-center border px-3 text-[13px] font-semibold transition-colors',
+              isActive
+                ? 'bg-brand-accent-tint border-brand-accent-tint-border text-brand-accent'
+                : 'border-border-strong text-text hover:border-text hover:bg-surface-hover',
+            ]}
           >
-            {t('calendar.finder.reset')}
+            {label}
           </a>
-        )}
-      </div>
-    )}
+        );
+      })}
+
+      <span aria-hidden="true" class="bg-border-strong h-5 w-px shrink-0" />
+
+      <a
+        href={weekendsHref}
+        data-filter-control="weekends"
+        aria-current={filters.weekends ? 'true' : undefined}
+        class:list={[
+          'rounded-button font-body inline-flex h-9 items-center gap-1.5 border px-3 text-[13px] font-semibold transition-colors',
+          filters.weekends
+            ? 'bg-brand-accent-tint border-brand-accent-tint-border text-brand-accent'
+            : 'border-border-strong text-text hover:border-text hover:bg-surface-hover',
+        ]}
+      >
+        <CalendarDays
+          size={13}
+          aria-hidden="true"
+          class:list={[
+            'shrink-0',
+            filters.weekends ? 'text-brand-accent' : 'text-text-muted',
+          ]}
+        />
+        <span>{t('calendar.finder.weekends_only')}</span>
+      </a>
+
+      <a
+        href={openHref}
+        data-filter-control="open"
+        aria-current={filters.open ? 'true' : undefined}
+        class:list={[
+          'rounded-button font-body inline-flex h-9 items-center gap-1.5 border px-3 text-[13px] font-semibold transition-colors',
+          filters.open
+            ? 'bg-brand-accent-tint border-brand-accent-tint-border text-brand-accent'
+            : 'border-border-strong text-text hover:border-text hover:bg-surface-hover',
+        ]}
+      >
+        <CircleDot
+          size={13}
+          aria-hidden="true"
+          class:list={[
+            'shrink-0',
+            filters.open ? 'text-brand-accent' : 'text-text-muted',
+          ]}
+        />
+        <span>{t('calendar.finder.registration_open')}</span>
+      </a>
+
+      {(showCount || activeFilters) && (
+        <div class="ml-auto flex items-center gap-3">
+          {showCount && (
+            <span class="font-body text-text text-[13px] font-semibold">
+              {countSummary}
+            </span>
+          )}
+          {activeFilters && (
+            <a
+              href={buildCalendarHref(calendarPath, { season: filters.season })}
+              data-filter-control="reset"
+              class="font-body text-brand-accent rounded-[4px] px-1 text-[13px] font-semibold underline-offset-4 hover:underline"
+            >
+              {t('calendar.finder.reset')}
+            </a>
+          )}
+        </div>
+      )}
+    </div>
   </div>
 </form>
 
@@ -299,6 +340,23 @@ const openHref = buildCalendarHref(calendarPath, {
       .forEach((form) => {
         if (form.dataset.finderBound === '1') return;
         form.dataset.finderBound = '1';
+
+        const toggleBtn = form.querySelector<HTMLButtonElement>(
+          '[data-finder-toggle]'
+        );
+        const body = form.querySelector<HTMLElement>('[data-finder-body]');
+        const chevron = form.querySelector<HTMLElement>(
+          '[data-finder-chevron]'
+        );
+        toggleBtn?.addEventListener('click', () => {
+          const isOpen = form.dataset.finderOpen === 'true';
+          const next = !isOpen;
+          form.dataset.finderOpen = next ? 'true' : 'false';
+          toggleBtn.setAttribute('aria-expanded', next ? 'true' : 'false');
+          body?.classList.toggle('hidden', !next);
+          body?.classList.toggle('flex', next);
+          chevron?.classList.toggle('rotate-180', next);
+        });
 
         form.addEventListener('submit', (event) => {
           event.preventDefault();

@@ -1,0 +1,139 @@
+---
+/**
+ * ProseCard per design/rbelby.pen: `Block / Common / Prose Card` (`Ssa4b`).
+ * Shared card shell (`p-6 sm:p-7`, `gap-4`, `border-2`, `rounded-lg`) for
+ * organizer notes (`collapsible: true`) and long-form club stories (`collapsible: false`).
+ */
+import { ChevronDown, ChevronUp } from '@lucide/astro';
+import { getLangFromUrl, useTranslations } from '../../i18n/utils';
+import type { BrevlyLocale } from '../../lib/brevly';
+
+interface Props {
+  title: string;
+  body?: string;
+  collapsible?: boolean;
+  lang?: BrevlyLocale;
+  class?: string;
+}
+
+const {
+  title,
+  body,
+  collapsible = false,
+  lang: explicitLang,
+  class: className,
+} = Astro.props;
+
+const lang = explicitLang ?? getLangFromUrl(Astro.url, Astro.originPathname);
+const t = useTranslations(lang);
+const trimmedBody = body?.trim();
+const hasSlot = Astro.slots.has('default');
+const shouldRender = Boolean(trimmedBody || hasSlot);
+---
+
+{shouldRender && (
+  <section
+    data-prose-card={collapsible ? '' : undefined}
+    class:list={[
+      'bg-surface border-border flex w-full flex-col gap-4 rounded-lg border-2 p-6 sm:p-7',
+      className,
+    ]}
+  >
+    <h2 class="font-heading text-text text-[22px] leading-tight font-black uppercase sm:text-[24px]">
+      {title}
+    </h2>
+
+    <div
+      data-prose-body
+      class:list={[
+        'font-body text-text-secondary flex flex-col gap-3 text-[15px] leading-[1.65]',
+        '[&_h3]:font-heading [&_h3]:text-text [&_h3]:pt-1 [&_h3]:text-[16px] [&_h3]:leading-snug [&_h3]:font-extrabold',
+        '[&_ul]:flex [&_ul]:list-disc [&_ul]:flex-col [&_ul]:gap-2 [&_ul]:pl-5',
+        '[&_ol]:flex [&_ol]:list-decimal [&_ol]:flex-col [&_ol]:gap-2 [&_ol]:pl-5',
+        '[&_ul>li]:marker:text-brand-accent [&_ol>li]:marker:text-brand-accent',
+        '[&_blockquote]:bg-brand-accent-tint [&_blockquote]:border-brand-accent [&_blockquote]:text-text [&_blockquote]:rounded-r-[10px] [&_blockquote]:border-l-[3px] [&_blockquote]:px-4 [&_blockquote]:py-3 [&_blockquote]:text-[14px] [&_blockquote]:leading-[1.55] [&_blockquote]:font-medium',
+        collapsible && 'overflow-hidden',
+      ]}
+    >
+      {hasSlot ? <slot /> : <p class="whitespace-pre-line">{trimmedBody}</p>}
+    </div>
+
+    {collapsible && (
+      <div data-prose-toggle-bar hidden class="border-border border-t pt-3.5">
+        <button
+          type="button"
+          data-prose-toggle
+          aria-expanded="false"
+          class="bg-brand-accent-tint text-brand-accent hover:bg-brand-accent-tint-border rounded-pill font-body inline-flex h-[34px] cursor-pointer items-center gap-1.5 px-3.5 text-[12px] font-semibold tracking-[0.5px] transition-colors"
+        >
+          <span data-label-more>{t('common.show_more')}</span>
+          <span data-label-less hidden>
+            {t('common.show_less')}
+          </span>
+          <ChevronDown
+            size={14}
+            aria-hidden="true"
+            data-icon-more
+            class="shrink-0"
+          />
+          <ChevronUp
+            size={14}
+            aria-hidden="true"
+            data-icon-less
+            class="hidden shrink-0"
+          />
+        </button>
+      </div>
+    )}
+  </section>
+)}
+
+<script>
+  const COLLAPSED_MAX_PX = 240;
+
+  const bindProseCards = () => {
+    for (const card of document.querySelectorAll<HTMLElement>(
+      '[data-prose-card]'
+    )) {
+      if (card.dataset.bound === '1') continue;
+      card.dataset.bound = '1';
+
+      const bodyEl = card.querySelector<HTMLElement>('[data-prose-body]');
+      const toggleBar = card.querySelector<HTMLElement>(
+        '[data-prose-toggle-bar]'
+      );
+      const btn = card.querySelector<HTMLButtonElement>('[data-prose-toggle]');
+      if (!bodyEl || !toggleBar || !btn) continue;
+
+      if (bodyEl.scrollHeight <= COLLAPSED_MAX_PX + 40) {
+        toggleBar.hidden = true;
+        continue;
+      }
+
+      const moreLabel = btn.querySelector<HTMLElement>('[data-label-more]');
+      const lessLabel = btn.querySelector<HTMLElement>('[data-label-less]');
+      const moreIcon = btn.querySelector<Element>('[data-icon-more]');
+      const lessIcon = btn.querySelector<Element>('[data-icon-less]');
+
+      const applyState = (expanded: boolean) => {
+        btn.setAttribute('aria-expanded', String(expanded));
+        bodyEl.style.maxHeight = expanded ? '' : `${COLLAPSED_MAX_PX}px`;
+        if (moreLabel) moreLabel.hidden = expanded;
+        if (lessLabel) lessLabel.hidden = !expanded;
+        moreIcon?.classList.toggle('hidden', expanded);
+        lessIcon?.classList.toggle('hidden', !expanded);
+      };
+
+      toggleBar.hidden = false;
+      applyState(false);
+
+      btn.addEventListener('click', () => {
+        const isExpanded = btn.getAttribute('aria-expanded') === 'true';
+        applyState(!isExpanded);
+      });
+    }
+  };
+
+  bindProseCards();
+  document.addEventListener('astro:page-load', bindProseCards);
+</script>

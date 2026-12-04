@@ -1,0 +1,110 @@
+---
+/**
+ * ResultsTableHead per design/rbelby.pen: `Block / Results / Head` (`aGF3C`)
+ * and `Block / Results / Team Head` (`b6bVVC`).
+ */
+import { getLangFromUrl, useTranslations } from '../../i18n/utils';
+import type { BrevlyLocale, ControlPoint } from '../../lib/brevly';
+import { formatNumber } from '../event/event-page';
+
+interface Props {
+  mode: 'individual' | 'fleche';
+  controls?: readonly ControlPoint[];
+  locale: BrevlyLocale;
+  totalDistanceKm?: number;
+}
+
+const { mode, controls = [], locale, totalDistanceKm } = Astro.props;
+const lang = getLangFromUrl(Astro.url, Astro.originPathname);
+const t = useTranslations(lang);
+
+function shortPlaceName(name: string): string {
+  return (
+    name
+      .split(',')[0]
+      .replace(/\s*\([^)]*\)\s*/g, '')
+      .trim() || name
+  );
+}
+---
+
+{mode === 'fleche' ? (
+  <div class="bg-surface-page border-border hidden items-center gap-5 border-b px-6 py-3 md:grid md:grid-cols-[minmax(220px,1.2fr)_minmax(200px,1.4fr)_120px_130px]">
+    <span class="font-body text-text-subtle text-[10px] font-bold tracking-[1px] uppercase">
+      {t('results.table.col_team')}
+    </span>
+    <span class="font-body text-text-subtle text-[10px] font-bold tracking-[1px] uppercase">
+      {t('results.table.col_members')}
+    </span>
+    <span class="font-body text-text-subtle text-right text-[10px] font-bold tracking-[1px] uppercase">
+      {t('results.table.col_distance')}
+    </span>
+    <span class="font-body text-text-subtle text-right text-[10px] font-bold tracking-[1px] uppercase">
+      {t('results.table.col_state')}
+    </span>
+  </div>
+) : (
+  <div class="bg-surface-page border-border hidden items-center gap-5 border-b px-6 py-3 lg:grid lg:grid-cols-[240px_minmax(300px,1fr)_110px_130px]">
+    <span class="font-body text-text-subtle text-[10px] font-bold tracking-[1px] uppercase">
+      {t('results.table.col_rider')}
+    </span>
+
+    {controls.length > 0 ? (
+      <div
+        class="grid items-center gap-2"
+        style={`grid-template-columns: repeat(${controls.length}, minmax(0, 1fr));`}
+      >
+        {controls.map((ctrl, idx) => {
+          const isEndpoint = idx === 0 || idx === controls.length - 1;
+          const badge = isEndpoint ? (idx === 0 ? 'S' : 'F') : String(idx);
+          const topLabel =
+            idx === 0
+              ? t('results.table.start')
+              : idx === controls.length - 1
+                ? t('results.table.finish')
+                : `${formatNumber(ctrl.distanceKm, locale)} ${t('event.unit.km')}`;
+          const subLabel =
+            idx === 0
+              ? `0 ${t('event.unit.km')}`
+              : idx === controls.length - 1
+                ? `${formatNumber(totalDistanceKm ?? ctrl.distanceKm, locale)} ${t('event.unit.km')}`
+                : shortPlaceName(ctrl.name);
+
+          return (
+            <div class="flex min-w-0 flex-col items-center gap-0.5 text-center">
+              <div class="flex items-center gap-1">
+                <span
+                  class:list={[
+                    'font-heading flex size-[18px] shrink-0 items-center justify-center rounded-[5px] text-[10px] leading-none font-extrabold',
+                    isEndpoint
+                      ? 'bg-brand-ink text-brand-on-ink'
+                      : 'bg-brand-accent-tint text-brand-accent',
+                  ]}
+                >
+                  {badge}
+                </span>
+                <span class="font-body text-text-secondary truncate text-[10px] font-bold tracking-[0.5px] uppercase">
+                  {topLabel}
+                </span>
+              </div>
+              <span class="font-body text-text-subtle max-w-full truncate text-[10px] font-medium">
+                {subLabel}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+    ) : (
+      <span class="font-body text-text-subtle text-[10px] font-bold tracking-[1px] uppercase">
+        {t('results.table.col_controls')}
+      </span>
+    )}
+
+    <span class="font-body text-text-subtle text-[10px] font-bold tracking-[1px] uppercase">
+      {t('results.table.col_time')}
+    </span>
+    <span class="font-body text-text-subtle text-right text-[10px] font-bold tracking-[1px] uppercase">
+      {t('results.table.col_state')}
+    </span>
+  </div>
+)}

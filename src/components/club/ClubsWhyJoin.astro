@@ -35,8 +35,8 @@ const iconMap: Record<ClubsWhyJoinIcon, (props: LucideProps) => unknown> = {
 ---
 
 <section class="on-dark bg-brand-ink text-brand-on-ink w-full">
-  <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-11 px-4 py-14 sm:px-8 lg:px-12 lg:py-20 xl:px-[120px]">
-    <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-end lg:gap-12">
+  <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-10 px-4 py-14 sm:px-8 sm:py-[72px] lg:px-12 xl:px-[120px]">
+    <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-start lg:gap-12">
       <div class="flex min-w-0 flex-1 flex-col gap-3.5">
         <p class="font-body text-brand-accent-on-dark text-[12px] leading-none font-bold tracking-[1.5px] uppercase">
           {content.eyebrow}
@@ -55,7 +55,7 @@ const iconMap: Record<ClubsWhyJoinIcon, (props: LucideProps) => unknown> = {
       {content.reasons.map((reason) => {
         const Icon = iconMap[reason.icon];
         return (
-          <article class="bg-brand-on-ink/[0.06] border-brand-on-ink/[0.12] flex flex-col gap-3.5 rounded-lg border p-7">
+          <article class="bg-white/5 border-brand-on-ink/[0.12] flex flex-col gap-3.5 rounded-lg border p-7">
             <div class="bg-brand-on-ink/[0.08] flex size-12 shrink-0 items-center justify-center rounded-full">
               <Icon
                 size={22}

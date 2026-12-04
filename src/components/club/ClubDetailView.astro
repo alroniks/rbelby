@@ -5,7 +5,14 @@
  * `DataNotice` on `unavailable`, or the 404 hero (`Edge: 404`, `p0Qir`) on
  * `not_found` (HTTP status 404 must be set in the caller page frontmatter).
  */
-import { ArrowRight, Calendar, Flag } from '@lucide/astro';
+import {
+  ArrowRight,
+  Calendar,
+  CalendarDays,
+  Flag,
+  Route,
+  Users,
+} from '@lucide/astro';
 import { useTranslatedPath, useTranslations } from '../../i18n/utils';
 import Layout from '../../layouts/Layout.astro';
 import type {
@@ -23,9 +30,11 @@ import {
   buildCalendarHref,
   getDefaultSeasonYear,
 } from '../calendar/calendar-helpers';
-import DataNotice from '../common/DataNotice.astro';
+import Banner from '../common/Banner.astro';
+import BarLeaderboard from '../common/BarLeaderboard.astro';
 import EmptyState from '../common/EmptyState.astro';
 import EventRow from '../common/EventRow.astro';
+import KeyFacts from '../common/KeyFacts.astro';
 import NotFoundPage from '../common/NotFoundPage.astro';
 import PageHeader from '../common/PageHeader.astro';
 import { formatMessage } from '../common/event-helpers';
@@ -33,8 +42,7 @@ import ClubActionCard from './ClubActionCard.astro';
 import ClubContact from './ClubContact.astro';
 import ClubHeader from './ClubHeader.astro';
 import ClubRidingTogether from './ClubRidingTogether.astro';
-import ClubSeasonKilometres from './ClubSeasonKilometres.astro';
-import ClubStatsBar from './ClubStatsBar.astro';
+import { formatClubCount } from './format';
 import {
   computeClubSeasonSummary,
   extractClubSeasonYears,
@@ -153,8 +161,9 @@ const sportsOrganizationJsonLd = clubData
       breadcrumbs={[{ label: t('nav.clubs'), href: '/clubs' }]}
     />
     <main class="bg-surface flex w-full flex-1 flex-col">
-      <div class="mx-auto w-full max-w-[1440px] px-4 py-12 sm:px-8 lg:px-12 xl:px-[120px]">
-        <DataNotice
+      <div class="mx-auto w-full max-w-[1440px] px-4 pt-10 pb-20 sm:px-8 sm:pb-24 lg:px-12 xl:px-[120px]">
+        <Banner
+          kind="notice"
           title={t('data_notice.title')}
           body={t('data_notice.body')}
           retryLabel={t('data_notice.retry')}
@@ -192,16 +201,51 @@ const sportsOrganizationJsonLd = clubData
       <main class="bg-surface flex w-full flex-1 flex-col">
         <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-8 px-4 pt-8 pb-24 sm:px-8 lg:px-12 xl:px-[120px]">
           {hasEvents && seasonSummary && (
-            <ClubStatsBar
-              lang={lang}
-              nextStartLabel={seasonSummary.nextStartLabel}
-              eventsCount={seasonSummary.seasonEventsCount}
-              finishesCount={seasonSummary.finishesCount}
+            <KeyFacts
+              dataAttributes={{ 'data-club-stats-bar': '' }}
+              itemMinWidthClass="min-w-0"
+              listClass="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3 lg:flex lg:flex-wrap lg:items-center lg:justify-between"
+              items={[
+                {
+                  icon: CalendarDays,
+                  label: t('clubs.detail.stats.next_start'),
+                  value: seasonSummary.nextStartLabel ?? '—',
+                  statKey: 'next_start',
+                },
+                {
+                  icon: Route,
+                  label: t('clubs.detail.stats.season_distance'),
+                  soonLabel: t('clubs.card.soon'),
+                  statKey: 'season_distance',
+                },
+                {
+                  icon: Users,
+                  label: t('clubs.detail.stats.members'),
+                  soonLabel: t('clubs.card.soon'),
+                  statKey: 'members',
+                },
+                {
+                  icon: Calendar,
+                  label: t('clubs.detail.stats.events'),
+                  value: formatClubCount(seasonSummary.seasonEventsCount, lang),
+                  statKey: 'events',
+                },
+                {
+                  icon: Flag,
+                  label: t('clubs.detail.stats.finishes'),
+                  value:
+                    seasonSummary.finishesCount !== undefined
+                      ? formatClubCount(seasonSummary.finishesCount, lang)
+                      : undefined,
+                  soonLabel: t('clubs.card.soon'),
+                  statKey: 'finishes',
+                },
+              ]}
             />
           )}
 
           <div class="flex flex-col gap-8 lg:flex-row lg:items-start">
-            <div class="flex min-w-0 flex-1 flex-col gap-7">
+            <div class="flex min-w-0 flex-1 flex-col gap-6">
               {!hasEvents ? (
                 <EmptyState
                   icon={Flag}
@@ -256,9 +300,17 @@ const sportsOrganizationJsonLd = clubData
                     finishesCount={seasonSummary?.finishesCount}
                   />
 
-                  <ClubSeasonKilometres
-                    lang={lang}
-                    seasonYear={selectedSeason}
+                  <BarLeaderboard
+                    title={t('clubs.detail.season_km.title')}
+                    subtitle={formatMessage(
+                      t('clubs.detail.season_km.subtitle'),
+                      {
+                        year: selectedSeason,
+                      }
+                    )}
+                    soonLabel={t('clubs.card.soon')}
+                    soonBody={t('clubs.detail.season_km.soon_body')}
+                    dataAttributes={{ 'data-club-season-km': '' }}
                   />
 
                   {seasonSummary &&

@@ -1,0 +1,183 @@
+---
+/**
+ * BarLeaderboard per design/rbelby.pen: `Block / Common / Bar Leaderboard` (`SVtdZ` / `avo44`).
+ * Shared across `Club` season kilometres (`SVtdZ`) and `/clubs` "Kilometres ridden" (`avo44`).
+ */
+import { ArrowRight } from '@lucide/astro';
+import { getClubInitials } from '../club/format';
+
+export interface BarLeaderboardRow {
+  id?: string;
+  href?: string;
+  name: string;
+  initials?: string;
+  value: number;
+  valueLabel: string;
+}
+
+interface Props {
+  title: string;
+  subtitle?: string;
+  rows?: readonly BarLeaderboardRow[];
+  showAvatars?: boolean;
+  barHeight?: 'sm' | 'md';
+  maxFillPct?: number;
+  moreLabel?: string;
+  moreHref?: string;
+  soonLabel?: string;
+  soonBody?: string;
+  dataAttributes?: Record<string, string | number | undefined>;
+  class?: string;
+}
+
+const {
+  title,
+  subtitle,
+  rows,
+  showAvatars = true,
+  barHeight = 'sm',
+  maxFillPct = 100,
+  moreLabel,
+  moreHref,
+  soonLabel,
+  soonBody,
+  dataAttributes,
+  class: className,
+} = Astro.props;
+
+const hasRows = Boolean(rows && rows.length > 0);
+const maxVal = hasRows ? Math.max(1, ...rows!.map((row) => row.value)) : 1;
+const trackHeightClass =
+  barHeight === 'md' ? 'h-2.5 rounded-[5px]' : 'h-2 rounded-[4px]';
+const fillRadiusClass = barHeight === 'md' ? 'rounded-[5px]' : 'rounded-[4px]';
+const nameWidthClass = showAvatars
+  ? 'w-[120px] sm:w-[150px]'
+  : 'w-[130px] sm:w-[170px]';
+const valueWidthClass = showAvatars
+  ? 'w-[74px] sm:w-[90px]'
+  : 'w-[68px] sm:w-[80px]';
+
+const resolvedDataAttrs = Object.fromEntries(
+  Object.entries(dataAttributes ?? {})
+    .filter(([, value]) => value !== undefined)
+    .map(([key, value]) => [key, String(value)])
+);
+---
+
+<section
+  {...resolvedDataAttrs}
+  class:list={[
+    'bg-surface border-border flex w-full flex-col gap-4 rounded-lg border-2 p-5 sm:p-7',
+    className,
+  ]}
+>
+  <div class="flex flex-col gap-1.5">
+    <h2 class="font-heading text-text text-[20px] leading-tight font-black uppercase sm:text-[24px] sm:leading-none">
+      {title}
+    </h2>
+    {subtitle && (
+      <p class="font-body text-text-muted text-[13px] leading-[1.5] font-medium">
+        {subtitle}
+      </p>
+    )}
+  </div>
+
+  {hasRows && rows ? (
+    <div class="flex flex-col gap-4">
+      {rows.map((row) => {
+        const minPct = barHeight === 'md' ? 2 : 4;
+        const barWidthPct =
+          row.value > 0
+            ? Math.max(
+                minPct,
+                Math.min(
+                  100,
+                  Math.round((row.value / maxVal) * maxFillPct * 10) / 10
+                )
+              )
+            : 0;
+        return (
+          <div class="flex items-center gap-3 sm:gap-3.5">
+            {showAvatars && (
+              <span
+                aria-hidden="true"
+                class="bg-surface-muted font-body text-text-muted flex size-8 shrink-0 items-center justify-center rounded-full text-[11px] font-bold"
+              >
+                {row.initials ?? getClubInitials(row.name)}
+              </span>
+            )}
+            {row.href ? (
+              <a
+                href={row.href}
+                class:list={[
+                  'font-body text-text hover:text-brand-accent shrink-0 truncate rounded-[4px] text-[13px] font-bold transition-colors sm:text-[14px]',
+                  nameWidthClass,
+                ]}
+              >
+                {row.name}
+              </a>
+            ) : (
+              <span
+                class:list={[
+                  'font-body text-text shrink-0 truncate text-[13px] font-bold sm:text-[14px]',
+                  nameWidthClass,
+                ]}
+              >
+                {row.name}
+              </span>
+            )}
+            <div
+              aria-hidden="true"
+              class:list={[
+                'bg-surface-muted min-w-0 flex-1 overflow-hidden',
+                trackHeightClass,
+              ]}
+            >
+              <div
+                class:list={['bg-brand-accent h-full', fillRadiusClass]}
+                style={`width: ${barWidthPct}%`}
+              />
+            </div>
+            <span
+              class:list={[
+                'font-heading text-text shrink-0 text-right text-[14px] font-extrabold whitespace-nowrap sm:text-[15px]',
+                valueWidthClass,
+              ]}
+            >
+              {row.valueLabel}
+            </span>
+          </div>
+        );
+      })}
+
+      {moreLabel &&
+        (moreHref ? (
+          <a
+            href={moreHref}
+            class="font-body text-brand-accent hover:text-brand-accent-hover inline-flex w-fit items-center gap-1.5 pt-1 text-[12px] font-semibold tracking-[1px] uppercase transition-colors"
+          >
+            <span>{moreLabel}</span>
+            <ArrowRight size={14} aria-hidden="true" class="shrink-0" />
+          </a>
+        ) : (
+          <span class="font-body text-brand-accent inline-flex items-center gap-1.5 pt-1 text-[12px] font-semibold tracking-[1px] uppercase">
+            <span>{moreLabel}</span>
+            <ArrowRight size={14} aria-hidden="true" class="shrink-0" />
+          </span>
+        ))}
+    </div>
+  ) : (
+    soonBody && (
+      <div class="bg-surface-page flex flex-wrap items-center gap-3 rounded-md px-4 py-3.5">
+        {soonLabel && (
+          <span class="bg-surface border-border-strong rounded-button font-body text-text-subtle inline-flex h-[22px] shrink-0 items-center border px-2.5 text-[10px] leading-none font-bold tracking-[0.8px] uppercase">
+            <span class="badge-text">{soonLabel}</span>
+          </span>
+        )}
+        <p class="font-body text-text-muted min-w-0 flex-1 text-[13px] leading-[1.5] font-medium">
+          {soonBody}
+        </p>
+      </div>
+    )
+  )}
+</section>

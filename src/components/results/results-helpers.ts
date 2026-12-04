@@ -56,6 +56,11 @@ export interface ControlCheckInStep {
   checkedInAt?: string;
   openTimeOffset?: string;
   closeTimeOffset?: string;
+  legDeltaKm?: number;
+  legMinutes?: number;
+  marginMinutes?: number;
+  isOtlStep: boolean;
+  isDnfStopNext: boolean;
   isStart: boolean;
   isFinish: boolean;
   isLatestChecked: boolean;
@@ -93,7 +98,10 @@ export interface SuperRandonneurStep {
 export interface SuperRandonneurStatus {
   steps: SuperRandonneurStep[];
   completed: Record<SuperRandonneurTarget, boolean>;
+  counts: Record<SuperRandonneurTarget, number>;
   doneCount: number;
+  seriesCount: number;
+  state: 'earned' | 'partial' | 'empty';
   remainingTargets: SuperRandonneurTarget[];
   isSuperRandonneur: boolean;
 }
@@ -166,6 +174,67 @@ export function formatElapsedMinutes(minutes?: number): string {
   const hours = Math.floor(rounded / 60);
   const mins = rounded % 60;
   return `${hours}:${String(mins).padStart(2, '0')}`;
+}
+
+/** Parses control open/close offset (`"+13:30"` or `"06:30"`) into total minutes, or `undefined`. */
+export function parseOffsetMinutes(offset?: string): number | undefined {
+  const trimmed = offset?.trim();
+  if (!trimmed) return undefined;
+  const match = /^\+?(\d+):(\d{2})$/.exec(trimmed);
+  if (!match) return undefined;
+  const hours = Number.parseInt(match[1], 10);
+  const mins = Number.parseInt(match[2], 10);
+  if (!Number.isFinite(hours) || !Number.isFinite(mins) || mins >= 60) {
+    return undefined;
+  }
+  return hours * 60 + mins;
+}
+
+const DURATION_UNITS: Record<
+  BrevlyLocale,
+  { h: string; mCompact: string; mLong: string }
+> = {
+  en: { h: 'h', mCompact: 'm', mLong: 'min' },
+  ru: { h: 'ч', mCompact: 'м', mLong: 'мин' },
+  be: { h: 'г', mCompact: 'хв', mLong: 'хв' },
+};
+
+/** Formats unsigned minute duration (`170` -> `'2h 50m'` compact or `'2 h 50 min'` long). */
+export function formatUnsignedDuration(
+  minutes?: number,
+  locale: BrevlyLocale = 'ru',
+  style: 'compact' | 'long' = 'compact'
+): string | undefined {
+  if (typeof minutes !== 'number' || !Number.isFinite(minutes) || minutes < 0) {
+    return undefined;
+  }
+  const rounded = Math.round(minutes);
+  const hours = Math.floor(rounded / 60);
+  const mins = rounded % 60;
+  const units = DURATION_UNITS[locale];
+  const mUnit = style === 'long' ? units.mLong : units.mCompact;
+
+  if (style === 'long') {
+    if (hours === 0) return `${mins} ${mUnit}`;
+    if (mins === 0) return `${hours} ${units.h}`;
+    return `${hours} ${units.h} ${String(mins).padStart(2, '0')} ${mUnit}`;
+  }
+  if (hours === 0) return `${mins}${mUnit}`;
+  return `${hours}${units.h} ${String(mins).padStart(2, '0')}${mUnit}`;
+}
+
+/** Formats signed margin in minutes relative to close limit (`+1h 18m`, `-16m`, `+0m`). */
+export function formatSignedMargin(
+  minutes?: number,
+  locale: BrevlyLocale = 'ru'
+): string | undefined {
+  if (typeof minutes !== 'number' || !Number.isFinite(minutes)) {
+    return undefined;
+  }
+  const rounded = Math.round(minutes);
+  const sign = rounded < 0 ? '-' : '+';
+  const compact = formatUnsignedDuration(Math.abs(rounded), locale, 'compact');
+  return compact ? `${sign}${compact}` : undefined;
 }
 
 function stripTrailingDots(value: string): string {
@@ -245,7 +314,10 @@ export function buildControlCheckInSteps(
   }
 
   let rawSteps: Array<
-    Omit<ControlCheckInStep, 'isStart' | 'isFinish' | 'isLatestChecked'>
+    Omit<
+      ControlCheckInStep,
+      'isStart' | 'isFinish' | 'isLatestChecked' | 'isOtlStep' | 'isDnfStopNext'
+    >
   >;
 
   const trackControls: readonly ControlPoint[] = track?.controls ?? [];
@@ -280,12 +352,59 @@ export function buildControlCheckInSteps(
     if (step.checkedInAt) lastCheckedIdx = idx;
   });
 
-  return rawSteps.map((step, idx) => ({
-    ...step,
-    isStart: idx === 0,
-    isFinish: idx === rawSteps.length - 1,
-    isLatestChecked: normalizedStatus === 'live' && idx === lastCheckedIdx,
-  }));
+  const startMs = rawSteps[0]?.checkedInAt
+    ? Date.parse(rawSteps[0].checkedInAt)
+    : Number.NaN;
+
+  const enriched = rawSteps.map((step, idx) => {
+    const prev = idx > 0 ? rawSteps[idx - 1] : undefined;
+    const legDeltaKm =
+      prev !== undefined
+        ? Math.max(0, Math.round((step.distanceKm - prev.distanceKm) * 10) / 10)
+        : undefined;
+
+    const currMs = step.checkedInAt ? Date.parse(step.checkedInAt) : Number.NaN;
+    const prevMs = prev?.checkedInAt
+      ? Date.parse(prev.checkedInAt)
+      : Number.NaN;
+    const legMinutes =
+      Number.isFinite(currMs) && Number.isFinite(prevMs) && currMs >= prevMs
+        ? Math.round((currMs - prevMs) / 60000)
+        : undefined;
+
+    const closeOffsetMin = parseOffsetMinutes(step.closeTimeOffset);
+    const marginMinutes =
+      idx > 0 &&
+      Number.isFinite(startMs) &&
+      Number.isFinite(currMs) &&
+      closeOffsetMin !== undefined
+        ? closeOffsetMin - Math.round((currMs - startMs) / 60000)
+        : undefined;
+
+    return {
+      ...step,
+      ...(legDeltaKm !== undefined ? { legDeltaKm } : {}),
+      ...(legMinutes !== undefined ? { legMinutes } : {}),
+      ...(marginMinutes !== undefined ? { marginMinutes } : {}),
+      isStart: idx === 0,
+      isFinish: idx === rawSteps.length - 1,
+      isLatestChecked: normalizedStatus === 'live' && idx === lastCheckedIdx,
+      isOtlStep: false,
+      isDnfStopNext: normalizedStatus === 'dnf' && idx === lastCheckedIdx + 1,
+    };
+  });
+
+  if (normalizedStatus === 'otl') {
+    const firstNegativeIdx = enriched.findIndex(
+      (s) => s.marginMinutes !== undefined && s.marginMinutes < 0
+    );
+    const otlIdx = firstNegativeIdx >= 0 ? firstNegativeIdx : lastCheckedIdx;
+    if (otlIdx >= 0 && enriched[otlIdx]) {
+      enriched[otlIdx] = { ...enriched[otlIdx], isOtlStep: true };
+    }
+  }
+
+  return enriched;
 }
 
 /** Parses URL query filters (`?track=`, `?status=`, `?club=`, `?q=`, `?page=`) safely. */
@@ -612,20 +731,27 @@ export function computeSeasonDistanceBreakdown(
 export function computeSuperRandonneurStatus(
   rides: readonly PublicRiderRide[]
 ): SuperRandonneurStatus {
-  const completed: Record<SuperRandonneurTarget, boolean> = {
-    200: false,
-    300: false,
-    400: false,
-    600: false,
+  const counts: Record<SuperRandonneurTarget, number> = {
+    200: 0,
+    300: 0,
+    400: 0,
+    600: 0,
   };
 
   for (const ride of rides) {
     const band = getDistanceBand(ride.distanceKm);
-    if (band === '200') completed[200] = true;
-    else if (band === '300') completed[300] = true;
-    else if (band === '400') completed[400] = true;
-    else if (ride.distanceKm >= 600) completed[600] = true;
+    if (band === '200') counts[200]++;
+    else if (band === '300') counts[300]++;
+    else if (band === '400') counts[400]++;
+    else if (ride.distanceKm >= 600) counts[600]++;
   }
+
+  const completed: Record<SuperRandonneurTarget, boolean> = {
+    200: counts[200] > 0,
+    300: counts[300] > 0,
+    400: counts[400] > 0,
+    600: counts[600] > 0,
+  };
 
   const steps: SuperRandonneurStep[] = SUPER_RANDONNEUR_TARGETS.map(
     (distanceKm) => ({
@@ -637,11 +763,26 @@ export function computeSuperRandonneurStatus(
     (target) => !completed[target]
   );
   const doneCount = SUPER_RANDONNEUR_TARGETS.length - remainingTargets.length;
+  const seriesCount = Math.min(
+    counts[200],
+    counts[300],
+    counts[400],
+    counts[600]
+  );
+  const state: 'earned' | 'partial' | 'empty' =
+    doneCount === SUPER_RANDONNEUR_TARGETS.length
+      ? 'earned'
+      : doneCount > 0
+        ? 'partial'
+        : 'empty';
 
   return {
     steps,
     completed,
+    counts,
     doneCount,
+    seriesCount,
+    state,
     remainingTargets,
     isSuperRandonneur: doneCount === SUPER_RANDONNEUR_TARGETS.length,
   };

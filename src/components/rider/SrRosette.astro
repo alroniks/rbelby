@@ -1,0 +1,361 @@
+---
+/**
+ * SrRosette per design/rbelby.pen: `Block / Rider / SR Rosette` (`Kn2mx`).
+ * Supports `state: 'earned' | 'partial' | 'empty'` (`e15Bln`, `ZfaBb`, `f026PI`)
+ * plus compact `embedded` header inside `ResultImpact`.
+ */
+import { getLangFromUrl, useTranslations } from '../../i18n/utils';
+import type { BrevlyLocale } from '../../lib/brevly';
+import {
+  interpolateMessage,
+  type SuperRandonneurStatus,
+} from '../results/results-helpers';
+
+interface Props {
+  status: SuperRandonneurStatus;
+  seasonYear?: number;
+  locale?: BrevlyLocale;
+  embedded?: boolean;
+  headerLabel?: string;
+  caption?: string;
+  class?: string;
+}
+
+const {
+  status,
+  seasonYear,
+  locale: explicitLocale,
+  embedded = false,
+  headerLabel,
+  caption,
+  class: className,
+} = Astro.props;
+
+const locale =
+  explicitLocale ?? getLangFromUrl(Astro.url, Astro.originPathname);
+const t = useTranslations(locale);
+
+const targetYear = seasonYear ?? new Date().getUTCFullYear();
+const remainingList = status.remainingTargets
+  .map((d) => `${d} ${t('event.unit.km')}`)
+  .join(', ');
+
+const pillText = embedded
+  ? interpolateMessage(t('rider.rosette.progress'), { done: status.doneCount })
+  : status.state === 'earned'
+    ? status.seriesCount > 1
+      ? interpolateMessage(t('rider.rosette.earned_mult'), {
+          count: status.seriesCount,
+        })
+      : t('rider.rosette.earned')
+    : interpolateMessage(t('rider.rosette.medals_progress'), {
+        done: status.doneCount,
+      });
+
+const resolvedCaption =
+  caption ??
+  (status.state === 'earned'
+    ? status.seriesCount > 1
+      ? interpolateMessage(t('rider.rosette.caption_series_count'), {
+          count: status.seriesCount,
+          year: targetYear,
+        })
+      : interpolateMessage(t('rider.rosette.caption_earned'), {
+          year: targetYear,
+        })
+    : status.state === 'partial'
+      ? interpolateMessage(t('rider.rosette.caption_partial'), {
+          year: targetYear,
+          list: remainingList,
+        })
+      : t('rider.rosette.caption_empty'));
+
+const done200 = status.completed[200];
+const done300 = status.completed[300];
+const done400 = status.completed[400];
+const done600 = status.completed[600];
+const count200 = status.counts[200];
+const count300 = status.counts[300];
+const count400 = status.counts[400];
+const count600 = status.counts[600];
+---
+
+<div
+  class:list={[
+    'flex w-full flex-col',
+    embedded
+      ? 'gap-2'
+      : 'bg-surface border-border gap-3.5 rounded-lg border-2 p-5 sm:p-6',
+    className,
+  ]}
+>
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    {embedded ? (
+      <p class="font-body text-text-subtle text-[10px] leading-none font-bold tracking-[1px] uppercase">
+        {headerLabel ??
+          interpolateMessage(t('results.ride.impact.sr_header'), {
+            year: targetYear,
+          })}
+      </p>
+    ) : (
+      <h2 class="font-heading text-text text-[16px] leading-none font-black tracking-[0.4px] uppercase">
+        {headerLabel ?? t('rider.rosette.title')}
+      </h2>
+    )}
+
+    <span
+      class:list={[
+        'rounded-pill font-body inline-flex items-center font-extrabold uppercase whitespace-nowrap',
+        embedded || status.state === 'earned'
+          ? 'bg-brand-highlight text-brand-on-highlight px-2 py-[3px] text-[10px] leading-none tracking-[0.8px]'
+          : 'bg-surface-muted text-text-muted px-2.5 py-1 text-[10px] leading-none tracking-[0.9px]',
+        !embedded &&
+          status.state === 'earned' &&
+          'px-2.5 py-1 tracking-[0.9px]',
+      ]}
+    >
+      <span class="badge-text">{pillText}</span>
+    </span>
+  </div>
+
+  <div class="mx-auto w-full max-w-[332px] overflow-x-auto">
+    <div
+      role="img"
+      aria-label={`${t('rider.rosette.title')}: ${pillText}`}
+      class="relative mx-auto h-[228px] w-[332px] shrink-0 select-none"
+    >
+      {/* Directional ribbons */}
+      <div
+        aria-hidden="true"
+        class:list={[
+          'absolute top-0 left-[156px] h-7 w-5 rounded-t-[4px]',
+          done600 ? 'bg-dist-600/35' : 'bg-surface-muted/65',
+        ]}
+      />
+      <div
+        aria-hidden="true"
+        class:list={[
+          'absolute top-[104px] left-[252px] h-5 w-[34px] rounded-r-[4px]',
+          done200 ? 'bg-dist-200/35' : 'bg-surface-muted/65',
+        ]}
+      />
+      <div
+        aria-hidden="true"
+        class:list={[
+          'absolute top-[200px] left-[156px] h-7 w-5 rounded-b-[4px]',
+          done300 ? 'bg-dist-300/35' : 'bg-surface-muted/65',
+        ]}
+      />
+      <div
+        aria-hidden="true"
+        class:list={[
+          'absolute top-[104px] left-[46px] h-5 w-[34px] rounded-l-[4px]',
+          done400 ? 'bg-tier-gold/35' : 'bg-surface-muted/65',
+        ]}
+      />
+
+      {/* Medal 200 (East, underneath overlap) */}
+      <div
+        class:list={[
+          'ring-surface absolute top-[70px] left-[170px] flex size-[88px] items-center justify-center rounded-full ring-4',
+          done200 ? 'bg-dist-200' : 'bg-surface-page',
+        ]}
+      >
+        <div
+          class:list={[
+            'size-[76px] rounded-full border-[1.5px]',
+            done200 ? 'border-white/30' : 'border-border-strong border-dashed',
+          ]}
+        />
+      </div>
+
+      {/* Medal 300 (South) */}
+      <div
+        class:list={[
+          'ring-surface absolute top-[118px] left-[122px] flex size-[88px] items-center justify-center rounded-full ring-4',
+          done300
+            ? 'bg-dist-300 text-brand-on-ink'
+            : 'bg-surface-page text-text-subtle',
+        ]}
+      >
+        <div
+          class:list={[
+            'flex size-[76px] flex-col items-center justify-center rounded-full border-[1.5px] pt-4',
+            done300 ? 'border-white/30' : 'border-border-strong border-dashed',
+          ]}
+        >
+          <span class="font-heading text-[19px] leading-none font-black">
+            300
+          </span>
+          <span
+            class:list={[
+              'font-body text-[8px] leading-none font-bold tracking-[1px] uppercase',
+              done300 ? 'opacity-80' : 'opacity-65',
+            ]}
+          >
+            {t('event.unit.km')}
+          </span>
+        </div>
+      </div>
+
+      {/* Medal 400 (West) */}
+      <div
+        class:list={[
+          'ring-surface absolute top-[70px] left-[74px] flex size-[88px] items-center justify-center rounded-full ring-4',
+          done400
+            ? 'bg-tier-gold text-on-dist'
+            : 'bg-surface-page text-text-subtle',
+        ]}
+      >
+        <div
+          class:list={[
+            'flex size-[76px] flex-col items-center justify-center rounded-full border-[1.5px] pt-0.5 pr-3.5',
+            done400 ? 'border-white/30' : 'border-border-strong border-dashed',
+          ]}
+        >
+          <span class="font-heading text-[19px] leading-none font-black">
+            400
+          </span>
+          <span
+            class:list={[
+              'font-body text-[8px] leading-none font-bold tracking-[1px] uppercase',
+              done400 ? 'opacity-80' : 'opacity-65',
+            ]}
+          >
+            {t('event.unit.km')}
+          </span>
+        </div>
+      </div>
+
+      {/* Medal 600 (North) */}
+      <div
+        class:list={[
+          'ring-surface absolute top-[22px] left-[122px] flex size-[88px] items-center justify-center rounded-full ring-4',
+          done600
+            ? 'bg-dist-600 text-on-dist'
+            : 'bg-surface-page text-text-subtle',
+        ]}
+      >
+        <div
+          class:list={[
+            'flex size-[76px] flex-col items-center justify-center rounded-full border-[1.5px] pb-3.5',
+            done600 ? 'border-white/30' : 'border-border-strong border-dashed',
+          ]}
+        >
+          <span class="font-heading text-[19px] leading-none font-black">
+            600
+          </span>
+          <span
+            class:list={[
+              'font-body text-[8px] leading-none font-bold tracking-[1px] uppercase',
+              done600 ? 'opacity-80' : 'opacity-65',
+            ]}
+          >
+            {t('event.unit.km')}
+          </span>
+        </div>
+      </div>
+
+      {/* Medal 200 Top Overlap weave over Medal 600 */}
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute top-[66px] left-[166px] h-12 w-24 overflow-hidden"
+      >
+        <div
+          class:list={[
+            'ring-surface absolute top-1 left-1 flex size-[88px] items-center justify-center rounded-full ring-4',
+            done200 ? 'bg-dist-200' : 'bg-surface-page',
+          ]}
+        >
+          <div
+            class:list={[
+              'size-[76px] rounded-full border-[1.5px]',
+              done200
+                ? 'border-white/30'
+                : 'border-border-strong border-dashed',
+            ]}
+          />
+        </div>
+      </div>
+
+      {/* Medal 200 Label above weave */}
+      <div
+        class:list={[
+          'pointer-events-none absolute top-[76px] left-[176px] flex size-[76px] flex-col items-center justify-center pt-0.5 pl-3.5',
+          done200 ? 'text-brand-on-accent' : 'text-text-subtle',
+        ]}
+      >
+        <span class="font-heading text-[19px] leading-none font-black">
+          200
+        </span>
+        <span
+          class:list={[
+            'font-body text-[8px] leading-none font-bold tracking-[1px] uppercase',
+            done200 ? 'opacity-80' : 'opacity-65',
+          ]}
+        >
+          {t('event.unit.km')}
+        </span>
+      </div>
+
+      {/* Multiplier count pills */}
+      {count200 > 0 && (
+        <span class="on-dark bg-brand-ink text-brand-highlight ring-surface font-body rounded-pill absolute top-[134px] left-[231px] inline-flex h-[22px] items-center justify-center px-[7px] text-[10px] leading-none font-extrabold ring-2">
+          {`×${count200}`}
+        </span>
+      )}
+      {count300 > 0 && (
+        <span class="on-dark bg-brand-ink text-brand-highlight ring-surface font-body rounded-pill absolute top-[182px] left-[121px] inline-flex h-[22px] items-center justify-center px-[7px] text-[10px] leading-none font-extrabold ring-2">
+          {`×${count300}`}
+        </span>
+      )}
+      {count400 > 0 && (
+        <span class="on-dark bg-brand-ink text-brand-highlight ring-surface font-body rounded-pill absolute top-[72px] left-[73px] inline-flex h-[22px] items-center justify-center px-[7px] text-[10px] leading-none font-extrabold ring-2">
+          {`×${count400}`}
+        </span>
+      )}
+      {count600 > 0 && (
+        <span class="on-dark bg-brand-ink text-brand-highlight ring-surface font-body rounded-pill absolute top-[24px] left-[183px] inline-flex h-[22px] items-center justify-center px-[7px] text-[10px] leading-none font-extrabold ring-2">
+          {`×${count600}`}
+        </span>
+      )}
+
+      {/* Center SR Keystone */}
+      <div
+        class:list={[
+          'ring-surface absolute top-[86px] left-[138px] flex size-14 items-center justify-center rounded-full ring-4',
+          status.state === 'earned'
+            ? 'bg-brand-highlight text-brand-on-highlight'
+            : 'bg-surface text-text-subtle',
+        ]}
+      >
+        <div
+          class:list={[
+            'flex size-12 flex-col items-center justify-center rounded-full pt-0.5',
+            status.state === 'earned'
+              ? 'border-brand-on-highlight border-2'
+              : 'border-border-strong border-[1.5px] border-dashed',
+          ]}
+        >
+          <span class="font-heading text-[18px] leading-[0.95] font-black">
+            SR
+          </span>
+          {status.state === 'earned' && status.seriesCount > 1 && (
+            <span class="font-body text-[10px] leading-none font-extrabold">
+              {`×${status.seriesCount}`}
+            </span>
+          )}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p
+    class:list={[
+      'font-body text-text-muted text-[12px] leading-[1.45]',
+      embedded ? 'text-left' : 'text-center',
+    ]}
+  >
+    {resolvedCaption}
+  </p>
+</div>

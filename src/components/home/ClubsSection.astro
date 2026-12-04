@@ -7,9 +7,9 @@ import { useTranslations } from '../../i18n/utils';
 import { getRegion, type BrevlyLocale } from '../../lib/brevly';
 import { listDirectoryClubs } from '../../lib/directory';
 import { getDefaultSeasonYear } from '../calendar/calendar-helpers';
-import DataNotice from '../common/DataNotice.astro';
+import Banner from '../common/Banner.astro';
 import EmptyState from '../common/EmptyState.astro';
-import ClubTile from './ClubTile.astro';
+import ClubCard from '../club/ClubCard.astro';
 
 interface Props {
   lang: BrevlyLocale;
@@ -29,7 +29,8 @@ const result = await listDirectoryClubs({ locale: lang, seasonYear, now });
 
 {result.data.length === 0 ? (
   !result.brevlyAvailable ? (
-    <DataNotice
+    <Banner
+      kind="notice"
       title={t('data_notice.title')}
       body={t('data_notice.body')}
       retryLabel={t('data_notice.retry')}
@@ -44,7 +45,8 @@ const result = await listDirectoryClubs({ locale: lang, seasonYear, now });
 ) : (
   <div class="flex flex-col gap-6">
     {!result.brevlyAvailable && (
-      <DataNotice
+      <Banner
+        kind="notice"
         title={t('data_notice.title')}
         body={t('data_notice.body')}
         retryLabel={t('data_notice.retry')}
@@ -53,7 +55,7 @@ const result = await listDirectoryClubs({ locale: lang, seasonYear, now });
     )}
     <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {result.data.map((club) => (
-        <ClubTile club={club} lang={lang} />
+        <ClubCard club={club} lang={lang} density="compact" />
       ))}
     </div>
   </div>

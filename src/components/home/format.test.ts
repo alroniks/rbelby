@@ -9,19 +9,9 @@ import {
 import type { ExternalDirectoryEvent } from '../../lib/directory/types';
 import {
   buildNextStartsHref,
-  formatClubEventsCount,
-  getClubInitials,
   getEventFilterTags,
   parseNextStartsFilter,
 } from './format';
-
-const messages: Record<string, string> = {
-  'home.clubs.events_one': '{count} event',
-  'home.clubs.events_few': '{count} events',
-  'home.clubs.events_many': '{count} events',
-};
-
-const t = (key: string): string => messages[key] ?? key;
 
 function makeEvent(overrides: {
   type?: string;
@@ -133,15 +123,5 @@ describe('buildNextStartsHref', () => {
       '/be?filter=600%2B#next-starts'
     );
     expect(buildNextStartsHref('/en', 'fest', false)).toBe('/en?filter=fest');
-  });
-});
-
-describe('getClubInitials & formatClubEventsCount', () => {
-  it('builds two-letter initials and formats pluralized club event counts', () => {
-    expect(getClubInitials('Siabry Randonneurs')).toBe('SR');
-    expect(getClubInitials('Siabry')).toBe('SI');
-    expect(getClubInitials('')).toBe('RB');
-    expect(formatClubEventsCount(1, 'en', t)).toBe('1 event');
-    expect(formatClubEventsCount(3, 'en', t)).toBe('3 events');
   });
 });

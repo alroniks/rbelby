@@ -1,0 +1,855 @@
+---
+/**
+ * ControlTimeline per design/rbelby.pen: `Block / Common / Control Timeline` (`S1B4q5`).
+ * Consolidates Event schedule (`RCUSP`, `mode: 'schedule'`) and Ride Result
+ * `Control by control` (`Nv9Gh`, `mode: 'result'`).
+ */
+import { CircleCheck } from '@lucide/astro';
+import { getLangFromUrl, useTranslations } from '../../i18n/utils';
+import type { BrevlyLocale, ControlPoint } from '../../lib/brevly';
+import { serializeInlineJson } from '../../lib/seo';
+import { formatNumber, interpolate } from '../event/event-page';
+import {
+  formatElapsedMinutes,
+  formatMinskCheckInParts,
+  formatSignedMargin,
+  formatUnsignedDuration,
+  type ControlCheckInStep,
+  type ResultStatus,
+} from '../results/results-helpers';
+import { selectPluralForm } from './event-helpers';
+import LegPopover, { type RenderedLegPopoverPayload } from './LegPopover.astro';
+
+interface Props {
+  mode?: 'schedule' | 'result';
+  controls?: ControlPoint[];
+  isFest?: boolean;
+  steps?: ControlCheckInStep[];
+  entryStatus?: ResultStatus;
+  elapsedMinutes?: number;
+  distanceKm?: number;
+  eventName?: string;
+  locale: BrevlyLocale;
+}
+
+const {
+  mode = 'schedule',
+  controls = [],
+  isFest = false,
+  steps = [],
+  entryStatus = 'finished',
+  elapsedMinutes,
+  distanceKm,
+  eventName,
+  locale,
+} = Astro.props;
+const lang = getLangFromUrl(Astro.url, Astro.originPathname);
+const t = useTranslations(lang);
+
+function getStopBadge(index: number, total: number): string {
+  if (index === 0) return 'S';
+  if (index === total - 1) return 'F';
+  return String(index);
+}
+
+function shortPlaceName(name: string): string {
+  return (
+    name
+      .split(',')[0]
+      .replace(/\s*\([^)]*\)\s*/g, '')
+      .trim() || name
+  );
+}
+
+function formatEstimatedTime(
+  deltaKm: number,
+  currentLang: BrevlyLocale
+): string {
+  const totalMinutes = Math.max(5, Math.round((deltaKm / 24) * 60));
+  return formatUnsignedDuration(totalMinutes, currentLang, 'compact') ?? '5m';
+}
+
+interface RouteLeg extends RenderedLegPopoverPayload {
+  index: number;
+  weight: number;
+  ariaLabel: string;
+}
+
+const legs: RouteLeg[] = [];
+if (mode === 'schedule') {
+  for (let i = 1; i < controls.length; i++) {
+    const prev = controls[i - 1];
+    const curr = controls[i];
+    const deltaKm = Math.max(
+      0,
+      Math.round((curr.distanceKm - prev.distanceKm) * 10) / 10
+    );
+    const weight = Math.max(curr.distanceKm - prev.distanceKm, 1);
+    const fromShort = shortPlaceName(prev.name);
+    const toShort = shortPlaceName(curr.name);
+    const fromControlLabel =
+      i - 1 === 0
+        ? t('event.controls.start').toUpperCase()
+        : interpolate(t('event.controls.checkpoint'), {
+            index: i - 1,
+          }).toUpperCase();
+    const toControlLabel =
+      i === controls.length - 1
+        ? t('event.controls.finish').toUpperCase()
+        : interpolate(t('event.controls.checkpoint'), {
+            index: i,
+          }).toUpperCase();
+
+    legs.push({
+      index: i,
+      weight,
+      eyebrow: interpolate(t('event.leg_popover.eyebrow'), {
+        index: i,
+        from: fromControlLabel,
+        to: toControlLabel,
+      }),
+      routeTitle: `${fromShort} → ${toShort}`,
+      kmPill: `${formatNumber(deltaKm, locale)} ${t('event.unit.km')}`,
+      segmentValue: `${formatNumber(prev.distanceKm, locale)} → ${formatNumber(curr.distanceKm, locale)}`,
+      estTimeValue: formatEstimatedTime(deltaKm, lang),
+      windowValue: `${curr.openTimeOffset} – ${curr.closeTimeOffset}`,
+      footerText: interpolate(t('event.leg_popover.closes_at'), {
+        place: curr.name,
+        time: curr.closeTimeOffset,
+      }),
+      ariaLabel: `${fromShort} → ${toShort} (${formatNumber(deltaKm, locale)} ${t('event.unit.km')})`,
+    });
+  }
+}
+
+const firstCtrl = controls[0];
+const lastCtrl = controls[controls.length - 1];
+const startAxisText = isFest
+  ? t('event.controls.axis_own_start')
+  : interpolate(t('event.controls.axis_start'), {
+      window: firstCtrl
+        ? `${firstCtrl.openTimeOffset}–${firstCtrl.closeTimeOffset}`
+        : '+00:00–+01:00',
+    });
+const midAxisText = interpolate(
+  selectPluralForm(lang, legs.length, {
+    one: t('event.controls.axis_mid_one'),
+    few: t('event.controls.axis_mid_few'),
+    many: t('event.controls.axis_mid_many'),
+    other: t('event.controls.axis_mid_many'),
+  }),
+  { count: legs.length }
+);
+const endAxisText = lastCtrl
+  ? isFest
+    ? interpolate(t('event.controls.axis_end'), {
+        km: formatNumber(lastCtrl.distanceKm, locale),
+        limit: lastCtrl.closeTimeOffset,
+      })
+    : interpolate(t('event.controls.axis_end_brevet'), {
+        km: formatNumber(lastCtrl.distanceKm, locale),
+        limit: lastCtrl.closeTimeOffset,
+      })
+  : '';
+
+const serializedLegs = serializeInlineJson(
+  Object.fromEntries(legs.map((leg) => [String(leg.index), leg]))
+);
+
+interface ResultSegment {
+  weight: number;
+  fillClass: string;
+}
+
+const resultLegs: ResultSegment[] = [];
+if (mode === 'result') {
+  for (let i = 1; i < steps.length; i++) {
+    const prev = steps[i - 1];
+    const curr = steps[i];
+    const weight = Math.max(curr.distanceKm - prev.distanceKm, 1);
+    const legChecked = Boolean(prev.checkedInAt && curr.checkedInAt);
+    const isFinishGreen =
+      entryStatus === 'finished' && i === steps.length - 1 && legChecked;
+    const fillClass = isFinishGreen
+      ? 'bg-status-success'
+      : curr.isOtlStep
+        ? 'bg-status-warn'
+        : legChecked
+          ? 'bg-brand-accent'
+          : 'bg-surface-muted';
+    resultLegs.push({ weight, fillClass });
+  }
+}
+
+const firstResultStep = steps[0];
+const lastResultStep = steps[steps.length - 1];
+const startResultParts = formatMinskCheckInParts(
+  firstResultStep?.checkedInAt,
+  locale
+);
+const endResultParts = formatMinskCheckInParts(
+  lastResultStep?.checkedInAt,
+  locale
+);
+const resolvedTotalKm =
+  distanceKm && distanceKm > 0 ? distanceKm : (lastResultStep?.distanceKm ?? 0);
+const officialTimeText = formatElapsedMinutes(elapsedMinutes);
+const hasOfficialTime =
+  typeof elapsedMinutes === 'number' &&
+  Number.isFinite(elapsedMinutes) &&
+  elapsedMinutes > 0;
+const finishMargin = lastResultStep?.marginMinutes;
+const finishMarginAbs =
+  finishMargin !== undefined
+    ? formatUnsignedDuration(Math.abs(finishMargin), locale, 'long')
+    : undefined;
+const showFinishMarginMeta = Boolean(
+  finishMargin !== undefined && finishMarginAbs && lastResultStep?.checkedInAt
+);
+const isFinishInHand = finishMargin !== undefined && finishMargin >= 0;
+const finishMarginLabel = finishMarginAbs
+  ? isFinishInHand
+    ? interpolate(t('results.ride.official_in_hand'), { time: finishMarginAbs })
+    : interpolate(t('results.ride.official_over_limit'), {
+        time: finishMarginAbs,
+      })
+  : undefined;
+const overallSpeed =
+  hasOfficialTime && resolvedTotalKm > 0
+    ? (resolvedTotalKm / (elapsedMinutes! / 60)).toFixed(1)
+    : undefined;
+const resultStartAxis = startResultParts
+  ? interpolate(t('results.ride.axis_start'), { time: startResultParts.time })
+  : `0 ${t('event.unit.km')}`;
+const resultMidAxis =
+  overallSpeed && resultLegs.length > 0
+    ? interpolate(t('results.ride.axis_overall'), {
+        legs: resultLegs.length,
+        speed: overallSpeed,
+      })
+    : undefined;
+const resultEndAxis =
+  endResultParts && entryStatus === 'finished'
+    ? interpolate(t('results.ride.axis_finish'), {
+        km: formatNumber(resolvedTotalKm, locale),
+        time: endResultParts.time,
+      })
+    : resolvedTotalKm > 0
+      ? `${formatNumber(resolvedTotalKm, locale)} ${t('event.unit.km')}`
+      : '';
+const isFinishGreenAxis = Boolean(entryStatus === 'finished' && endResultParts);
+
+const isResultMode = mode === 'result';
+const showSchedule = mode === 'schedule' && controls.length > 0;
+const hasScheduleLegs = legs.length > 0;
+const hasResultLegs = resultLegs.length > 0;
+const hasEmptyResultSteps = steps.length === 0;
+
+const renderedResultLegs = resultLegs.map((seg, idx) => ({
+  weight: seg.weight,
+  fillClass: seg.fillClass,
+  radiusClass:
+    resultLegs.length === 1
+      ? 'rounded-[4px]'
+      : idx === 0
+        ? 'rounded-l-[4px] rounded-r-[2px]'
+        : idx === resultLegs.length - 1
+          ? 'rounded-r-[4px] rounded-l-[2px]'
+          : 'rounded-[2px]',
+}));
+
+const renderedResultSteps = steps.map((step, idx) => {
+  const isChecked = Boolean(step.checkedInAt);
+  const checkInParts = formatMinskCheckInParts(step.checkedInAt, locale);
+  const isFinishChecked =
+    step.isFinish && isChecked && entryStatus === 'finished';
+  const badgeText = getStopBadge(idx, steps.length);
+  const legDurationText =
+    step.legMinutes !== undefined
+      ? formatUnsignedDuration(step.legMinutes, locale, 'long')
+      : undefined;
+  const splitMeta = step.isStart
+    ? checkInParts
+      ? interpolate(t('results.ride.split_start'), {
+          date: checkInParts.shortDate,
+        })
+      : undefined
+    : legDurationText
+      ? interpolate(t('results.ride.split_leg'), {
+          index: idx,
+          duration: legDurationText,
+        })
+      : undefined;
+  const marginText =
+    idx > 0 && isChecked
+      ? formatSignedMargin(step.marginMinutes, locale)
+      : undefined;
+  const isNegativeMargin =
+    step.marginMinutes !== undefined && step.marginMinutes < 0;
+  const legDeltaLabel =
+    idx > 0 && step.legDeltaKm !== undefined
+      ? `+${formatNumber(step.legDeltaKm, locale)} ${t('event.unit.km')}`
+      : undefined;
+
+  return {
+    name: step.name,
+    isChecked,
+    isFinishChecked,
+    isEndpoint: step.isStart || step.isFinish,
+    isLatestChecked: step.isLatestChecked,
+    isOtlStep: step.isOtlStep,
+    badgeText,
+    splitMeta,
+    kmLabel: formatNumber(step.distanceKm, locale),
+    legDeltaLabel,
+    timeLabel: checkInParts ? checkInParts.time : '—',
+    marginText,
+    isNegativeMargin,
+  };
+});
+
+const renderedScheduleLegs = legs.map((leg, idx) => ({
+  ...leg,
+  radiusClass:
+    legs.length === 1
+      ? 'rounded-[4px]'
+      : idx === 0
+        ? 'rounded-l-[4px] rounded-r-[2px]'
+        : idx === legs.length - 1
+          ? 'rounded-r-[4px] rounded-l-[2px]'
+          : 'rounded-[2px]',
+}));
+
+const renderedScheduleRows = controls.map((ctrl, index) => {
+  const isEndpoint = index === 0 || index === controls.length - 1;
+  const badge = getStopBadge(index, controls.length);
+  const legDeltaKm =
+    index > 0
+      ? Math.max(
+          0,
+          Math.round((ctrl.distanceKm - controls[index - 1].distanceKm) * 10) /
+            10
+        )
+      : undefined;
+  const windowText =
+    isFest &&
+    index === controls.length - 1 &&
+    ctrl.openTimeOffset === ctrl.closeTimeOffset
+      ? interpolate(t('event.controls.fest_by_limit'), {
+          time: ctrl.closeTimeOffset,
+        })
+      : `${ctrl.openTimeOffset} – ${ctrl.closeTimeOffset}`;
+  return {
+    name: ctrl.name,
+    isEndpoint,
+    badge,
+    kmLabel: formatNumber(ctrl.distanceKm, locale),
+    legDeltaLabel:
+      legDeltaKm !== undefined
+        ? `+${formatNumber(legDeltaKm, locale)} ${t('event.unit.km')}`
+        : undefined,
+    windowText,
+  };
+});
+---
+
+{isResultMode && (
+  <section class="bg-surface border-border flex w-full flex-col gap-4 rounded-lg border-2 p-5 sm:p-7">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <div class="flex min-w-0 flex-1 flex-col gap-1.5">
+        <h2 class="font-heading text-text text-[22px] leading-tight font-black uppercase sm:text-[24px]">
+          {t('results.ride.splits_title')}
+        </h2>
+        <p class="font-body text-text-muted text-[13px] font-medium">
+          {eventName
+            ? interpolate(t('results.ride.splits_subtitle_event'), {
+                event: eventName,
+              })
+            : t('results.ride.splits_subtitle')}
+        </p>
+      </div>
+
+      {hasOfficialTime && (
+        <div class="flex shrink-0 flex-col items-start gap-0.5 text-left sm:items-end sm:text-right">
+          <span class="font-heading text-text text-[24px] leading-none font-black">
+            {officialTimeText}
+          </span>
+          {showFinishMarginMeta && finishMarginLabel ? (
+            <span
+              class:list={[
+                'font-body text-[11px] font-semibold',
+                isFinishInHand ? 'text-status-success' : 'text-status-warn',
+              ]}
+            >
+              {finishMarginLabel}
+            </span>
+          ) : (
+            <span class="font-body text-text-muted text-[11px] font-semibold">
+              {entryStatus === 'live'
+                ? t('results.table.on_course')
+                : t('results.ride.official_time_label')}
+            </span>
+          )}
+        </div>
+      )}
+    </div>
+
+    {hasResultLegs && (
+      <div class="flex flex-col gap-1.5">
+        <div class="flex h-2 w-full items-center gap-[3px]" role="presentation">
+          {renderedResultLegs.map((seg) => (
+            <div
+              style={`flex-grow: ${seg.weight}; flex-basis: 0;`}
+              class:list={['h-2 min-w-[10px]', seg.fillClass, seg.radiusClass]}
+            />
+          ))}
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[11px]">
+          <span class="font-body text-text-muted font-semibold">
+            {resultStartAxis}
+          </span>
+          {resultMidAxis && (
+            <span class="font-body text-text-subtle font-medium">
+              {resultMidAxis}
+            </span>
+          )}
+          {resultEndAxis && (
+            <span
+              class:list={[
+                'font-body font-semibold',
+                isFinishGreenAxis ? 'text-status-success' : 'text-text-muted',
+              ]}
+            >
+              {resultEndAxis}
+            </span>
+          )}
+        </div>
+      </div>
+    )}
+
+    {hasEmptyResultSteps ? (
+      <p class="font-body text-text-subtle text-[14px] font-medium">
+        {t('results.ride.splits_empty')}
+      </p>
+    ) : (
+      <div class="overflow-x-auto">
+        <table class="w-full min-w-[440px] border-collapse text-left">
+          <thead>
+            <tr class="border-border border-b">
+              <th class="font-body text-text-subtle w-7 pb-2 pr-3 text-[10px] font-bold tracking-[1px] uppercase">
+                {t('event.controls.col_hash')}
+              </th>
+              <th class="font-body text-text-subtle pb-2 pr-3 text-[10px] font-bold tracking-[1px] uppercase">
+                {t('results.ride.col_place_split')}
+              </th>
+              <th class="font-body text-text-subtle w-[88px] pb-2 pr-3 text-right text-[10px] font-bold tracking-[1px] uppercase">
+                {t('event.controls.col_km_leg')}
+              </th>
+              <th class="font-body text-text-subtle w-[140px] pb-2 text-right text-[10px] font-bold tracking-[1px] uppercase sm:w-[156px]">
+                {t('results.ride.col_checkin')}
+              </th>
+            </tr>
+          </thead>
+          <tbody class="divide-border divide-y">
+            {renderedResultSteps.map((step) => (
+              <tr>
+                <td class="py-2.5 pr-3 align-middle">
+                  <span
+                    class:list={[
+                      'font-heading flex size-6 items-center justify-center rounded-[6px] text-[11px] leading-none font-extrabold',
+                      step.isFinishChecked
+                        ? 'bg-status-success text-brand-on-accent'
+                        : step.isEndpoint
+                          ? 'bg-brand-ink text-brand-on-ink'
+                          : step.isChecked
+                            ? 'bg-brand-accent-tint text-brand-accent'
+                            : 'bg-surface-muted text-text-subtle',
+                    ]}
+                  >
+                    {step.isFinishChecked ? (
+                      <CircleCheck size={14} aria-hidden="true" />
+                    ) : (
+                      step.badgeText
+                    )}
+                  </span>
+                </td>
+
+                <td class="py-2.5 pr-3 align-middle">
+                  <div class="flex min-w-0 flex-col gap-0.5">
+                    <span
+                      class:list={[
+                        'font-body text-[13px] font-medium',
+                        step.isChecked
+                          ? 'text-text-secondary'
+                          : 'text-text-subtle',
+                      ]}
+                    >
+                      {step.name}
+                    </span>
+                    {step.splitMeta && (
+                      <span class="font-body text-text-subtle text-[12px] font-medium">
+                        {step.splitMeta}
+                      </span>
+                    )}
+                  </div>
+                </td>
+
+                <td class="py-2.5 pr-3 text-right align-middle whitespace-nowrap">
+                  <div class="flex flex-col items-end gap-0.5">
+                    <span class="font-heading text-brand-accent text-[13px] leading-none font-extrabold">
+                      {step.kmLabel}
+                    </span>
+                    {step.legDeltaLabel && (
+                      <span class="font-body text-text-subtle text-[10.5px] leading-none">
+                        {step.legDeltaLabel}
+                      </span>
+                    )}
+                  </div>
+                </td>
+
+                <td class="py-2.5 text-right align-middle whitespace-nowrap">
+                  <div class="flex flex-col items-end gap-0.5">
+                    <span
+                      class:list={[
+                        'font-heading text-[14px] leading-none font-extrabold',
+                        step.isFinishChecked
+                          ? 'text-status-success'
+                          : step.isOtlStep
+                            ? 'text-status-warn'
+                            : step.isLatestChecked
+                              ? 'text-brand-accent'
+                              : step.isChecked
+                                ? 'text-text'
+                                : 'text-text-subtle font-medium',
+                      ]}
+                    >
+                      {step.timeLabel}
+                    </span>
+                    {step.marginText && (
+                      <span
+                        class:list={[
+                          'font-body text-[11px] leading-none font-semibold',
+                          step.isNegativeMargin
+                            ? 'text-status-warn'
+                            : 'text-status-success',
+                        ]}
+                      >
+                        {step.marginText}
+                      </span>
+                    )}
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    )}
+  </section>
+)}
+
+{showSchedule && (
+  <section
+    data-control-timeline
+    class="bg-surface border-border relative flex w-full flex-col gap-4 rounded-lg border-2 p-5 sm:p-7"
+  >
+    <div class="flex flex-col gap-1.5">
+      <h2 class="font-heading text-text text-[22px] leading-tight font-black uppercase sm:text-[24px]">
+        {t('event.controls.title')}
+      </h2>
+      <p class="font-body text-text-muted text-[13px] leading-[1.45] font-medium wrap-break-word">
+        {isFest
+          ? t('event.controls.subtitle_fest')
+          : t('event.controls.subtitle')}
+      </p>
+    </div>
+
+    {hasScheduleLegs && (
+      <div class="flex flex-col gap-1.5">
+        <div class="flex h-2 w-full items-center gap-[3px]">
+          {renderedScheduleLegs.map((leg) => (
+            <button
+              type="button"
+              data-leg-trigger={leg.index}
+              aria-expanded="false"
+              aria-label={leg.ariaLabel}
+              style={`flex-grow: ${leg.weight}; flex-basis: 0;`}
+              class:list={[
+                'bg-brand-accent hover:bg-brand-ink focus-visible:bg-brand-ink aria-expanded:bg-brand-ink h-2 min-w-[14px] cursor-pointer transition-colors',
+                leg.radiusClass,
+              ]}
+            />
+          ))}
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[11px]">
+          <span class="font-body text-text-muted font-semibold">
+            {startAxisText}
+          </span>
+          <span class="font-body text-text-subtle font-medium">
+            {midAxisText}
+          </span>
+          {endAxisText && (
+            <span class="font-body text-text-muted font-semibold">
+              {endAxisText}
+            </span>
+          )}
+        </div>
+      </div>
+    )}
+
+    <div class="overflow-x-auto">
+      <table class="w-full min-w-[440px] border-collapse text-left">
+        <thead>
+          <tr class="border-border border-b">
+            <th class="font-body text-text-subtle w-7 pb-2 pr-3 text-[10px] font-bold tracking-[1px] uppercase">
+              {t('event.controls.col_hash')}
+            </th>
+            <th class="font-body text-text-subtle pb-2 pr-3 text-[10px] font-bold tracking-[1px] uppercase">
+              {t('event.controls.col_place')}
+            </th>
+            <th class="font-body text-text-subtle w-[88px] pb-2 pr-3 text-right text-[10px] font-bold tracking-[1px] uppercase">
+              {t('event.controls.col_km_leg')}
+            </th>
+            <th class="font-body text-text-subtle w-[140px] pb-2 text-right text-[10px] font-bold tracking-[1px] uppercase sm:w-[156px]">
+              {isFest
+                ? t('event.controls.col_window_fest')
+                : t('event.controls.col_window')}
+            </th>
+          </tr>
+        </thead>
+        <tbody class="divide-border divide-y">
+          {renderedScheduleRows.map((row) => (
+            <tr>
+              <td class="py-2.5 pr-3 align-middle">
+                <span
+                  class:list={[
+                    'font-heading flex size-6 items-center justify-center rounded-[6px] text-[11px] leading-none font-extrabold',
+                    row.isEndpoint
+                      ? 'bg-brand-ink text-brand-on-ink'
+                      : 'bg-brand-accent-tint text-brand-accent',
+                  ]}
+                >
+                  {row.badge}
+                </span>
+              </td>
+              <td class="font-body text-text-secondary py-2.5 pr-3 align-middle text-[13px] font-medium">
+                {row.name}
+              </td>
+              <td class="py-2.5 pr-3 text-right align-middle whitespace-nowrap">
+                <div class="flex flex-col items-end gap-0.5">
+                  <span class="font-heading text-brand-accent text-[13px] leading-none font-extrabold">
+                    {row.kmLabel}
+                  </span>
+                  {row.legDeltaLabel && (
+                    <span class="font-body text-text-subtle text-[10.5px] leading-none">
+                      {row.legDeltaLabel}
+                    </span>
+                  )}
+                </div>
+              </td>
+              <td class="font-body text-text-muted py-2.5 text-right align-middle text-[13px] font-medium whitespace-nowrap">
+                {row.windowText}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    {hasScheduleLegs && (
+      <>
+        <LegPopover lang={lang} />
+        <script
+          type="application/json"
+          data-control-legs
+          set:html={serializedLegs}
+        />
+      </>
+    )}
+  </section>
+)}
+
+<script>
+  interface LegPayload {
+    eyebrow: string;
+    routeTitle: string;
+    kmPill: string;
+    segmentValue: string;
+    estTimeValue: string;
+    windowValue: string;
+    footerText: string;
+  }
+
+  const bindControlTimelines = () => {
+    for (const root of document.querySelectorAll<HTMLElement>(
+      '[data-control-timeline]'
+    )) {
+      if (root.dataset.bound === 'true') continue;
+      root.dataset.bound = 'true';
+
+      const dataScript = root.querySelector<HTMLScriptElement>(
+        '[data-control-legs]'
+      );
+      const popover = root.querySelector<HTMLElement>('[data-leg-popover]');
+      if (!dataScript || !popover) continue;
+
+      let legPayloads: Record<string, LegPayload> = {};
+      try {
+        legPayloads = JSON.parse(dataScript.textContent || '{}');
+      } catch {
+        continue;
+      }
+
+      const eyebrowEl =
+        popover.querySelector<HTMLElement>('[data-leg-eyebrow]');
+      const routeEl = popover.querySelector<HTMLElement>('[data-leg-route]');
+      const kmPillEl = popover.querySelector<HTMLElement>('[data-leg-km-pill]');
+      const segmentEl =
+        popover.querySelector<HTMLElement>('[data-leg-segment]');
+      const timeEl = popover.querySelector<HTMLElement>('[data-leg-time]');
+      const windowEl = popover.querySelector<HTMLElement>('[data-leg-window]');
+      const footerEl = popover.querySelector<HTMLElement>('[data-leg-footer]');
+
+      let activeBtn: HTMLButtonElement | null = null;
+      let pinnedBtn: HTMLButtonElement | null = null;
+      let suppressFocusPreview = false;
+      let hideTimer: number | undefined;
+
+      const clearHideTimer = () => {
+        if (hideTimer !== undefined) {
+          window.clearTimeout(hideTimer);
+          hideTimer = undefined;
+        }
+      };
+
+      const closePopover = (restoreFocus = false) => {
+        const targetToFocus = pinnedBtn ?? activeBtn;
+        clearHideTimer();
+        popover.hidden = true;
+        if (activeBtn) {
+          activeBtn.setAttribute('aria-expanded', 'false');
+        }
+        if (pinnedBtn && pinnedBtn !== activeBtn) {
+          pinnedBtn.setAttribute('aria-expanded', 'false');
+        }
+        activeBtn = null;
+        pinnedBtn = null;
+        if (restoreFocus && targetToFocus) {
+          suppressFocusPreview = true;
+          try {
+            targetToFocus.focus();
+          } finally {
+            suppressFocusPreview = false;
+          }
+          clearHideTimer();
+        }
+      };
+
+      const showLeg = (btn: HTMLButtonElement, isPinned: boolean) => {
+        clearHideTimer();
+        const key = btn.dataset.legTrigger;
+        if (!key || !legPayloads[key]) return;
+        const data = legPayloads[key];
+
+        if (activeBtn && activeBtn !== btn) {
+          activeBtn.setAttribute('aria-expanded', 'false');
+        }
+        if (isPinned && pinnedBtn && pinnedBtn !== btn) {
+          pinnedBtn.setAttribute('aria-expanded', 'false');
+        }
+        activeBtn = btn;
+        btn.setAttribute('aria-expanded', 'true');
+        if (isPinned) {
+          pinnedBtn = btn;
+        }
+
+        if (eyebrowEl) eyebrowEl.textContent = data.eyebrow;
+        if (routeEl) routeEl.textContent = data.routeTitle;
+        if (kmPillEl) kmPillEl.textContent = data.kmPill;
+        if (segmentEl) segmentEl.textContent = data.segmentValue;
+        if (timeEl) timeEl.textContent = data.estTimeValue;
+        if (windowEl) windowEl.textContent = data.windowValue;
+        if (footerEl) footerEl.textContent = data.footerText;
+
+        const rootRect = root.getBoundingClientRect();
+        const btnRect = btn.getBoundingClientRect();
+        popover.hidden = false;
+        const popRect = popover.getBoundingClientRect();
+        const pad = 12;
+
+        let left =
+          btnRect.left - rootRect.left + btnRect.width / 2 - popRect.width / 2;
+        left = Math.max(
+          pad,
+          Math.min(left, rootRect.width - popRect.width - pad)
+        );
+        const top = btnRect.bottom - rootRect.top + 10;
+
+        popover.style.left = `${Math.round(left)}px`;
+        popover.style.top = `${Math.round(top)}px`;
+      };
+
+      for (const btn of root.querySelectorAll<HTMLButtonElement>(
+        '[data-leg-trigger]'
+      )) {
+        btn.addEventListener('mouseenter', () => {
+          if (!pinnedBtn) showLeg(btn, false);
+        });
+        btn.addEventListener('mouseleave', () => {
+          if (!pinnedBtn && !popover.hidden) {
+            hideTimer = window.setTimeout(() => closePopover(false), 120);
+          }
+        });
+        btn.addEventListener('focus', () => {
+          if (!pinnedBtn && !suppressFocusPreview) showLeg(btn, false);
+        });
+        btn.addEventListener('blur', () => {
+          if (!pinnedBtn && !popover.hidden) {
+            hideTimer = window.setTimeout(() => closePopover(false), 120);
+          }
+        });
+        btn.addEventListener('click', () => {
+          if (pinnedBtn === btn) {
+            closePopover(false);
+          } else {
+            showLeg(btn, true);
+          }
+        });
+      }
+
+      popover.addEventListener('mouseenter', clearHideTimer);
+      popover.addEventListener('mouseleave', () => {
+        if (!pinnedBtn && !popover.hidden) {
+          hideTimer = window.setTimeout(() => closePopover(false), 120);
+        }
+      });
+
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !popover.hidden) {
+          closePopover(true);
+        }
+      });
+
+      document.addEventListener('click', (event) => {
+        if (popover.hidden) return;
+        const target = event.target;
+        if (!(target instanceof Node)) return;
+        if (
+          !popover.contains(target) &&
+          !(
+            target instanceof Element &&
+            root.contains(target) &&
+            target.closest('[data-leg-trigger]')
+          )
+        ) {
+          closePopover(false);
+        }
+      });
+    }
+  };
+
+  bindControlTimelines();
+  document.addEventListener('astro:page-load', bindControlTimelines);
+</script>

@@ -19,12 +19,15 @@ import {
   filterResultEntries,
   formatElapsedMinutes,
   formatMinskTime,
+  formatSignedMargin,
+  formatUnsignedDuration,
   getAcpSeasonForDate,
   getDistanceBand,
   getInitials,
   groupRidesByAcpSeason,
   normalizeResultStatus,
   paginateItems,
+  parseOffsetMinutes,
   parseResultsFilters,
   sortFlecheTeamsAlphabetically,
   sortResultEntriesAlphabetically,
@@ -521,14 +524,21 @@ describe('rider ACP seasons, distance breakdown & Super Randonneur status', () =
   it('computes personal Super Randonneur status across 0/4, 2/4, and 4/4 (including 1000 km satisfying 600+)', () => {
     const empty = computeSuperRandonneurStatus([]);
     expect(empty.doneCount).toBe(0);
+    expect(empty.seriesCount).toBe(0);
+    expect(empty.state).toBe('empty');
+    expect(empty.counts).toEqual({ 200: 0, 300: 0, 400: 0, 600: 0 });
     expect(empty.isSuperRandonneur).toBe(false);
     expect(empty.remainingTargets).toEqual([200, 300, 400, 600]);
 
     const partial = computeSuperRandonneurStatus([
       makeRide({ distanceKm: 200 }),
+      makeRide({ distanceKm: 200 }),
       makeRide({ distanceKm: 300 }),
     ]);
     expect(partial.doneCount).toBe(2);
+    expect(partial.seriesCount).toBe(0);
+    expect(partial.state).toBe('partial');
+    expect(partial.counts).toEqual({ 200: 2, 300: 1, 400: 0, 600: 0 });
     expect(partial.completed).toEqual({
       200: true,
       300: true,
@@ -540,12 +550,110 @@ describe('rider ACP seasons, distance breakdown & Super Randonneur status', () =
 
     const full = computeSuperRandonneurStatus([
       makeRide({ distanceKm: 200 }),
+      makeRide({ distanceKm: 200 }),
+      makeRide({ distanceKm: 300 }),
       makeRide({ distanceKm: 300 }),
       makeRide({ distanceKm: 400 }),
+      makeRide({ distanceKm: 400 }),
+      makeRide({ distanceKm: 600 }),
       makeRide({ distanceKm: 1000 }),
     ]);
     expect(full.doneCount).toBe(4);
+    expect(full.seriesCount).toBe(2);
+    expect(full.state).toBe('earned');
+    expect(full.counts).toEqual({ 200: 2, 300: 2, 400: 2, 600: 2 });
     expect(full.isSuperRandonneur).toBe(true);
     expect(full.remainingTargets).toEqual([]);
+  });
+
+  it('parses offsets and formats signed margins and unsigned durations', () => {
+    expect(parseOffsetMinutes('+00:00')).toBe(0);
+    expect(parseOffsetMinutes('+13:30')).toBe(810);
+    expect(parseOffsetMinutes('20:00')).toBe(1200);
+    expect(parseOffsetMinutes('invalid')).toBeUndefined();
+
+    expect(formatUnsignedDuration(170, 'en', 'compact')).toBe('2h 50m');
+    expect(formatUnsignedDuration(170, 'en', 'long')).toBe('2 h 50 min');
+    expect(formatUnsignedDuration(170, 'ru', 'long')).toBe('2 ч 50 мин');
+    expect(formatUnsignedDuration(170, 'be', 'long')).toBe('2 г 50 хв');
+
+    expect(formatSignedMargin(78, 'en')).toBe('+1h 18m');
+    expect(formatSignedMargin(-16, 'en')).toBe('-16m');
+    expect(formatSignedMargin(0, 'en')).toBe('+0m');
+  });
+
+  it('computes leg deltas, durations, margins, OTL step, and DNF next stop in buildControlCheckInSteps', () => {
+    const otlTrack = create(TrackSchema, {
+      controls: [
+        {
+          name: 'Start',
+          distanceKm: 0,
+          openTimeOffset: '+00:00',
+          closeTimeOffset: '+01:00',
+        },
+        {
+          name: 'CP1',
+          distanceKm: 62,
+          openTimeOffset: '+01:49',
+          closeTimeOffset: '+04:08',
+        },
+        {
+          name: 'Finish',
+          distanceKm: 200,
+          openTimeOffset: '+05:53',
+          closeTimeOffset: '+13:30',
+        },
+      ],
+    });
+
+    const otlSteps = buildControlCheckInSteps(
+      makeEntry({
+        status: 'otl',
+        splits: [
+          {
+            sequence: 1,
+            controlName: 'Start',
+            distanceKm: 0,
+            checkedInAt: '2026-05-01T04:00:00Z',
+          },
+          {
+            sequence: 2,
+            controlName: 'CP1',
+            distanceKm: 62,
+            checkedInAt: '2026-05-01T06:50:00Z',
+          },
+          {
+            sequence: 3,
+            controlName: 'Finish',
+            distanceKm: 200,
+            checkedInAt: '2026-05-01T17:46:00Z',
+          },
+        ],
+      }),
+      otlTrack
+    );
+    expect(otlSteps[1].legDeltaKm).toBe(62);
+    expect(otlSteps[1].legMinutes).toBe(170);
+    expect(otlSteps[1].marginMinutes).toBe(78);
+    expect(otlSteps[2].marginMinutes).toBe(-16);
+    expect(otlSteps[2].isOtlStep).toBe(true);
+    expect(otlSteps[2].isDnfStopNext).toBe(false);
+
+    const dnfSteps = buildControlCheckInSteps(
+      makeEntry({
+        status: 'dnf',
+        splits: [
+          {
+            sequence: 1,
+            controlName: 'Start',
+            distanceKm: 0,
+            checkedInAt: '2026-05-01T04:00:00Z',
+          },
+        ],
+      }),
+      otlTrack
+    );
+    expect(dnfSteps[1].isDnfStopNext).toBe(true);
+    expect(dnfSteps[2].isDnfStopNext).toBe(false);
   });
 });

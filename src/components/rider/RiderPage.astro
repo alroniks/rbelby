@@ -5,15 +5,13 @@
  * `Ride History` (`NcvEL`), `Awards` (`YCT3T`), `Kilometres by Season` (`fD3SM`),
  * `Primary Club`, and `Share Profile` (`S9Inr`).
  */
+import { create } from '@bufbuild/protobuf';
 import {
-  ArrowRight,
   ArrowUpRight,
   Award,
   CalendarDays,
   Check,
   ChevronRight,
-  CircleCheck,
-  CircleDashed,
   Download,
   Flag,
   Link,
@@ -24,29 +22,30 @@ import {
 import { useTranslatedPath, useTranslations } from '../../i18n/utils';
 import Layout from '../../layouts/Layout.astro';
 import { glassEventAttrs } from '../../lib/analytics';
-import type {
-  BrevlyLocale,
-  BrevlyResult,
-  PublicRegionalRider,
+import {
+  PublicClubSummarySchema,
+  type BrevlyLocale,
+  type BrevlyResult,
+  type PublicRegionalRider,
 } from '../../lib/brevly';
+import type { DirectoryClub } from '../../lib/directory';
 import {
   buildAlternateUrls,
   buildRiderProfileJsonLd,
   hasIndexBlockingQueryParams,
   serializeJsonLd,
 } from '../../lib/seo';
-import {
-  extractFoundingInfo,
-  formatAcpCode,
-  getClubInitials,
-} from '../club/format';
+import ClubCard from '../club/ClubCard.astro';
+import { extractFoundingInfo, formatAcpCode } from '../club/format';
+import Banner from '../common/Banner.astro';
 import Breadcrumbs from '../common/Breadcrumbs.astro';
 import EmptyState from '../common/EmptyState.astro';
+import KeyFacts from '../common/KeyFacts.astro';
 import NotFoundPage from '../common/NotFoundPage.astro';
 import PageHeader from '../common/PageHeader.astro';
 import SeasonPicker from '../common/SeasonPicker.astro';
 import StatusChip from '../common/StatusChip.astro';
-import DataNotice from '../common/DataNotice.astro';
+import SrRosette from './SrRosette.astro';
 import { formatEventStartParts } from '../common/event-helpers';
 import { formatNumber, pluralizeCount } from '../event/event-page';
 import {
@@ -121,6 +120,31 @@ const primaryClubAcp = primaryClub
 const primaryClubFounding = primaryClub
   ? extractFoundingInfo(primaryClub.createdAt)
   : undefined;
+const primaryDirectoryClub: DirectoryClub | undefined = primaryClub
+  ? {
+      source: 'brevly',
+      acpCode: primaryClubAcp,
+      name: primaryClub.name,
+      eventsCount: 0,
+      club: create(PublicClubSummarySchema, {
+        id: primaryClub.id,
+        name: primaryClub.name,
+        regionCode: primaryClub.regionCode,
+        eventsCount: 0,
+        publicUrl: primaryClub.publicUrl,
+      }),
+    }
+  : undefined;
+const primaryClubSubtitle = [
+  primaryClubAcp ? `ACP ${primaryClubAcp}` : undefined,
+  primaryClubFounding?.year
+    ? interpolateMessage(t('clubs.detail.since'), {
+        year: primaryClubFounding.year,
+      })
+    : undefined,
+]
+  .filter(Boolean)
+  .join(', ');
 
 const riderPath = rider
   ? translatePath(`/riders/${rider.id}`, locale)
@@ -188,9 +212,9 @@ const BAND_FILL_CLASSES: Record<string, string> = {
       title={t('nav.clubs')}
       breadcrumbs={[{ label: t('nav.clubs'), href: '/clubs' }]}
     />
-    <main class="bg-surface w-full flex-1 py-10 sm:py-12">
+    <main class="bg-surface w-full flex-1 pt-10 pb-20 sm:pb-24">
       <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-6 px-4 sm:px-8 lg:px-12 xl:px-[120px]">
-        <DataNotice />
+        <Banner kind="notice" />
       </div>
     </main>
   </Layout>
@@ -212,16 +236,16 @@ const BAND_FILL_CLASSES: Record<string, string> = {
         set:html={profileJsonLdHtml}
       />
       <section class="bg-brand-band w-full">
-        <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-6 px-4 pt-8 pb-11 sm:px-8 lg:px-12 xl:px-[120px]">
+        <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-6 px-4 pt-8 pb-12 sm:px-8 lg:px-12 xl:px-[120px]">
           <Breadcrumbs items={breadcrumbs} />
 
           <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-center lg:gap-8">
             <div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-7">
               <div
                 aria-hidden="true"
-                class="bg-surface border-border-strong flex size-[104px] shrink-0 items-center justify-center rounded-full border-2 pt-0.5"
+                class="bg-surface border-border-strong flex size-[104px] shrink-0 items-center justify-center rounded-full border-2"
               >
-                <span class="font-heading text-brand-ink text-[34px] leading-none font-black">
+                <span class="heading-badge-text font-heading text-brand-ink text-[34px] leading-none font-black">
                   {getInitials(rider.displayName)}
                 </span>
               </div>
@@ -278,83 +302,33 @@ const BAND_FILL_CLASSES: Record<string, string> = {
 
       <main class="bg-surface w-full flex-1 pt-8 pb-20 sm:pb-24">
         <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-8 px-4 sm:px-8 lg:px-12 xl:px-[120px]">
-          <section class="bg-surface border-border w-full rounded-lg border-2 px-5 py-[18px] sm:px-6">
-            <dl class="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
-              <div class="flex min-w-[150px] items-center gap-3">
-                <div class="bg-surface-muted flex size-10 shrink-0 items-center justify-center rounded-full">
-                  <Flag
-                    size={18}
-                    aria-hidden="true"
-                    class="text-brand-accent shrink-0"
-                  />
-                </div>
-                <div class="flex flex-col gap-0.5">
-                  <dt class="font-body text-text-subtle text-[10px] leading-none font-bold tracking-[1px] uppercase">
-                    {t('rider.stats.finishes')}
-                  </dt>
-                  <dd class="font-heading text-text text-[17px] leading-tight font-extrabold">
-                    {finishesText}
-                  </dd>
-                </div>
-              </div>
-
-              <div class="flex min-w-[150px] items-center gap-3">
-                <div class="bg-surface-muted flex size-10 shrink-0 items-center justify-center rounded-full">
-                  <Route
-                    size={18}
-                    aria-hidden="true"
-                    class="text-brand-accent shrink-0"
-                  />
-                </div>
-                <div class="flex flex-col gap-0.5">
-                  <dt class="font-body text-text-subtle text-[10px] leading-none font-bold tracking-[1px] uppercase">
-                    {t('rider.stats.all_time_distance')}
-                  </dt>
-                  <dd class="font-heading text-text text-[17px] leading-tight font-extrabold">
-                    {`${formatNumber(rider.totalDistanceKm, locale)} ${t('event.unit.km')}`}
-                  </dd>
-                </div>
-              </div>
-
-              <div class="flex min-w-[150px] items-center gap-3">
-                <div class="bg-surface-muted flex size-10 shrink-0 items-center justify-center rounded-full">
-                  <Mountain
-                    size={18}
-                    aria-hidden="true"
-                    class="text-brand-accent shrink-0"
-                  />
-                </div>
-                <div class="flex flex-col gap-0.5">
-                  <dt class="font-body text-text-subtle text-[10px] leading-none font-bold tracking-[1px] uppercase">
-                    {t('rider.stats.longest_ride')}
-                  </dt>
-                  <dd class="font-heading text-text text-[17px] leading-tight font-extrabold">
-                    {longestRideKm !== undefined
-                      ? `${formatNumber(longestRideKm, locale)} ${t('event.unit.km')}`
-                      : '—'}
-                  </dd>
-                </div>
-              </div>
-
-              <div class="flex min-w-[150px] items-center gap-3">
-                <div class="bg-surface-muted flex size-10 shrink-0 items-center justify-center rounded-full">
-                  <CalendarDays
-                    size={18}
-                    aria-hidden="true"
-                    class="text-brand-accent shrink-0"
-                  />
-                </div>
-                <div class="flex flex-col gap-0.5">
-                  <dt class="font-body text-text-subtle text-[10px] leading-none font-bold tracking-[1px] uppercase">
-                    {t('rider.stats.seasons')}
-                  </dt>
-                  <dd class="font-heading text-text text-[17px] leading-tight font-extrabold">
-                    {formatNumber(seasonGroups.length, locale)}
-                  </dd>
-                </div>
-              </div>
-            </dl>
-          </section>
+          <KeyFacts
+            items={[
+              {
+                icon: Flag,
+                label: t('rider.stats.finishes'),
+                value: finishesText,
+              },
+              {
+                icon: Route,
+                label: t('rider.stats.all_time_distance'),
+                value: `${formatNumber(rider.totalDistanceKm, locale)} ${t('event.unit.km')}`,
+              },
+              {
+                icon: Mountain,
+                label: t('rider.stats.longest_ride'),
+                value:
+                  longestRideKm !== undefined
+                    ? `${formatNumber(longestRideKm, locale)} ${t('event.unit.km')}`
+                    : '—',
+              },
+              {
+                icon: CalendarDays,
+                label: t('rider.stats.seasons'),
+                value: formatNumber(seasonGroups.length, locale),
+              },
+            ]}
+          />
 
           {selectedSeasonGroup && srStatus && (
             <section class="bg-surface border-border flex w-full flex-col gap-6 rounded-lg border-2 p-5 sm:p-7">
@@ -383,7 +357,7 @@ const BAND_FILL_CLASSES: Record<string, string> = {
                 />
               </div>
 
-              <div class="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[240px_minmax(0,1fr)_340px] lg:gap-8">
+              <div class="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:items-center lg:gap-10">
                 <div class="flex min-w-0 flex-col gap-1.5">
                   <p class="font-heading text-text text-[36px] leading-none font-black uppercase sm:text-[42px]">
                     {interpolateMessage(
@@ -415,85 +389,40 @@ const BAND_FILL_CLASSES: Record<string, string> = {
                     ))}
                   </div>
 
-                  <ul class="flex flex-col gap-2">
-                    {nonEmptyBreakdown.map((item) => (
-                      <li class="flex items-center gap-2.5">
-                        <span
-                          aria-hidden="true"
-                          class:list={[
-                            'size-2.5 shrink-0 rounded-[3px]',
-                            BAND_FILL_CLASSES[item.band],
-                          ]}
-                        />
-                        <span class="font-body text-text flex-1 text-[13px] font-bold">
-                          {item.band === '1000'
-                            ? `${t('rider.season_story.band_1000')} × ${item.count}`
-                            : interpolateMessage(
-                                t('rider.season_story.band_row'),
-                                {
-                                  band: item.band,
-                                  count: item.count,
-                                }
-                              )}
-                        </span>
-                        <span class="font-heading text-text-secondary text-[14px] font-extrabold whitespace-nowrap">
+                  <ul class="flex flex-wrap items-start gap-y-3">
+                    {nonEmptyBreakdown.map((item, index) => (
+                      <li
+                        class:list={[
+                          'flex flex-col gap-1 pr-6 last:pr-0',
+                          index > 0 && 'border-border border-l pl-6',
+                        ]}
+                      >
+                        <div class="flex items-center gap-1.5">
+                          <span
+                            aria-hidden="true"
+                            class:list={[
+                              'size-2 shrink-0 rounded-[2px]',
+                              BAND_FILL_CLASSES[item.band],
+                            ]}
+                          />
+                          <span class="font-body text-text-muted text-[12px] font-semibold whitespace-nowrap">
+                            {item.band === '1000'
+                              ? `${t('rider.season_story.band_1000')} × ${item.count}`
+                              : interpolateMessage(
+                                  t('rider.season_story.band_row'),
+                                  {
+                                    band: item.band,
+                                    count: item.count,
+                                  }
+                                )}
+                          </span>
+                        </div>
+                        <span class="font-heading text-text text-[18px] leading-tight font-extrabold whitespace-nowrap">
                           {`${formatNumber(item.totalKm, locale)} ${t('event.unit.km')}`}
                         </span>
                       </li>
                     ))}
                   </ul>
-                </div>
-
-                <div class="bg-surface-page flex min-w-0 flex-col gap-3 rounded-md p-4 sm:p-5">
-                  <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                    <p class="font-body text-brand-accent text-[10px] leading-none font-bold tracking-[1px] uppercase">
-                      {t('rider.season_story.sr_title')}
-                    </p>
-                    <span class="font-body text-text-muted text-[12px] font-semibold">
-                      {interpolateMessage(t('rider.season_story.sr_count'), {
-                        done: srStatus.doneCount,
-                      })}
-                    </span>
-                  </div>
-
-                  <div class="grid grid-cols-4 gap-2">
-                    {srStatus.steps.map((step) => (
-                      <div
-                        class:list={[
-                          'flex flex-col items-center gap-1.5 rounded-sm border px-1.5 py-2.5 sm:px-2',
-                          step.completed
-                            ? 'bg-brand-accent-tint border-brand-accent-tint-border text-brand-accent'
-                            : 'bg-surface border-border-strong text-text-muted',
-                        ]}
-                      >
-                        {step.completed ? (
-                          <CircleCheck size={16} aria-hidden="true" />
-                        ) : (
-                          <CircleDashed
-                            size={16}
-                            aria-hidden="true"
-                            class="text-text-subtle"
-                          />
-                        )}
-                        <span class="font-heading text-[15px] leading-none font-black">
-                          {step.distanceKm}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-
-                  <p class="font-body text-text-muted text-[12px] leading-[1.5]">
-                    {srStatus.isSuperRandonneur
-                      ? t('rider.season_story.sr_done')
-                      : interpolateMessage(
-                          t('rider.season_story.sr_remaining'),
-                          {
-                            list: srStatus.remainingTargets
-                              .map((d) => `${d} ${t('event.unit.km')}`)
-                              .join(', '),
-                          }
-                        )}
-                  </p>
                 </div>
               </div>
             </section>
@@ -629,6 +558,12 @@ const BAND_FILL_CLASSES: Record<string, string> = {
             </section>
 
             <aside class="flex min-w-0 w-full flex-col gap-4 lg:sticky lg:top-6">
+              <SrRosette
+                status={srStatus ?? computeSuperRandonneurStatus([])}
+                seasonYear={selectedSeasonGroup?.season}
+                locale={locale}
+              />
+
               {rider.awards.length > 0 && (
                 <section class="bg-surface border-border flex w-full flex-col gap-4 rounded-lg border-2 p-5 sm:p-6">
                   <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
@@ -708,48 +643,14 @@ const BAND_FILL_CLASSES: Record<string, string> = {
                 </section>
               )}
 
-              {primaryClub && primaryClubHref && (
-                <section class="bg-surface border-border flex w-full flex-col gap-3 rounded-lg border-2 p-5 sm:p-6">
-                  <p class="font-body text-text-subtle text-[11px] leading-none font-bold tracking-[1.2px] uppercase">
-                    {t('rider.club.eyebrow')}
-                  </p>
-
-                  <div class="flex items-center gap-3.5">
-                    <div
-                      aria-hidden="true"
-                      class="bg-surface-muted border-border-strong flex size-12 shrink-0 items-center justify-center rounded-full border"
-                    >
-                      <span class="heading-badge-text text-brand-ink text-[16px] leading-none font-black">
-                        {getClubInitials(primaryClub.name)}
-                      </span>
-                    </div>
-                    <div class="flex min-w-0 flex-1 flex-col gap-0.5">
-                      <h2 class="font-heading text-text truncate text-[18px] leading-tight font-extrabold">
-                        {primaryClub.name}
-                      </h2>
-                      <p class="font-body text-text-muted text-[12px] font-medium">
-                        {[
-                          primaryClubAcp ? `ACP ${primaryClubAcp}` : undefined,
-                          primaryClubFounding?.year
-                            ? interpolateMessage(t('clubs.detail.since'), {
-                                year: primaryClubFounding.year,
-                              })
-                            : undefined,
-                        ]
-                          .filter(Boolean)
-                          .join(', ')}
-                      </p>
-                    </div>
-                  </div>
-
-                  <a
-                    href={primaryClubHref}
-                    class="font-body text-brand-accent inline-flex w-fit items-center gap-1.5 rounded-[4px] pt-1 text-[12px] font-semibold tracking-[1px] uppercase underline-offset-4 hover:underline"
-                  >
-                    <span>{t('rider.club.open')}</span>
-                    <ArrowRight size={14} aria-hidden="true" class="shrink-0" />
-                  </a>
-                </section>
+              {primaryDirectoryClub && (
+                <ClubCard
+                  density="compact"
+                  club={primaryDirectoryClub}
+                  lang={locale}
+                  showEventsCount={false}
+                  subtitle={primaryClubSubtitle || undefined}
+                />
               )}
 
               <section class="bg-surface border-border flex w-full flex-col gap-4 rounded-lg border-2 p-5 sm:p-6">
@@ -856,10 +757,6 @@ const BAND_FILL_CLASSES: Record<string, string> = {
                     <span>{t('results.ride.save_image_btn')}</span>
                   </button>
                 </div>
-
-                <p class="font-body text-text-subtle text-center text-[11px] font-medium">
-                  {t('results.ride.poster_soon')}
-                </p>
               </section>
             </aside>
           </div>

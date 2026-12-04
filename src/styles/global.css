@@ -56,6 +56,7 @@
   --color-status-warn-bg: #fef3c7;
   --color-status-success: #15803d;
   --color-status-success-bg: #16a34a1a;
+  --color-status-success-border: #16a34a33;
   --color-status-info: var(--color-brand-accent);
   --color-status-info-bg: var(--color-brand-accent-tint);
 
@@ -63,6 +64,7 @@
   --color-dist-200: var(--color-brand-accent);
   --color-dist-300: var(--color-brand-ink);
   --color-dist-400: #a8841c;
+  --color-tier-gold: #d4af37;
   --color-dist-600: #7c3aed;
   --color-dist-1000: #0ea5e9;
   --color-on-dist: var(--color-rb-paper);
@@ -73,19 +75,18 @@
   --color-cal-cycling: #7c3aed;
   --color-cal-cycling-bg: #ede9fe;
   --color-cal-cycling-dot: #c4b5fd;
-  --color-cal-fest: var(--color-rb-pine);
-  --color-cal-on-fest: var(--color-rb-paper);
+  --color-cal-fest: var(--color-brand-ink);
+  --color-cal-on-fest: var(--color-brand-on-ink);
   --color-cal-fest-tint: #1b3f3314;
-  --color-cal-fest-text: var(--color-rb-pine);
   --color-cal-selected-ring: #1b3f3366;
   --color-cal-overlap-lime: var(--color-rb-lime);
 
   /* Distance spread bar (on-dark proof section) */
   --color-spread-200: var(--color-rb-lime);
   --color-spread-300: #8ed968;
-  --color-spread-400: #4ba3e3;
-  --color-spread-600: #a78bfa;
-  --color-spread-1000: #f59e0b;
+  --color-spread-400: var(--color-dist-400);
+  --color-spread-600: var(--color-dist-600);
+  --color-spread-1000: var(--color-dist-1000);
 
   /* Popover elevation */
   --shadow-popover: 0 12px 32px #071a3624;
@@ -127,12 +128,12 @@
   --color-surface: #1b1816;
   --color-surface-muted: #2a2623;
   --color-surface-hover: #24201e;
-  --color-border: #2a2623;
-  --color-border-strong: #36312d;
+  --color-border: #2e2a26;
+  --color-border-strong: #46403b;
   --color-text: #f8f6f5;
   --color-text-secondary: #cfc9c5;
-  --color-text-muted: #9a928d;
-  --color-text-subtle: #6f6863;
+  --color-text-muted: #aba39e;
+  --color-text-subtle: #948c86;
 
   --color-brand-ink: #f8f6f5;
   --color-brand-on-ink: #141210;
@@ -151,6 +152,11 @@
   --color-status-warn-bg: #3a2a0a;
   --color-status-success: #4ade80;
   --color-status-success-bg: #4ade801a;
+  --color-status-success-border: #4ade8040;
+
+  /* Distance badges with white (`on-dist`) labels — darkened for WCAG AA ≥4.5:1 */
+  --color-dist-400: #8a6b10;
+  --color-dist-1000: #0369a1;
 
   /* Calendar & popover dark mode */
   --color-cal-holiday: #f87171;
@@ -160,8 +166,7 @@
   --color-cal-cycling-dot: #c4b5fd;
   --color-cal-fest: #285e4c;
   --color-cal-on-fest: #ffffff;
-  --color-cal-fest-tint: #ceef791f;
-  --color-cal-fest-text: var(--color-rb-lime);
+  --color-cal-fest-tint: #f8f6f51f;
   --color-cal-selected-ring: #f8f6f566;
   --color-cal-overlap-lime: var(--color-rb-lime);
   --shadow-popover: 0 12px 32px #00000066;
@@ -171,6 +176,17 @@
   --color-brand-ink: var(--color-brand-ink-deep);
   --color-brand-on-ink: var(--color-rb-paper);
   --color-brand-on-ink-muted: var(--color-rb-sand);
+
+  /*
+   * Fixed brand bands keep the light-theme accent too, so hero glows, cover
+   * chips and share-poster previews render identically in both themes and
+   * match the exported poster colours in share-poster.ts.
+   */
+  --color-brand-accent: var(--color-rb-cornflower);
+  --color-brand-accent-hover: #013b7b;
+  --color-brand-accent-tint: #014c9e14;
+  --color-brand-accent-tint-border: #014c9e33;
+  --color-brand-on-accent: var(--color-rb-paper);
 }
 
 @utility heading-nudge {

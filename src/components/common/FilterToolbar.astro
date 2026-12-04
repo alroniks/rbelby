@@ -1,0 +1,55 @@
+---
+/**
+ * FilterToolbar per design/rbelby.pen: `Block / Results / Toolbar` (`xO4a0`) & `Clubs` `Toolbar` (`d9iq9h`).
+ * Shared `36px / 44px` bordered surface toolbar container (`px-[18px] py-3.5 rounded-lg border-2`).
+ */
+interface Props {
+  as?: 'form' | 'div';
+  action?: string;
+  method?: 'get' | 'post';
+  ariaLabel?: string;
+  dataAttributes?: Record<string, string | number | undefined>;
+  class?: string;
+}
+
+const {
+  as,
+  action,
+  method = 'get',
+  ariaLabel,
+  dataAttributes,
+  class: className,
+} = Astro.props;
+
+const useForm = as === 'form' || Boolean(action);
+const resolvedDataAttrs = Object.fromEntries(
+  Object.entries(dataAttributes ?? {})
+    .filter(([, value]) => value !== undefined)
+    .map(([key, value]) => [key, String(value)])
+);
+---
+
+{useForm ? (
+  <form
+    method={method}
+    action={action}
+    aria-label={ariaLabel}
+    {...resolvedDataAttrs}
+    class:list={[
+      'bg-surface border-border flex w-full flex-wrap items-center gap-2.5 rounded-lg border-2 px-[18px] py-3.5',
+      className,
+    ]}
+  >
+    <slot />
+  </form>
+) : (
+  <div
+    {...resolvedDataAttrs}
+    class:list={[
+      'bg-surface border-border flex w-full flex-wrap items-center gap-2.5 rounded-lg border-2 px-[18px] py-3.5',
+      className,
+    ]}
+  >
+    <slot />
+  </div>
+)}

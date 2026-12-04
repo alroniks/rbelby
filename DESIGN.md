@@ -37,9 +37,9 @@ Light values; dark values are in `:root.dark`.
 
 System tokens, fixed across brands:
 
-- **Status:** `status-cancel`, `status-warn`, `status-success`, `status-info`, each with a `-bg`.
-- **Distance:** `dist-200` (accent), `dist-300` (ink), `dist-400`, `dist-600`, `dist-1000`, plus `on-dist` (light foreground on the fixed 400+ bands). A Distance Badge picks its colour by distance band.
-- **Calendar:** `cal-holiday` / `cal-holiday-bg`, `cal-cycling` / `cal-cycling-bg` / `cal-cycling-dot`, `cal-fest` / `cal-on-fest` / `cal-fest-tint` / `cal-fest-text`, `cal-selected-ring`, and `cal-overlap-lime`.
+- **Status:** `status-cancel`, `status-warn`, `status-success` (with `-bg` and `-border` on success), `status-info`, each with a `-bg`.
+- **Distance:** `dist-200` (accent), `dist-300` (ink), `dist-400`, `tier-gold` (400 km SR rosette medal), `dist-600`, `dist-1000`, plus `on-dist` (light foreground on the fixed 400+ bands). A Distance Badge picks its colour by distance band.
+- **Calendar:** `cal-holiday` / `cal-holiday-bg`, `cal-cycling` / `cal-cycling-bg` / `cal-cycling-dot`, `cal-fest` / `cal-on-fest` / `cal-fest-tint`, `cal-selected-ring`, and `cal-overlap-lime`.
 - **Spread bar (dark proof band):** `spread-200`, `spread-300`, `spread-400`, `spread-600`, `spread-1000`.
 - **Elevation:** `shadow-popover` for calendar day and route leg popovers.
 
@@ -83,9 +83,10 @@ One rule set for every block (design node `U781gt`):
 
 ## Components
 
+- **Control height scale (3-tier):** `36px` (`h-9`) for filter chips, tabs, navbar links, and route/external pills; `44px` (`h-11`) for toolbar inputs/selects and secondary outline buttons; `48px` (`h-12`) for primary CTAs and hero search inputs.
 - **Button** (`src/components/Button.astro`): `primary`, `secondary` and `cta-on-dark`, all 48px pill buttons. It renders `<a>` with `href`, `<button>` otherwise, and takes an optional Lucide icon component.
 - **Icons:** Lucide through `@lucide/astro`, as in the design. `@lucide/astro` 1.x omits brand icons (`Instagram`, …); render brand marks as inline 24×24 stroke SVGs matching Lucide's geometry.
 
 ## Dark mode
 
-The design is light-only (Decision 12), but the site keeps its dark theme (`:root.dark`, set by the theme switch). Surfaces, text, borders, `brand-ink` and `brand-on-ink` take the design's `mode: dark` values. The other brand colours are derived to keep WCAG AA text contrast: cornflower turns light blue (`#7EB2F2`) with dark text on it, and the sand band turns a dark warm grey. Dark pine bands (`Footer`, `NoticeBar`, `CtaBand`) carry `.on-dark`, which scopes `--color-brand-ink`, `--color-brand-on-ink` and `--color-brand-on-ink-muted` back to dark pine and light foreground tokens in `:root.dark`. A designed dark mode is a later spec.
+The design is light-only (Decision 12), but the site keeps its dark theme (`:root.dark`, set by the theme switch). Surfaces, `text`, `text-secondary`, `brand-ink` and `brand-on-ink` take the design's `mode: dark` values. Muted and subtle text (`#ABA39E`, `#948C86`), borders (`#2E2A26`, `#46403B`), and the other brand and distance colours (`brand-accent` `#7EB2F2` with dark text, `brand-band` `#221E1B`, `dist-400` `#8A6B10`, `dist-1000` `#0369A1`) are tuned to keep WCAG AA ≥ 4.5:1 text contrast across every dark surface. Dark pine bands (`Footer`, `NoticeBar`, `CtaBand`) carry `.on-dark`, which scopes `--color-brand-ink`, `--color-brand-on-ink` and `--color-brand-on-ink-muted` back to dark pine and light foreground tokens in `:root.dark`, and pins the `brand-accent` family (plus `brand-on-accent`) to the light cornflower values so fixed brand surfaces — hero glows, cover chips and share-poster previews — render identically in both themes and match the exported poster colours. A designed dark mode is a later spec.
