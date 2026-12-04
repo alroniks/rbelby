@@ -119,7 +119,7 @@ const telegramShareHref = `https://t.me/share/url?url=${encodeURIComponent(canon
       data-share-event-story
       data-story-label={t('event.share.story')}
       data-saved-label={t('event.share.saved')}
-      class="border-border-strong text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-flex h-10 min-w-0 cursor-pointer items-center justify-center gap-2 border px-3 text-[13px] font-semibold transition-colors"
+      class="border-border-strong text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-flex h-10 min-w-0 cursor-pointer items-center justify-center gap-2 border px-3 text-[13px] font-semibold transition-colors disabled:pointer-events-none disabled:opacity-55"
     >
       <svg
         data-story-icon="idle"
@@ -150,7 +150,7 @@ const telegramShareHref = `https://t.me/share/url?url=${encodeURIComponent(canon
       data-save-event-poster
       data-save-label={t('event.share.save_image')}
       data-saved-label={t('event.share.saved')}
-      class="border-border-strong text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-flex h-10 min-w-0 cursor-pointer items-center justify-center gap-2 border px-3 text-[13px] font-semibold transition-colors"
+      class="border-border-strong text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-flex h-10 min-w-0 cursor-pointer items-center justify-center gap-2 border px-3 text-[13px] font-semibold transition-colors disabled:pointer-events-none disabled:opacity-55"
     >
       <Download
         size={14}
@@ -171,9 +171,10 @@ const telegramShareHref = `https://t.me/share/url?url=${encodeURIComponent(canon
 
 <script>
   import {
-    buildPosterFilename,
-    renderEventPosterBlob,
+    canSharePosterFiles,
+    createPosterStore,
     type EventPosterData,
+    type PreparedEventPoster,
   } from './share-poster';
 
   const feedbackTimers = new WeakMap<HTMLButtonElement, number>();
@@ -262,11 +263,58 @@ const telegramShareHref = `https://t.me/share/url?url=${encodeURIComponent(canon
       });
   };
 
+  const invokeNativeShare = (
+    ready: PreparedEventPoster
+  ): Promise<'shared' | 'aborted' | 'fallback'> => {
+    try {
+      return navigator
+        .share({
+          files: [ready.file],
+          title: ready.posterData.title,
+          text: `${ready.posterData.title} — ${ready.posterData.canonicalUrl}`,
+        })
+        .then(
+          () => 'shared' as const,
+          (err: unknown) => {
+            if (
+              err instanceof DOMException &&
+              (err.name === 'AbortError' || err.name === 'NotAllowedError')
+            ) {
+              return 'aborted' as const;
+            }
+            return 'fallback' as const;
+          }
+        );
+    } catch {
+      return Promise.resolve('fallback');
+    }
+  };
+
+  const downloadPoster = (
+    ready: PreparedEventPoster,
+    btn: HTMLButtonElement,
+    prefix: 'story' | 'save'
+  ) => {
+    triggerPngDownload(ready.blob, ready.filename);
+    const idleLabel =
+      prefix === 'story'
+        ? btn.dataset.storyLabel || 'Story'
+        : btn.dataset.saveLabel || 'Save image';
+    showButtonFeedback(
+      btn,
+      prefix,
+      idleLabel,
+      btn.dataset.savedLabel || 'Saved'
+    );
+  };
+
   const bindShareCards = () => {
     document
       .querySelectorAll<HTMLElement>('[data-share-card]')
       .forEach((card) => {
         bindCopyButton(card);
+        if (card.dataset.shareBound === '1') return;
+        card.dataset.shareBound = '1';
 
         const storyBtn = card.querySelector<HTMLButtonElement>(
           '[data-share-event-story]'
@@ -274,83 +322,89 @@ const telegramShareHref = `https://t.me/share/url?url=${encodeURIComponent(canon
         const saveBtn = card.querySelector<HTMLButtonElement>(
           '[data-save-event-poster]'
         );
+        const supportsFileShare = canSharePosterFiles(navigator);
+        const posterStore = createPosterStore(() => readPosterData(card));
 
-        const handleExport = async (
-          trigger: HTMLButtonElement,
-          mode: 'story' | 'download'
-        ) => {
-          if (card.dataset.posterBusy === '1') return;
-          card.dataset.posterBusy = '1';
-          trigger.setAttribute('aria-busy', 'true');
-
-          try {
-            const posterData = readPosterData(card);
-            const blob = await renderEventPosterBlob(posterData);
-            const filename = buildPosterFilename(
-              posterData.canonicalUrl,
-              posterData.title
-            );
-
-            if (mode === 'story' && typeof navigator.share === 'function') {
-              const file = new File([blob], filename, { type: 'image/png' });
-              if (
-                typeof navigator.canShare === 'function' &&
-                navigator.canShare({ files: [file] })
-              ) {
-                try {
-                  await navigator.share({
-                    files: [file],
-                    title: posterData.title,
-                    text: `${posterData.title} — ${posterData.canonicalUrl}`,
-                  });
-                  return;
-                } catch (err) {
-                  if (
-                    err instanceof DOMException &&
-                    err.name === 'AbortError'
-                  ) {
-                    return;
-                  }
-                }
-              }
-            }
-
-            triggerPngDownload(blob, filename);
-            if (mode === 'story') {
-              showButtonFeedback(
-                trigger,
-                'story',
-                trigger.dataset.storyLabel || 'Story',
-                trigger.dataset.savedLabel || 'Saved'
-              );
-            } else {
-              showButtonFeedback(
-                trigger,
-                'save',
-                trigger.dataset.saveLabel || 'Save image',
-                trigger.dataset.savedLabel || 'Saved'
-              );
-            }
-          } catch {
-            // Poster export unavailable in this browser context.
-          } finally {
-            delete card.dataset.posterBusy;
-            trigger.removeAttribute('aria-busy');
-          }
+        const warmPoster = () => {
+          void posterStore.prepare().catch(() => {
+            // Ignored during background warmup; click handler will retry explicitly.
+          });
         };
 
-        if (storyBtn && storyBtn.dataset.bound !== '1') {
-          storyBtn.dataset.bound = '1';
-          storyBtn.addEventListener('click', () =>
-            handleExport(storyBtn, 'story')
-          );
+        if (storyBtn && supportsFileShare) {
+          storyBtn.disabled = true;
+          storyBtn.setAttribute('aria-busy', 'true');
+          void posterStore
+            .prepare()
+            .catch(() => {
+              // Keep Story clickable so a follow-up tap can retry preparation.
+            })
+            .finally(() => {
+              storyBtn.disabled = false;
+              storyBtn.removeAttribute('aria-busy');
+            });
+        } else {
+          card.addEventListener('pointerenter', warmPoster, { once: true });
+          card.addEventListener('focusin', warmPoster, { once: true });
         }
 
-        if (saveBtn && saveBtn.dataset.bound !== '1') {
-          saveBtn.dataset.bound = '1';
-          saveBtn.addEventListener('click', () =>
-            handleExport(saveBtn, 'download')
-          );
+        if (storyBtn) {
+          storyBtn.addEventListener('click', async () => {
+            if (card.dataset.posterBusy === '1') return;
+            card.dataset.posterBusy = '1';
+            storyBtn.setAttribute('aria-busy', 'true');
+
+            try {
+              if (supportsFileShare) {
+                const cached = posterStore.getReady();
+                if (cached) {
+                  // Invoke Web Share synchronously within transient user activation.
+                  const outcome = await invokeNativeShare(cached);
+                  if (outcome === 'fallback') {
+                    downloadPoster(cached, storyBtn, 'story');
+                  }
+                  return;
+                }
+
+                const prepared = await posterStore.prepare();
+                if (navigator.userActivation?.isActive !== false) {
+                  const outcome = await invokeNativeShare(prepared);
+                  if (outcome === 'fallback') {
+                    downloadPoster(prepared, storyBtn, 'story');
+                  }
+                }
+                return;
+              }
+
+              const prepared =
+                posterStore.getReady() ?? (await posterStore.prepare());
+              downloadPoster(prepared, storyBtn, 'story');
+            } catch {
+              // Poster export unavailable in this browser context.
+            } finally {
+              delete card.dataset.posterBusy;
+              storyBtn.removeAttribute('aria-busy');
+            }
+          });
+        }
+
+        if (saveBtn) {
+          saveBtn.addEventListener('click', async () => {
+            if (card.dataset.posterBusy === '1') return;
+            card.dataset.posterBusy = '1';
+            saveBtn.setAttribute('aria-busy', 'true');
+
+            try {
+              const prepared =
+                posterStore.getReady() ?? (await posterStore.prepare());
+              downloadPoster(prepared, saveBtn, 'save');
+            } catch {
+              // Poster export unavailable in this browser context.
+            } finally {
+              delete card.dataset.posterBusy;
+              saveBtn.removeAttribute('aria-busy');
+            }
+          });
         }
       });
   };

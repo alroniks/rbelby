@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   buildPosterFilename,
+  canSharePosterFiles,
+  createPosterStore,
   drawEventStoryPoster,
   fitPosterTitle,
   formatShortShareUrl,
@@ -179,5 +181,79 @@ describe('share-poster helpers', () => {
     expect(renderedText).toContain('ACP 540001');
     expect(renderedText).toContain('rbel.by/events/4100000000001');
     expect(renderedText).toContain('Работает на Brevly');
+  });
+
+  it('detects native PNG file sharing support safely', () => {
+    expect(canSharePosterFiles(undefined)).toBe(false);
+    expect(canSharePosterFiles({})).toBe(false);
+    expect(
+      canSharePosterFiles({
+        share: vi.fn(),
+        canShare: () => false,
+      })
+    ).toBe(false);
+    expect(
+      canSharePosterFiles({
+        share: vi.fn(),
+        canShare: () => {
+          throw new Error('Not supported');
+        },
+      })
+    ).toBe(false);
+    expect(
+      canSharePosterFiles({
+        share: vi.fn(),
+        canShare: (data) =>
+          Array.isArray(data?.files) &&
+          data.files.length === 1 &&
+          data.files[0]?.type === 'image/png',
+      })
+    ).toBe(true);
+  });
+
+  it('pre-renders, caches, deduplicates, and retries poster generation', async () => {
+    const posterData: EventPosterData = {
+      title: 'Минская весна',
+      typeBadge: 'BRM',
+      distancesText: '200 км',
+      clubName: 'Сябры Рандоннёры',
+      canonicalUrl: 'https://rbel.by/events/4100000000001',
+    };
+
+    const blob = new Blob(['png-bytes'], { type: 'image/png' });
+    let failOnce = true;
+    let resolveDeferred!: (value: Blob) => void;
+    const renderMock = vi.fn(() => {
+      if (failOnce) {
+        failOnce = false;
+        return Promise.reject(new Error('Transient failure'));
+      }
+      return new Promise<Blob>((resolve) => {
+        resolveDeferred = resolve;
+      });
+    });
+
+    const store = createPosterStore(() => posterData, renderMock);
+    expect(store.getReady()).toBeNull();
+
+    // Clears pending state on rejection so callers can retry later
+    await expect(store.prepare()).rejects.toThrow('Transient failure');
+    expect(store.getReady()).toBeNull();
+
+    // Deduplicates concurrent prepare() calls into one render
+    const p1 = store.prepare();
+    const p2 = store.prepare();
+    expect(renderMock).toHaveBeenCalledTimes(2);
+    resolveDeferred(blob);
+
+    const [ready1, ready2] = await Promise.all([p1, p2]);
+    expect(ready1).toBe(ready2);
+    expect(ready1.filename).toBe('rbel-event-4100000000001.png');
+    expect(ready1.file.type).toBe('image/png');
+    expect(store.getReady()).toBe(ready1);
+
+    // Subsequent prepare() returns cached poster without re-rendering
+    await expect(store.prepare()).resolves.toBe(ready1);
+    expect(renderMock).toHaveBeenCalledTimes(2);
   });
 });

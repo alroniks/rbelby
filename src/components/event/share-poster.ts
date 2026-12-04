@@ -605,3 +605,75 @@ export async function renderEventPosterBlob(
     }, 'image/png');
   });
 }
+
+export interface PreparedEventPoster {
+  blob: Blob;
+  file: File;
+  filename: string;
+  posterData: EventPosterData;
+}
+
+export interface PosterStore {
+  getReady: () => PreparedEventPoster | null;
+  prepare: () => Promise<PreparedEventPoster>;
+}
+
+/** Synchronously checks whether the browser supports sharing PNG files via Web Share. */
+export function canSharePosterFiles(
+  nav:
+    | Pick<Partial<Navigator>, 'share' | 'canShare'>
+    | undefined = typeof navigator !== 'undefined' ? navigator : undefined
+): boolean {
+  if (
+    !nav ||
+    typeof nav.share !== 'function' ||
+    typeof nav.canShare !== 'function'
+  ) {
+    return false;
+  }
+  try {
+    const probeFile = new File([], 'poster.png', { type: 'image/png' });
+    return nav.canShare({ files: [probeFile] });
+  } catch {
+    return false;
+  }
+}
+
+/** Pre-renders and caches a single PNG poster so Web Share can invoke synchronously on tap. */
+export function createPosterStore(
+  getData: () => EventPosterData,
+  renderBlob: (data: EventPosterData) => Promise<Blob> = renderEventPosterBlob
+): PosterStore {
+  let cached: PreparedEventPoster | null = null;
+  let pending: Promise<PreparedEventPoster> | null = null;
+
+  return {
+    getReady: () => cached,
+    prepare: () => {
+      if (cached) return Promise.resolve(cached);
+      if (pending) return pending;
+
+      pending = (async () => {
+        const posterData = getData();
+        const blob = await renderBlob(posterData);
+        const filename = buildPosterFilename(
+          posterData.canonicalUrl,
+          posterData.title
+        );
+        const file = new File([blob], filename, { type: 'image/png' });
+        const prepared: PreparedEventPoster = {
+          blob,
+          file,
+          filename,
+          posterData,
+        };
+        cached = prepared;
+        return prepared;
+      })().finally(() => {
+        pending = null;
+      });
+
+      return pending;
+    },
+  };
+}
