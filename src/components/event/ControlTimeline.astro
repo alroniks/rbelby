@@ -330,7 +330,7 @@ const serializedLegs = serializeInlineJson(
       const footerEl = popover.querySelector<HTMLElement>('[data-leg-footer]');
 
       let activeBtn: HTMLButtonElement | null = null;
-      let pinned = false;
+      let pinnedBtn: HTMLButtonElement | null = null;
       let hideTimer: number | undefined;
 
       const clearHideTimer = () => {
@@ -341,13 +341,19 @@ const serializedLegs = serializeInlineJson(
       };
 
       const closePopover = (restoreFocus = false) => {
+        const targetToFocus = pinnedBtn ?? activeBtn;
         clearHideTimer();
         popover.hidden = true;
-        pinned = false;
         if (activeBtn) {
           activeBtn.setAttribute('aria-expanded', 'false');
-          if (restoreFocus) activeBtn.focus();
-          activeBtn = null;
+        }
+        if (pinnedBtn && pinnedBtn !== activeBtn) {
+          pinnedBtn.setAttribute('aria-expanded', 'false');
+        }
+        activeBtn = null;
+        pinnedBtn = null;
+        if (restoreFocus && targetToFocus) {
+          targetToFocus.focus();
         }
       };
 
@@ -360,9 +366,14 @@ const serializedLegs = serializeInlineJson(
         if (activeBtn && activeBtn !== btn) {
           activeBtn.setAttribute('aria-expanded', 'false');
         }
+        if (isPinned && pinnedBtn && pinnedBtn !== btn) {
+          pinnedBtn.setAttribute('aria-expanded', 'false');
+        }
         activeBtn = btn;
         btn.setAttribute('aria-expanded', 'true');
-        if (isPinned) pinned = true;
+        if (isPinned) {
+          pinnedBtn = btn;
+        }
 
         if (eyebrowEl) eyebrowEl.textContent = data.eyebrow;
         if (routeEl) routeEl.textContent = data.routeTitle;
@@ -394,23 +405,23 @@ const serializedLegs = serializeInlineJson(
         '[data-leg-trigger]'
       )) {
         btn.addEventListener('mouseenter', () => {
-          if (!pinned) showLeg(btn, false);
+          if (!pinnedBtn) showLeg(btn, false);
         });
         btn.addEventListener('mouseleave', () => {
-          if (!pinned) {
+          if (!pinnedBtn) {
             hideTimer = window.setTimeout(() => closePopover(false), 120);
           }
         });
         btn.addEventListener('focus', () => {
-          showLeg(btn, false);
+          if (!pinnedBtn) showLeg(btn, false);
         });
         btn.addEventListener('blur', () => {
-          if (!pinned) {
+          if (!pinnedBtn) {
             hideTimer = window.setTimeout(() => closePopover(false), 120);
           }
         });
         btn.addEventListener('click', () => {
-          if (pinned && activeBtn === btn) {
+          if (pinnedBtn === btn) {
             closePopover(false);
           } else {
             showLeg(btn, true);
@@ -420,7 +431,7 @@ const serializedLegs = serializeInlineJson(
 
       popover.addEventListener('mouseenter', clearHideTimer);
       popover.addEventListener('mouseleave', () => {
-        if (!pinned) {
+        if (!pinnedBtn) {
           hideTimer = window.setTimeout(() => closePopover(false), 120);
         }
       });
