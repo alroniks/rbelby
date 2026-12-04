@@ -1,5 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
-import { captureGlassEvent, glassEventAttrs } from './analytics';
+import {
+  captureCopyShare,
+  captureGlassEvent,
+  glassEventAttrs,
+} from './analytics';
 
 describe('glassEventAttrs', () => {
   it('builds data-glass-event and hyphenated data-glass-prop-* attributes', () => {
@@ -61,6 +65,32 @@ describe('captureGlassEvent', () => {
     expect(capture).toHaveBeenCalledWith('search_submitted', {
       source: 'form',
       tab: 'events',
+    });
+  });
+});
+
+describe('captureCopyShare', () => {
+  it('captures content_shared with copy_link metadata from dataset', () => {
+    const capture = vi.fn();
+    const win = { glass: { capture } };
+
+    expect(
+      captureCopyShare(
+        {
+          dataset: {
+            shareTarget: 'event',
+            shareEventId: '4695977307963',
+            shareLocale: 'ru',
+          },
+        },
+        win
+      )
+    ).toBe(true);
+    expect(capture).toHaveBeenCalledWith('content_shared', {
+      target: 'event',
+      method: 'copy_link',
+      event_id: '4695977307963',
+      locale: 'ru',
     });
   });
 });

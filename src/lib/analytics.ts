@@ -67,3 +67,26 @@ export function captureGlassEvent(
   glass.capture(event, normalizeProps(props));
   return true;
 }
+
+/**
+ * Captures a `content_shared` (`method: 'copy_link'`) event from a copy button's
+ * `data-share-*` attributes after a clipboard write has succeeded.
+ */
+export function captureCopyShare(
+  el: { dataset: Record<string, string | undefined> },
+  win: Pick<Window, 'glass'> | undefined = typeof window !== 'undefined'
+    ? window
+    : undefined
+): boolean {
+  return captureGlassEvent(
+    'content_shared',
+    {
+      target: el.dataset.shareTarget,
+      method: 'copy_link',
+      event_id: el.dataset.shareEventId,
+      rider_id: el.dataset.shareRiderId,
+      locale: el.dataset.shareLocale,
+    },
+    win
+  );
+}

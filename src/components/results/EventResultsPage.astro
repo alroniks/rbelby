@@ -22,7 +22,6 @@ import {
 } from '@lucide/astro';
 import { useTranslatedPath, useTranslations } from '../../i18n/utils';
 import Layout from '../../layouts/Layout.astro';
-import { glassEventAttrs } from '../../lib/analytics';
 import type {
   BrevlyLocale,
   BrevlyResult,
@@ -351,12 +350,9 @@ const headerControls = activeTrack?.controls ?? [];
               data-copy-url={canonicalUrl}
               data-copy-label={t('results.actions.share')}
               data-copied-label={t('results.actions.copied')}
-              {...glassEventAttrs('content_shared', {
-                target: 'event_results',
-                method: 'copy_link',
-                event_id: event.id,
-                locale,
-              })}
+              data-share-target="event_results"
+              data-share-event-id={event.id}
+              data-share-locale={locale}
               class="border-border-strong bg-surface text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-flex h-auto min-h-11 max-w-full items-center justify-center gap-2 border px-[18px] py-2.5 text-center text-[13px] leading-tight font-semibold tracking-[0.8px] whitespace-normal uppercase transition-colors sm:h-11 sm:py-0 sm:whitespace-nowrap"
             >
               <Share2
@@ -1056,6 +1052,8 @@ const headerControls = activeTrack?.controls ?? [];
 )}
 
 <script>
+  import { captureCopyShare } from '../../lib/analytics';
+
   const bindResultsToolbar = () => {
     document
       .querySelectorAll<HTMLSelectElement>('select[data-auto-submit]')
@@ -1087,6 +1085,7 @@ const headerControls = activeTrack?.controls ?? [];
 
           try {
             await navigator.clipboard.writeText(url);
+            captureCopyShare(btn);
             if (textEl) textEl.textContent = copiedLabel;
             idleIcon?.classList.add('hidden');
             doneIcon?.classList.remove('hidden');

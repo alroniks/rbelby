@@ -106,12 +106,9 @@ const telegramShareHref = `https://t.me/share/url?url=${encodeURIComponent(canon
       data-copy-url={canonicalUrl}
       data-copy-label={t('event.share.copy_link')}
       data-copied-label={t('event.share.copied')}
-      {...glassEventAttrs('content_shared', {
-        target: 'event',
-        method: 'copy_link',
-        event_id: event.id,
-        locale,
-      })}
+      data-share-target="event"
+      data-share-event-id={event.id}
+      data-share-locale={locale}
       class="border-border-strong text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-flex h-10 min-w-0 cursor-pointer items-center justify-center gap-2 border px-3 text-[13px] font-semibold transition-colors"
     >
       <Link
@@ -185,7 +182,7 @@ const telegramShareHref = `https://t.me/share/url?url=${encodeURIComponent(canon
 </aside>
 
 <script>
-  import { captureGlassEvent } from '../../lib/analytics';
+  import { captureCopyShare, captureGlassEvent } from '../../lib/analytics';
   import {
     canSharePosterFiles,
     createPosterStore,
@@ -283,6 +280,7 @@ const telegramShareHref = `https://t.me/share/url?url=${encodeURIComponent(canon
 
           try {
             await navigator.clipboard.writeText(url);
+            captureCopyShare(btn);
             showButtonFeedback(btn, 'copy', idleLabel, copiedLabel);
           } catch {
             // Clipboard permission denied or unavailable; leave URL unchanged.
