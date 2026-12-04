@@ -1,24 +1,23 @@
 {
   "notice": "Каляндар сезона 2027 фарміруецца — сачыце за анонсамі клубаў. [Глядзець каляндар](/calendar)",
   "mission": "Марафонскі веларух у Беларусі з 2010 года. Афіцыйнае прадстаўніцтва Audax Club Parisien.",
-  "rideTitle": "Заезды",
+  "rideTitle": "Брэветы",
   "rideLinks": [
-    { "label": "Каляндар", "href": "/calendar" },
-    { "label": "Фестывалі і перманенты", "soon": true },
-    { "label": "Клубы", "href": "/clubs" }
+    { "label": "Заезды", "href": "/calendar" },
+    { "label": "Клубы", "href": "/clubs" },
+    { "label": "Вынікі", "href": "/calendar#schedule" }
   ],
   "learnTitle": "Пра брэветы",
   "learnLinks": [
-    { "label": "Што такое брэвет", "href": "/learn/what-is-a-brevet" },
+    { "label": "Першы брэвет", "href": "/learn/what-is-a-brevet" },
     { "label": "Правілы", "href": "/learn/rules" },
-    { "label": "Узнагароды і Суперранданёр", "href": "/learn/awards" },
-    { "label": "FAQ", "href": "/learn/faq" },
-    { "label": "Часопіс", "soon": true }
+    { "label": "Узнагароды", "href": "/learn/awards" },
+    { "label": "FAQ", "href": "/learn/faq" }
   ],
   "aboutTitle": "Пра нас",
   "aboutLinks": [
-    { "label": "Пра супольнасць", "href": "/learn/about" },
-    { "label": "info@rbel.by", "href": "mailto:info@rbel.by" },
-    { "label": "Чат у Telegram", "href": "https://t.me/randonneurs_belarus" }
+    { "label": "Пра нас", "href": "/learn/about" },
+    { "label": "ACP", "href": "https://www.audax-club-parisien.com/" },
+    { "label": "info@rbel.by", "href": "mailto:info@rbel.by" }
   ]
 }

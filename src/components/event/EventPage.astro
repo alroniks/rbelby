@@ -184,14 +184,17 @@ if (result.kind === 'ok') {
 
               <AboutCard description={okContext.event.description} />
 
-              {okContext.event.type === 'fest' && <FestSteps />}
+              {okContext.event.type === 'fest' && <FestSteps variant="fest" />}
 
               {okContext.event.type === 'fleche' && (
-                <FlecheTeams
-                  event={okContext.event}
-                  teams={okContext.flecheTeams}
-                  locale={locale}
-                />
+                <>
+                  <FestSteps variant="fleche" />
+                  <FlecheTeams
+                    event={okContext.event}
+                    teams={okContext.flecheTeams}
+                    locale={locale}
+                  />
+                </>
               )}
 
               <TrackOptions

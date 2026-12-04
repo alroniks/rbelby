@@ -72,13 +72,25 @@ const seasonYear =
     : defaultSeasonYear;
 
 const brevlyAvailable = eventsResult.brevlyAvailable;
-const allSeasonEvents = eventsResult.data.filter(
+const rawSeasonEvents = eventsResult.data.filter(
   (ev) => ev.source === 'brevly' || ev.seasonYear === seasonYear
 );
+const allSeasonEvents = rawSeasonEvents.filter((ev) => ev.type !== 'cycling');
 const events = filterDirectoryEvents(allSeasonEvents, filters, now, lang, t);
 
 const monthGroups = groupEventsByMonth(events);
-const overviewEvents = filters.month ? allSeasonEvents : events;
+const cyclingEvents = rawSeasonEvents.filter((ev) => ev.type === 'cycling');
+const visibleCyclingEvents = filters.weekends
+  ? filterDirectoryEvents(cyclingEvents, { weekends: true }, now, lang, t)
+  : cyclingEvents;
+const overviewEvents = filters.month
+  ? rawSeasonEvents
+  : [
+      ...events,
+      ...(filters.distance || filters.type || filters.open || filters.big
+        ? []
+        : visibleCyclingEvents),
+    ];
 
 const showSidebarFests = !filters.month && filters.type !== 'fest';
 const visibleMonthGroups = showSidebarFests
@@ -117,9 +129,17 @@ if (filters.month) {
 if (filters.distance) {
   filterSummaryParts.push(
     formatMessage(t('calendar.finder.distance_km_label'), {
-      km: filters.distance === '1000' ? '1000+' : filters.distance,
+      km:
+        filters.distance === '1000'
+          ? '1000+'
+          : filters.distance === '600plus'
+            ? '600+'
+            : filters.distance,
     })
   );
+}
+if (filters.big) {
+  filterSummaryParts.push(t('calendar.finder.big_rides'));
 }
 if (filters.type) {
   filterSummaryParts.push(typeLabelMap[filters.type]);
@@ -210,7 +230,10 @@ const itemListJsonLd = itemListPayload
       <AlertsCard lang={lang} />
     </div>
   </>
-) : brevlyAvailable && allSeasonEvents.length === 0 && !filtered ? (
+) : brevlyAvailable &&
+  allSeasonEvents.length === 0 &&
+  overviewEvents.length === 0 &&
+  !filtered ? (
   <div class="flex flex-col gap-8 lg:flex-row lg:items-start">
     <div class="min-w-0 flex-1">
       <EmptyState
@@ -231,7 +254,26 @@ const itemListJsonLd = itemListPayload
         </Button>
       </EmptyState>
     </div>
-    <div class="w-full shrink-0 lg:w-[380px]">
+    <div class="flex w-full shrink-0 flex-col gap-3.5 lg:w-[380px]">
+      {sidebarFests.length > 0 && (
+        <>
+          <div class="flex min-h-7 items-center justify-between gap-3">
+            <h3 class="font-heading text-text text-[20px] leading-tight font-extrabold">
+              {t('calendar.fest.sidebar_title')}
+            </h3>
+            <span class="font-body text-brand-accent text-[11px] leading-none font-bold tracking-[1.2px] whitespace-nowrap uppercase">
+              {t('calendar.fest.sidebar_eyebrow')}
+            </span>
+          </div>
+
+          {sidebarFests.map((fest) => (
+            <FestTile event={fest} lang={lang} now={now} anchorId={fest.key} />
+          ))}
+
+          <div class="h-3" aria-hidden="true" />
+        </>
+      )}
+
       <AlertsCard lang={lang} />
     </div>
   </div>
@@ -265,17 +307,27 @@ const itemListJsonLd = itemListPayload
       seasonYear={seasonYear}
       calendarPath={calendarPath}
       lang={lang}
-      matchedCount={events.length}
-      totalCount={allSeasonEvents.length}
+      matchedCount={
+        allSeasonEvents.length > 0 || filtered ? events.length : undefined
+      }
+      totalCount={
+        allSeasonEvents.length > 0 || filtered
+          ? allSeasonEvents.length
+          : undefined
+      }
     />
 
-    <div class="flex flex-col gap-1.5 pt-2">
-      <h2 class="font-heading text-text text-[26px] leading-tight font-black uppercase sm:text-[32px]">
-        {resultsTitle}
-      </h2>
-      <p class="font-body text-text-muted text-[13px] font-medium">
-        {resultsSubtitle}
-      </p>
+    <div id="schedule" class="flex scroll-mt-24 flex-col gap-1.5 pt-2">
+      {(allSeasonEvents.length > 0 || filtered) && (
+        <>
+          <h2 class="font-heading text-text text-[26px] leading-tight font-black uppercase sm:text-[32px]">
+            {resultsTitle}
+          </h2>
+          <p class="font-body text-text-muted text-[13px] font-medium">
+            {resultsSubtitle}
+          </p>
+        </>
+      )}
     </div>
 
     <div class="flex flex-col gap-8 lg:flex-row lg:items-start">
@@ -358,13 +410,13 @@ const itemListJsonLd = itemListPayload
       <div class="flex w-full shrink-0 flex-col gap-3.5 lg:w-[380px]">
         {sidebarFests.length > 0 && (
           <>
-            <div class="flex flex-col gap-1 pt-1.5 pb-1">
-              <p class="font-body text-brand-accent text-[11px] leading-none font-bold tracking-[1.2px] uppercase">
-                {t('calendar.fest.sidebar_eyebrow')}
-              </p>
-              <h3 class="font-heading text-text text-[22px] leading-tight font-extrabold">
+            <div class="flex min-h-7 items-center justify-between gap-3">
+              <h3 class="font-heading text-text text-[20px] leading-tight font-extrabold">
                 {t('calendar.fest.sidebar_title')}
               </h3>
+              <span class="font-body text-brand-accent text-[11px] leading-none font-bold tracking-[1.2px] whitespace-nowrap uppercase">
+                {t('calendar.fest.sidebar_eyebrow')}
+              </span>
             </div>
 
             {sidebarFests.map((fest) => (

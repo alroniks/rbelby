@@ -18,5 +18,43 @@
       "title": "Never alone for long",
       "description": "Shared starts, night sections and controls with hot tea. Most riders come for the distance and stay for the people."
     }
-  ]
+  ],
+  "proof": {
+    "eyebrow": "The 2026 season in numbers",
+    "heroValue": "412,350",
+    "heroUnit": "KM",
+    "heroContext": "Ridden together across Belarus in 2026 — more than 10 times around the Earth, all homologated by Audax Club Parisien.",
+    "tiles": [
+      {
+        "value": "1,148",
+        "label": "Homologated finishes",
+        "icon": "award"
+      },
+      {
+        "value": "386",
+        "label": "Active randonneurs",
+        "icon": "users"
+      },
+      {
+        "value": "38",
+        "label": "Brevets & fests",
+        "icon": "route"
+      },
+      {
+        "value": "6",
+        "label": "ACP clubs in Belarus",
+        "icon": "shield"
+      }
+    ],
+    "spread": {
+      "bands": [
+        { "band": "200", "label": "200 km", "count": 612 },
+        { "band": "300", "label": "300 km", "count": 268 },
+        { "band": "400", "label": "400 km", "count": 142 },
+        { "band": "600", "label": "600 km", "count": 94 },
+        { "band": "1000+", "label": "1000+ km", "count": 32 }
+      ],
+      "summary": "1,148 finishes · 42 Super Randonneurs"
+    }
+  }
 }

@@ -20,6 +20,8 @@ import {
   distanceBandToRange,
   filterCalendarEvents,
   filtersToListEventsParams,
+  getBelarusPublicHolidays,
+  getBelarusRadunitsaIsoDate,
   getDefaultSeasonYear,
   groupEventsByMonth,
   hasActiveFilters,
@@ -138,18 +140,51 @@ describe('parseCalendarFilters', () => {
       parseCalendarFilters(new URLSearchParams('weekends=yes&open=false'))
     ).toEqual({});
   });
+
+  it('parses distance=600plus and big=1 and lets explicit distance or type supersede big', () => {
+    expect(
+      parseCalendarFilters(new URLSearchParams('distance=600plus'))
+    ).toEqual({
+      distance: '600plus',
+    });
+    expect(
+      parseCalendarFilters(new URLSearchParams('distance=600%2B'))
+    ).toEqual({
+      distance: '600plus',
+    });
+    expect(parseCalendarFilters(new URLSearchParams('big=1'))).toEqual({
+      big: true,
+    });
+    expect(
+      parseCalendarFilters(new URLSearchParams('big=1&distance=300'))
+    ).toEqual({
+      distance: '300',
+    });
+    expect(
+      parseCalendarFilters(new URLSearchParams('big=1&type=fest'))
+    ).toEqual({
+      type: 'fest',
+    });
+  });
 });
 
 describe('hasActiveFilters, buildCalendarHref, and filtersToListEventsParams', () => {
-  it('treats weekends and open flags as active filters', () => {
+  it('treats weekends, open, and big flags as active filters', () => {
     expect(hasActiveFilters({})).toBe(false);
     expect(hasActiveFilters({ weekends: true })).toBe(true);
     expect(hasActiveFilters({ open: true })).toBe(true);
+    expect(hasActiveFilters({ big: true })).toBe(true);
     expect(hasActiveFilters({ month: '2027-05' })).toBe(true);
   });
 
-  it('serializes active filters including weekends=1 and open=1 and omits cleared ones', () => {
+  it('serializes active filters including weekends=1, open=1, and big=1 and omits superseded ones', () => {
     expect(buildCalendarHref('/calendar', {})).toBe('/calendar');
+    expect(buildCalendarHref('/calendar', { big: true })).toBe(
+      '/calendar?big=1'
+    );
+    expect(
+      buildCalendarHref('/calendar', { big: true, distance: '600plus' })
+    ).toBe('/calendar?distance=600plus');
     expect(
       buildCalendarHref('/calendar', {
         month: '2027-05',
@@ -202,6 +237,9 @@ describe('distanceBandToRange', () => {
     expect(distanceBandToRange('600')).toEqual({
       minDistanceKm: 600,
       maxDistanceKm: 999,
+    });
+    expect(distanceBandToRange('600plus')).toEqual({
+      minDistanceKm: 600,
     });
     expect(distanceBandToRange('1000')).toEqual({
       minDistanceKm: 1000,
@@ -595,9 +633,9 @@ describe('groupEventsByMonth', () => {
     });
 
     const july = overview.find((m) => m.monthKey === '2027-07')!;
-    const july05 = july.days.find((d) => d.isoDate === '2027-07-05')!;
-    expect(july05.kind).toBe('fest');
-    expect(july05.firstEventTarget).toEqual({
+    const july15 = july.days.find((d) => d.isoDate === '2027-07-15')!;
+    expect(july15.kind).toBe('fest_date');
+    expect(july15.firstEventTarget).toEqual({
       kind: 'anchor',
       anchorId: 'event-ext-summer-fest',
       startMonthKey: '2027-06',
@@ -606,6 +644,153 @@ describe('groupEventsByMonth', () => {
     const mixedGroups = groupEventsByMonth([externalRide, externalFest]);
     expect(mixedGroups.map((g) => g.monthKey)).toEqual(['2027-04', '2027-06']);
     expect(mixedGroups[0].rides[0].key).toBe('event-ext-siabry-200');
+  });
+
+  it('computes Belarusian holidays, multi-day 600+ spans, extended windows, cycling events, and overlap dots', () => {
+    expect(getBelarusRadunitsaIsoDate(2026)).toBe('2026-04-21');
+    expect(getBelarusRadunitsaIsoDate(2027)).toBe('2027-05-11');
+    const holidays2027 = getBelarusPublicHolidays(2027).map((h) => h.isoDate);
+    expect(holidays2027).toContain('2027-05-01');
+    expect(holidays2027).toContain('2027-05-09');
+    expect(holidays2027).toContain('2027-07-03');
+    expect(holidays2027).toContain('2027-11-07');
+
+    const overnight300 = makeEvent({
+      id: 'b-300',
+      name: 'Overnight 300',
+      dateStart: '2027-04-24',
+      dateEnd: '2027-04-25',
+      distancesKm: [300],
+    });
+    const brevet600 = makeEvent({
+      id: 'b-600',
+      name: 'Polesie 600',
+      dateStart: '2027-06-12',
+      dateEnd: '2027-06-13',
+      distancesKm: [600],
+    });
+    const mayWindowFest = makeEvent({
+      id: 'f-may',
+      type: 'fest',
+      name: 'May Extended Fest',
+      dateStart: '2027-05-01',
+      dateEnd: '2027-05-09',
+      distancesKm: [200],
+    });
+    const mayBrevet = makeEvent({
+      id: 'b-may',
+      name: 'May 8 Brevet',
+      dateStart: '2027-05-08',
+      dateEnd: '2027-05-08',
+      distancesKm: [300],
+    });
+    const junCycling: ExternalDirectoryEvent = {
+      source: 'external',
+      key: 'event-ext-cycling-jun',
+      slug: 'cycling-jun',
+      seasonYear: 2027,
+      name: 'Minsk Fondo',
+      type: 'cycling',
+      dateStart: '2027-06-12',
+      dateEnd: '2027-06-12',
+      distancesKm: [120],
+      clubName: 'Siabry Randonneurs',
+      clubAcpCode: '520002',
+      status: 'scheduled',
+    };
+    const junCyclingSoloNoUrl: ExternalDirectoryEvent = {
+      source: 'external',
+      key: 'event-ext-cycling-jun-19',
+      slug: 'cycling-jun-19',
+      seasonYear: 2027,
+      name: 'Solo Gravel Ride',
+      type: 'cycling',
+      dateStart: '2027-06-19',
+      dateEnd: '2027-06-19',
+      distancesKm: [95],
+      clubName: 'Siabry Randonneurs',
+      clubAcpCode: '520002',
+      status: 'scheduled',
+    };
+    const junCyclingWithUrl: ExternalDirectoryEvent = {
+      source: 'external',
+      key: 'event-ext-cycling-jun-20',
+      slug: 'cycling-jun-20',
+      seasonYear: 2027,
+      name: 'Gran Fondo Minsk',
+      type: 'cycling',
+      dateStart: '2027-06-20',
+      dateEnd: '2027-06-20',
+      distancesKm: [130],
+      clubName: 'Siabry Randonneurs',
+      clubAcpCode: '520002',
+      status: 'scheduled',
+      announcementUrl: 'https://example.com/gran-fondo',
+    };
+
+    const overview = buildYearOverviewData(
+      2027,
+      [
+        overnight300,
+        brevet600,
+        mayWindowFest,
+        mayBrevet,
+        junCycling,
+        junCyclingSoloNoUrl,
+        junCyclingWithUrl,
+      ],
+      'en'
+    );
+
+    const apr = overview.find((m) => m.monthKey === '2027-04')!;
+    const apr24 = apr.days.find((d) => d.isoDate === '2027-04-24')!;
+    expect(apr24.kind).toBe('brevet');
+    expect(apr24.inSpan).toBe(false);
+    expect(apr.days.find((d) => d.isoDate === '2027-04-25')!.kind).toBe(
+      'weekend'
+    );
+
+    const may = overview.find((m) => m.monthKey === '2027-05')!;
+    const may1 = may.days.find((d) => d.isoDate === '2027-05-01')!;
+    const may4 = may.days.find((d) => d.isoDate === '2027-05-04')!;
+    const may8 = may.days.find((d) => d.isoDate === '2027-05-08')!;
+    const may9 = may.days.find((d) => d.isoDate === '2027-05-09')!;
+    expect(may1.kind).toBe('holiday');
+    expect(may1.overlapDot).toBe('accent');
+    expect(may1.isRangeStart).toBe(true);
+    expect(may4.kind).toBe('window');
+    expect(may4.inSpan).toBe(true);
+    expect(may8.kind).toBe('brevet');
+    expect(may8.overlapDot).toBe('lime');
+    expect(may9.kind).toBe('holiday');
+    expect(may9.isRangeEnd).toBe(true);
+
+    const jun = overview.find((m) => m.monthKey === '2027-06')!;
+    const jun12 = jun.days.find((d) => d.isoDate === '2027-06-12')!;
+    const jun13 = jun.days.find((d) => d.isoDate === '2027-06-13')!;
+    const jun19 = jun.days.find((d) => d.isoDate === '2027-06-19')!;
+    const jun20 = jun.days.find((d) => d.isoDate === '2027-06-20')!;
+    expect(jun12.kind).toBe('brevet');
+    expect(jun12.inSpan).toBe(true);
+    expect(jun12.isRangeStart).toBe(true);
+    expect(jun12.isRangeEnd).toBe(false);
+    expect(jun12.overlapDot).toBe('cycling');
+    const jun12Cycling = jun12.items.find((i) => i.kind === 'cycling');
+    expect(jun12Cycling).toBeDefined();
+    expect(jun12Cycling?.target).toBeUndefined();
+    expect(jun12Cycling?.externalUrl).toBeUndefined();
+    expect(jun13.kind).toBe('brevet');
+    expect(jun13.isRangeEnd).toBe(true);
+    expect(jun19.kind).toBe('cycling');
+    expect(jun19.firstEventTarget).toBeUndefined();
+    expect(jun19.items[0].kind).toBe('cycling');
+    expect(jun19.items[0].target).toBeUndefined();
+    expect(jun19.items[0].externalUrl).toBeUndefined();
+    expect(jun20.kind).toBe('cycling');
+    expect(jun20.firstEventTarget).toBeUndefined();
+    expect(jun20.items[0].kind).toBe('cycling');
+    expect(jun20.items[0].target).toBeUndefined();
+    expect(jun20.items[0].externalUrl).toBe('https://example.com/gran-fondo');
   });
 });
 

@@ -39,6 +39,9 @@ System tokens, fixed across brands:
 
 - **Status:** `status-cancel`, `status-warn`, `status-success`, `status-info`, each with a `-bg`.
 - **Distance:** `dist-200` (accent), `dist-300` (ink), `dist-400`, `dist-600`, `dist-1000`, plus `on-dist` (light foreground on the fixed 400+ bands). A Distance Badge picks its colour by distance band.
+- **Calendar:** `cal-holiday` / `cal-holiday-bg`, `cal-cycling` / `cal-cycling-bg` / `cal-cycling-dot`, `cal-fest` / `cal-on-fest` / `cal-fest-tint` / `cal-fest-text`, `cal-selected-ring`, and `cal-overlap-lime`.
+- **Spread bar (dark proof band):** `spread-200`, `spread-300`, `spread-400`, `spread-600`, `spread-1000`.
+- **Elevation:** `shadow-popover` for calendar day and route leg popovers.
 
 ## Type
 

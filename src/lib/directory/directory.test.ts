@@ -849,6 +849,82 @@ describe('Directory events — 5-step priority state, filtering & cold outage', 
     ).toEqual(['ECC Open 200']);
   });
 
+  it('includes 1000+ km rides in distance=600plus and 600+/1000+/fleche rides in big=1', async () => {
+    const now = new Date('2027-04-05T10:00:00Z');
+    const transport = buildTestTransport({
+      clubs: [
+        { id: '2100000000001', name: 'ECC', code: '520001', eventsCount: 4 },
+      ],
+      events: [
+        {
+          id: '4100000000011',
+          name: 'Spring 300',
+          type: 'brevet',
+          status: 'scheduled',
+          dateStart: '2027-05-01',
+          distanceKm: 300,
+          clubId: '2100000000001',
+          clubName: 'ECC',
+          clubCode: '520001',
+        },
+        {
+          id: '4100000000012',
+          name: 'Summer 600',
+          type: 'brevet',
+          status: 'scheduled',
+          dateStart: '2027-06-12',
+          distanceKm: 600,
+          clubId: '2100000000001',
+          clubName: 'ECC',
+          clubCode: '520001',
+        },
+        {
+          id: '4100000000013',
+          name: 'Polesie 1000',
+          type: 'brevet',
+          status: 'scheduled',
+          dateStart: '2027-08-07',
+          distanceKm: 1000,
+          clubId: '2100000000001',
+          clubName: 'ECC',
+          clubCode: '520001',
+        },
+        {
+          id: '4100000000014',
+          name: 'Belarus Fleche',
+          type: 'fleche',
+          status: 'scheduled',
+          dateStart: '2027-05-22',
+          distanceKm: 360,
+          clubId: '2100000000001',
+          clubName: 'ECC',
+          clubCode: '520001',
+        },
+      ],
+    });
+
+    const all = await listDirectoryEvents(
+      { locale: 'en', now },
+      { isProd: true, transport }
+    );
+
+    expect(
+      filterDirectoryEvents(
+        all.data,
+        { distance: '600plus' },
+        now,
+        'en',
+        t
+      ).map((e) => e.name)
+    ).toEqual(['Summer 600', 'Polesie 1000']);
+
+    expect(
+      filterDirectoryEvents(all.data, { big: true }, now, 'en', t).map(
+        (e) => e.name
+      )
+    ).toEqual(['Belarus Fleche', 'Summer 600', 'Polesie 1000']);
+  });
+
   it('merges season stats from Brevly + external data and degrades gracefully on outage', async () => {
     const now = new Date('2027-04-05T10:00:00Z');
     const transport = buildTestTransport({
