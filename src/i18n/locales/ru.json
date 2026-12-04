@@ -435,6 +435,8 @@
   "calendar.overview.legend_fest_date": "Фест",
   "calendar.overview.legend_cycling": "Велособытие",
   "calendar.overview.legend_fest": "Фест (окно)",
+  "calendar.overview.prev_month": "Предыдущий месяц",
+  "calendar.overview.next_month": "Следующий месяц",
   "calendar.popover.close": "Закрыть подробности дня",
   "calendar.popover.events_one": "{count} событие",
   "calendar.popover.events_few": "{count} события",

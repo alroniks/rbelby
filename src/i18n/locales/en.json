@@ -435,6 +435,8 @@
   "calendar.overview.legend_fest_date": "Fest date",
   "calendar.overview.legend_cycling": "Cycling event",
   "calendar.overview.legend_fest": "Fest window",
+  "calendar.overview.prev_month": "Previous month",
+  "calendar.overview.next_month": "Next month",
   "calendar.popover.close": "Close day details",
   "calendar.popover.events_one": "{count} item",
   "calendar.popover.events_few": "{count} items",

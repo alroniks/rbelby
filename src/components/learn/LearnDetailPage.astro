@@ -113,11 +113,18 @@ const articleJsonLdHtml = serializeJsonLd(
       </article>
 
       {(h2Headings.length > 0 || slug === 'about') && (
-        <aside class="flex min-w-0 w-full shrink-0 flex-col gap-4 lg:sticky lg:top-6 lg:w-[380px]">
-          <TableOfContents
-            headings={h2Headings}
-            label={t('learn.on_this_page')}
-          />
+        <aside
+          class:list={[
+            'min-w-0 w-full shrink-0 flex-col gap-4 lg:sticky lg:top-6 lg:flex lg:w-[380px]',
+            slug === 'about' ? 'flex' : 'hidden',
+          ]}
+        >
+          <div class="hidden lg:block">
+            <TableOfContents
+              headings={h2Headings}
+              label={t('learn.on_this_page')}
+            />
+          </div>
           {slug === 'about' && <SupportCard />}
         </aside>
       )}
