@@ -80,13 +80,16 @@ const events = filterDirectoryEvents(allSeasonEvents, filters, now, lang, t);
 
 const monthGroups = groupEventsByMonth(events);
 const cyclingEvents = rawSeasonEvents.filter((ev) => ev.type === 'cycling');
+const visibleCyclingEvents = filters.weekends
+  ? filterDirectoryEvents(cyclingEvents, { weekends: true }, now, lang, t)
+  : cyclingEvents;
 const overviewEvents = filters.month
   ? rawSeasonEvents
   : [
       ...events,
       ...(filters.distance || filters.type || filters.open || filters.big
         ? []
-        : cyclingEvents),
+        : visibleCyclingEvents),
     ];
 
 const showSidebarFests = !filters.month && filters.type !== 'fest';
@@ -227,7 +230,10 @@ const itemListJsonLd = itemListPayload
       <AlertsCard lang={lang} />
     </div>
   </>
-) : brevlyAvailable && allSeasonEvents.length === 0 && !filtered ? (
+) : brevlyAvailable &&
+  allSeasonEvents.length === 0 &&
+  overviewEvents.length === 0 &&
+  !filtered ? (
   <div class="flex flex-col gap-8 lg:flex-row lg:items-start">
     <div class="min-w-0 flex-1">
       <EmptyState
@@ -301,17 +307,27 @@ const itemListJsonLd = itemListPayload
       seasonYear={seasonYear}
       calendarPath={calendarPath}
       lang={lang}
-      matchedCount={events.length}
-      totalCount={allSeasonEvents.length}
+      matchedCount={
+        allSeasonEvents.length > 0 || filtered ? events.length : undefined
+      }
+      totalCount={
+        allSeasonEvents.length > 0 || filtered
+          ? allSeasonEvents.length
+          : undefined
+      }
     />
 
     <div id="schedule" class="flex scroll-mt-24 flex-col gap-1.5 pt-2">
-      <h2 class="font-heading text-text text-[26px] leading-tight font-black uppercase sm:text-[32px]">
-        {resultsTitle}
-      </h2>
-      <p class="font-body text-text-muted text-[13px] font-medium">
-        {resultsSubtitle}
-      </p>
+      {(allSeasonEvents.length > 0 || filtered) && (
+        <>
+          <h2 class="font-heading text-text text-[26px] leading-tight font-black uppercase sm:text-[32px]">
+            {resultsTitle}
+          </h2>
+          <p class="font-body text-text-muted text-[13px] font-medium">
+            {resultsSubtitle}
+          </p>
+        </>
+      )}
     </div>
 
     <div class="flex flex-col gap-8 lg:flex-row lg:items-start">

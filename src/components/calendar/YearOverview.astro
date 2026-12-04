@@ -649,7 +649,11 @@ const legendItems = [
         if (!(target instanceof Node)) return;
         if (
           !popover.contains(target) &&
-          !(target instanceof Element && target.closest('[data-overview-day]'))
+          !(
+            target instanceof Element &&
+            root.contains(target) &&
+            target.closest('[data-overview-day]')
+          )
         ) {
           closePopover(false);
         }

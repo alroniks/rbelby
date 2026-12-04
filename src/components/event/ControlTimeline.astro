@@ -331,6 +331,7 @@ const serializedLegs = serializeInlineJson(
 
       let activeBtn: HTMLButtonElement | null = null;
       let pinnedBtn: HTMLButtonElement | null = null;
+      let suppressFocusPreview = false;
       let hideTimer: number | undefined;
 
       const clearHideTimer = () => {
@@ -353,7 +354,13 @@ const serializedLegs = serializeInlineJson(
         activeBtn = null;
         pinnedBtn = null;
         if (restoreFocus && targetToFocus) {
-          targetToFocus.focus();
+          suppressFocusPreview = true;
+          try {
+            targetToFocus.focus();
+          } finally {
+            suppressFocusPreview = false;
+          }
+          clearHideTimer();
         }
       };
 
@@ -408,15 +415,15 @@ const serializedLegs = serializeInlineJson(
           if (!pinnedBtn) showLeg(btn, false);
         });
         btn.addEventListener('mouseleave', () => {
-          if (!pinnedBtn) {
+          if (!pinnedBtn && !popover.hidden) {
             hideTimer = window.setTimeout(() => closePopover(false), 120);
           }
         });
         btn.addEventListener('focus', () => {
-          if (!pinnedBtn) showLeg(btn, false);
+          if (!pinnedBtn && !suppressFocusPreview) showLeg(btn, false);
         });
         btn.addEventListener('blur', () => {
-          if (!pinnedBtn) {
+          if (!pinnedBtn && !popover.hidden) {
             hideTimer = window.setTimeout(() => closePopover(false), 120);
           }
         });
@@ -431,7 +438,7 @@ const serializedLegs = serializeInlineJson(
 
       popover.addEventListener('mouseenter', clearHideTimer);
       popover.addEventListener('mouseleave', () => {
-        if (!pinnedBtn) {
+        if (!pinnedBtn && !popover.hidden) {
           hideTimer = window.setTimeout(() => closePopover(false), 120);
         }
       });
@@ -448,7 +455,11 @@ const serializedLegs = serializeInlineJson(
         if (!(target instanceof Node)) return;
         if (
           !popover.contains(target) &&
-          !(target instanceof Element && target.closest('[data-leg-trigger]'))
+          !(
+            target instanceof Element &&
+            root.contains(target) &&
+            target.closest('[data-leg-trigger]')
+          )
         ) {
           closePopover(false);
         }
