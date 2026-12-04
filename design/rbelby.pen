@@ -1745,17 +1745,17 @@
                                     },
                                     {
                                       "type": "frame",
-                                      "id": "b9HZJ",
-                                      "name": "Col · ABOUT",
+                                      "id": "dGkM5",
+                                      "name": "Col · JOURNAL",
                                       "layout": "vertical",
                                       "gap": 14,
                                       "children": [
                                         {
                                           "type": "text",
-                                          "id": "R3NQd",
+                                          "id": "s5n7f",
                                           "name": "Title",
                                           "fill": "$eyebrow-on-dark",
-                                          "content": "ABOUT",
+                                          "content": "JOURNAL",
                                           "fontFamily": "$font-heading",
                                           "fontSize": 14,
                                           "fontWeight": "800",
@@ -1763,30 +1763,40 @@
                                         },
                                         {
                                           "type": "text",
-                                          "id": "w7Y5to",
+                                          "id": "b144g",
                                           "name": "Link",
                                           "fill": "$on-ink-muted",
-                                          "content": "About us",
+                                          "content": "All stories",
                                           "fontFamily": "$font-sans",
                                           "fontSize": 15,
                                           "fontWeight": "normal"
                                         },
                                         {
                                           "type": "text",
-                                          "id": "dNLPV",
+                                          "id": "oUSfM",
                                           "name": "Link",
                                           "fill": "$on-ink-muted",
-                                          "content": "ACP",
+                                          "content": "Ride reports",
                                           "fontFamily": "$font-sans",
                                           "fontSize": 15,
                                           "fontWeight": "normal"
                                         },
                                         {
                                           "type": "text",
-                                          "id": "nwt21",
+                                          "id": "Ervy3",
                                           "name": "Link",
                                           "fill": "$on-ink-muted",
-                                          "content": "info@rbel.by",
+                                          "content": "Gear",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 15,
+                                          "fontWeight": "normal"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "AKPQ2",
+                                          "name": "Link",
+                                          "fill": "$on-ink-muted",
+                                          "content": "Interviews",
                                           "fontFamily": "$font-sans",
                                           "fontSize": 15,
                                           "fontWeight": "normal"
@@ -1836,19 +1846,9 @@
                                     {
                                       "type": "text",
                                       "id": "WDEj0",
-                                      "name": "Terms",
+                                      "name": "About us",
                                       "fill": "$on-ink-muted",
-                                      "content": "Terms",
-                                      "fontFamily": "$font-sans",
-                                      "fontSize": 13,
-                                      "fontWeight": "normal"
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "x3DWRv",
-                                      "name": "Privacy",
-                                      "fill": "$on-ink-muted",
-                                      "content": "Privacy",
+                                      "content": "About us",
                                       "fontFamily": "$font-sans",
                                       "fontSize": 13,
                                       "fontWeight": "normal"
@@ -7436,6 +7436,20 @@
                                   "fontSize": 11,
                                   "fontWeight": "700",
                                   "letterSpacing": 1
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "gGvdY",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "Time",
+                                  "enabled": false,
+                                  "fill": "$text-zinc-500",
+                                  "content": "06:00",
+                                  "lineHeight": 2,
+                                  "fontFamily": "$font-sans",
+                                  "fontSize": 10,
+                                  "fontWeight": "500"
                                 }
                               ]
                             },
@@ -7570,7 +7584,7 @@
                                           "name": "Details",
                                           "enabled": false,
                                           "fill": "$text-zinc-500",
-                                          "content": "2,410 m ↑ · start 06:00",
+                                          "content": "2,410 m ↑",
                                           "fontFamily": "$font-sans",
                                           "fontSize": 12,
                                           "fontWeight": "500"
@@ -31735,6 +31749,1156 @@
                     },
                     {
                       "type": "frame",
+                      "id": "QycrP",
+                      "name": "From the journal",
+                      "clip": true,
+                      "width": "fill_container",
+                      "fill": "$section-band",
+                      "layout": "vertical",
+                      "gap": 36,
+                      "padding": [
+                        80,
+                        120
+                      ],
+                      "children": [
+                        {
+                          "id": "q5TAQ",
+                          "type": "ref",
+                          "ref": "ZDAR5",
+                          "name": "Section Header",
+                          "width": "fill_container",
+                          "descendants": {
+                            "c1bK6A": {
+                              "content": "THE JOURNAL"
+                            },
+                            "o5E6x": {
+                              "content": "STORIES FROM THE ROAD"
+                            },
+                            "yTHgP": {
+                              "content": "ALL STORIES"
+                            },
+                            "I3Tfl": {
+                              "enabled": false
+                            },
+                            "YEi1Q": {
+                              "enabled": false
+                            }
+                          }
+                        },
+                        {
+                          "type": "frame",
+                          "id": "IwDvD",
+                          "name": "Top 60/40 Split",
+                          "width": "fill_container",
+                          "stroke": "#0000001A",
+                          "strokeWidth": {
+                            "top": 1
+                          },
+                          "strokeAlignment": "inner",
+                          "padding": [
+                            28,
+                            0,
+                            0,
+                            0
+                          ],
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "CKnMT",
+                              "name": "Lead Story",
+                              "width": 700,
+                              "layout": "vertical",
+                              "gap": 16,
+                              "padding": [
+                                0,
+                                40,
+                                0,
+                                0
+                              ],
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "k2Rct0",
+                                  "name": "Photo",
+                                  "clip": true,
+                                  "width": "fill_container",
+                                  "height": 320,
+                                  "fill": {
+                                    "type": "image",
+                                    "enabled": true,
+                                    "url": "images/rbelby/ride-1781078308293.jpg",
+                                    "mode": "cover"
+                                  },
+                                  "cornerRadius": 10
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "nQL84",
+                                  "name": "Meta",
+                                  "width": "fill_container",
+                                  "justifyContent": "space_between",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "Px3aC",
+                                      "name": "Rubric",
+                                      "fill": "$brand-accent",
+                                      "content": "RIDE REPORT",
+                                      "fontFamily": "$font-sans",
+                                      "fontSize": 11,
+                                      "fontWeight": "700",
+                                      "letterSpacing": 1.4
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "YGPSy",
+                                      "name": "Time",
+                                      "fill": "$text-subtle",
+                                      "content": "Aliaksei K.   Nov 12   12 min read",
+                                      "fontFamily": "$font-sans",
+                                      "fontSize": 12,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "Esh58",
+                                  "name": "Title",
+                                  "fill": "$text",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "Surviving the 600 km in the rain",
+                                  "lineHeight": 1.06,
+                                  "fontFamily": "$font-heading",
+                                  "fontSize": 34,
+                                  "fontWeight": "900"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "UClOJ",
+                                  "name": "Deck",
+                                  "fill": "$text-muted",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "Thirty-six hours of non-stop drizzle between Minsk, Braslau and the Lithuanian border — what breaks first, and why nobody quit at control four.",
+                                  "lineHeight": 1.55,
+                                  "fontFamily": "$font-sans",
+                                  "fontSize": 15,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "b7R0F",
+                              "name": "Quick Reads",
+                              "width": "fill_container",
+                              "stroke": "#0000001A",
+                              "strokeWidth": {
+                                "left": 1
+                              },
+                              "strokeAlignment": "inner",
+                              "layout": "vertical",
+                              "padding": [
+                                0,
+                                0,
+                                0,
+                                40
+                              ],
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "K4iSL",
+                                  "name": "Header",
+                                  "fill": "$brand-accent",
+                                  "content": "QUICK READS",
+                                  "fontFamily": "$font-sans",
+                                  "fontSize": 11,
+                                  "fontWeight": "700",
+                                  "letterSpacing": 1.4
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "PQFlH",
+                                  "name": "Winter base miles when the sun sets at four",
+                                  "width": "fill_container",
+                                  "stroke": "#00000014",
+                                  "strokeWidth": {
+                                    "bottom": 1
+                                  },
+                                  "strokeAlignment": "inner",
+                                  "gap": 12,
+                                  "padding": [
+                                    15,
+                                    0
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "yEMe4",
+                                      "name": "Num",
+                                      "fill": "$text-subtle",
+                                      "content": "01",
+                                      "fontFamily": "$font-heading",
+                                      "fontSize": 16,
+                                      "fontWeight": "900"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "T8PjBs",
+                                      "name": "Copy",
+                                      "width": "fill_container",
+                                      "layout": "vertical",
+                                      "gap": 4,
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "IXwMQ",
+                                          "name": "Top",
+                                          "width": "fill_container",
+                                          "justifyContent": "space_between",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "WrZWZ",
+                                              "name": "Rubric",
+                                              "fill": "$brand-accent",
+                                              "content": "TRAINING",
+                                              "fontFamily": "$font-sans",
+                                              "fontSize": 10,
+                                              "fontWeight": "700",
+                                              "letterSpacing": 1.2
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "LjyIw",
+                                              "name": "Time",
+                                              "fill": "$text-subtle",
+                                              "content": "6 min",
+                                              "fontFamily": "$font-sans",
+                                              "fontSize": 11,
+                                              "fontWeight": "500"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "ksDBN",
+                                          "name": "Title",
+                                          "fill": "$text",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "Winter base miles when the sun sets at four",
+                                          "lineHeight": 1.22,
+                                          "fontFamily": "$font-heading",
+                                          "fontSize": 17,
+                                          "fontWeight": "800"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "TdQnP",
+                                  "name": "Lights that last twenty hours",
+                                  "width": "fill_container",
+                                  "stroke": "#00000014",
+                                  "strokeWidth": {
+                                    "bottom": 1
+                                  },
+                                  "strokeAlignment": "inner",
+                                  "gap": 12,
+                                  "padding": [
+                                    15,
+                                    0
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "QEYux",
+                                      "name": "Num",
+                                      "fill": "$text-subtle",
+                                      "content": "02",
+                                      "fontFamily": "$font-heading",
+                                      "fontSize": 16,
+                                      "fontWeight": "900"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "S7juuE",
+                                      "name": "Copy",
+                                      "width": "fill_container",
+                                      "layout": "vertical",
+                                      "gap": 4,
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "v1eKLS",
+                                          "name": "Top",
+                                          "width": "fill_container",
+                                          "justifyContent": "space_between",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "fRyz1",
+                                              "name": "Rubric",
+                                              "fill": "$brand-accent",
+                                              "content": "GEAR",
+                                              "fontFamily": "$font-sans",
+                                              "fontSize": 10,
+                                              "fontWeight": "700",
+                                              "letterSpacing": 1.2
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "QNUqF",
+                                              "name": "Time",
+                                              "fill": "$text-subtle",
+                                              "content": "7 min",
+                                              "fontFamily": "$font-sans",
+                                              "fontSize": 11,
+                                              "fontWeight": "500"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "fFz6L",
+                                          "name": "Title",
+                                          "fill": "$text",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "Lights that last twenty hours",
+                                          "lineHeight": 1.22,
+                                          "fontFamily": "$font-heading",
+                                          "fontSize": 17,
+                                          "fontWeight": "800"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "TUYJn",
+                                  "name": "Viciebsk Riders: a new club in the north",
+                                  "width": "fill_container",
+                                  "stroke": "#00000014",
+                                  "strokeWidth": {
+                                    "bottom": 1
+                                  },
+                                  "strokeAlignment": "inner",
+                                  "gap": 12,
+                                  "padding": [
+                                    15,
+                                    0
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "QbwnY",
+                                      "name": "Num",
+                                      "fill": "$text-subtle",
+                                      "content": "03",
+                                      "fontFamily": "$font-heading",
+                                      "fontSize": 16,
+                                      "fontWeight": "900"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "xdwvN",
+                                      "name": "Copy",
+                                      "width": "fill_container",
+                                      "layout": "vertical",
+                                      "gap": 4,
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "fAO2M",
+                                          "name": "Top",
+                                          "width": "fill_container",
+                                          "justifyContent": "space_between",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "BDRwh",
+                                              "name": "Rubric",
+                                              "fill": "$brand-accent",
+                                              "content": "CLUB NEWS",
+                                              "fontFamily": "$font-sans",
+                                              "fontSize": 10,
+                                              "fontWeight": "700",
+                                              "letterSpacing": 1.2
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "j48bPJ",
+                                              "name": "Time",
+                                              "fill": "$text-subtle",
+                                              "content": "4 min",
+                                              "fontFamily": "$font-sans",
+                                              "fontSize": 11,
+                                              "fontWeight": "500"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "TBPcL",
+                                          "name": "Title",
+                                          "fill": "$text",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "Viciebsk Riders: a new club in the north",
+                                          "lineHeight": 1.22,
+                                          "fontFamily": "$font-heading",
+                                          "fontSize": 17,
+                                          "fontWeight": "800"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "YMsRP",
+                                  "name": "Roadside tubeless repair, in the dark",
+                                  "width": "fill_container",
+                                  "stroke": "#00000014",
+                                  "strokeWidth": {
+                                    "bottom": 1
+                                  },
+                                  "strokeAlignment": "inner",
+                                  "gap": 12,
+                                  "padding": [
+                                    15,
+                                    0
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "JAUS1",
+                                      "name": "Num",
+                                      "fill": "$text-subtle",
+                                      "content": "04",
+                                      "fontFamily": "$font-heading",
+                                      "fontSize": 16,
+                                      "fontWeight": "900"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "xhgf7",
+                                      "name": "Copy",
+                                      "width": "fill_container",
+                                      "layout": "vertical",
+                                      "gap": 4,
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "ksHtW",
+                                          "name": "Top",
+                                          "width": "fill_container",
+                                          "justifyContent": "space_between",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "Bwudn",
+                                              "name": "Rubric",
+                                              "fill": "$brand-accent",
+                                              "content": "MAINTENANCE",
+                                              "fontFamily": "$font-sans",
+                                              "fontSize": 10,
+                                              "fontWeight": "700",
+                                              "letterSpacing": 1.2
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "Flq1b",
+                                              "name": "Time",
+                                              "fill": "$text-subtle",
+                                              "content": "8 min",
+                                              "fontFamily": "$font-sans",
+                                              "fontSize": 11,
+                                              "fontWeight": "500"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "EcQIy",
+                                          "name": "Title",
+                                          "fill": "$text",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "Roadside tubeless repair, in the dark",
+                                          "lineHeight": 1.22,
+                                          "fontFamily": "$font-heading",
+                                          "fontSize": 17,
+                                          "fontWeight": "800"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "YtACW",
+                                  "name": "Fresh tarmac between Dokšycy and Hlybokaje",
+                                  "width": "fill_container",
+                                  "stroke": "#00000000",
+                                  "strokeAlignment": "inner",
+                                  "gap": 12,
+                                  "padding": [
+                                    15,
+                                    0
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "WHUF9",
+                                      "name": "Num",
+                                      "fill": "$text-subtle",
+                                      "content": "05",
+                                      "fontFamily": "$font-heading",
+                                      "fontSize": 16,
+                                      "fontWeight": "900"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "o7ccd0",
+                                      "name": "Copy",
+                                      "width": "fill_container",
+                                      "layout": "vertical",
+                                      "gap": 4,
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "lq5V1",
+                                          "name": "Top",
+                                          "width": "fill_container",
+                                          "justifyContent": "space_between",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "Ld7aw",
+                                              "name": "Rubric",
+                                              "fill": "$brand-accent",
+                                              "content": "ROUTE NOTE",
+                                              "fontFamily": "$font-sans",
+                                              "fontSize": 10,
+                                              "fontWeight": "700",
+                                              "letterSpacing": 1.2
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "CWyXd",
+                                              "name": "Time",
+                                              "fill": "$text-subtle",
+                                              "content": "3 min",
+                                              "fontFamily": "$font-sans",
+                                              "fontSize": 11,
+                                              "fontWeight": "500"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "H0ddOb",
+                                          "name": "Title",
+                                          "fill": "$text",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "Fresh tarmac between Dokšycy and Hlybokaje",
+                                          "lineHeight": 1.22,
+                                          "fontFamily": "$font-heading",
+                                          "fontSize": 17,
+                                          "fontWeight": "800"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "hA5ce",
+                          "name": "People & Interviews 4:5",
+                          "width": "fill_container",
+                          "stroke": "#0000001A",
+                          "strokeWidth": {
+                            "top": 1
+                          },
+                          "strokeAlignment": "inner",
+                          "layout": "vertical",
+                          "gap": 20,
+                          "padding": [
+                            28,
+                            0,
+                            0,
+                            0
+                          ],
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "iKJ5R",
+                              "name": "Header",
+                              "width": "fill_container",
+                              "justifyContent": "space_between",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "AzZfv",
+                                  "name": "Title",
+                                  "fill": "$text",
+                                  "content": "PEOPLE OF THE ROAD",
+                                  "fontFamily": "$font-heading",
+                                  "fontSize": 20,
+                                  "fontWeight": "900"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "uHora",
+                                  "name": "Link",
+                                  "fill": "$brand-accent",
+                                  "content": "ALL INTERVIEWS →",
+                                  "fontFamily": "$font-sans",
+                                  "fontSize": 12,
+                                  "fontWeight": "700",
+                                  "letterSpacing": 1
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "lQ8Iu",
+                              "name": "Portraits Row",
+                              "width": "fill_container",
+                              "gap": 20,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "ngXfz",
+                                  "name": "Siarhei K.",
+                                  "clip": true,
+                                  "width": "fill_container",
+                                  "height": 350,
+                                  "fill": [
+                                    {
+                                      "type": "image",
+                                      "enabled": true,
+                                      "url": "images/rbelby/ride-1779046107266.jpg",
+                                      "mode": "cover"
+                                    },
+                                    {
+                                      "type": "gradient",
+                                      "gradientType": "linear",
+                                      "enabled": true,
+                                      "rotation": 180,
+                                      "size": {
+                                        "height": 1
+                                      },
+                                      "colors": [
+                                        {
+                                          "color": "#00000014",
+                                          "position": 0
+                                        },
+                                        {
+                                          "color": "#00000033",
+                                          "position": 0.45
+                                        },
+                                        {
+                                          "color": "#000000E6",
+                                          "position": 1
+                                        }
+                                      ]
+                                    }
+                                  ],
+                                  "cornerRadius": 12,
+                                  "layout": "vertical",
+                                  "padding": 18,
+                                  "justifyContent": "space_between",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "P0ycJ",
+                                      "name": "Badge",
+                                      "fill": "$brand-highlight",
+                                      "cornerRadius": "$radius-pill",
+                                      "padding": [
+                                        4,
+                                        10
+                                      ],
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "g2EVyv",
+                                          "name": "Label",
+                                          "fill": "$brand-on-highlight",
+                                          "content": "INTERVIEW",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 10,
+                                          "fontWeight": "700",
+                                          "letterSpacing": 1
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "T9bAxd",
+                                      "name": "Copy",
+                                      "width": "fill_container",
+                                      "layout": "vertical",
+                                      "gap": 6,
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "U4NM72",
+                                          "name": "Quote",
+                                          "fill": "#FFFFFF",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "“Three nights, four hours of sleep.”",
+                                          "lineHeight": 1.18,
+                                          "fontFamily": "$font-heading",
+                                          "fontSize": 17,
+                                          "fontWeight": "800"
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "i9qtFE",
+                                          "name": "Who",
+                                          "width": "fill_container",
+                                          "justifyContent": "space_between",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "E2tQB",
+                                              "name": "Name",
+                                              "fill": "$brand-highlight",
+                                              "content": "Siarhei K.",
+                                              "fontFamily": "$font-sans",
+                                              "fontSize": 12,
+                                              "fontWeight": "700"
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "jlbht",
+                                              "name": "Meta",
+                                              "fill": "#FFFFFFB3",
+                                              "content": "1200 km",
+                                              "fontFamily": "$font-sans",
+                                              "fontSize": 11,
+                                              "fontWeight": "500"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "A2s6En",
+                                  "name": "Volha S.",
+                                  "clip": true,
+                                  "width": "fill_container",
+                                  "height": 350,
+                                  "fill": [
+                                    {
+                                      "type": "image",
+                                      "enabled": true,
+                                      "url": "images/rbelby/ride-1779046096483.jpg",
+                                      "mode": "cover"
+                                    },
+                                    {
+                                      "type": "gradient",
+                                      "gradientType": "linear",
+                                      "enabled": true,
+                                      "rotation": 180,
+                                      "size": {
+                                        "height": 1
+                                      },
+                                      "colors": [
+                                        {
+                                          "color": "#00000014",
+                                          "position": 0
+                                        },
+                                        {
+                                          "color": "#00000033",
+                                          "position": 0.45
+                                        },
+                                        {
+                                          "color": "#000000E6",
+                                          "position": 1
+                                        }
+                                      ]
+                                    }
+                                  ],
+                                  "cornerRadius": 12,
+                                  "layout": "vertical",
+                                  "padding": 18,
+                                  "justifyContent": "space_between",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "tTRXn",
+                                      "name": "Badge",
+                                      "fill": "$brand-highlight",
+                                      "cornerRadius": "$radius-pill",
+                                      "padding": [
+                                        4,
+                                        10
+                                      ],
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "ZcFSE",
+                                          "name": "Label",
+                                          "fill": "$brand-on-highlight",
+                                          "content": "INTERVIEW",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 10,
+                                          "fontWeight": "700",
+                                          "letterSpacing": 1
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "klkPx",
+                                      "name": "Copy",
+                                      "width": "fill_container",
+                                      "layout": "vertical",
+                                      "gap": 6,
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "slCus",
+                                          "name": "Quote",
+                                          "fill": "#FFFFFF",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "“Mudguards and Sunday coffee loops.”",
+                                          "lineHeight": 1.18,
+                                          "fontFamily": "$font-heading",
+                                          "fontSize": 17,
+                                          "fontWeight": "800"
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "emwI3",
+                                          "name": "Who",
+                                          "width": "fill_container",
+                                          "justifyContent": "space_between",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "ywask",
+                                              "name": "Name",
+                                              "fill": "$brand-highlight",
+                                              "content": "Volha S.",
+                                              "fontFamily": "$font-sans",
+                                              "fontSize": 12,
+                                              "fontWeight": "700"
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "k6srC",
+                                              "name": "Meta",
+                                              "fill": "#FFFFFFB3",
+                                              "content": "SR 2026",
+                                              "fontFamily": "$font-sans",
+                                              "fontSize": 11,
+                                              "fontWeight": "500"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "Ywflq",
+                                  "name": "Dzmitry K.",
+                                  "clip": true,
+                                  "width": "fill_container",
+                                  "height": 350,
+                                  "fill": [
+                                    {
+                                      "type": "image",
+                                      "enabled": true,
+                                      "url": "images/rbelby/ride-1779046112726.jpg",
+                                      "mode": "cover"
+                                    },
+                                    {
+                                      "type": "gradient",
+                                      "gradientType": "linear",
+                                      "enabled": true,
+                                      "rotation": 180,
+                                      "size": {
+                                        "height": 1
+                                      },
+                                      "colors": [
+                                        {
+                                          "color": "#00000014",
+                                          "position": 0
+                                        },
+                                        {
+                                          "color": "#00000033",
+                                          "position": 0.45
+                                        },
+                                        {
+                                          "color": "#000000E6",
+                                          "position": 1
+                                        }
+                                      ]
+                                    }
+                                  ],
+                                  "cornerRadius": 12,
+                                  "layout": "vertical",
+                                  "padding": 18,
+                                  "justifyContent": "space_between",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "ybuQx",
+                                      "name": "Badge",
+                                      "fill": "$brand-highlight",
+                                      "cornerRadius": "$radius-pill",
+                                      "padding": [
+                                        4,
+                                        10
+                                      ],
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "NJ5G4",
+                                          "name": "Label",
+                                          "fill": "$brand-on-highlight",
+                                          "content": "INTERVIEW",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 10,
+                                          "fontWeight": "700",
+                                          "letterSpacing": 1
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "gAcP8",
+                                      "name": "Copy",
+                                      "width": "fill_container",
+                                      "layout": "vertical",
+                                      "gap": 6,
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "GjqzU",
+                                          "name": "Quote",
+                                          "fill": "#FFFFFF",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "“Fix a flat by headlamp in 4 minutes.”",
+                                          "lineHeight": 1.18,
+                                          "fontFamily": "$font-heading",
+                                          "fontSize": 17,
+                                          "fontWeight": "800"
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "v3Xa7",
+                                          "name": "Who",
+                                          "width": "fill_container",
+                                          "justifyContent": "space_between",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "XzlWf",
+                                              "name": "Name",
+                                              "fill": "$brand-highlight",
+                                              "content": "Dzmitry K.",
+                                              "fontFamily": "$font-sans",
+                                              "fontSize": 12,
+                                              "fontWeight": "700"
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "sJqP2",
+                                              "name": "Meta",
+                                              "fill": "#FFFFFFB3",
+                                              "content": "600 km",
+                                              "fontFamily": "$font-sans",
+                                              "fontSize": 11,
+                                              "fontWeight": "500"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "fpgvf",
+                                  "name": "Open Slot · Rider Interview CTA",
+                                  "width": "fill_container",
+                                  "height": 350,
+                                  "fill": "#FFFFFF73",
+                                  "cornerRadius": 12,
+                                  "stroke": "$brand-ink",
+                                  "strokeWidth": 1.5,
+                                  "strokeAlignment": "inner",
+                                  "strokeDash": [
+                                    6,
+                                    6
+                                  ],
+                                  "layout": "vertical",
+                                  "padding": 22,
+                                  "justifyContent": "space_between",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "sZAn3",
+                                      "name": "Top",
+                                      "width": "fill_container",
+                                      "justifyContent": "space_between",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "DeTQY",
+                                          "name": "Icon Badge",
+                                          "width": 38,
+                                          "height": 38,
+                                          "fill": "$brand-ink",
+                                          "cornerRadius": 19,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "icon",
+                                              "id": "fxdkQ",
+                                              "name": "Mic",
+                                              "width": 17,
+                                              "height": 17,
+                                              "icon": "mic",
+                                              "library": "lucide",
+                                              "fill": "$brand-highlight"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "g7Q6hP",
+                                          "name": "Tag",
+                                          "fill": "$brand-ink",
+                                          "content": "YOUR TURN",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 10,
+                                          "fontWeight": "700",
+                                          "letterSpacing": 1.2
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "Qfzmc",
+                                      "name": "Copy",
+                                      "width": "fill_container",
+                                      "layout": "vertical",
+                                      "gap": 10,
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "TTlLf",
+                                          "name": "Headline",
+                                          "fill": "$brand-ink",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "Have a ride worth telling?",
+                                          "lineHeight": 1.12,
+                                          "fontFamily": "$font-heading",
+                                          "fontSize": 22,
+                                          "fontWeight": "900"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "Mjjhp",
+                                          "name": "Body",
+                                          "fill": "$text-muted",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "First 200 or fourth PBP — we interview riders from every club in Belarus.",
+                                          "lineHeight": 1.5,
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 13,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "Ga8Or",
+                                      "name": "CTA Button",
+                                      "height": 38,
+                                      "fill": "$brand-ink",
+                                      "cornerRadius": "$radius-pill",
+                                      "gap": 8,
+                                      "padding": [
+                                        0,
+                                        16
+                                      ],
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "hQ9Go",
+                                          "name": "Label",
+                                          "fill": "$brand-highlight",
+                                          "content": "TALK TO US",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 11,
+                                          "fontWeight": "700",
+                                          "letterSpacing": 1
+                                        },
+                                        {
+                                          "type": "icon",
+                                          "id": "rZl8q",
+                                          "name": "Arrow",
+                                          "width": 14,
+                                          "height": 14,
+                                          "icon": "arrow-right",
+                                          "library": "lucide",
+                                          "fill": "$brand-highlight"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
                       "id": "FLP2i",
                       "name": "CTA",
                       "width": "fill_container",
@@ -33084,6 +34248,10 @@
                                             "fZrVx": {
                                               "content": "APR"
                                             },
+                                            "gGvdY": {
+                                              "enabled": true,
+                                              "content": "06:00"
+                                            },
                                             "aWLvQ": {
                                               "content": "Lakes 300"
                                             },
@@ -33109,7 +34277,7 @@
                                             },
                                             "EJPn0": {
                                               "enabled": true,
-                                              "content": "2,410 m ↑ · start 06:00"
+                                              "content": "2,410 m ↑"
                                             },
                                             "axjIH": {
                                               "content": "in 190 days"
@@ -33174,6 +34342,10 @@
                                             "fZrVx": {
                                               "content": "MAY"
                                             },
+                                            "gGvdY": {
+                                              "enabled": true,
+                                              "content": "06:00"
+                                            },
                                             "aWLvQ": {
                                               "content": "Minsk 300"
                                             },
@@ -33199,7 +34371,7 @@
                                             },
                                             "EJPn0": {
                                               "enabled": true,
-                                              "content": "2,980 m ↑ · start 06:00"
+                                              "content": "2,980 m ↑"
                                             },
                                             "axjIH": {
                                               "content": "in 204 days"
@@ -33224,6 +34396,10 @@
                                             },
                                             "fZrVx": {
                                               "content": "MAY"
+                                            },
+                                            "gGvdY": {
+                                              "enabled": true,
+                                              "content": "20:00"
                                             },
                                             "aWLvQ": {
                                               "content": "Navahrudak 400"
@@ -33250,7 +34426,7 @@
                                             },
                                             "EJPn0": {
                                               "enabled": true,
-                                              "content": "3,640 m ↑ · night start 20:00"
+                                              "content": "3,640 m ↑"
                                             },
                                             "axjIH": {
                                               "content": "opens Apr 1"
@@ -33273,6 +34449,10 @@
                                             },
                                             "fZrVx": {
                                               "content": "MAY"
+                                            },
+                                            "gGvdY": {
+                                              "enabled": true,
+                                              "content": "07:00"
                                             },
                                             "aWLvQ": {
                                               "content": "Hrodna 400"
@@ -33299,7 +34479,7 @@
                                             },
                                             "EJPn0": {
                                               "enabled": true,
-                                              "content": "2,870 m ↑ · start 07:00"
+                                              "content": "2,870 m ↑"
                                             },
                                             "axjIH": {
                                               "content": "opens Apr 15"
@@ -33364,6 +34544,10 @@
                                             "fZrVx": {
                                               "content": "JUN"
                                             },
+                                            "gGvdY": {
+                                              "enabled": true,
+                                              "content": "06:00"
+                                            },
                                             "aWLvQ": {
                                               "content": "Belarus 600"
                                             },
@@ -33389,7 +34573,7 @@
                                             },
                                             "EJPn0": {
                                               "enabled": true,
-                                              "content": "5,120 m ↑ · start 06:00 · 40 h limit"
+                                              "content": "5,120 m ↑ · 40 h limit"
                                             },
                                             "axjIH": {
                                               "content": "opens May 1"
@@ -33412,6 +34596,10 @@
                                             },
                                             "fZrVx": {
                                               "content": "JUN"
+                                            },
+                                            "gGvdY": {
+                                              "enabled": true,
+                                              "content": "21:00"
                                             },
                                             "aWLvQ": {
                                               "content": "Night Ride 400"
@@ -33438,7 +34626,7 @@
                                             },
                                             "EJPn0": {
                                               "enabled": true,
-                                              "content": "3,260 m ↑ · night start 21:00"
+                                              "content": "3,260 m ↑"
                                             },
                                             "axjIH": {
                                               "content": "opens May 15"
@@ -41735,97 +42923,1096 @@
                         },
                         {
                           "type": "frame",
-                          "id": "fmWRZ",
-                          "name": "Row 2",
+                          "id": "M4AGMc",
+                          "name": "Editorial Split · Dispatches & Gear",
                           "width": "fill_container",
-                          "gap": 24,
+                          "gap": 32,
                           "children": [
                             {
-                              "id": "KG3HF",
-                              "type": "ref",
-                              "ref": "SVd4L",
-                              "name": "Winter Solstice 300: through the longest night",
+                              "type": "frame",
+                              "id": "npPLj",
+                              "name": "Latest Dispatches",
                               "width": "fill_container",
-                              "descendants": {
-                                "C7xr7": {
-                                  "fill": {
-                                    "type": "image",
-                                    "enabled": true,
-                                    "url": "images/rbelby/ride-1781078308293.jpg",
-                                    "mode": "cover"
-                                  }
+                              "layout": "vertical",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "TzXPi",
+                                  "name": "Header",
+                                  "width": "fill_container",
+                                  "stroke": "$border-strong",
+                                  "strokeWidth": {
+                                    "bottom": 1
+                                  },
+                                  "strokeAlignment": "inner",
+                                  "layout": "vertical",
+                                  "gap": 6,
+                                  "padding": [
+                                    0,
+                                    0,
+                                    20,
+                                    0
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "Votka",
+                                      "name": "Eyebrow",
+                                      "fill": "$yellow-400",
+                                      "content": "DISPATCHES",
+                                      "fontFamily": "$font-sans",
+                                      "fontSize": 11,
+                                      "fontWeight": "700",
+                                      "letterSpacing": 1.4
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "OQiw2",
+                                      "name": "Title",
+                                      "fill": "$text-white",
+                                      "content": "SHORT READS & CLUB NOTES",
+                                      "lineHeight": 1.05,
+                                      "fontFamily": "$font-heading",
+                                      "fontSize": 24,
+                                      "fontWeight": "900"
+                                    }
+                                  ]
                                 },
-                                "xLlUx": {
-                                  "content": "RIDE REPORT"
+                                {
+                                  "type": "frame",
+                                  "id": "wN1i3",
+                                  "name": "Viciebsk Riders: a new brevet club in the north",
+                                  "width": "fill_container",
+                                  "stroke": "$border-strong",
+                                  "strokeWidth": {
+                                    "bottom": 1
+                                  },
+                                  "strokeAlignment": "inner",
+                                  "gap": 16,
+                                  "padding": [
+                                    18,
+                                    0
+                                  ],
+                                  "justifyContent": "space_between",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "A2KbYw",
+                                      "name": "Copy",
+                                      "width": "fill_container",
+                                      "layout": "vertical",
+                                      "gap": 6,
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "boITk",
+                                          "name": "Meta Row",
+                                          "gap": 10,
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "BHR04",
+                                              "name": "Rubric",
+                                              "fill": "$yellow-400",
+                                              "content": "CLUB NEWS",
+                                              "fontFamily": "$font-sans",
+                                              "fontSize": 11,
+                                              "fontWeight": "700",
+                                              "letterSpacing": 1.2
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "d9H1I",
+                                              "name": "Meta",
+                                              "fill": "$text-zinc-500",
+                                              "content": "Sep 14 · 4 min read",
+                                              "fontFamily": "$font-sans",
+                                              "fontSize": 12,
+                                              "fontWeight": "500"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "Hpxrf",
+                                          "name": "Title",
+                                          "fill": "$text-white",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "Viciebsk Riders: a new brevet club in the north",
+                                          "lineHeight": 1.2,
+                                          "fontFamily": "$font-heading",
+                                          "fontSize": 19,
+                                          "fontWeight": "800"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "T1nPMN",
+                                          "name": "Deck",
+                                          "fill": "$text-zinc-400",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "Twenty-nine riders, Sunday group rides and a first 200 planned for spring 2027.",
+                                          "lineHeight": 1.45,
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 13,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "icon",
+                                      "id": "U9cCLe",
+                                      "name": "Arrow",
+                                      "width": 18,
+                                      "height": 18,
+                                      "icon": "arrow-right",
+                                      "library": "lucide",
+                                      "fill": "$text-zinc-500"
+                                    }
+                                  ]
                                 },
-                                "aIDTu": {
-                                  "content": "Winter Solstice 300: through the longest night"
+                                {
+                                  "type": "frame",
+                                  "id": "wiVGG",
+                                  "name": "Eating real food past kilometer 300",
+                                  "width": "fill_container",
+                                  "stroke": "$border-strong",
+                                  "strokeWidth": {
+                                    "bottom": 1
+                                  },
+                                  "strokeAlignment": "inner",
+                                  "gap": 16,
+                                  "padding": [
+                                    18,
+                                    0
+                                  ],
+                                  "justifyContent": "space_between",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "JMEJS",
+                                      "name": "Copy",
+                                      "width": "fill_container",
+                                      "layout": "vertical",
+                                      "gap": 6,
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "hcY8j",
+                                          "name": "Meta Row",
+                                          "gap": 10,
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "RBp45",
+                                              "name": "Rubric",
+                                              "fill": "$yellow-400",
+                                              "content": "TRAINING",
+                                              "fontFamily": "$font-sans",
+                                              "fontSize": 11,
+                                              "fontWeight": "700",
+                                              "letterSpacing": 1.2
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "w1bhA7",
+                                              "name": "Meta",
+                                              "fill": "$text-zinc-500",
+                                              "content": "Sep 6 · 5 min read",
+                                              "fontFamily": "$font-sans",
+                                              "fontSize": 12,
+                                              "fontWeight": "500"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "zMx1B",
+                                          "name": "Title",
+                                          "fill": "$text-white",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "Eating real food past kilometer 300",
+                                          "lineHeight": 1.2,
+                                          "fontFamily": "$font-heading",
+                                          "fontSize": 19,
+                                          "fontWeight": "800"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "MuCdr",
+                                          "name": "Deck",
+                                          "fill": "$text-zinc-400",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "Why gels stop working after midnight and what riders actually buy at rural shops.",
+                                          "lineHeight": 1.45,
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 13,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "icon",
+                                      "id": "c2x1IO",
+                                      "name": "Arrow",
+                                      "width": 18,
+                                      "height": 18,
+                                      "icon": "arrow-right",
+                                      "library": "lucide",
+                                      "fill": "$text-zinc-500"
+                                    }
+                                  ]
                                 },
-                                "HMf89": {
-                                  "content": "Seventeen hours of darkness, hot tea at Dokšycy and 78 finishers. Notes from the club's coldest classic."
+                                {
+                                  "type": "frame",
+                                  "id": "zJ1Vr",
+                                  "name": "Fresh tarmac between Dokšycy and Hlybokaje",
+                                  "width": "fill_container",
+                                  "stroke": "$border-strong",
+                                  "strokeWidth": {
+                                    "bottom": 1
+                                  },
+                                  "strokeAlignment": "inner",
+                                  "gap": 16,
+                                  "padding": [
+                                    18,
+                                    0
+                                  ],
+                                  "justifyContent": "space_between",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "eQAFC",
+                                      "name": "Copy",
+                                      "width": "fill_container",
+                                      "layout": "vertical",
+                                      "gap": 6,
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "laYgC",
+                                          "name": "Meta Row",
+                                          "gap": 10,
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "fh78q",
+                                              "name": "Rubric",
+                                              "fill": "$yellow-400",
+                                              "content": "ROUTE NOTE",
+                                              "fontFamily": "$font-sans",
+                                              "fontSize": 11,
+                                              "fontWeight": "700",
+                                              "letterSpacing": 1.2
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "yDi3Q",
+                                              "name": "Meta",
+                                              "fill": "$text-zinc-500",
+                                              "content": "Aug 29 · 3 min read",
+                                              "fontFamily": "$font-sans",
+                                              "fontSize": 12,
+                                              "fontWeight": "500"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "tij8X",
+                                          "name": "Title",
+                                          "fill": "$text-white",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "Fresh tarmac between Dokšycy and Hlybokaje",
+                                          "lineHeight": 1.2,
+                                          "fontFamily": "$font-heading",
+                                          "fontSize": 19,
+                                          "fontWeight": "800"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "hUOO3",
+                                          "name": "Deck",
+                                          "fill": "$text-zinc-400",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "Road surface check ahead of the autumn 300 — two detours to watch in the dark.",
+                                          "lineHeight": 1.45,
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 13,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "icon",
+                                      "id": "EdOAW",
+                                      "name": "Arrow",
+                                      "width": 18,
+                                      "height": 18,
+                                      "icon": "arrow-right",
+                                      "library": "lucide",
+                                      "fill": "$text-zinc-500"
+                                    }
+                                  ]
                                 },
-                                "hHQ8L": {
-                                  "content": "Ivan K. · Dec 22 · 9 min read"
+                                {
+                                  "type": "frame",
+                                  "id": "H1UTo5",
+                                  "name": "Ten seasons as a control volunteer at Mir Castle",
+                                  "width": "fill_container",
+                                  "stroke": "#00000000",
+                                  "strokeAlignment": "inner",
+                                  "gap": 16,
+                                  "padding": [
+                                    18,
+                                    0
+                                  ],
+                                  "justifyContent": "space_between",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "QmxMK",
+                                      "name": "Copy",
+                                      "width": "fill_container",
+                                      "layout": "vertical",
+                                      "gap": 6,
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "X2xCsl",
+                                          "name": "Meta Row",
+                                          "gap": 10,
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "iYNTL",
+                                              "name": "Rubric",
+                                              "fill": "$yellow-400",
+                                              "content": "INTERVIEW",
+                                              "fontFamily": "$font-sans",
+                                              "fontSize": 11,
+                                              "fontWeight": "700",
+                                              "letterSpacing": 1.2
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "q2dG2",
+                                              "name": "Meta",
+                                              "fill": "$text-zinc-500",
+                                              "content": "Aug 17 · 7 min read",
+                                              "fontFamily": "$font-sans",
+                                              "fontSize": 12,
+                                              "fontWeight": "500"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "KJllc",
+                                          "name": "Title",
+                                          "fill": "$text-white",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "Ten seasons as a control volunteer at Mir Castle",
+                                          "lineHeight": 1.2,
+                                          "fontFamily": "$font-heading",
+                                          "fontSize": 19,
+                                          "fontWeight": "800"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "OhQwj",
+                                          "name": "Deck",
+                                          "fill": "$text-zinc-400",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "Hot tea, stamped cards and the quiet shift between 2:00 and 5:00 AM.",
+                                          "lineHeight": 1.45,
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 13,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "icon",
+                                      "id": "V64WG",
+                                      "name": "Arrow",
+                                      "width": 18,
+                                      "height": 18,
+                                      "icon": "arrow-right",
+                                      "library": "lucide",
+                                      "fill": "$text-zinc-500"
+                                    }
+                                  ]
                                 }
-                              }
+                              ]
                             },
                             {
-                              "id": "YW30Y",
-                              "type": "ref",
-                              "ref": "SVd4L",
-                              "name": "Lights that last twenty hours",
-                              "width": "fill_container",
-                              "descendants": {
-                                "C7xr7": {
-                                  "fill": {
-                                    "type": "image",
-                                    "enabled": true,
-                                    "url": "images/rbelby/ride-1779046114471.jpg",
-                                    "mode": "cover"
-                                  }
+                              "type": "frame",
+                              "id": "rdqH3",
+                              "name": "Rubric · Gear & Tech",
+                              "width": 400,
+                              "fill": "$section-band",
+                              "cornerRadius": "$radius-l",
+                              "layout": "vertical",
+                              "gap": 20,
+                              "padding": 28,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "Zt82k",
+                                  "name": "Header",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": 6,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "o9foRW",
+                                      "name": "Eyebrow",
+                                      "fill": "$yellow-400",
+                                      "content": "RUBRIC · GEAR & TECH",
+                                      "fontFamily": "$font-sans",
+                                      "fontSize": 11,
+                                      "fontWeight": "700",
+                                      "letterSpacing": 1.4
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "X8wOz",
+                                      "name": "Title",
+                                      "fill": "$text-white",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "KIT THAT SURVIVES 600 KM",
+                                      "lineHeight": 1.05,
+                                      "fontFamily": "$font-heading",
+                                      "fontSize": 24,
+                                      "fontWeight": "900"
+                                    }
+                                  ]
                                 },
-                                "xLlUx": {
-                                  "content": "GEAR"
+                                {
+                                  "type": "frame",
+                                  "id": "TFPrC",
+                                  "name": "Picks",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "HAwah",
+                                      "name": "Lights that last twenty hours",
+                                      "width": "fill_container",
+                                      "stroke": "#0000001A",
+                                      "strokeWidth": {
+                                        "bottom": 1
+                                      },
+                                      "strokeAlignment": "inner",
+                                      "gap": 14,
+                                      "padding": [
+                                        14,
+                                        0
+                                      ],
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "L0Hqa",
+                                          "name": "Num",
+                                          "fill": "$yellow-400",
+                                          "content": "01",
+                                          "lineHeight": 1.1,
+                                          "fontFamily": "$font-heading",
+                                          "fontSize": 18,
+                                          "fontWeight": "900"
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "BijEd",
+                                          "name": "Text",
+                                          "width": "fill_container",
+                                          "layout": "vertical",
+                                          "gap": 4,
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "LXtwj",
+                                              "name": "Title",
+                                              "fill": "$text-white",
+                                              "textGrowth": "fixed-width",
+                                              "width": "fill_container",
+                                              "content": "Lights that last twenty hours",
+                                              "lineHeight": 1.2,
+                                              "fontFamily": "$font-heading",
+                                              "fontSize": 16,
+                                              "fontWeight": "800"
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "o6taOK",
+                                              "name": "Sub",
+                                              "fill": "$text-zinc-400",
+                                              "content": "Andrei P. · 7 min read",
+                                              "fontFamily": "$font-sans",
+                                              "fontSize": 12,
+                                              "fontWeight": "500"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "e1Jqk",
+                                      "name": "Dynamo hubs vs powerbanks in 2027",
+                                      "width": "fill_container",
+                                      "stroke": "#0000001A",
+                                      "strokeWidth": {
+                                        "bottom": 1
+                                      },
+                                      "strokeAlignment": "inner",
+                                      "gap": 14,
+                                      "padding": [
+                                        14,
+                                        0
+                                      ],
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "R36wdf",
+                                          "name": "Num",
+                                          "fill": "$yellow-400",
+                                          "content": "02",
+                                          "lineHeight": 1.1,
+                                          "fontFamily": "$font-heading",
+                                          "fontSize": 18,
+                                          "fontWeight": "900"
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "O8i5k",
+                                          "name": "Text",
+                                          "width": "fill_container",
+                                          "layout": "vertical",
+                                          "gap": 4,
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "N9oXuy",
+                                              "name": "Title",
+                                              "fill": "$text-white",
+                                              "textGrowth": "fixed-width",
+                                              "width": "fill_container",
+                                              "content": "Dynamo hubs vs powerbanks in 2027",
+                                              "lineHeight": 1.2,
+                                              "fontFamily": "$font-heading",
+                                              "fontSize": 16,
+                                              "fontWeight": "800"
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "sVmpu",
+                                              "name": "Sub",
+                                              "fill": "$text-zinc-400",
+                                              "content": "Maksim D. · 6 min read",
+                                              "fontFamily": "$font-sans",
+                                              "fontSize": 12,
+                                              "fontWeight": "500"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "m6AaL7",
+                                      "name": "Rain jackets that actually breathe",
+                                      "width": "fill_container",
+                                      "stroke": "#00000000",
+                                      "strokeAlignment": "inner",
+                                      "gap": 14,
+                                      "padding": [
+                                        14,
+                                        0
+                                      ],
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "jAqCl",
+                                          "name": "Num",
+                                          "fill": "$yellow-400",
+                                          "content": "03",
+                                          "lineHeight": 1.1,
+                                          "fontFamily": "$font-heading",
+                                          "fontSize": 18,
+                                          "fontWeight": "900"
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "Y5lY1",
+                                          "name": "Text",
+                                          "width": "fill_container",
+                                          "layout": "vertical",
+                                          "gap": 4,
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "A2Oya",
+                                              "name": "Title",
+                                              "fill": "$text-white",
+                                              "textGrowth": "fixed-width",
+                                              "width": "fill_container",
+                                              "content": "Rain jackets that actually breathe",
+                                              "lineHeight": 1.2,
+                                              "fontFamily": "$font-heading",
+                                              "fontSize": 16,
+                                              "fontWeight": "800"
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "iecwl",
+                                              "name": "Sub",
+                                              "fill": "$text-zinc-400",
+                                              "content": "Tatsiana V. · 5 min read",
+                                              "fontFamily": "$font-sans",
+                                              "fontSize": 12,
+                                              "fontWeight": "500"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
                                 },
-                                "aIDTu": {
-                                  "content": "Lights that last twenty hours"
-                                },
-                                "HMf89": {
-                                  "content": "Dynamo or battery? What Belarusian randonneurs run for a 600, and the charging plan that never fails."
-                                },
-                                "hHQ8L": {
-                                  "content": "Andrei P. · Sep 30 · 7 min read"
+                                {
+                                  "type": "frame",
+                                  "id": "d4ZEp2",
+                                  "name": "All Gear Link",
+                                  "gap": 6,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "nhZnL",
+                                      "name": "Label",
+                                      "fill": "$yellow-400",
+                                      "content": "ALL GEAR STORIES",
+                                      "fontFamily": "$font-sans",
+                                      "fontSize": 12,
+                                      "fontWeight": "700",
+                                      "letterSpacing": 1
+                                    },
+                                    {
+                                      "type": "icon",
+                                      "id": "T72hVo",
+                                      "name": "Icon",
+                                      "width": 14,
+                                      "height": 14,
+                                      "icon": "arrow-right",
+                                      "library": "lucide",
+                                      "fill": "$yellow-400"
+                                    }
+                                  ]
                                 }
-                              }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "d43Sb",
+                          "name": "Rubric · Ride Reports",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 24,
+                          "padding": [
+                            16,
+                            0,
+                            0,
+                            0
+                          ],
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "rBYEZ",
+                              "name": "Header",
+                              "width": "fill_container",
+                              "justifyContent": "space_between",
+                              "alignItems": "end",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "ndsQj",
+                                  "name": "Text",
+                                  "layout": "vertical",
+                                  "gap": 6,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "s4CzYK",
+                                      "name": "Eyebrow",
+                                      "fill": "$yellow-400",
+                                      "content": "RUBRIC · RIDE REPORTS",
+                                      "fontFamily": "$font-sans",
+                                      "fontSize": 11,
+                                      "fontWeight": "700",
+                                      "letterSpacing": 1.4
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "s4Wu3Q",
+                                      "name": "Title",
+                                      "fill": "$text-white",
+                                      "content": "FROM THE ROAD",
+                                      "lineHeight": 1.05,
+                                      "fontFamily": "$font-heading",
+                                      "fontSize": 28,
+                                      "fontWeight": "900"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "t5nkp",
+                                  "name": "All Ride Reports",
+                                  "height": 38,
+                                  "cornerRadius": "$radius-button",
+                                  "stroke": "$yellow-400",
+                                  "strokeWidth": 1,
+                                  "strokeAlignment": "inner",
+                                  "gap": 6,
+                                  "padding": [
+                                    0,
+                                    18
+                                  ],
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "GCq9t",
+                                      "name": "Label",
+                                      "fill": "$yellow-400",
+                                      "content": "ALL RIDE REPORTS",
+                                      "fontFamily": "$font-sans",
+                                      "fontSize": 12,
+                                      "fontWeight": "700",
+                                      "letterSpacing": 1
+                                    },
+                                    {
+                                      "type": "icon",
+                                      "id": "MfWVo",
+                                      "name": "Icon",
+                                      "width": 14,
+                                      "height": 14,
+                                      "icon": "arrow-right",
+                                      "library": "lucide",
+                                      "fill": "$yellow-400"
+                                    }
+                                  ]
+                                }
+                              ]
                             },
                             {
-                              "id": "rEkNk",
-                              "type": "ref",
-                              "ref": "SVd4L",
-                              "name": "Viciebsk Riders: a new club in the north",
+                              "type": "frame",
+                              "id": "Xk294",
+                              "name": "Spread",
                               "width": "fill_container",
-                              "descendants": {
-                                "C7xr7": {
-                                  "fill": {
-                                    "type": "image",
-                                    "enabled": true,
-                                    "url": "images/rbelby/ride-1778453374526.jpg",
-                                    "mode": "cover"
-                                  }
+                              "height": 360,
+                              "gap": 24,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "eCWVw",
+                                  "name": "Lead · Winter Solstice 300",
+                                  "clip": true,
+                                  "width": "fill_container",
+                                  "height": "fill_container",
+                                  "fill": [
+                                    {
+                                      "type": "image",
+                                      "enabled": true,
+                                      "url": "images/rbelby/ride-1781078308293.jpg",
+                                      "mode": "cover"
+                                    },
+                                    {
+                                      "type": "gradient",
+                                      "gradientType": "linear",
+                                      "enabled": true,
+                                      "rotation": 180,
+                                      "size": {
+                                        "height": 1
+                                      },
+                                      "colors": [
+                                        {
+                                          "color": "#0000001A",
+                                          "position": 0
+                                        },
+                                        {
+                                          "color": "#000000E6",
+                                          "position": 1
+                                        }
+                                      ]
+                                    }
+                                  ],
+                                  "cornerRadius": "$radius-l",
+                                  "layout": "vertical",
+                                  "padding": 28,
+                                  "justifyContent": "space_between",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "v5zt8",
+                                      "name": "Badge",
+                                      "fill": "$brand-highlight",
+                                      "cornerRadius": "$radius-pill",
+                                      "padding": [
+                                        5,
+                                        12
+                                      ],
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "lKSEo",
+                                          "name": "Label",
+                                          "fill": "$brand-on-highlight",
+                                          "content": "RIDE REPORT · 300 KM",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 11,
+                                          "fontWeight": "700",
+                                          "letterSpacing": 1
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "PxKgv",
+                                      "name": "Copy",
+                                      "width": "fill_container",
+                                      "layout": "vertical",
+                                      "gap": 10,
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "rR6on",
+                                          "name": "Title",
+                                          "fill": "#FFFFFF",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "Winter Solstice 300: through the longest night",
+                                          "lineHeight": 1.08,
+                                          "fontFamily": "$font-heading",
+                                          "fontSize": 30,
+                                          "fontWeight": "900"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "O9Tb1O",
+                                          "name": "Excerpt",
+                                          "fill": "#FFFFFFCC",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "Seventeen hours of darkness, hot tea at Dokšycy and 78 finishers. Notes from the club's coldest classic.",
+                                          "lineHeight": 1.5,
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 14,
+                                          "fontWeight": "normal"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "VV7Hv",
+                                          "name": "Meta",
+                                          "fill": "#FFFFFF99",
+                                          "content": "Ivan K. · Dec 22 · 9 min read",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 12,
+                                          "fontWeight": "500"
+                                        }
+                                      ]
+                                    }
+                                  ]
                                 },
-                                "xLlUx": {
-                                  "content": "CLUB NEWS"
-                                },
-                                "aIDTu": {
-                                  "content": "Viciebsk Riders: a new club in the north"
-                                },
-                                "HMf89": {
-                                  "content": "Twenty-nine riders, Sunday group rides and a first 200 planned for spring 2027."
-                                },
-                                "hHQ8L": {
-                                  "content": "Editorial · Sep 14 · 4 min read"
+                                {
+                                  "type": "frame",
+                                  "id": "RYyY7",
+                                  "name": "Compact Reports",
+                                  "width": 420,
+                                  "height": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": 16,
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "gNtM3",
+                                      "name": "Polesie 400: headwind all the way to Pinsk",
+                                      "width": "fill_container",
+                                      "height": "fill_container",
+                                      "fill": "$bg-zinc-800",
+                                      "cornerRadius": "$radius-m",
+                                      "stroke": "$bg-zinc-700",
+                                      "strokeWidth": 1,
+                                      "strokeAlignment": "inner",
+                                      "layout": "vertical",
+                                      "padding": [
+                                        20,
+                                        24
+                                      ],
+                                      "justifyContent": "space_between",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "PzT5W",
+                                          "name": "Top",
+                                          "width": "fill_container",
+                                          "layout": "vertical",
+                                          "gap": 8,
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "OV9Yk",
+                                              "name": "Tag",
+                                              "fill": "$yellow-400",
+                                              "content": "RIDE REPORT · 400 KM",
+                                              "fontFamily": "$font-sans",
+                                              "fontSize": 11,
+                                              "fontWeight": "700",
+                                              "letterSpacing": 1.2
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "IrCac",
+                                              "name": "Title",
+                                              "fill": "$text-white",
+                                              "textGrowth": "fixed-width",
+                                              "width": "fill_container",
+                                              "content": "Polesie 400: headwind all the way to Pinsk",
+                                              "lineHeight": 1.2,
+                                              "fontFamily": "$font-heading",
+                                              "fontSize": 18,
+                                              "fontWeight": "800"
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "QqDH2",
+                                              "name": "Excerpt",
+                                              "fill": "$text-zinc-400",
+                                              "textGrowth": "fixed-width",
+                                              "width": "fill_container",
+                                              "content": "Flat roads sound easy until a 30 km/h crosswind turns the marshlands into a mountain pass.",
+                                              "lineHeight": 1.45,
+                                              "fontFamily": "$font-sans",
+                                              "fontSize": 13,
+                                              "fontWeight": "normal"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "uaaoo",
+                                          "name": "Meta",
+                                          "fill": "$text-zinc-500",
+                                          "content": "Alesya M. · Sep 28 · 9 min read",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 12,
+                                          "fontWeight": "500"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "XfxWo",
+                                      "name": "First brevet on a gravel bike: what broke and what didn't",
+                                      "width": "fill_container",
+                                      "height": "fill_container",
+                                      "fill": "$bg-zinc-800",
+                                      "cornerRadius": "$radius-m",
+                                      "stroke": "$bg-zinc-700",
+                                      "strokeWidth": 1,
+                                      "strokeAlignment": "inner",
+                                      "layout": "vertical",
+                                      "padding": [
+                                        20,
+                                        24
+                                      ],
+                                      "justifyContent": "space_between",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "OtlbP",
+                                          "name": "Top",
+                                          "width": "fill_container",
+                                          "layout": "vertical",
+                                          "gap": 8,
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "NK0Bc",
+                                              "name": "Tag",
+                                              "fill": "$yellow-400",
+                                              "content": "RIDE REPORT · 200 KM",
+                                              "fontFamily": "$font-sans",
+                                              "fontSize": 11,
+                                              "fontWeight": "700",
+                                              "letterSpacing": 1.2
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "yoXBd",
+                                              "name": "Title",
+                                              "fill": "$text-white",
+                                              "textGrowth": "fixed-width",
+                                              "width": "fill_container",
+                                              "content": "First brevet on a gravel bike: what broke and what didn't",
+                                              "lineHeight": 1.2,
+                                              "fontFamily": "$font-heading",
+                                              "fontSize": 18,
+                                              "fontWeight": "800"
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "wuxZM",
+                                              "name": "Excerpt",
+                                              "fill": "$text-zinc-400",
+                                              "textGrowth": "fixed-width",
+                                              "width": "fill_container",
+                                              "content": "38 mm tyres, steel frame, zero aero bars — and finishing with two hours to spare.",
+                                              "lineHeight": 1.45,
+                                              "fontFamily": "$font-sans",
+                                              "fontSize": 13,
+                                              "fontWeight": "normal"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "VV3Uq",
+                                          "name": "Meta",
+                                          "fill": "$text-zinc-500",
+                                          "content": "Ihar P. · Sep 14 · 5 min read",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 12,
+                                          "fontWeight": "500"
+                                        }
+                                      ]
+                                    }
+                                  ]
                                 }
-                              }
+                              ]
                             }
                           ]
                         }
@@ -50642,6 +52829,10 @@
                                             "fZrVx": {
                                               "content": "APR"
                                             },
+                                            "gGvdY": {
+                                              "enabled": true,
+                                              "content": "06:00"
+                                            },
                                             "aWLvQ": {
                                               "content": "Lakes 300"
                                             },
@@ -50667,7 +52858,7 @@
                                             },
                                             "EJPn0": {
                                               "enabled": true,
-                                              "content": "2,410 m ↑ · start 06:00"
+                                              "content": "2,410 m ↑"
                                             },
                                             "axjIH": {
                                               "content": "in 190 days"
@@ -50732,6 +52923,10 @@
                                             "fZrVx": {
                                               "content": "MAY"
                                             },
+                                            "gGvdY": {
+                                              "enabled": true,
+                                              "content": "06:00"
+                                            },
                                             "aWLvQ": {
                                               "content": "Minsk 300"
                                             },
@@ -50757,7 +52952,7 @@
                                             },
                                             "EJPn0": {
                                               "enabled": true,
-                                              "content": "2,980 m ↑ · start 06:00"
+                                              "content": "2,980 m ↑"
                                             },
                                             "axjIH": {
                                               "content": "in 204 days"
@@ -50782,6 +52977,10 @@
                                             },
                                             "fZrVx": {
                                               "content": "MAY"
+                                            },
+                                            "gGvdY": {
+                                              "enabled": true,
+                                              "content": "20:00"
                                             },
                                             "aWLvQ": {
                                               "content": "Navahrudak 400"
@@ -50808,7 +53007,7 @@
                                             },
                                             "EJPn0": {
                                               "enabled": true,
-                                              "content": "3,640 m ↑ · night start 20:00"
+                                              "content": "3,640 m ↑"
                                             },
                                             "axjIH": {
                                               "content": "opens Apr 1"
@@ -50831,6 +53030,10 @@
                                             },
                                             "fZrVx": {
                                               "content": "MAY"
+                                            },
+                                            "gGvdY": {
+                                              "enabled": true,
+                                              "content": "07:00"
                                             },
                                             "aWLvQ": {
                                               "content": "Hrodna 400"
@@ -50857,7 +53060,7 @@
                                             },
                                             "EJPn0": {
                                               "enabled": true,
-                                              "content": "2,870 m ↑ · start 07:00"
+                                              "content": "2,870 m ↑"
                                             },
                                             "axjIH": {
                                               "content": "opens Apr 15"
@@ -50922,6 +53125,10 @@
                                             "fZrVx": {
                                               "content": "JUN"
                                             },
+                                            "gGvdY": {
+                                              "enabled": true,
+                                              "content": "06:00"
+                                            },
                                             "aWLvQ": {
                                               "content": "Belarus 600"
                                             },
@@ -50947,7 +53154,7 @@
                                             },
                                             "EJPn0": {
                                               "enabled": true,
-                                              "content": "5,120 m ↑ · start 06:00 · 40 h limit"
+                                              "content": "5,120 m ↑ · 40 h limit"
                                             },
                                             "axjIH": {
                                               "content": "opens May 1"
@@ -50970,6 +53177,10 @@
                                             },
                                             "fZrVx": {
                                               "content": "JUN"
+                                            },
+                                            "gGvdY": {
+                                              "enabled": true,
+                                              "content": "21:00"
                                             },
                                             "aWLvQ": {
                                               "content": "Night Ride 400"
@@ -50996,7 +53207,7 @@
                                             },
                                             "EJPn0": {
                                               "enabled": true,
-                                              "content": "3,260 m ↑ · night start 21:00"
+                                              "content": "3,260 m ↑"
                                             },
                                             "axjIH": {
                                               "content": "opens May 15"
