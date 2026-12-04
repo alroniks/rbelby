@@ -511,11 +511,11 @@ const BAND_FILL_CLASSES: Record<string, string> = {
                                 </div>
 
                                 <div class="flex min-w-0 flex-1 flex-col gap-1.5">
-                                  <div class="flex flex-wrap items-start justify-between gap-x-3 gap-y-1.5 sm:flex-nowrap">
-                                    <span class="font-heading text-text group-hover:text-brand-accent min-w-0 flex-1 truncate text-[17px] leading-tight font-extrabold transition-colors sm:text-[18px]">
+                                  <div class="flex items-start justify-between gap-x-3 gap-y-1.5">
+                                    <span class="font-heading text-text group-hover:text-brand-accent min-w-0 flex-1 text-[16px] leading-snug font-extrabold transition-colors sm:truncate sm:text-[18px] sm:leading-tight">
                                       {ride.eventName}
                                     </span>
-                                    <div class="flex shrink-0 items-center gap-1.5">
+                                    <div class="hidden shrink-0 items-center gap-1.5 sm:flex">
                                       <StatusChip status="finished" />
                                     </div>
                                   </div>
@@ -526,10 +526,15 @@ const BAND_FILL_CLASSES: Record<string, string> = {
                                     </span>
                                   )}
 
-                                  <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
-                                    <span class="bg-surface-muted text-text font-body inline-flex items-center rounded-[6px] px-[7px] pt-0.5 pb-[3px] text-[11px] leading-none font-bold whitespace-nowrap uppercase">
-                                      {`${ride.distanceKm} ${t('event.unit.km').toUpperCase()}`}
-                                    </span>
+                                  <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
+                                    <div class="flex items-center gap-1.5">
+                                      <span class="bg-surface-muted text-text font-body inline-flex items-center rounded-[6px] px-[7px] pt-0.5 pb-[3px] text-[11px] leading-none font-bold whitespace-nowrap uppercase">
+                                        {`${ride.distanceKm} ${t('event.unit.km').toUpperCase()}`}
+                                      </span>
+                                      <span class="sm:hidden">
+                                        <StatusChip status="finished" />
+                                      </span>
+                                    </div>
                                     <span class="font-heading text-text-muted ml-auto text-right text-[13px] font-extrabold whitespace-nowrap">
                                       {timeLabel}
                                     </span>
@@ -677,7 +682,7 @@ const BAND_FILL_CLASSES: Record<string, string> = {
                   </div>
                 </div>
 
-                <div class="grid grid-cols-1 gap-2 min-[400px]:grid-cols-2">
+                <div class="grid grid-cols-2 gap-2">
                   <a
                     href={telegramShareHref}
                     target="_blank"

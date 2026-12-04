@@ -53,17 +53,16 @@ import ResultImpact, { type ResultImpactMilestone } from './ResultImpact.astro';
 import {
   MINSK_TIME_ZONE,
   buildControlCheckInSteps,
-  computeSuperRandonneurStatus,
   formatElapsedMinutes,
   formatMinskCheckInParts,
   formatMinskTime,
   formatSignedMargin,
   formatUnsignedDuration,
-  getAcpSeasonForDate,
   getInitials,
-  groupRidesByAcpSeason,
   interpolateMessage,
   normalizeResultStatus,
+  resolveRideHistoricalImpact,
+  type SuperRandonneurStatus,
 } from './results-helpers';
 
 interface Props {
@@ -293,7 +292,7 @@ const keyFacts: KeyFactItem[] = entry
 const impactMilestones: ResultImpactMilestone[] = [];
 let impactSrProgress:
   | {
-      status: ReturnType<typeof computeSuperRandonneurStatus>;
+      status: SuperRandonneurStatus;
       seasonYear: number;
       caption: string;
     }
@@ -301,41 +300,31 @@ let impactSrProgress:
 
 if (entryStatus === 'finished' && event && entry) {
   const riderData = riderResult?.status === 'ok' ? riderResult.data : undefined;
-  const rideSeason = event.window?.dateStart
-    ? getAcpSeasonForDate(event.window.dateStart)
-    : undefined;
-  const riderSeasons = riderData ? groupRidesByAcpSeason(riderData.rides) : [];
-  const currentSeasonGroup =
-    rideSeason !== undefined
-      ? riderSeasons.find((g) => g.season === rideSeason)
-      : riderSeasons[0];
+  const historical = resolveRideHistoricalImpact({
+    rider: riderData,
+    entry,
+    eventId: event.id,
+    eventType: event.type,
+    eventDateStart: event.window?.dateStart,
+  });
 
-  if (riderData) {
-    const totalFinishes =
-      riderData.completedRidesCount > 0
-        ? riderData.completedRidesCount
-        : riderData.rides.length;
-    if (totalFinishes > 0) {
-      const earliestYear = riderData.rides.reduce<number | undefined>(
-        (min, r) => {
-          const y = Number.parseInt(r.date.slice(0, 4), 10);
-          return Number.isFinite(y) && (min === undefined || y < min) ? y : min;
-        },
-        undefined
-      );
-      impactMilestones.push({
-        icon: 'flame',
-        title: interpolateMessage(t('results.ride.impact.finish_ordinal'), {
-          index: formatNumber(totalFinishes, locale),
-        }),
-        subtitle:
-          totalFinishes <= 1 || earliestYear === undefined
-            ? t('results.ride.impact.first_brevet_sub')
-            : interpolateMessage(t('results.ride.impact.since_first'), {
-                year: earliestYear,
-              }),
-      });
-    }
+  if (
+    historical.careerFinishOrdinal !== undefined &&
+    historical.careerFinishOrdinal > 0
+  ) {
+    impactMilestones.push({
+      icon: 'flame',
+      title: interpolateMessage(t('results.ride.impact.finish_ordinal'), {
+        index: formatNumber(historical.careerFinishOrdinal, locale),
+      }),
+      subtitle:
+        historical.careerFinishOrdinal <= 1 ||
+        historical.earliestYear === undefined
+          ? t('results.ride.impact.first_brevet_sub')
+          : interpolateMessage(t('results.ride.impact.since_first'), {
+              year: historical.earliestYear,
+            }),
+    });
   }
 
   let isNightFinish = false;
@@ -382,42 +371,44 @@ if (entryStatus === 'finished' && event && entry) {
     });
   }
 
-  if (currentSeasonGroup) {
-    const prevKm = Math.max(0, currentSeasonGroup.totalKm - entry.distanceKm);
+  if (
+    historical.seasonYear !== undefined &&
+    historical.seasonTotalKm !== undefined &&
+    historical.prevSeasonKm !== undefined
+  ) {
     impactMilestones.push({
       icon: 'route',
       title: interpolateMessage(t('results.ride.impact.season_km'), {
-        km: formatNumber(currentSeasonGroup.totalKm, locale),
-        year: currentSeasonGroup.season,
+        km: formatNumber(historical.seasonTotalKm, locale),
+        year: historical.seasonYear,
       }),
       subtitle:
-        prevKm > 0
+        historical.prevSeasonKm > 0
           ? interpolateMessage(t('results.ride.impact.up_from'), {
-              prevKm: formatNumber(prevKm, locale),
+              prevKm: formatNumber(historical.prevSeasonKm, locale),
             })
           : interpolateMessage(t('results.ride.impact.first_season_ride'), {
-              year: currentSeasonGroup.season,
+              year: historical.seasonYear,
             }),
     });
+  }
 
-    if (event.type === 'brevet') {
-      const srStatus = computeSuperRandonneurStatus(currentSeasonGroup.rides);
-      const remainingText = srStatus.remainingTargets
-        .map((d) => `${d} ${t('event.unit.km')}`)
-        .join(', ');
-      impactSrProgress = {
-        status: srStatus,
-        seasonYear: currentSeasonGroup.season,
-        caption: srStatus.isSuperRandonneur
-          ? interpolateMessage(t('results.ride.impact.sr_earned_caption'), {
-              year: currentSeasonGroup.season,
-            })
-          : interpolateMessage(t('results.ride.impact.sr_locked_caption'), {
-              distance: formatNumber(entry.distanceKm, locale),
-              remaining: remainingText,
-            }),
-      };
-    }
+  if (historical.srStatus && historical.seasonYear !== undefined) {
+    const remainingText = historical.srStatus.remainingTargets
+      .map((d) => `${d} ${t('event.unit.km')}`)
+      .join(', ');
+    impactSrProgress = {
+      status: historical.srStatus,
+      seasonYear: historical.seasonYear,
+      caption: historical.srStatus.isSuperRandonneur
+        ? interpolateMessage(t('results.ride.impact.sr_earned_caption'), {
+            year: historical.seasonYear,
+          })
+        : interpolateMessage(t('results.ride.impact.sr_locked_caption'), {
+            distance: formatNumber(entry.distanceKm, locale),
+            remaining: remainingText,
+          }),
+    };
   }
 
   if (impactMilestones.length === 0 && entry.homologationNumber) {
@@ -568,39 +559,38 @@ if (entryStatus === 'finished' && event && entry) {
                 {event.name}
               </h1>
 
-              <div class="flex flex-wrap items-center gap-3">
+              <div class="flex items-center gap-3">
                 <div
                   aria-hidden="true"
-                  class="bg-brand-on-ink text-brand-ink flex size-12 shrink-0 items-center justify-center rounded-full text-[16px] leading-none font-black"
+                  class="bg-brand-on-ink text-brand-ink flex size-11 shrink-0 items-center justify-center rounded-full text-[15px] leading-none font-black sm:size-12 sm:text-[16px]"
                 >
                   <span class="heading-badge-text">
                     {getInitials(entry.riderName)}
                   </span>
                 </div>
 
-                <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-[15px] font-semibold">
+                <div class="flex min-w-0 flex-col gap-0.5 sm:flex-row sm:flex-wrap sm:items-baseline sm:gap-y-1">
                   {riderHref ? (
                     <a
                       href={riderHref}
-                      class="font-body text-brand-on-ink hover:text-brand-accent-on-dark rounded-[4px] underline-offset-4 transition-colors hover:underline"
+                      class="font-body text-brand-on-ink hover:text-brand-accent-on-dark rounded-[4px] text-[15px] font-semibold underline-offset-4 transition-colors hover:underline"
                     >
                       {entry.riderName}
                     </a>
                   ) : (
-                    <span class="font-body text-brand-on-ink">
+                    <span class="font-body text-brand-on-ink text-[15px] font-semibold">
                       {entry.riderName}
                     </span>
                   )}
 
-                  {clubName && (
-                    <span class="font-body text-brand-on-ink/85">
-                      {`, ${clubName}`}
-                    </span>
-                  )}
-
-                  {entry.homologationNumber && (
-                    <span class="font-body text-brand-on-ink/85">
-                      {`, ${entry.homologationNumber}`}
+                  {(clubName || entry.homologationNumber) && (
+                    <span class="font-body text-brand-on-ink/80 text-[13px] font-medium sm:text-[15px] sm:font-semibold">
+                      <span aria-hidden="true" class="hidden sm:inline">
+                        {', '}
+                      </span>
+                      {[clubName, entry.homologationNumber]
+                        .filter(Boolean)
+                        .join(', ')}
                     </span>
                   )}
                 </div>
@@ -757,7 +747,7 @@ if (entryStatus === 'finished' && event && entry) {
                   </div>
                 </div>
 
-                <div class="grid grid-cols-1 gap-2 min-[400px]:grid-cols-2">
+                <div class="grid grid-cols-2 gap-2">
                   <a
                     href={telegramShareHref}
                     target="_blank"

@@ -29,6 +29,7 @@ import {
   paginateItems,
   parseOffsetMinutes,
   parseResultsFilters,
+  resolveRideHistoricalImpact,
   sortFlecheTeamsAlphabetically,
   sortResultEntriesAlphabetically,
 } from './results-helpers';
@@ -655,5 +656,129 @@ describe('rider ACP seasons, distance breakdown & Super Randonneur status', () =
     );
     expect(dnfSteps[1].isDnfStopNext).toBe(true);
     expect(dnfSteps[2].isDnfStopNext).toBe(false);
+  });
+
+  it('computes historical ride impact as of the selected result without leaking later rides', () => {
+    const rider = {
+      completedRidesCount: 3,
+      rides: [
+        makeRide({
+          eventId: '4100000000001',
+          eventName: 'Minsk 200',
+          date: '2026-09-12',
+          distanceKm: 200,
+          resultId: '6100000000001',
+        }),
+        makeRide({
+          eventId: '4100000000002',
+          eventName: 'Brest 300',
+          date: '2026-10-03',
+          distanceKm: 300,
+          resultId: '6100000000005',
+        }),
+        makeRide({
+          eventId: '4100000000001',
+          eventName: 'Polesie 400',
+          date: '2025-08-16',
+          distanceKm: 400,
+        }),
+      ],
+    };
+
+    const earlierImpact = resolveRideHistoricalImpact({
+      rider,
+      entry: makeEntry({
+        resultId: '6100000000001',
+        distanceKm: 200,
+      }),
+      eventId: '4100000000001',
+      eventType: 'brevet',
+      eventDateStart: '2026-09-12',
+    });
+
+    expect(earlierImpact.careerFinishOrdinal).toBe(2);
+    expect(earlierImpact.earliestYear).toBe(2025);
+    expect(earlierImpact.seasonYear).toBe(2026);
+    expect(earlierImpact.seasonTotalKm).toBe(200);
+    expect(earlierImpact.prevSeasonKm).toBe(0);
+    expect(earlierImpact.srStatus?.doneCount).toBe(1);
+    expect(earlierImpact.srStatus?.remainingTargets).toEqual([300, 400, 600]);
+
+    const laterImpact = resolveRideHistoricalImpact({
+      rider,
+      entry: makeEntry({
+        resultId: '6100000000005',
+        distanceKm: 300,
+      }),
+      eventId: '4100000000002',
+      eventType: 'brevet',
+      eventDateStart: '2026-10-03',
+    });
+
+    expect(laterImpact.careerFinishOrdinal).toBe(3);
+    expect(laterImpact.seasonYear).toBe(2026);
+    expect(laterImpact.seasonTotalKm).toBe(500);
+    expect(laterImpact.prevSeasonKm).toBe(200);
+    expect(laterImpact.srStatus?.doneCount).toBe(2);
+    expect(laterImpact.srStatus?.remainingTargets).toEqual([400, 600]);
+  });
+
+  it('omits historical claims when the selected result is unmatched or rider history is truncated', () => {
+    const partialWithEarlierSeason = {
+      completedRidesCount: 10,
+      rides: [
+        makeRide({
+          eventId: '4100000000001',
+          date: '2025-08-16',
+          distanceKm: 400,
+        }),
+        makeRide({
+          eventId: '4100000000002',
+          date: '2026-09-12',
+          distanceKm: 200,
+          resultId: '6100000000001',
+        }),
+      ],
+    };
+
+    expect(
+      resolveRideHistoricalImpact({
+        rider: partialWithEarlierSeason,
+        entry: makeEntry({ resultId: '999999', distanceKm: 200 }),
+        eventId: '4100000000002',
+        eventType: 'brevet',
+      })
+    ).toEqual({});
+
+    const seasonOnlyImpact = resolveRideHistoricalImpact({
+      rider: partialWithEarlierSeason,
+      entry: makeEntry({ resultId: '6100000000001', distanceKm: 200 }),
+      eventId: '4100000000002',
+      eventType: 'brevet',
+    });
+    expect(seasonOnlyImpact.careerFinishOrdinal).toBeUndefined();
+    expect(seasonOnlyImpact.seasonYear).toBe(2026);
+    expect(seasonOnlyImpact.seasonTotalKm).toBe(200);
+    expect(seasonOnlyImpact.srStatus?.doneCount).toBe(1);
+
+    const truncatedSameSeasonOnly = {
+      completedRidesCount: 10,
+      rides: [
+        makeRide({
+          eventId: '4100000000002',
+          date: '2026-09-12',
+          distanceKm: 200,
+          resultId: '6100000000001',
+        }),
+      ],
+    };
+    expect(
+      resolveRideHistoricalImpact({
+        rider: truncatedSameSeasonOnly,
+        entry: makeEntry({ resultId: '6100000000001', distanceKm: 200 }),
+        eventId: '4100000000002',
+        eventType: 'brevet',
+      })
+    ).toEqual({});
   });
 });

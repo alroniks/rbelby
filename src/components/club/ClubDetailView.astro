@@ -244,6 +244,14 @@ const sportsOrganizationJsonLd = clubData
             />
           )}
 
+          <div class="lg:hidden">
+            <ClubActionCard
+              club={clubData.club}
+              hasEvents={hasEvents}
+              lang={lang}
+            />
+          </div>
+
           <div class="flex flex-col gap-8 lg:flex-row lg:items-start">
             <div class="flex min-w-0 flex-1 flex-col gap-6">
               {!hasEvents ? (
@@ -353,11 +361,13 @@ const sportsOrganizationJsonLd = clubData
             </div>
 
             <aside class="flex w-full min-w-0 shrink-0 flex-col gap-4 lg:w-[380px]">
-              <ClubActionCard
-                club={clubData.club}
-                hasEvents={hasEvents}
-                lang={lang}
-              />
+              <div class="hidden lg:block">
+                <ClubActionCard
+                  club={clubData.club}
+                  hasEvents={hasEvents}
+                  lang={lang}
+                />
+              </div>
               <ClubContact club={clubData.club} lang={lang} />
             </aside>
           </div>

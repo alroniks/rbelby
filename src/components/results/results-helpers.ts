@@ -3,6 +3,7 @@ import type {
   ControlPoint,
   PublicControlSplit,
   PublicFlecheTeamResult,
+  PublicRegionalRider,
   PublicResultEntry,
   PublicRiderRide,
   Track,
@@ -786,6 +787,140 @@ export function computeSuperRandonneurStatus(
     remainingTargets,
     isSuperRandonneur: doneCount === SUPER_RANDONNEUR_TARGETS.length,
   };
+}
+
+export interface RideHistoricalImpact {
+  careerFinishOrdinal?: number;
+  earliestYear?: number;
+  seasonYear?: number;
+  seasonTotalKm?: number;
+  prevSeasonKm?: number;
+  srStatus?: SuperRandonneurStatus;
+}
+
+function compareRideIds(a?: string, b?: string): number {
+  const ta = a?.trim() ?? '';
+  const tb = b?.trim() ?? '';
+  if (ta === tb) return 0;
+  if (/^\d+$/.test(ta) && /^\d+$/.test(tb)) {
+    if (ta.length !== tb.length) return ta.length - tb.length;
+    return ta < tb ? -1 : 1;
+  }
+  return ta.localeCompare(tb);
+}
+
+/**
+ * Resolves a rider's career ordinal, season kilometre totals, and Super Randonneur
+ * status strictly as of the selected ride result, omitting claims that cannot be
+ * established from the returned ride list.
+ */
+export function resolveRideHistoricalImpact(params: {
+  rider?: Pick<PublicRegionalRider, 'completedRidesCount' | 'rides'>;
+  entry: Pick<
+    PublicResultEntry,
+    'resultId' | 'distanceKm' | 'homologationNumber'
+  >;
+  eventId: string;
+  eventType?: string;
+  eventDateStart?: string;
+}): RideHistoricalImpact {
+  const { rider, entry, eventId, eventType, eventDateStart } = params;
+  if (!rider || rider.rides.length === 0) return {};
+
+  const validRides = rider.rides.filter((r) =>
+    Boolean(parseIsoDateUtc(r.date))
+  );
+  if (validRides.length === 0) return {};
+
+  let targetRide = entry.resultId
+    ? validRides.find(
+        (r) => Boolean(r.resultId) && r.resultId === entry.resultId
+      )
+    : undefined;
+
+  if (!targetRide && entry.homologationNumber) {
+    targetRide = validRides.find(
+      (r) => !r.resultId && r.homologationNumber === entry.homologationNumber
+    );
+  }
+
+  if (
+    !targetRide &&
+    eventDateStart &&
+    Boolean(parseIsoDateUtc(eventDateStart))
+  ) {
+    const startDay = eventDateStart.slice(0, 10);
+    const candidates = validRides.filter(
+      (r) =>
+        !r.resultId &&
+        r.eventId === eventId &&
+        r.distanceKm === entry.distanceKm &&
+        r.date.slice(0, 10) === startDay
+    );
+    if (candidates.length === 1) {
+      targetRide = candidates[0];
+    }
+  }
+
+  if (!targetRide) return {};
+
+  const targetDay = targetRide.date.slice(0, 10);
+  const hasAmbiguousSameDayRide = validRides.some(
+    (other) =>
+      other !== targetRide &&
+      other.date.slice(0, 10) === targetDay &&
+      !(other.resultId && targetRide.resultId)
+  );
+  if (hasAmbiguousSameDayRide) return {};
+
+  const sortedAsc = [...validRides].sort((a, b) => {
+    const da = a.date.slice(0, 10);
+    const db = b.date.slice(0, 10);
+    if (da !== db) return da < db ? -1 : 1;
+    const byResultId = compareRideIds(a.resultId, b.resultId);
+    if (byResultId !== 0) return byResultId;
+    return compareRideIds(a.eventId, b.eventId);
+  });
+
+  const targetIndex = sortedAsc.indexOf(targetRide);
+  if (targetIndex < 0) return {};
+
+  const ridesThroughTarget = sortedAsc.slice(0, targetIndex + 1);
+  const hasCompleteCareerHistory =
+    rider.completedRidesCount <= validRides.length &&
+    validRides.length === rider.rides.length;
+
+  const result: RideHistoricalImpact = {};
+
+  if (hasCompleteCareerHistory) {
+    result.careerFinishOrdinal = ridesThroughTarget.length;
+    const firstYear = Number.parseInt(sortedAsc[0].date.slice(0, 4), 10);
+    if (Number.isFinite(firstYear)) {
+      result.earliestYear = firstYear;
+    }
+  }
+
+  const targetSeason = getAcpSeasonForDate(targetRide.date);
+  const firstSeason = getAcpSeasonForDate(sortedAsc[0].date);
+  const hasCompleteTargetSeason =
+    targetSeason !== undefined &&
+    (hasCompleteCareerHistory ||
+      (firstSeason !== undefined && firstSeason < targetSeason));
+
+  if (hasCompleteTargetSeason && targetSeason !== undefined) {
+    const seasonRides = ridesThroughTarget.filter(
+      (r) => getAcpSeasonForDate(r.date) === targetSeason
+    );
+    const seasonTotalKm = seasonRides.reduce((sum, r) => sum + r.distanceKm, 0);
+    result.seasonYear = targetSeason;
+    result.seasonTotalKm = seasonTotalKm;
+    result.prevSeasonKm = Math.max(0, seasonTotalKm - targetRide.distanceKm);
+    if (eventType === 'brevet') {
+      result.srStatus = computeSuperRandonneurStatus(seasonRides);
+    }
+  }
+
+  return result;
 }
 
 /** Replaces `{key}` placeholders in localized copy templates. */

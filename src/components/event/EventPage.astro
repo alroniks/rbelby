@@ -325,7 +325,10 @@ if (result.kind === 'ok') {
             <div class="flex min-w-0 w-full flex-col gap-4 lg:sticky lg:top-6">
               <div class="hidden lg:flex lg:flex-col lg:gap-4">
                 {okContext.event.type === 'fest' && okContext.event.window && (
-                  <StartWindow window={okContext.event.window} locale={locale} />
+                  <StartWindow
+                    window={okContext.event.window}
+                    locale={locale}
+                  />
                 )}
 
                 <ActionCard event={okContext.event} locale={locale} />

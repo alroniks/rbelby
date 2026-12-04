@@ -87,7 +87,8 @@ const openHref = buildCalendarHref(calendarPath, {
   action={calendarPath}
   aria-label={t('calendar.finder.label')}
   data-calendar-finder
-  data-finder-open={activeFilters ? 'true' : 'false'}
+  data-finder-has-active={activeFilters ? 'true' : 'false'}
+  data-finder-open="true"
   class:list={[
     'bg-surface border-border flex w-full flex-col gap-4 rounded-lg border-2 p-4 sm:p-5',
     className,
@@ -96,8 +97,8 @@ const openHref = buildCalendarHref(calendarPath, {
   <button
     type="button"
     data-finder-toggle
-    aria-expanded={activeFilters ? 'true' : 'false'}
-    class="flex w-full items-center justify-between gap-3 sm:hidden"
+    aria-expanded="true"
+    class="hidden w-full items-center justify-between gap-3 sm:hidden"
   >
     <span class="inline-flex items-center gap-2">
       <SlidersHorizontal
@@ -119,18 +120,12 @@ const openHref = buildCalendarHref(calendarPath, {
         size={15}
         aria-hidden="true"
         data-finder-chevron
-        class:list={[
-          'text-text-muted shrink-0 transition-transform',
-          activeFilters && 'rotate-180',
-        ]}
+        class="text-text-muted shrink-0 rotate-180 transition-transform"
       />
     </span>
   </button>
 
-  <div
-    data-finder-body
-    class:list={['flex-col gap-4 sm:flex', activeFilters ? 'flex' : 'hidden']}
-  >
+  <div data-finder-body class="flex flex-col gap-4 sm:flex">
     {filters.season !== undefined && (
       <input type="hidden" name="season" value={String(filters.season)} />
     )}
@@ -348,6 +343,19 @@ const openHref = buildCalendarHref(calendarPath, {
         const chevron = form.querySelector<HTMLElement>(
           '[data-finder-chevron]'
         );
+        const initiallyOpen = form.dataset.finderHasActive === 'true';
+        form.dataset.finderOpen = initiallyOpen ? 'true' : 'false';
+        if (toggleBtn) {
+          toggleBtn.classList.remove('hidden');
+          toggleBtn.classList.add('flex');
+          toggleBtn.setAttribute(
+            'aria-expanded',
+            initiallyOpen ? 'true' : 'false'
+          );
+        }
+        body?.classList.toggle('hidden', !initiallyOpen);
+        body?.classList.toggle('flex', initiallyOpen);
+        chevron?.classList.toggle('rotate-180', initiallyOpen);
         toggleBtn?.addEventListener('click', () => {
           const isOpen = form.dataset.finderOpen === 'true';
           const next = !isOpen;

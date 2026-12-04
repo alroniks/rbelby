@@ -577,37 +577,39 @@ const headerControls = activeTrack?.controls ?? [];
                       </label>
                     )}
 
-                    <div class="relative w-full sm:w-[240px]">
-                      <label for="results-search" class="sr-only">
-                        {isFlecheMode
-                          ? t('results.toolbar.search_teams_placeholder')
-                          : t('results.toolbar.search_placeholder')}
-                      </label>
-                      <Search
-                        size={15}
-                        aria-hidden="true"
-                        class="text-text-subtle pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2"
-                      />
-                      <input
-                        id="results-search"
-                        type="search"
-                        name="q"
-                        value={filters.q ?? ''}
-                        placeholder={
-                          isFlecheMode
+                    <div class="flex w-full items-center gap-2 sm:w-auto">
+                      <div class="relative min-w-0 flex-1 sm:w-[240px] sm:flex-initial">
+                        <label for="results-search" class="sr-only">
+                          {isFlecheMode
                             ? t('results.toolbar.search_teams_placeholder')
-                            : t('results.toolbar.search_placeholder')
-                        }
-                        class="border-border-strong bg-surface text-text placeholder:text-text-subtle hover:border-text rounded-button font-body h-11 w-full appearance-none border pt-px pr-3.5 pb-0 pl-9 text-[13px] leading-none font-medium transition-colors"
-                      />
-                    </div>
+                            : t('results.toolbar.search_placeholder')}
+                        </label>
+                        <Search
+                          size={15}
+                          aria-hidden="true"
+                          class="text-text-subtle pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2"
+                        />
+                        <input
+                          id="results-search"
+                          type="search"
+                          name="q"
+                          value={filters.q ?? ''}
+                          placeholder={
+                            isFlecheMode
+                              ? t('results.toolbar.search_teams_placeholder')
+                              : t('results.toolbar.search_placeholder')
+                          }
+                          class="border-border-strong bg-surface text-text placeholder:text-text-subtle hover:border-text rounded-button font-body h-11 w-full appearance-none border pt-px pr-3.5 pb-0 pl-9 text-[13px] leading-none font-medium transition-colors"
+                        />
+                      </div>
 
-                    <button
-                      type="submit"
-                      class="bg-brand-accent hover:bg-brand-accent-hover active:inset-shadow-pressed text-brand-on-accent rounded-button font-body inline-flex h-11 items-center justify-center px-4 text-[12px] font-semibold tracking-[0.8px] uppercase transition-colors"
-                    >
-                      {t('results.toolbar.apply')}
-                    </button>
+                      <button
+                        type="submit"
+                        class="bg-brand-accent hover:bg-brand-accent-hover active:inset-shadow-pressed text-brand-on-accent rounded-button font-body inline-flex h-11 shrink-0 items-center justify-center px-4 text-[12px] font-semibold tracking-[0.8px] uppercase transition-colors"
+                      >
+                        {t('results.toolbar.apply')}
+                      </button>
+                    </div>
 
                     {hasActiveFilters && (
                       <a
@@ -824,11 +826,11 @@ const headerControls = activeTrack?.controls ?? [];
                             </div>
                           </div>
 
-                          <div class="overflow-x-auto">
+                          <div class="bg-surface-page rounded-md p-2 lg:overflow-x-auto lg:rounded-none lg:bg-transparent lg:p-0">
                             {steps.length > 0 ? (
                               <div
-                                class="grid min-w-max items-center gap-2 lg:min-w-full"
-                                style={`grid-template-columns: repeat(${steps.length}, minmax(48px, 1fr));`}
+                                class="grid grid-cols-4 items-start gap-x-2 gap-y-2.5 sm:grid-cols-6 lg:min-w-full lg:grid-cols-[repeat(var(--cp-cols),minmax(56px,1fr))] lg:items-center lg:gap-2"
+                                style={`--cp-cols: ${steps.length};`}
                               >
                                 {steps.map((step, idx) => {
                                   const isChecked = Boolean(step.checkedInAt);
@@ -847,12 +849,33 @@ const headerControls = activeTrack?.controls ?? [];
                                     entryStatus === 'finished' &&
                                     step.isFinish &&
                                     isChecked;
+                                  const cpCode =
+                                    idx === 0
+                                      ? 'S'
+                                      : step.isFinish
+                                        ? 'F'
+                                        : String(idx);
 
                                   return (
                                     <div
                                       title={`${step.name} (${step.distanceKm} ${t('event.unit.km')})`}
-                                      class="flex flex-col items-center justify-center gap-0.5 text-center"
+                                      class="flex flex-col items-center justify-center gap-1 text-center lg:gap-0.5"
                                     >
+                                      <span
+                                        aria-hidden="true"
+                                        class:list={[
+                                          'font-heading flex size-[18px] items-center justify-center rounded-[5px] text-[10px] leading-none font-extrabold lg:hidden',
+                                          idx === 0
+                                            ? 'bg-brand-ink text-brand-on-ink'
+                                            : isFinishGreen
+                                              ? 'bg-status-success text-brand-on-accent'
+                                              : step.isOtlStep
+                                                ? 'bg-status-warn-bg text-status-warn'
+                                                : 'bg-surface-muted text-text-secondary',
+                                        ]}
+                                      >
+                                        {cpCode}
+                                      </span>
                                       {step.isDnfStopNext ? (
                                         <span class="bg-surface-muted text-text-muted font-body inline-flex items-center justify-center rounded-[6px] px-2 py-0.5 text-[11px] leading-tight font-bold uppercase">
                                           {t('status.dnf')}

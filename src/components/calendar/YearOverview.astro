@@ -293,7 +293,7 @@ const legendItems = [
 
   <div
     data-overview-track
-    class="flex snap-x snap-mandatory overflow-x-auto scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible md:grid-cols-3 lg:grid-cols-6"
+    class="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible md:grid-cols-3 lg:grid-cols-6"
   >
     {months.map((month, monthIdx) => {
       const isSelected = filters.month === month.monthKey;
@@ -682,7 +682,7 @@ const legendItems = [
         );
 
         if (window.innerWidth < 640) {
-          goToMonth(currentIndex, true);
+          requestAnimationFrame(() => goToMonth(currentIndex, true));
         } else {
           syncMobileNav(currentIndex);
         }
