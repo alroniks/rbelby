@@ -32,3 +32,4 @@ src/content/.obsidian/workspace.json
 
 .claude/.headroom_*
 .codex
+.local/
