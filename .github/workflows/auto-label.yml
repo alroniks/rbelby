@@ -1,13 +1,15 @@
 name: Auto-label PR
 
 on:
-  pull_request_target:
-    types: [opened, edited, synchronize]
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
 
 jobs:
   labeler:
+    if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     permissions:
+      issues: write
       pull-requests: write
     steps:
       - name: Auto-label PR based on title and branch
@@ -21,22 +23,27 @@ jobs:
             const newLabels = new Set();
 
             // Check for feature
-            if (title.includes('add ') || title.includes('new ') || title.includes('feature ') || branch.startsWith('feature/') || branch.startsWith('feat/')) {
+            if (title.includes('add ') || title.includes('new ') || title.includes('feature ') || title.includes('implement ') || branch.startsWith('feature/') || branch.startsWith('feat/')) {
               newLabels.add('feature');
             }
 
             // Check for bugfix
-            if (title.includes('fix ') || title.includes('bug ') || branch.startsWith('fix/') || branch.startsWith('bugfix/')) {
+            if (title.includes('fix ') || title.includes('bug ') || title.includes('resolve ') || branch.startsWith('fix/') || branch.startsWith('bugfix/')) {
               newLabels.add('bugfix');
             }
 
+            // Check for content
+            if (title.includes('copy ') || title.includes('content ') || branch.startsWith('copy/') || branch.startsWith('content/')) {
+              newLabels.add('content');
+            }
+
             // Check for tooling
-            if (title.includes('chore ') || title.includes('tool ') || title.includes('deps ') || branch.startsWith('chore/') || branch.startsWith('tooling/') || branch.startsWith('dependabot/')) {
+            if (title.includes('chore ') || title.includes('tool ') || title.includes('deps ') || title.includes('workflow ') || title.includes('ci ') || branch.startsWith('chore/') || branch.startsWith('tooling/') || branch.startsWith('dependabot/') || branch.startsWith('ci/')) {
               newLabels.add('tooling');
             }
 
             // Check for docs/meta
-            if (title.includes('docs ') || title.includes('meta ') || branch.startsWith('docs/')) {
+            if (title.includes('docs ') || title.includes('meta ') || title.includes('spec ') || branch.startsWith('docs/')) {
               newLabels.add('docs/meta');
             }
 
