@@ -19,6 +19,7 @@ import {
   formatMessage,
   formatMonthYearLong,
   formatOverviewDayPopoverDate,
+  resolveOverviewItemHref,
   selectPluralForm,
   type CalendarFilters,
   type OverviewOverlapDotKind,
@@ -92,34 +93,6 @@ function resolveMonthHref(monthKey: string): string {
   });
 }
 
-function resolveItemHref(
-  item: YearOverviewDayItem,
-  monthKey: string
-): { href?: string; external?: boolean } {
-  if (item.target?.kind === 'internal') {
-    return {
-      href: translatePath(`/events/${item.target.id}`),
-      external: false,
-    };
-  }
-  if (item.externalUrl) {
-    return { href: item.externalUrl, external: true };
-  }
-  if (item.target?.kind === 'anchor' && item.kind !== 'cycling') {
-    const inDom = renderedSet
-      ? renderedSet.has(item.target.anchorId)
-      : (!filters.month || filters.month === monthKey) &&
-        visibleSet.has(monthKey);
-    const href = inDom
-      ? `#${item.target.anchorId}`
-      : `${buildCalendarHref(calendarPath, {
-          month: item.target.startMonthKey || monthKey,
-        })}#${item.target.anchorId}`;
-    return { href, external: false };
-  }
-  return {};
-}
-
 const dayPayloads: Record<string, RenderedPopoverPayload> = {};
 for (const month of months) {
   const monthLong = formatMonthYearLong(month.monthKey, lang).split(' ')[0];
@@ -166,7 +139,15 @@ for (const month of months) {
             ? `360+ ${t('event.unit.km')}`
             : `${item.distanceKm} ${t('event.unit.km')}`
           : undefined;
-      const resolvedLink = resolveItemHref(item, month.monthKey);
+      const resolvedLink = resolveOverviewItemHref({
+        item,
+        monthKey: month.monthKey,
+        filters,
+        calendarPath,
+        translatePath,
+        visibleSet,
+        renderedSet,
+      });
 
       return {
         kind: item.kind,

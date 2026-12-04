@@ -1,10 +1,12 @@
 import { create } from '@bufbuild/protobuf';
+import { Code, ConnectError, createRouterTransport } from '@connectrpc/connect';
 import { describe, expect, it } from 'vitest';
 import {
   ControlPointSchema,
   DateWindowSchema,
   PublicEventClubSchema,
   PublicEventSchema,
+  PublicService,
   TrackSchema,
 } from './brevly';
 import {
@@ -169,5 +171,51 @@ describe('calendar-ics', () => {
     const bodyAll = await resAll.text();
     expect(bodyAll).toContain('DTSTART;VALUE=DATE:20260912');
     expect(bodyAll).toContain('DTSTART;VALUE=DATE:20270417');
+  });
+
+  it('returns 503 when Brevly is unavailable even if external events exist', async () => {
+    const failingTransport = createRouterTransport(({ service }) => {
+      service(PublicService, {
+        listEvents() {
+          throw new ConnectError('Unavailable', Code.Unavailable);
+        },
+      });
+    });
+
+    const res = await renderCalendarIcsResponse({
+      locale: 'ru',
+      siteOrigin: 'https://rbel.by',
+      requestUrl: new URL('https://rbel.by/calendar.ics'),
+      directoryConfig: {
+        brevlyFixtures: '0',
+        isProd: false,
+        transport: failingTransport,
+        externalClubs: [
+          {
+            acpCode: '520003',
+            name: 'Hrodna Audax',
+          },
+        ],
+        externalEvents: [
+          {
+            slug: 'hrodna-200',
+            seasonYear: 2027,
+            clubAcpCode: '520003',
+            name: 'Hrodna 200',
+            type: 'brevet',
+            dateStart: '2027-05-15',
+            distancesKm: [200],
+            status: 'scheduled',
+          },
+        ],
+      },
+      now: new Date('2027-04-01T12:00:00Z'),
+    });
+
+    expect(res.status).toBe(503);
+    expect(res.headers.get('Cache-Control')).toBe('no-store');
+    expect(res.headers.get('Retry-After')).toBe('300');
+    expect(res.headers.get('X-Robots-Tag')).toBe('noindex');
+    expect(await res.text()).toBe('Calendar feed temporarily unavailable');
   });
 });

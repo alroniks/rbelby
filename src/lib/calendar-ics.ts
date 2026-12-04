@@ -206,12 +206,13 @@ export async function renderCalendarIcsResponse(options: {
     options.directoryConfig
   );
 
-  if (!result.brevlyAvailable && result.data.length === 0) {
+  if (!result.brevlyAvailable) {
     return new Response('Calendar feed temporarily unavailable', {
       status: 503,
       headers: {
         'Content-Type': 'text/plain; charset=utf-8',
         'Cache-Control': 'no-store',
+        'Retry-After': '300',
         'X-Robots-Tag': 'noindex',
       },
     });
@@ -246,9 +247,7 @@ export async function renderCalendarIcsResponse(options: {
     headers: {
       'Content-Type': 'text/calendar; charset=utf-8',
       'Content-Disposition': `${isDownload ? 'attachment' : 'inline'}; filename="${filename}"`,
-      'Cache-Control': result.brevlyAvailable
-        ? 'public, max-age=900'
-        : 'no-store',
+      'Cache-Control': 'public, max-age=900',
       'X-Robots-Tag': 'noindex',
     },
   });

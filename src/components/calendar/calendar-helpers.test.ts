@@ -34,6 +34,7 @@ import {
   partitionMonthGroupsForShowMore,
   resolveEventState,
   resolveFestProgress,
+  resolveOverviewItemHref,
 } from './calendar-helpers';
 
 const messages: Record<string, string> = {
@@ -1039,5 +1040,130 @@ describe('buildCalendarItemListJsonLd', () => {
       'July–September'
     );
     expect(formatMonthRangeLabel('2027-07', '2027-07', 'en')).toBe('July');
+  });
+
+  it('preserves filters.season in YearOverview out-of-DOM fallback links', () => {
+    const baseItem = {
+      kind: 'brevet' as const,
+      title: 'External 200',
+      target: {
+        kind: 'anchor' as const,
+        anchorId: 'event-ext-ride',
+        startMonthKey: '2026-05',
+      },
+    };
+    const translatePath = (p: string) => `/be${p}`;
+
+    expect(
+      resolveOverviewItemHref({
+        item: baseItem,
+        monthKey: '2026-05',
+        filters: { season: 2026, month: '2026-04' },
+        calendarPath: '/be/calendar',
+        translatePath,
+        visibleSet: new Set(['2026-04']),
+        renderedSet: new Set(['event-other']),
+      })
+    ).toEqual({
+      href: '/be/calendar?season=2026&month=2026-05#event-ext-ride',
+      external: false,
+    });
+
+    expect(
+      resolveOverviewItemHref({
+        item: {
+          ...baseItem,
+          target: {
+            kind: 'anchor',
+            anchorId: 'event-ext-ride',
+            startMonthKey: '2027-05',
+          },
+        },
+        monthKey: '2027-05',
+        filters: { month: '2027-04' },
+        calendarPath: '/calendar',
+        translatePath: (p) => p,
+        visibleSet: new Set(['2027-04']),
+        renderedSet: new Set(['event-other']),
+      })
+    ).toEqual({
+      href: '/calendar?month=2027-05#event-ext-ride',
+      external: false,
+    });
+
+    expect(
+      resolveOverviewItemHref({
+        item: baseItem,
+        monthKey: '2026-05',
+        filters: { season: 2026 },
+        calendarPath: '/be/calendar',
+        translatePath,
+        visibleSet: new Set(['2026-05']),
+        renderedSet: new Set(['event-ext-ride']),
+      })
+    ).toEqual({
+      href: '#event-ext-ride',
+      external: false,
+    });
+
+    expect(
+      resolveOverviewItemHref({
+        item: {
+          kind: 'brevet',
+          title: 'Internal',
+          target: { kind: 'internal', id: '4100000000001' },
+        },
+        monthKey: '2027-04',
+        filters: {},
+        calendarPath: '/be/calendar',
+        translatePath,
+        visibleSet: new Set(),
+      })
+    ).toEqual({
+      href: '/be/events/4100000000001',
+      external: false,
+    });
+
+    expect(
+      resolveOverviewItemHref({
+        item: {
+          kind: 'brevet',
+          title: 'External URL',
+          externalUrl: 'https://example.com/ride',
+          target: {
+            kind: 'anchor',
+            anchorId: 'event-ext-ride',
+            startMonthKey: '2027-04',
+          },
+        },
+        monthKey: '2027-04',
+        filters: {},
+        calendarPath: '/calendar',
+        translatePath: (p) => p,
+        visibleSet: new Set(),
+      })
+    ).toEqual({
+      href: 'https://example.com/ride',
+      external: true,
+    });
+
+    expect(
+      resolveOverviewItemHref({
+        item: {
+          kind: 'cycling',
+          title: 'Cycling',
+          target: {
+            kind: 'anchor',
+            anchorId: 'event-ext-cycling',
+            startMonthKey: '2027-04',
+          },
+        },
+        monthKey: '2027-04',
+        filters: {},
+        calendarPath: '/calendar',
+        translatePath: (p) => p,
+        visibleSet: new Set(),
+      })
+    ).toEqual({});
   });
 });

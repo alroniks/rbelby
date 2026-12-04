@@ -966,3 +966,51 @@ export function formatMonthRangeLabel(
   const lastLabel = formatMonthNameStandalone(lastMonthKey, lang);
   return `${firstLabel}–${lastLabel}`;
 }
+
+/**
+ * Resolves the target href for an item inside `YearOverview` `DayPopover`,
+ * preserving `filters.season` when falling back to an out-of-DOM month anchor.
+ */
+export function resolveOverviewItemHref(options: {
+  item: YearOverviewDayItem;
+  monthKey: string;
+  filters: CalendarFilters;
+  calendarPath: string;
+  translatePath: (path: string) => string;
+  visibleSet: ReadonlySet<string>;
+  renderedSet?: ReadonlySet<string>;
+}): { href?: string; external?: boolean } {
+  const {
+    item,
+    monthKey,
+    filters,
+    calendarPath,
+    translatePath,
+    visibleSet,
+    renderedSet,
+  } = options;
+
+  if (item.target?.kind === 'internal') {
+    return {
+      href: translatePath(`/events/${item.target.id}`),
+      external: false,
+    };
+  }
+  if (item.externalUrl) {
+    return { href: item.externalUrl, external: true };
+  }
+  if (item.target?.kind === 'anchor' && item.kind !== 'cycling') {
+    const inDom = renderedSet
+      ? renderedSet.has(item.target.anchorId)
+      : (!filters.month || filters.month === monthKey) &&
+        visibleSet.has(monthKey);
+    const href = inDom
+      ? `#${item.target.anchorId}`
+      : `${buildCalendarHref(calendarPath, {
+          season: filters.season,
+          month: item.target.startMonthKey || monthKey,
+        })}#${item.target.anchorId}`;
+    return { href, external: false };
+  }
+  return {};
+}
