@@ -87,14 +87,14 @@ const hasPlatformRow = Boolean(
     {hasPlatformRow && (
       <div class="flex min-h-[22px] flex-wrap items-center gap-x-1.5 gap-y-1">
         {club.acpCode && (
-          <span class="bg-surface border-border-strong rounded-button font-body text-text-muted inline-flex items-center border px-[9px] py-1 text-[10px] leading-none font-bold tracking-[0.6px] whitespace-nowrap uppercase">
+          <span class="bg-surface border-border-strong rounded-button font-body text-text-muted inline-flex h-[22px] items-center border px-[9px] text-[10px] leading-none font-bold tracking-[0.6px] whitespace-nowrap uppercase">
             <span class="badge-text">
               {formatMessage(t('clubs.badge.acp'), { code: club.acpCode })}
             </span>
           </span>
         )}
         {club.source === 'brevly' && (
-          <span class="bg-surface border-border-strong rounded-button font-body text-text inline-flex items-center gap-[5px] border px-2.5 py-1 text-[10px] leading-none font-bold tracking-[0.8px] whitespace-nowrap uppercase">
+          <span class="bg-surface border-border-strong rounded-button font-body text-text inline-flex h-[22px] items-center gap-[5px] border px-2.5 text-[10px] leading-none font-bold tracking-[0.8px] whitespace-nowrap uppercase">
             <CircleCheck
               size={11}
               aria-hidden="true"

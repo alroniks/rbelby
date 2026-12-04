@@ -2,26 +2,61 @@
 /**
  * ClubHeader per design/rbelby.pen: `Block / Club / Header` (`DcNuR`).
  * Club logo and description stay hidden until Brevly returns them (spec 0095).
+ * When a club has events, renders the header season switcher on the right matching `/calendar`.
  */
+import { Calendar, ChevronDown } from '@lucide/astro';
 import { useTranslations } from '../../i18n/utils';
 import type { BrevlyLocale, PublicClub } from '../../lib/brevly';
 import Breadcrumbs from '../common/Breadcrumbs.astro';
-import { extractFoundingInfo, formatAcpCode, getClubInitials } from './format';
+import { formatMessage } from '../common/event-helpers';
+import {
+  buildClubDetailHref,
+  extractFoundingInfo,
+  formatAcpCode,
+  getClubInitials,
+} from './format';
 
 interface Props {
   club: PublicClub;
   lang: BrevlyLocale;
   logoUrl?: string;
   description?: string;
+  seasonYear?: number;
+  availableSeasons?: readonly number[];
+  defaultSeasonYear?: number;
+  clubPath?: string;
 }
 
-const { club, lang, logoUrl, description } = Astro.props;
+const {
+  club,
+  lang,
+  logoUrl,
+  description,
+  seasonYear,
+  availableSeasons = [],
+  defaultSeasonYear,
+  clubPath,
+} = Astro.props;
 const t = useTranslations(lang);
 
 const acpCode = formatAcpCode(club.code, club.regionCode);
 const founding = extractFoundingInfo(club.createdAt);
 const hasTags = Boolean(acpCode || founding.year);
 const initials = getClubInitials(club.name);
+
+const orderedSeasons =
+  seasonYear !== undefined
+    ? availableSeasons.includes(seasonYear)
+      ? [...availableSeasons].sort((a, b) => b - a)
+      : [seasonYear, ...availableSeasons].sort((a, b) => b - a)
+    : [];
+const showSeasonControl = Boolean(seasonYear !== undefined && clubPath);
+const isInteractiveSeason = orderedSeasons.length > 1;
+const resolvedDefaultSeason = defaultSeasonYear ?? seasonYear ?? 0;
+const seasonLabel =
+  seasonYear !== undefined
+    ? formatMessage(t('calendar.actions.season'), { year: seasonYear })
+    : '';
 ---
 
 <section class="bg-brand-band w-full">
@@ -30,55 +65,130 @@ const initials = getClubInitials(club.name);
       items={[{ label: t('nav.clubs'), href: '/clubs' }, { label: club.name }]}
     />
 
-    <div class="flex flex-col gap-6 sm:flex-row sm:items-center sm:gap-8">
-      {logoUrl ? (
-        <img
-          src={logoUrl}
-          alt={club.name}
-          width="112"
-          height="112"
-          class="bg-surface border-brand-ink size-28 shrink-0 rounded-full border-4 object-cover"
-        />
-      ) : (
-        <div
-          aria-hidden="true"
-          class="bg-surface border-brand-ink flex size-28 shrink-0 items-center justify-center rounded-full border-4"
-        >
-          <span class="heading-badge-text text-brand-ink text-[36px] leading-none font-black">
-            {initials}
-          </span>
-        </div>
-      )}
-
-      <div class="flex min-w-0 flex-1 flex-col gap-3">
-        {hasTags && (
-          <div class="flex flex-wrap items-center gap-2.5">
-            {acpCode && (
-              <span class="bg-brand-ink text-brand-on-ink rounded-button font-body inline-flex items-center px-3 py-[5px] text-[11px] leading-none font-extrabold tracking-[1px] uppercase">
-                <span class="badge-text">{`ACP ${acpCode}`}</span>
-              </span>
-            )}
-            {founding.year && (
-              <span class="font-body text-text-muted text-[13px] font-semibold">
-                {t('clubs.detail.since').replace(
-                  '{year}',
-                  String(founding.year)
-                )}
-              </span>
-            )}
+    <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-center lg:gap-8">
+      <div class="flex min-w-0 flex-1 flex-col gap-6 sm:flex-row sm:items-center sm:gap-8">
+        {logoUrl ? (
+          <img
+            src={logoUrl}
+            alt={club.name}
+            width="112"
+            height="112"
+            class="bg-surface border-brand-ink size-28 shrink-0 rounded-full border-4 object-cover"
+          />
+        ) : (
+          <div
+            aria-hidden="true"
+            class="bg-surface border-brand-ink flex size-28 shrink-0 items-center justify-center rounded-full border-4"
+          >
+            <span class="heading-badge-text text-brand-ink text-[36px] leading-none font-black">
+              {initials}
+            </span>
           </div>
         )}
 
-        <h1 class="font-heading text-text max-w-full text-[clamp(1.625rem,7vw,2.25rem)] leading-none font-black tracking-[-0.5px] uppercase wrap-break-word sm:text-[44px] lg:text-[56px]">
-          {club.name}
-        </h1>
+        <div class="flex min-w-0 flex-1 flex-col gap-3">
+          {hasTags && (
+            <div class="flex flex-wrap items-center gap-2.5">
+              {acpCode && (
+                <span class="bg-brand-ink text-brand-on-ink rounded-button font-body inline-flex items-center px-3 py-[5px] text-[11px] leading-none font-extrabold tracking-[1px] uppercase">
+                  <span class="badge-text">{`ACP ${acpCode}`}</span>
+                </span>
+              )}
+              {founding.year && (
+                <span class="font-body text-text-muted text-[13px] font-semibold">
+                  {t('clubs.detail.since').replace(
+                    '{year}',
+                    String(founding.year)
+                  )}
+                </span>
+              )}
+            </div>
+          )}
 
-        {description && (
-          <p class="font-body text-text-secondary max-w-[780px] text-[17px] leading-[1.55]">
-            {description}
-          </p>
-        )}
+          <h1 class="font-heading text-text max-w-full text-[clamp(1.625rem,7vw,2.25rem)] leading-none font-black tracking-[-0.5px] uppercase wrap-break-word sm:text-[44px] lg:text-[56px]">
+            {club.name}
+          </h1>
+
+          {description && (
+            <p class="font-body text-text-secondary max-w-[780px] text-[17px] leading-[1.55]">
+              {description}
+            </p>
+          )}
+        </div>
       </div>
+
+      {showSeasonControl && clubPath && (
+        <div class="flex shrink-0 flex-wrap items-center gap-2.5">
+          {isInteractiveSeason ? (
+            <label class="border-border-strong bg-surface hover:border-text focus-within:border-text rounded-button relative inline-flex h-11 cursor-pointer items-center gap-2 border pr-9 pl-[18px] transition-colors">
+              <Calendar
+                size={15}
+                aria-hidden="true"
+                class="text-brand-accent pointer-events-none shrink-0"
+              />
+              <select
+                data-club-season-select
+                aria-label={t('calendar.actions.season_label')}
+                class="font-body text-text h-full cursor-pointer appearance-none bg-transparent pt-px pb-0 text-[13px] leading-none font-semibold tracking-[0.8px] uppercase focus:outline-none"
+              >
+                {orderedSeasons.map((yr) => (
+                  <option
+                    value={String(yr)}
+                    selected={yr === seasonYear}
+                    data-href={buildClubDetailHref(
+                      clubPath,
+                      yr,
+                      resolvedDefaultSeason
+                    )}
+                  >
+                    {formatMessage(t('calendar.actions.season'), { year: yr })}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown
+                size={14}
+                aria-hidden="true"
+                class="text-text-subtle pointer-events-none absolute right-3.5 shrink-0"
+              />
+            </label>
+          ) : (
+            <span
+              data-club-season-static
+              class="border-border-strong bg-surface text-text rounded-button font-body inline-flex h-11 items-center gap-2 border px-[18px] text-[13px] leading-none font-semibold tracking-[0.8px] whitespace-nowrap uppercase"
+            >
+              <Calendar
+                size={15}
+                aria-hidden="true"
+                class="text-brand-accent shrink-0"
+              />
+              <span class="badge-text">{seasonLabel}</span>
+            </span>
+          )}
+        </div>
+      )}
     </div>
   </div>
 </section>
+
+<script>
+  import { navigate } from 'astro:transitions/client';
+
+  const bindClubSeasonSelects = () => {
+    document
+      .querySelectorAll<HTMLSelectElement>('[data-club-season-select]')
+      .forEach((select) => {
+        if (select.dataset.bound === '1') return;
+        select.dataset.bound = '1';
+        select.addEventListener('change', () => {
+          const opt = select.selectedOptions[0];
+          const href = opt?.dataset.href;
+          if (href) {
+            void navigate(href, { sourceElement: select });
+          }
+        });
+      });
+  };
+
+  bindClubSeasonSelects();
+  document.addEventListener('astro:page-load', bindClubSeasonSelects);
+</script>

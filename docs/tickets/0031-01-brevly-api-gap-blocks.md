@@ -34,7 +34,7 @@ UI blocks and fields intentionally hidden across Specs `0021`–`0024` due to up
      - [ ] Text query `?q=` parameter mapped to `ListEvents`.
      - [ ] `WHERE` location proximity filter (`Within 150 km of ...` once start coordinates ship).
      - [ ] `PBP qualifiers` filter chip (if exposed as a structured field on `PublicEvent`).
-     - [ ] `"Subscribe to calendar"` iCal feed link.
+     - [ ] `"Subscribe to calendar"` Brevly-native iCal feed URL (merged Brevly + External `.ics` feed at `/calendar.ics` shipped in Spec `0038`).
      - [ ] PDF schedule export.
    - **Event (`0022`)**:
      - [ ] Pre-ride Flèche team rosters on `PublicEvent` / `ListEventStartlist`.
@@ -46,7 +46,7 @@ UI blocks and fields intentionally hidden across Specs `0021`–`0024` due to up
      - [ ] `/clubs` search and city filter — UI & client/SSR toolbar shipped in Spec `0037` using external ACP `city` backfill; switch `city` source to `brevly.public.v1` once Brevly `0095` ships.
      - [ ] `Club / Card` city, members, and km metadata — 3-column stats (`EVENTS`, `RIDERS`, `KM`) shipped in Spec `0037` with `Soon` pills when Brevly omits `ridersCount`/`seasonKm`; wire live Brevly fields once Brevly `0095` ships.
      - [ ] `Clubs / In Numbers` km chart and milestone tiles — `avo44` UI shipped in Spec `0037` backed by static `clubs-in-numbers.json`; switch to live `brevly.public.v1` stats once Brevly `0095` ships.
-     - [ ] `/clubs/[id]` `Club Stats` bar (`SEASON DISTANCE`, `MEMBERS`, `FINISHES`), club logo, `Story` description, `Riding Together`, `Season Kilometres`, `Recent Finishes`, and email/Telegram contact rows.
+     - [ ] `/clubs/[id]` `Club Stats` bar (`SEASON DISTANCE`, `MEMBERS`, `FINISHES`), club logo, `Story` description, `Riding Together`, `Season Kilometres`, `Recent Finishes`, and email/Telegram contact rows — `Club Stats` bar (`HWxRs`), `Riding Together` (`Q577HI`), and `Season Kilometres` (`SVtdZ`) UI shells shipped in Spec `0039` with live `Next start`, `Events`, and published `Finishes` plus `Soon` placeholders for `SEASON DISTANCE`, `MEMBERS`, milestone counts, and member km bars awaiting Brevly `0095`.
    - **Home (`0024`)**:
      - [ ] `Season highlights` (`Event / Card` carousel via `getRegionShowcase`, Brevly `0074`, keeping automatic list fallback).
      - [ ] Non-count `Season Stats` (`KM ridden` in compact `K` notation per `yNNlS` `SOS4L`, e.g. `412K`, plus `finishes` and `riders`).

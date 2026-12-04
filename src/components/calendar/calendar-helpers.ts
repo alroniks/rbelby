@@ -62,12 +62,14 @@ export const EVENT_TYPES = ['brevet', 'fest', 'fleche'] as const;
 export type EventTypeFilter = (typeof EVENT_TYPES)[number];
 
 export interface CalendarFilters {
+  season?: number;
   month?: string;
   distance?: DistanceFilter;
   type?: EventTypeFilter;
   weekends?: boolean;
   open?: boolean;
   big?: boolean;
+  all?: boolean;
 }
 
 export interface MonthGroup<
@@ -208,6 +210,7 @@ export function getBelarusPublicHolidays(year: number): OverviewHoliday[] {
 export function parseCalendarFilters(
   searchParams: URLSearchParams
 ): CalendarFilters {
+  const rawSeason = searchParams.get('season')?.trim() ?? '';
   const rawMonth = searchParams.get('month')?.trim() ?? '';
   const rawDistance = searchParams.get('distance')?.trim() ?? '';
   const normalizedDistance = rawDistance === '600+' ? '600plus' : rawDistance;
@@ -215,8 +218,15 @@ export function parseCalendarFilters(
   const rawWeekends = searchParams.get('weekends')?.trim() ?? '';
   const rawOpen = searchParams.get('open')?.trim() ?? '';
   const rawBig = searchParams.get('big')?.trim() ?? '';
+  const rawAll = searchParams.get('all')?.trim() ?? '';
 
   const filters: CalendarFilters = {};
+  if (/^\d{4}$/.test(rawSeason)) {
+    const parsedSeason = Number.parseInt(rawSeason, 10);
+    if (parsedSeason >= 2020 && parsedSeason <= 2100) {
+      filters.season = parsedSeason;
+    }
+  }
   if (MONTH_KEY_RE.test(rawMonth)) {
     filters.month = rawMonth;
   }
@@ -234,6 +244,9 @@ export function parseCalendarFilters(
   }
   if (rawBig === '1' && !filters.distance && !filters.type) {
     filters.big = true;
+  }
+  if (rawAll === '1') {
+    filters.all = true;
   }
   return filters;
 }
@@ -289,6 +302,9 @@ export function buildCalendarHref(
   filters: CalendarFilters
 ): string {
   const params = new URLSearchParams();
+  if (filters.season !== undefined) {
+    params.set('season', String(filters.season));
+  }
   if (filters.month) params.set('month', filters.month);
   if (filters.distance) params.set('distance', filters.distance);
   if (filters.type) params.set('type', filters.type);
@@ -297,6 +313,7 @@ export function buildCalendarHref(
   if (filters.big && !filters.distance && !filters.type) {
     params.set('big', '1');
   }
+  if (filters.all) params.set('all', '1');
   const qs = params.toString();
   return qs ? `${calendarPath}?${qs}` : calendarPath;
 }
@@ -812,4 +829,188 @@ export function buildCalendarItemListJsonLd(params: {
       };
     }),
   };
+}
+
+export const CALENDAR_INITIAL_VISIBLE_LIMIT = 20;
+
+export interface CalendarShowMorePartition {
+  visibleCount: number;
+  hiddenCount: number;
+  hiddenFromIndex: number;
+  firstHiddenMonthKey?: string;
+  lastHiddenMonthKey?: string;
+}
+
+/**
+ * Returns the ACP season year for a merged directory event (Nov 1 of `year - 1`
+ * through Oct 31 of `year`), preferring explicit `seasonYear` on External events.
+ */
+export function getEventAcpSeasonYear(ev: DirectoryEvent): number | undefined {
+  if (ev.source === 'external') {
+    return ev.seasonYear;
+  }
+  const parsed = parseIsoDateUtc(ev.dateStart);
+  if (!parsed) return undefined;
+  const year = parsed.getUTCFullYear();
+  const month = parsed.getUTCMonth() + 1;
+  return month >= 11 ? year + 1 : year;
+}
+
+/**
+ * Collects distinct ACP season years that contain at least one ACP ride
+ * (excluding non-ACP `cycling` entries), always including `defaultSeasonYear`,
+ * sorted descending.
+ */
+export function extractAvailableSeasonYears(
+  events: ReadonlyArray<DirectoryEvent>,
+  defaultSeasonYear: number
+): number[] {
+  const years = new Set<number>([defaultSeasonYear]);
+  for (const ev of events) {
+    if (ev.type === 'cycling') continue;
+    const seasonYear = getEventAcpSeasonYear(ev);
+    if (seasonYear !== undefined) {
+      years.add(seasonYear);
+    }
+  }
+  return [...years].sort((a, b) => b - a);
+}
+
+/**
+ * Splits ordered month groups on complete month boundaries once cumulative
+ * displayed items reach `limit` (default `20`), collapsing trailing months under
+ * a "Show more" toggle when at least one later month remains.
+ */
+export function partitionMonthGroupsForShowMore<
+  T extends PublicEvent | DirectoryEvent,
+>(
+  groups: ReadonlyArray<MonthGroup<T>>,
+  options: {
+    showSidebarFests: boolean;
+    showAll?: boolean;
+    limit?: number;
+  }
+): CalendarShowMorePartition {
+  const countForGroup = (group: MonthGroup<T>) =>
+    options.showSidebarFests ? group.rides.length : group.events.length;
+  const totalCount = groups.reduce(
+    (sum, group) => sum + countForGroup(group),
+    0
+  );
+  const limit = options.limit ?? CALENDAR_INITIAL_VISIBLE_LIMIT;
+
+  if (options.showAll || groups.length <= 1 || totalCount <= limit) {
+    return {
+      visibleCount: totalCount,
+      hiddenCount: 0,
+      hiddenFromIndex: groups.length,
+    };
+  }
+
+  let visibleCount = 0;
+  let hiddenFromIndex = groups.length;
+  for (let i = 0; i < groups.length; i++) {
+    visibleCount += countForGroup(groups[i]);
+    if (visibleCount >= limit && i + 1 < groups.length) {
+      hiddenFromIndex = i + 1;
+      break;
+    }
+  }
+
+  const hiddenGroups = groups.slice(hiddenFromIndex);
+  const hiddenCount = hiddenGroups.reduce(
+    (sum, group) => sum + countForGroup(group),
+    0
+  );
+  if (hiddenCount === 0) {
+    return {
+      visibleCount: totalCount,
+      hiddenCount: 0,
+      hiddenFromIndex: groups.length,
+    };
+  }
+
+  return {
+    visibleCount,
+    hiddenCount,
+    hiddenFromIndex,
+    firstHiddenMonthKey: hiddenGroups[0].monthKey,
+    lastHiddenMonthKey: hiddenGroups[hiddenGroups.length - 1].monthKey,
+  };
+}
+
+/** Formats a `YYYY-MM` key as a capitalized standalone month name. */
+export function formatMonthNameStandalone(
+  monthKey: string,
+  lang: BrevlyLocale
+): string {
+  const date = parseMonthKeyUtc(monthKey);
+  if (!date) return monthKey;
+  const month = new Intl.DateTimeFormat(LOCALE_TAGS[lang], {
+    month: 'long',
+    timeZone: 'UTC',
+  }).format(date);
+  return capitalize(month);
+}
+
+/** Formats a single month or inclusive `MonthA–MonthB` range label for Show more buttons. */
+export function formatMonthRangeLabel(
+  firstMonthKey: string,
+  lastMonthKey: string,
+  lang: BrevlyLocale
+): string {
+  const firstLabel = formatMonthNameStandalone(firstMonthKey, lang);
+  if (!lastMonthKey || firstMonthKey === lastMonthKey) {
+    return firstLabel;
+  }
+  const lastLabel = formatMonthNameStandalone(lastMonthKey, lang);
+  return `${firstLabel}–${lastLabel}`;
+}
+
+/**
+ * Resolves the target href for an item inside `YearOverview` `DayPopover`,
+ * preserving `filters.season` when falling back to an out-of-DOM month anchor.
+ */
+export function resolveOverviewItemHref(options: {
+  item: YearOverviewDayItem;
+  monthKey: string;
+  filters: CalendarFilters;
+  calendarPath: string;
+  translatePath: (path: string) => string;
+  visibleSet: ReadonlySet<string>;
+  renderedSet?: ReadonlySet<string>;
+}): { href?: string; external?: boolean } {
+  const {
+    item,
+    monthKey,
+    filters,
+    calendarPath,
+    translatePath,
+    visibleSet,
+    renderedSet,
+  } = options;
+
+  if (item.target?.kind === 'internal') {
+    return {
+      href: translatePath(`/events/${item.target.id}`),
+      external: false,
+    };
+  }
+  if (item.externalUrl) {
+    return { href: item.externalUrl, external: true };
+  }
+  if (item.target?.kind === 'anchor' && item.kind !== 'cycling') {
+    const inDom = renderedSet
+      ? renderedSet.has(item.target.anchorId)
+      : (!filters.month || filters.month === monthKey) &&
+        visibleSet.has(monthKey);
+    const href = inDom
+      ? `#${item.target.anchorId}`
+      : `${buildCalendarHref(calendarPath, {
+          season: filters.season,
+          month: item.target.startMonthKey || monthKey,
+        })}#${item.target.anchorId}`;
+    return { href, external: false };
+  }
+  return {};
 }

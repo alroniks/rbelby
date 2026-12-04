@@ -1,0 +1,233 @@
+---
+/**
+ * Accessible native `<dialog>` for subscribing to the merged rbel.by `.ics` feed
+ * (`webcal://` calendar app launch, copyable iCal URL, and `.ics` download).
+ */
+import { CalendarPlus, Check, Copy, Download, X } from '@lucide/astro';
+import { useTranslations } from '../../i18n/utils';
+import type { BrevlyLocale } from '../../lib/brevly';
+
+interface Props {
+  lang: BrevlyLocale;
+  icsUrl: string;
+  webcalUrl: string;
+  downloadHref: string;
+}
+
+const { lang, icsUrl, webcalUrl, downloadHref } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<dialog
+  data-calendar-subscribe-dialog
+  aria-labelledby="calendar-subscribe-title"
+  class="bg-surface border-border-strong text-text shadow-popover m-auto w-[min(440px,calc(100vw-2rem))] rounded-lg border p-6 backdrop:bg-black/45"
+>
+  <div class="flex items-start justify-between gap-3">
+    <h2
+      id="calendar-subscribe-title"
+      class="font-heading text-text text-[22px] leading-tight font-black"
+    >
+      {t('calendar.subscribe_modal.title')}
+    </h2>
+    <button
+      type="button"
+      data-subscribe-close
+      aria-label={t('calendar.subscribe_modal.close')}
+      class="text-text-muted hover:bg-surface-muted hover:text-text flex size-8 shrink-0 items-center justify-center rounded-full transition-colors"
+    >
+      <X size={16} aria-hidden="true" />
+    </button>
+  </div>
+
+  <p class="font-body text-text-secondary mt-2.5 text-[14px] leading-[1.55]">
+    {t('calendar.subscribe_modal.body')}
+  </p>
+
+  <div class="mt-5 flex flex-col gap-4">
+    <a
+      href={webcalUrl}
+      data-subscribe-webcal
+      class="bg-brand-accent hover:bg-brand-accent-hover active:inset-shadow-pressed text-brand-on-accent rounded-button font-body inline-flex h-11 w-full items-center justify-center gap-2 px-5 text-[13px] leading-none font-semibold tracking-[0.8px] uppercase transition-colors"
+    >
+      <CalendarPlus size={15} aria-hidden="true" class="shrink-0" />
+      <span class="badge-text">{t('calendar.subscribe_modal.open_app')}</span>
+    </a>
+
+    <div class="flex flex-col gap-1.5">
+      <label
+        for="calendar-ics-feed-url"
+        class="font-body text-text-muted text-[12px] font-semibold"
+      >
+        {t('calendar.subscribe_modal.feed_label')}
+      </label>
+      <div class="flex items-center gap-2">
+        <input
+          id="calendar-ics-feed-url"
+          type="text"
+          readonly
+          value={icsUrl}
+          data-subscribe-feed-input
+          class="border-border-strong bg-surface-page text-text rounded-button font-body h-10 min-w-0 flex-1 appearance-none border px-3.5 pt-px pb-0 text-[12px] leading-none font-medium select-all focus:outline-none"
+        />
+        <button
+          type="button"
+          data-subscribe-copy
+          data-copy-url={icsUrl}
+          class="border-border-strong bg-surface hover:border-text hover:bg-surface-hover active:inset-shadow-pressed text-text rounded-button font-body inline-grid h-10 shrink-0 cursor-pointer grid-cols-[minmax(0,1fr)] items-center justify-items-center border px-3.5 text-[12px] leading-none font-semibold tracking-[0.6px] uppercase transition-colors"
+        >
+          <span
+            data-copy-state="idle"
+            class="col-start-1 row-start-1 inline-flex max-w-full items-center justify-center gap-1.5"
+          >
+            <Copy
+              size={13}
+              aria-hidden="true"
+              class="text-brand-accent shrink-0"
+            />
+            <span class="badge-text">{t('calendar.subscribe_modal.copy')}</span>
+          </span>
+          <span
+            data-copy-state="done"
+            aria-hidden="true"
+            class="invisible col-start-1 row-start-1 inline-flex max-w-full items-center justify-center gap-1.5"
+          >
+            <Check
+              size={13}
+              aria-hidden="true"
+              class="text-status-success shrink-0"
+            />
+            <span class="badge-text">
+              {t('calendar.subscribe_modal.copied')}
+            </span>
+          </span>
+        </button>
+      </div>
+    </div>
+
+    <a
+      href={downloadHref}
+      data-subscribe-download
+      download="rbelby-calendar.ics"
+      class="border-border-strong bg-surface hover:border-text hover:bg-surface-hover active:inset-shadow-pressed text-text rounded-button font-body inline-flex h-10 w-full items-center justify-center gap-2 border px-4 text-[12px] leading-none font-semibold tracking-[0.8px] uppercase transition-colors"
+    >
+      <Download
+        size={14}
+        aria-hidden="true"
+        class="text-brand-accent shrink-0"
+      />
+      <span class="badge-text">{t('calendar.subscribe_modal.download')}</span>
+    </a>
+  </div>
+</dialog>
+
+<script>
+  import { showStackedButtonFeedback } from '../../lib/button-feedback';
+
+  const initSubscribeDialog = () => {
+    const win = window as unknown as Record<string, unknown>;
+    if (!win.__rbelSubscribeDialogDocBound) {
+      win.__rbelSubscribeDialogDocBound = true;
+      document.addEventListener(
+        'click',
+        (event) => {
+          const target = event.target;
+          if (!(target instanceof Element)) return;
+          const trigger = target.closest<HTMLElement>(
+            '[data-calendar-subscribe-trigger]'
+          );
+          if (!trigger) return;
+          if (
+            event instanceof MouseEvent &&
+            (event.defaultPrevented ||
+              event.metaKey ||
+              event.ctrlKey ||
+              event.shiftKey ||
+              event.altKey ||
+              event.button !== 0)
+          ) {
+            return;
+          }
+          const dialog = document.querySelector<HTMLDialogElement>(
+            'dialog[data-calendar-subscribe-dialog]'
+          );
+          if (!dialog || typeof dialog.showModal !== 'function') return;
+          event.preventDefault();
+          const triggerIcs = trigger.getAttribute('data-ics-url');
+          const triggerWebcal = trigger.getAttribute('data-webcal-url');
+          const triggerDownload = trigger.getAttribute('data-download-href');
+          if (triggerIcs) {
+            const input = dialog.querySelector<HTMLInputElement>(
+              '[data-subscribe-feed-input]'
+            );
+            const copyBtn = dialog.querySelector<HTMLButtonElement>(
+              '[data-subscribe-copy]'
+            );
+            if (input) input.value = triggerIcs;
+            if (copyBtn) copyBtn.dataset.copyUrl = triggerIcs;
+          }
+          if (triggerWebcal) {
+            const webcalEl = dialog.querySelector<HTMLAnchorElement>(
+              '[data-subscribe-webcal]'
+            );
+            if (webcalEl) webcalEl.setAttribute('href', triggerWebcal);
+          }
+          if (triggerDownload) {
+            const downloadEl = dialog.querySelector<HTMLAnchorElement>(
+              '[data-subscribe-download]'
+            );
+            if (downloadEl) downloadEl.setAttribute('href', triggerDownload);
+          }
+          dialog.showModal();
+        },
+        { capture: true }
+      );
+    }
+
+    document
+      .querySelectorAll<HTMLDialogElement>(
+        'dialog[data-calendar-subscribe-dialog]'
+      )
+      .forEach((dialog) => {
+        if (dialog.dataset.bound === '1') return;
+        dialog.dataset.bound = '1';
+
+        dialog
+          .querySelectorAll<HTMLElement>('[data-subscribe-close]')
+          .forEach((btn) => {
+            btn.addEventListener('click', () => {
+              dialog.close();
+            });
+          });
+
+        dialog.addEventListener('click', (event) => {
+          if (event.target === dialog) {
+            dialog.close();
+          }
+        });
+
+        const copyBtn = dialog.querySelector<HTMLButtonElement>(
+          '[data-subscribe-copy]'
+        );
+        if (copyBtn) {
+          copyBtn.addEventListener('click', async () => {
+            const url = copyBtn.dataset.copyUrl || '';
+            if (!url) return;
+            try {
+              await navigator.clipboard.writeText(url);
+              showStackedButtonFeedback(copyBtn);
+            } catch {
+              const input = dialog.querySelector<HTMLInputElement>(
+                '[data-subscribe-feed-input]'
+              );
+              input?.focus();
+              input?.select();
+            }
+          });
+        }
+      });
+  };
+
+  initSubscribeDialog();
+  document.addEventListener('astro:page-load', initSubscribeDialog);
+</script>

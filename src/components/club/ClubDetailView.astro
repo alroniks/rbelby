@@ -14,16 +14,34 @@ import type {
   ClubDetail,
   PublicEvent,
 } from '../../lib/brevly';
-import { buildAlternateUrls, serializeJsonLd } from '../../lib/seo';
+import {
+  buildAlternateUrls,
+  hasIndexBlockingQueryParams,
+  serializeJsonLd,
+} from '../../lib/seo';
+import {
+  buildCalendarHref,
+  getDefaultSeasonYear,
+} from '../calendar/calendar-helpers';
 import DataNotice from '../common/DataNotice.astro';
 import EmptyState from '../common/EmptyState.astro';
 import EventRow from '../common/EventRow.astro';
 import NotFoundPage from '../common/NotFoundPage.astro';
 import PageHeader from '../common/PageHeader.astro';
+import { formatMessage } from '../common/event-helpers';
 import ClubActionCard from './ClubActionCard.astro';
 import ClubContact from './ClubContact.astro';
 import ClubHeader from './ClubHeader.astro';
-import { extractFoundingInfo, formatAcpCode } from './format';
+import ClubRidingTogether from './ClubRidingTogether.astro';
+import ClubSeasonKilometres from './ClubSeasonKilometres.astro';
+import ClubStatsBar from './ClubStatsBar.astro';
+import {
+  computeClubSeasonSummary,
+  extractClubSeasonYears,
+  extractFoundingInfo,
+  formatAcpCode,
+  resolveClubSelectedSeason,
+} from './format';
 
 interface Props {
   result: BrevlyResult<ClubDetail>;
@@ -46,19 +64,35 @@ function sortEventsAsc(events: PublicEvent[]): PublicEvent[] {
   });
 }
 
-function sortEventsDesc(events: PublicEvent[]): PublicEvent[] {
-  return [...events].sort((a, b) => {
-    const da = a.window?.dateStart ?? '';
-    const db = b.window?.dateStart ?? '';
-    if (da !== db) return db.localeCompare(da);
-    return b.id.localeCompare(a.id);
-  });
-}
-
 const clubData = result.status === 'ok' ? result.data : undefined;
 const upcomingSorted = clubData ? sortEventsAsc(clubData.upcomingEvents) : [];
-const pastSorted = clubData ? sortEventsDesc(clubData.pastEvents) : [];
-const hasEvents = upcomingSorted.length > 0 || pastSorted.length > 0;
+const hasEvents =
+  upcomingSorted.length > 0 || (clubData?.pastEvents.length ?? 0) > 0;
+
+const currentSeasonYear = getDefaultSeasonYear();
+const availableSeasons = clubData
+  ? extractClubSeasonYears(
+      clubData.upcomingEvents,
+      clubData.pastEvents,
+      currentSeasonYear
+    )
+  : [currentSeasonYear];
+const { defaultSeason, selectedSeason } = resolveClubSelectedSeason(
+  availableSeasons,
+  currentSeasonYear,
+  Astro.url.searchParams.get('season')
+);
+const seasonSummary = clubData
+  ? computeClubSeasonSummary({
+      upcomingEvents: clubData.upcomingEvents,
+      pastEvents: clubData.pastEvents,
+      selectedSeason,
+      lang,
+    })
+  : undefined;
+const seasonCalendarHref = buildCalendarHref(calendarHref, {
+  season: selectedSeason === currentSeasonYear ? undefined : selectedSeason,
+});
 
 const canonicalPath = clubData
   ? translatePath(`/clubs/${clubData.club.id}`)
@@ -67,6 +101,11 @@ const canonicalUrl = new URL(canonicalPath, origin).href;
 const alternateUrls = clubData
   ? buildAlternateUrls(`/clubs/${clubData.club.id}`, origin, translatePath)
   : [];
+const robotsDirective = hasIndexBlockingQueryParams(Astro.url.searchParams, [
+  'season',
+])
+  ? 'noindex, follow'
+  : undefined;
 const clubDescription = clubData
   ? `${clubData.club.name} — ${t('clubs.detail.meta_description')}`
   : t('clubs.meta_description');
@@ -130,6 +169,7 @@ const sportsOrganizationJsonLd = clubData
       description={clubDescription}
       canonicalUrl={canonicalUrl}
       alternateUrls={alternateUrls}
+      robots={robotsDirective}
     >
       {sportsOrganizationJsonLd && (
         <script
@@ -140,89 +180,135 @@ const sportsOrganizationJsonLd = clubData
         />
       )}
 
-      <ClubHeader club={clubData.club} lang={lang} />
+      <ClubHeader
+        club={clubData.club}
+        lang={lang}
+        seasonYear={hasEvents ? selectedSeason : undefined}
+        availableSeasons={availableSeasons}
+        defaultSeasonYear={defaultSeason}
+        clubPath={canonicalPath}
+      />
 
       <main class="bg-surface flex w-full flex-1 flex-col">
-        <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-8 px-4 pt-8 pb-24 sm:px-8 lg:flex-row lg:items-start lg:px-12 xl:px-[120px]">
-          <div class="flex min-w-0 flex-1 flex-col gap-7">
-            {!hasEvents ? (
-              <EmptyState
-                icon={Flag}
-                title={t('clubs.detail.empty.title')}
-                description={t('clubs.detail.empty.description').replace(
-                  '{club}',
-                  clubData.club.name
-                )}
-                primaryLabel={t('clubs.detail.empty.see_events')}
-                primaryHref="/calendar"
-                primaryIcon={Calendar}
-                secondaryLabel={t('clubs.detail.empty.other_clubs')}
-                secondaryHref="/clubs"
-              />
-            ) : (
-              <>
-                {upcomingSorted.length > 0 && (
-                  <section class="flex flex-col gap-3.5">
-                    <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-                      <h2 class="font-heading text-text min-w-0 text-[20px] leading-tight font-black uppercase sm:text-[24px] sm:leading-none">
-                        {t('clubs.detail.upcoming_events')}
-                      </h2>
-                      <a
-                        href={calendarHref}
-                        class="font-body text-brand-accent inline-flex items-center gap-1.5 rounded-[4px] text-[12px] font-semibold tracking-[1px] whitespace-nowrap uppercase underline-offset-4 hover:underline"
-                      >
-                        <span>{t('clubs.detail.all_events')}</span>
-                        <ArrowRight
-                          size={14}
-                          aria-hidden="true"
-                          class="shrink-0"
-                        />
-                      </a>
-                    </div>
-
-                    <div class="bg-surface border-border overflow-hidden rounded-lg border-2">
-                      {upcomingSorted.map((event) => (
-                        <EventRow
-                          event={event}
-                          lang={lang}
-                          variant="club"
-                          showClub={false}
-                        />
-                      ))}
-                    </div>
-                  </section>
-                )}
-
-                {pastSorted.length > 0 && (
-                  <section class="flex flex-col gap-3.5">
-                    <h2 class="font-heading text-text min-w-0 text-[20px] leading-tight font-black uppercase sm:text-[24px] sm:leading-none">
-                      {t('clubs.detail.past_events')}
-                    </h2>
-
-                    <div class="bg-surface border-border overflow-hidden rounded-lg border-2">
-                      {pastSorted.map((event) => (
-                        <EventRow
-                          event={event}
-                          lang={lang}
-                          variant="club"
-                          showClub={false}
-                        />
-                      ))}
-                    </div>
-                  </section>
-                )}
-              </>
-            )}
-          </div>
-
-          <aside class="flex min-w-0 w-full shrink-0 flex-col gap-4 lg:w-[380px]">
-            <ClubActionCard
-              club={clubData.club}
-              hasEvents={hasEvents}
+        <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-8 px-4 pt-8 pb-24 sm:px-8 lg:px-12 xl:px-[120px]">
+          {hasEvents && seasonSummary && (
+            <ClubStatsBar
               lang={lang}
+              nextStartLabel={seasonSummary.nextStartLabel}
+              eventsCount={seasonSummary.seasonEventsCount}
+              finishesCount={seasonSummary.finishesCount}
             />
-            <ClubContact club={clubData.club} lang={lang} />
-          </aside>
+          )}
+
+          <div class="flex flex-col gap-8 lg:flex-row lg:items-start">
+            <div class="flex min-w-0 flex-1 flex-col gap-7">
+              {!hasEvents ? (
+                <EmptyState
+                  icon={Flag}
+                  title={t('clubs.detail.empty.title')}
+                  description={t('clubs.detail.empty.description').replace(
+                    '{club}',
+                    clubData.club.name
+                  )}
+                  primaryLabel={t('clubs.detail.empty.see_events')}
+                  primaryHref="/calendar"
+                  primaryIcon={Calendar}
+                  secondaryLabel={t('clubs.detail.empty.other_clubs')}
+                  secondaryHref="/clubs"
+                />
+              ) : (
+                <>
+                  {upcomingSorted.length > 0 && (
+                    <section class="flex flex-col gap-3.5">
+                      <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                        <h2 class="font-heading text-text min-w-0 text-[20px] leading-tight font-black uppercase sm:text-[24px] sm:leading-none">
+                          {t('clubs.detail.upcoming_events')}
+                        </h2>
+                        <a
+                          href={calendarHref}
+                          class="font-body text-brand-accent inline-flex items-center gap-1.5 rounded-[4px] text-[12px] font-semibold tracking-[1px] whitespace-nowrap uppercase underline-offset-4 hover:underline"
+                        >
+                          <span>{t('clubs.detail.all_events')}</span>
+                          <ArrowRight
+                            size={14}
+                            aria-hidden="true"
+                            class="shrink-0"
+                          />
+                        </a>
+                      </div>
+
+                      <div class="bg-surface border-border overflow-hidden rounded-lg border-2">
+                        {upcomingSorted.map((event) => (
+                          <EventRow
+                            event={event}
+                            lang={lang}
+                            variant="club"
+                            showClub={false}
+                          />
+                        ))}
+                      </div>
+                    </section>
+                  )}
+
+                  <ClubRidingTogether
+                    lang={lang}
+                    seasonYear={selectedSeason}
+                    finishesCount={seasonSummary?.finishesCount}
+                  />
+
+                  <ClubSeasonKilometres
+                    lang={lang}
+                    seasonYear={selectedSeason}
+                  />
+
+                  {seasonSummary &&
+                    seasonSummary.seasonPastEvents.length > 0 && (
+                      <section class="flex flex-col gap-3.5">
+                        <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                          <h2 class="font-heading text-text min-w-0 text-[20px] leading-tight font-black uppercase sm:text-[24px] sm:leading-none">
+                            {formatMessage(
+                              t('clubs.detail.past_events_season'),
+                              { year: selectedSeason }
+                            )}
+                          </h2>
+                          <a
+                            href={seasonCalendarHref}
+                            class="font-body text-brand-accent inline-flex items-center gap-1.5 rounded-[4px] text-[12px] font-semibold tracking-[1px] whitespace-nowrap uppercase underline-offset-4 hover:underline"
+                          >
+                            <span>{t('clubs.detail.all_events')}</span>
+                            <ArrowRight
+                              size={14}
+                              aria-hidden="true"
+                              class="shrink-0"
+                            />
+                          </a>
+                        </div>
+
+                        <div class="bg-surface border-border overflow-hidden rounded-lg border-2">
+                          {seasonSummary.seasonPastEvents.map((event) => (
+                            <EventRow
+                              event={event}
+                              lang={lang}
+                              variant="club"
+                              showClub={false}
+                            />
+                          ))}
+                        </div>
+                      </section>
+                    )}
+                </>
+              )}
+            </div>
+
+            <aside class="flex w-full min-w-0 shrink-0 flex-col gap-4 lg:w-[380px]">
+              <ClubActionCard
+                club={clubData.club}
+                hasEvents={hasEvents}
+                lang={lang}
+              />
+              <ClubContact club={clubData.club} lang={lang} />
+            </aside>
+          </div>
         </div>
       </main>
     </Layout>

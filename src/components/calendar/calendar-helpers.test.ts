@@ -13,22 +13,28 @@ import type {
   BrevlyDirectoryEvent,
   ExternalDirectoryEvent,
 } from '../../lib/directory/types';
+import { toDirectoryEvent } from '../common/event-helpers';
 import {
   buildCalendarHref,
   buildCalendarItemListJsonLd,
   buildYearOverviewData,
   distanceBandToRange,
+  extractAvailableSeasonYears,
   filterCalendarEvents,
   filtersToListEventsParams,
+  formatMonthRangeLabel,
   getBelarusPublicHolidays,
   getBelarusRadunitsaIsoDate,
   getDefaultSeasonYear,
+  getEventAcpSeasonYear,
   groupEventsByMonth,
   hasActiveFilters,
   isWeekendEvent,
   parseCalendarFilters,
+  partitionMonthGroupsForShowMore,
   resolveEventState,
   resolveFestProgress,
+  resolveOverviewItemHref,
 } from './calendar-helpers';
 
 const messages: Record<string, string> = {
@@ -917,5 +923,247 @@ describe('buildCalendarItemListJsonLd', () => {
         },
       ],
     });
+  });
+
+  it('parses and serializes season & all params while keeping hasActiveFilters scoped to ride filters', () => {
+    const parsed = parseCalendarFilters(
+      new URLSearchParams('season=2026&all=1')
+    );
+    expect(parsed).toEqual({ season: 2026, all: true });
+    expect(hasActiveFilters(parsed)).toBe(false);
+    expect(buildCalendarHref('/be/calendar', parsed)).toBe(
+      '/be/calendar?season=2026&all=1'
+    );
+    expect(
+      parseCalendarFilters(new URLSearchParams('season=invalid&month=2027-05'))
+    ).toEqual({ month: '2027-05' });
+  });
+
+  it('derives ACP season years (with Nov 1 rollover) and available season tabs', () => {
+    const nov2026Ride = toDirectoryEvent(
+      makeEvent({
+        id: 'b-nov',
+        dateStart: '2026-11-14',
+        dateEnd: '2026-11-14',
+      })
+    );
+    const sep2026Ride = toDirectoryEvent(
+      makeEvent({
+        id: 'b-sep',
+        dateStart: '2026-09-12',
+        dateEnd: '2026-09-12',
+      })
+    );
+    const cyclingExt: ExternalDirectoryEvent = {
+      source: 'external',
+      key: 'event-ext-cycling-2025',
+      slug: 'cycling-2025',
+      seasonYear: 2025,
+      name: 'Non-ACP ride',
+      type: 'cycling',
+      dateStart: '2025-06-01',
+      dateEnd: '2025-06-01',
+      distancesKm: [100],
+      clubName: 'Club',
+      clubAcpCode: '520002',
+      status: 'scheduled',
+    };
+
+    expect(getEventAcpSeasonYear(nov2026Ride)).toBe(2027);
+    expect(getEventAcpSeasonYear(sep2026Ride)).toBe(2026);
+    expect(getEventAcpSeasonYear(cyclingExt)).toBe(2025);
+    expect(
+      extractAvailableSeasonYears([nov2026Ride, sep2026Ride, cyclingExt], 2027)
+    ).toEqual([2027, 2026]);
+  });
+
+  it('partitions month groups at complete month boundaries once 20+ items are visible', () => {
+    const april = Array.from({ length: 12 }, (_, idx) =>
+      makeEvent({
+        id: `apr-${idx}`,
+        dateStart: `2027-04-${String(idx + 1).padStart(2, '0')}`,
+      })
+    );
+    const may = Array.from({ length: 9 }, (_, idx) =>
+      makeEvent({
+        id: `may-${idx}`,
+        dateStart: `2027-05-${String(idx + 1).padStart(2, '0')}`,
+      })
+    );
+    const july = Array.from({ length: 2 }, (_, idx) =>
+      makeEvent({
+        id: `jul-${idx}`,
+        dateStart: `2027-07-${String(idx + 1).padStart(2, '0')}`,
+      })
+    );
+    const sep = [
+      makeEvent({
+        id: 'sep-0',
+        dateStart: '2027-09-04',
+      }),
+    ];
+    const groups = groupEventsByMonth([...april, ...may, ...july, ...sep]);
+
+    const collapsed = partitionMonthGroupsForShowMore(groups, {
+      showSidebarFests: true,
+    });
+    expect(collapsed).toEqual({
+      visibleCount: 21,
+      hiddenCount: 3,
+      hiddenFromIndex: 2,
+      firstHiddenMonthKey: '2027-07',
+      lastHiddenMonthKey: '2027-09',
+    });
+
+    expect(
+      partitionMonthGroupsForShowMore(groups, {
+        showSidebarFests: true,
+        showAll: true,
+      })
+    ).toEqual({
+      visibleCount: 24,
+      hiddenCount: 0,
+      hiddenFromIndex: 4,
+    });
+
+    expect(
+      partitionMonthGroupsForShowMore(groupEventsByMonth(april), {
+        showSidebarFests: true,
+      })
+    ).toEqual({
+      visibleCount: 12,
+      hiddenCount: 0,
+      hiddenFromIndex: 1,
+    });
+
+    expect(formatMonthRangeLabel('2027-07', '2027-09', 'en')).toBe(
+      'July–September'
+    );
+    expect(formatMonthRangeLabel('2027-07', '2027-07', 'en')).toBe('July');
+  });
+
+  it('preserves filters.season in YearOverview out-of-DOM fallback links', () => {
+    const baseItem = {
+      kind: 'brevet' as const,
+      title: 'External 200',
+      target: {
+        kind: 'anchor' as const,
+        anchorId: 'event-ext-ride',
+        startMonthKey: '2026-05',
+      },
+    };
+    const translatePath = (p: string) => `/be${p}`;
+
+    expect(
+      resolveOverviewItemHref({
+        item: baseItem,
+        monthKey: '2026-05',
+        filters: { season: 2026, month: '2026-04' },
+        calendarPath: '/be/calendar',
+        translatePath,
+        visibleSet: new Set(['2026-04']),
+        renderedSet: new Set(['event-other']),
+      })
+    ).toEqual({
+      href: '/be/calendar?season=2026&month=2026-05#event-ext-ride',
+      external: false,
+    });
+
+    expect(
+      resolveOverviewItemHref({
+        item: {
+          ...baseItem,
+          target: {
+            kind: 'anchor',
+            anchorId: 'event-ext-ride',
+            startMonthKey: '2027-05',
+          },
+        },
+        monthKey: '2027-05',
+        filters: { month: '2027-04' },
+        calendarPath: '/calendar',
+        translatePath: (p) => p,
+        visibleSet: new Set(['2027-04']),
+        renderedSet: new Set(['event-other']),
+      })
+    ).toEqual({
+      href: '/calendar?month=2027-05#event-ext-ride',
+      external: false,
+    });
+
+    expect(
+      resolveOverviewItemHref({
+        item: baseItem,
+        monthKey: '2026-05',
+        filters: { season: 2026 },
+        calendarPath: '/be/calendar',
+        translatePath,
+        visibleSet: new Set(['2026-05']),
+        renderedSet: new Set(['event-ext-ride']),
+      })
+    ).toEqual({
+      href: '#event-ext-ride',
+      external: false,
+    });
+
+    expect(
+      resolveOverviewItemHref({
+        item: {
+          kind: 'brevet',
+          title: 'Internal',
+          target: { kind: 'internal', id: '4100000000001' },
+        },
+        monthKey: '2027-04',
+        filters: {},
+        calendarPath: '/be/calendar',
+        translatePath,
+        visibleSet: new Set(),
+      })
+    ).toEqual({
+      href: '/be/events/4100000000001',
+      external: false,
+    });
+
+    expect(
+      resolveOverviewItemHref({
+        item: {
+          kind: 'brevet',
+          title: 'External URL',
+          externalUrl: 'https://example.com/ride',
+          target: {
+            kind: 'anchor',
+            anchorId: 'event-ext-ride',
+            startMonthKey: '2027-04',
+          },
+        },
+        monthKey: '2027-04',
+        filters: {},
+        calendarPath: '/calendar',
+        translatePath: (p) => p,
+        visibleSet: new Set(),
+      })
+    ).toEqual({
+      href: 'https://example.com/ride',
+      external: true,
+    });
+
+    expect(
+      resolveOverviewItemHref({
+        item: {
+          kind: 'cycling',
+          title: 'Cycling',
+          target: {
+            kind: 'anchor',
+            anchorId: 'event-ext-cycling',
+            startMonthKey: '2027-04',
+          },
+        },
+        monthKey: '2027-04',
+        filters: {},
+        calendarPath: '/calendar',
+        translatePath: (p) => p,
+        visibleSet: new Set(),
+      })
+    ).toEqual({});
   });
 });

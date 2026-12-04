@@ -1,19 +1,29 @@
 import { create } from '@bufbuild/protobuf';
 import { describe, expect, it } from 'vitest';
 import { useTranslations } from '../../i18n/utils';
-import { PublicClubSummarySchema } from '../../lib/brevly';
+import {
+  DateWindowSchema,
+  PublicClubSummarySchema,
+  PublicEventResultsSummarySchema,
+  PublicEventSchema,
+} from '../../lib/brevly';
 import type { DirectoryClub } from '../../lib/directory/types';
 import {
+  buildClubDetailHref,
   buildClubsHref,
   clubMatchesDirectoryFilters,
+  computeClubSeasonSummary,
   computeClubsHeaderStats,
   extractCityChipOptions,
+  extractClubSeasonYears,
   formatClubCity,
   formatClubCount,
+  formatClubNextStartDate,
   formatCompactClubKm,
   getClubInitials,
   normalizeCityKey,
   parseClubsDirectoryFilters,
+  resolveClubSelectedSeason,
   sortDirectoryClubs,
 } from './format';
 
@@ -222,5 +232,146 @@ describe('directory filtering, URL helpers, chips, stats & sorting', () => {
     expect(
       sortDirectoryClubs(sampleClubs, 'next', 'en').map((c) => c.acpCode)
     ).toEqual(['520002', '520001', '520017', '520004']);
+  });
+});
+
+function makeClubEvent(overrides: {
+  id: string;
+  dateStart: string;
+  status?: string;
+  published?: boolean;
+  finishersCount?: number;
+}) {
+  return create(PublicEventSchema, {
+    id: overrides.id,
+    name: `Event ${overrides.id}`,
+    type: 'brevet',
+    regionCode: 'by',
+    publicUrl: `https://brevly.app/by/events/${overrides.id}`,
+    registerUrl: `https://brevly.app/events/${overrides.id}/register`,
+    status: overrides.status ?? 'scheduled',
+    window: create(DateWindowSchema, {
+      dateStart: overrides.dateStart,
+      dateEnd: overrides.dateStart,
+    }),
+    ...(overrides.published !== undefined
+      ? {
+          resultsSummary: create(PublicEventResultsSummarySchema, {
+            published: overrides.published,
+            finishersCount: overrides.finishersCount ?? 0,
+          }),
+        }
+      : {}),
+  });
+}
+
+describe('club detail season helpers', () => {
+  it('extracts sorted ACP season years and falls back for empty clubs', () => {
+    const upcoming = [makeClubEvent({ id: '1', dateStart: '2027-04-17' })];
+    const past = [
+      makeClubEvent({ id: '2', dateStart: '2026-09-12' }),
+      makeClubEvent({ id: '3', dateStart: '2025-11-10' }), // ACP season 2026
+    ];
+
+    expect(extractClubSeasonYears(upcoming, past, 2027)).toEqual([2027, 2026]);
+    expect(extractClubSeasonYears([], past, 2027)).toEqual([2026]);
+    expect(extractClubSeasonYears([], [], 2027)).toEqual([2027]);
+  });
+
+  it('resolves default and requested seasons safely and builds canonical hrefs', () => {
+    expect(resolveClubSelectedSeason([2027, 2026], 2027, null)).toEqual({
+      defaultSeason: 2027,
+      selectedSeason: 2027,
+    });
+    expect(resolveClubSelectedSeason([2027, 2026], 2027, '2026')).toEqual({
+      defaultSeason: 2027,
+      selectedSeason: 2026,
+    });
+    expect(resolveClubSelectedSeason([2027, 2026], 2027, '2024')).toEqual({
+      defaultSeason: 2027,
+      selectedSeason: 2027,
+    });
+    expect(resolveClubSelectedSeason([2026], 2027, 'invalid')).toEqual({
+      defaultSeason: 2026,
+      selectedSeason: 2026,
+    });
+
+    expect(buildClubDetailHref('/be/clubs/2100000000001', 2027, 2027)).toBe(
+      '/be/clubs/2100000000001'
+    );
+    expect(buildClubDetailHref('/be/clubs/2100000000001', 2026, 2027)).toBe(
+      '/be/clubs/2100000000001?season=2026'
+    );
+  });
+
+  it('computes season summary stats across upcoming-only, published past, and unpublished past seasons', () => {
+    const upcoming = [
+      makeClubEvent({ id: 'u2', dateStart: '2027-05-15' }),
+      makeClubEvent({ id: 'u1', dateStart: '2027-04-17' }),
+      makeClubEvent({
+        id: 'u0',
+        dateStart: '2027-04-01',
+        status: 'cancelled',
+      }),
+    ];
+    const pastPublished = [
+      makeClubEvent({
+        id: 'p1',
+        dateStart: '2026-06-12',
+        status: 'finished',
+        published: true,
+        finishersCount: 12,
+      }),
+      makeClubEvent({
+        id: 'p2',
+        dateStart: '2026-09-12',
+        status: 'finished',
+        published: true,
+        finishersCount: 3,
+      }),
+    ];
+
+    const summary2027 = computeClubSeasonSummary({
+      upcomingEvents: upcoming,
+      pastEvents: pastPublished,
+      selectedSeason: 2027,
+      lang: 'en',
+    });
+    expect(summary2027.nextStartLabel).toBe('Sat, Apr 17');
+    expect(summary2027.seasonEventsCount).toBe(2);
+    expect(summary2027.finishesCount).toBe(0);
+    expect(summary2027.seasonPastEvents).toEqual([]);
+
+    const summary2026 = computeClubSeasonSummary({
+      upcomingEvents: upcoming,
+      pastEvents: pastPublished,
+      selectedSeason: 2026,
+      lang: 'en',
+    });
+    expect(summary2026.seasonEventsCount).toBe(2);
+    expect(summary2026.finishesCount).toBe(15);
+    expect(summary2026.seasonPastEvents.map((e) => e.id)).toEqual(['p2', 'p1']);
+
+    const unpublishedPast = [
+      makeClubEvent({ id: 'p3', dateStart: '2026-09-12', status: 'finished' }),
+    ];
+    const summaryUnpublished = computeClubSeasonSummary({
+      upcomingEvents: [],
+      pastEvents: unpublishedPast,
+      selectedSeason: 2026,
+      lang: 'en',
+    });
+    expect(summaryUnpublished.finishesCount).toBeUndefined();
+  });
+
+  it('formats next start date across en, ru, and be locales without trailing dots', () => {
+    expect(formatClubNextStartDate('2027-04-17', 'en')).toBe('Sat, Apr 17');
+    const ru = formatClubNextStartDate('2027-04-17', 'ru');
+    const be = formatClubNextStartDate('2027-04-17', 'be');
+    expect(ru).toBeTruthy();
+    expect(ru).not.toContain('.');
+    expect(be).toBeTruthy();
+    expect(be).not.toContain('.');
+    expect(formatClubNextStartDate(undefined, 'en')).toBeUndefined();
   });
 });

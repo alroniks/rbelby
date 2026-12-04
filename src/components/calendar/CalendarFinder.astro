@@ -91,6 +91,9 @@ const openHref = buildCalendarHref(calendarPath, {
     className,
   ]}
 >
+  {filters.season !== undefined && (
+    <input type="hidden" name="season" value={String(filters.season)} />
+  )}
   {filters.distance && (
     <input type="hidden" name="distance" value={filters.distance} />
   )}
@@ -112,6 +115,7 @@ const openHref = buildCalendarHref(calendarPath, {
           </span>
           <select
             name="month"
+            data-filter-control="month"
             class="font-body text-text w-full cursor-pointer appearance-none bg-transparent pr-5 text-[13px] font-semibold focus:outline-none"
           >
             <option value="">{t('calendar.finder.any_month')}</option>
@@ -141,6 +145,7 @@ const openHref = buildCalendarHref(calendarPath, {
           </span>
           <select
             name="type"
+            data-filter-control="type"
             class="font-body text-text w-full cursor-pointer appearance-none bg-transparent pr-5 text-[13px] font-semibold focus:outline-none"
           >
             <option value="">{t('calendar.finder.all_types')}</option>
@@ -182,6 +187,7 @@ const openHref = buildCalendarHref(calendarPath, {
       return (
         <a
           href={chipHref}
+          data-filter-control={`distance:${band}`}
           aria-label={formatMessage(t('calendar.finder.distance_km_label'), {
             km: label,
           })}
@@ -202,6 +208,7 @@ const openHref = buildCalendarHref(calendarPath, {
 
     <a
       href={weekendsHref}
+      data-filter-control="weekends"
       aria-current={filters.weekends ? 'true' : undefined}
       class:list={[
         'rounded-button font-body inline-flex h-8 items-center gap-1.5 border px-3 text-[13px] font-semibold transition-colors',
@@ -223,6 +230,7 @@ const openHref = buildCalendarHref(calendarPath, {
 
     <a
       href={openHref}
+      data-filter-control="open"
       aria-current={filters.open ? 'true' : undefined}
       class:list={[
         'rounded-button font-body inline-flex h-8 items-center gap-1.5 border px-3 text-[13px] font-semibold transition-colors',
@@ -251,7 +259,8 @@ const openHref = buildCalendarHref(calendarPath, {
         )}
         {activeFilters && (
           <a
-            href={calendarPath}
+            href={buildCalendarHref(calendarPath, { season: filters.season })}
+            data-filter-control="reset"
             class="font-body text-brand-accent rounded-[4px] px-1 text-[13px] font-semibold underline-offset-4 hover:underline"
           >
             {t('calendar.finder.reset')}
@@ -263,7 +272,12 @@ const openHref = buildCalendarHref(calendarPath, {
 </form>
 
 <script>
-  function submitFinderForm(form: HTMLFormElement) {
+  import { navigate } from 'astro:transitions/client';
+
+  function submitFinderForm(
+    form: HTMLFormElement,
+    sourceElement: HTMLElement = form
+  ) {
     const action = form.getAttribute('action') || window.location.pathname;
     const params = new URLSearchParams();
     const data = new FormData(form);
@@ -275,7 +289,8 @@ const openHref = buildCalendarHref(calendarPath, {
       params.delete('big');
     }
     const qs = params.toString();
-    window.location.assign(qs ? `${action}?${qs}` : action);
+    const targetHref = qs ? `${action}?${qs}` : action;
+    void navigate(targetHref, { sourceElement });
   }
 
   function initCalendarFinder() {
@@ -287,7 +302,12 @@ const openHref = buildCalendarHref(calendarPath, {
 
         form.addEventListener('submit', (event) => {
           event.preventDefault();
-          submitFinderForm(form);
+          const submitter =
+            event instanceof SubmitEvent &&
+            event.submitter instanceof HTMLElement
+              ? event.submitter
+              : form;
+          submitFinderForm(form, submitter);
         });
 
         form
@@ -296,7 +316,7 @@ const openHref = buildCalendarHref(calendarPath, {
           )
           .forEach((select) => {
             select.addEventListener('change', () => {
-              submitFinderForm(form);
+              submitFinderForm(form, select);
             });
           });
       });

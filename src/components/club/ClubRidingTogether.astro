@@ -1,0 +1,107 @@
+---
+/**
+ * ClubRidingTogether per design/rbelby.pen: `Block / Club / Riding Together` (`Q577HI`).
+ * Displays live season finish count when available and `Soon` badges for member milestone
+ * aggregates pending Brevly spec 0095.
+ */
+import { Award, Flag, Route, Sparkles } from '@lucide/astro';
+import { useTranslations } from '../../i18n/utils';
+import type { BrevlyLocale } from '../../lib/brevly';
+import { formatMessage } from '../common/event-helpers';
+import { formatClubCount } from './format';
+
+interface Props {
+  lang: BrevlyLocale;
+  seasonYear: number;
+  superRandonneursCount?: number;
+  firstBrevetsCount?: number;
+  riders1000Count?: number;
+  finishesCount?: number;
+}
+
+const {
+  lang,
+  seasonYear,
+  superRandonneursCount,
+  firstBrevetsCount,
+  riders1000Count,
+  finishesCount,
+} = Astro.props;
+
+const t = useTranslations(lang);
+
+const tiles = [
+  {
+    key: 'super_randonneurs',
+    icon: Award,
+    value: superRandonneursCount,
+    label: t('clubs.detail.riding_together.super_randonneurs'),
+  },
+  {
+    key: 'first_brevets',
+    icon: Sparkles,
+    value: firstBrevetsCount,
+    label: t('clubs.detail.riding_together.first_brevets'),
+  },
+  {
+    key: 'riders_1000',
+    icon: Route,
+    value: riders1000Count,
+    label: t('clubs.detail.riding_together.riders_1000'),
+  },
+  {
+    key: 'finishes',
+    icon: Flag,
+    value: finishesCount,
+    label: t('clubs.detail.riding_together.finishes'),
+  },
+] as const;
+---
+
+<section
+  data-club-riding-together
+  class="bg-surface border-border flex w-full flex-col gap-[18px] rounded-lg border-2 p-5 sm:p-7"
+>
+  <div class="flex flex-col gap-1.5">
+    <h2 class="font-heading text-text text-[20px] leading-tight font-black uppercase sm:text-[24px] sm:leading-none">
+      {formatMessage(t('clubs.detail.riding_together.title'), {
+        year: seasonYear,
+      })}
+    </h2>
+    <p class="font-body text-text-muted text-[13px] leading-[1.5] font-medium">
+      {t('clubs.detail.riding_together.subtitle')}
+    </p>
+  </div>
+
+  <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+    {tiles.map((tile) => {
+      const Icon = tile.icon;
+      return (
+        <div
+          data-riding-tile={tile.key}
+          class="bg-surface-page flex min-w-0 flex-col gap-2 rounded-md p-4 sm:p-[18px]"
+        >
+          <Icon
+            size={18}
+            aria-hidden="true"
+            class="text-brand-accent shrink-0"
+          />
+          <div class="flex min-h-[30px] items-center">
+            {tile.value !== undefined ? (
+              <span class="font-heading text-text text-[28px] leading-none font-black sm:text-[30px]">
+                {formatClubCount(tile.value, lang)}
+              </span>
+            ) : (
+              <span class="bg-surface border-border-strong rounded-button font-body text-text-subtle inline-flex h-[22px] items-center border px-2.5 text-[10px] leading-none font-bold tracking-[0.8px] uppercase">
+                <span class="badge-text">{t('clubs.card.soon')}</span>
+              </span>
+            )}
+          </div>
+          <span class="font-body text-text-muted text-[12px] leading-[1.35] font-semibold">
+            {tile.label}
+          </span>
+        </div>
+      );
+    })}
+  </div>
+</section>
