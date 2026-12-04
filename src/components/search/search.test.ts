@@ -266,7 +266,7 @@ describe('matchDirectoryEvents', () => {
       clubName: 'Hrodna Audax',
       startPlace: 'Гродно',
     }),
-    makeExternalEvent('2027-siabry-fest', 'Летний перманент Сябры', {
+    makeExternalEvent('2027-siabry-fest', 'Летний фест Сябры', {
       type: 'fest',
       dateStart: '2027-06-01',
       distancesKm: [200, 300],

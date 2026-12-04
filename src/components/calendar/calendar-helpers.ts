@@ -10,6 +10,7 @@ import type {
 import { mapSchemaEventStatus } from '../../lib/seo';
 import {
   LOCALE_TAGS,
+  formatDateWindowRange,
   formatEventStartParts,
   formatFestWindow,
   formatMessage,
@@ -67,7 +68,33 @@ export interface MonthGroup<
   fests: T[];
 }
 
-export type OverviewDayKind = 'weekday' | 'weekend' | 'brevet' | 'fest';
+export type OverviewDayKind =
+  | 'weekday'
+  | 'weekend'
+  | 'holiday'
+  | 'brevet'
+  | 'window'
+  | 'fest_date'
+  | 'cycling';
+
+export type OverviewOverlapDotKind = 'accent' | 'lime' | 'cycling';
+
+export interface OverviewHoliday {
+  isoDate: string;
+  labelKey: string;
+}
+
+export interface YearOverviewDayItem {
+  kind: 'brevet' | 'fleche' | 'window' | 'fest_date' | 'cycling' | 'holiday';
+  title: string;
+  titleKey?: string;
+  meta?: string;
+  clubName?: string;
+  dateRange?: string;
+  distanceKm?: number;
+  target?: YearOverviewDayTarget;
+  externalUrl?: string;
+}
 
 export type YearOverviewDayTarget =
   | { kind: 'internal'; id: string }
@@ -76,10 +103,15 @@ export type YearOverviewDayTarget =
 export interface YearOverviewDayCell {
   day: number;
   isoDate: string;
+  isSaturday: boolean;
+  isWeekend: boolean;
   kind: OverviewDayKind;
+  inSpan: boolean;
   isRangeStart: boolean;
   isRangeEnd: boolean;
+  overlapDot?: OverviewOverlapDotKind;
   titles: string[];
+  items: YearOverviewDayItem[];
   firstEventId?: string;
   firstEventTarget?: YearOverviewDayTarget;
 }
@@ -96,6 +128,8 @@ export interface YearOverviewMonth {
 const MONTH_KEY_RE = /^\d{4}-(0[1-9]|1[0-2])$/;
 const MS_PER_DAY = 86_400_000;
 const MINSK_TIME_ZONE = 'Europe/Minsk';
+const EXTENDED_WINDOW_MAX_DAYS = 14;
+const MAX_MULTI_DAY_BREVET_DAYS = 4;
 
 function getMinskIsoDate(now: Date): string {
   return new Intl.DateTimeFormat('en-CA', {
@@ -104,6 +138,60 @@ function getMinskIsoDate(now: Date): string {
     day: '2-digit',
     timeZone: MINSK_TIME_ZONE,
   }).format(now);
+}
+
+function countDaysInclusive(startIso: string, endIso: string): number {
+  const start = parseIsoDateUtc(startIso);
+  const end = parseIsoDateUtc(endIso);
+  if (!start || !end || end.getTime() < start.getTime()) return 1;
+  return Math.round((end.getTime() - start.getTime()) / MS_PER_DAY) + 1;
+}
+
+/** Computes Gregorian Radunitsa (`Orthodox Easter + 9 days`) for years 1900–2099. */
+export function getBelarusRadunitsaIsoDate(year: number): string {
+  const a = year % 4;
+  const b = year % 7;
+  const c = year % 19;
+  const d = (19 * c + 15) % 30;
+  const e = (2 * a + 4 * b - d + 34) % 7;
+  const julianMonth = Math.floor((d + e + 114) / 31);
+  const julianDay = ((d + e + 114) % 31) + 1;
+  // Convert Julian calendar date to Gregorian (+13 days) and add 9 days for Radunitsa.
+  const radunitsaUtc = new Date(
+    Date.UTC(year, julianMonth - 1, julianDay + 22)
+  );
+  return radunitsaUtc.toISOString().slice(0, 10);
+}
+
+/** Returns official Belarusian public holidays for a given calendar year. */
+export function getBelarusPublicHolidays(year: number): OverviewHoliday[] {
+  return [
+    { isoDate: `${year}-01-01`, labelKey: 'calendar.holiday.new_year' },
+    { isoDate: `${year}-01-02`, labelKey: 'calendar.holiday.new_year_2' },
+    {
+      isoDate: `${year}-01-07`,
+      labelKey: 'calendar.holiday.orthodox_christmas',
+    },
+    { isoDate: `${year}-03-08`, labelKey: 'calendar.holiday.womens_day' },
+    {
+      isoDate: getBelarusRadunitsaIsoDate(year),
+      labelKey: 'calendar.holiday.radunitsa',
+    },
+    { isoDate: `${year}-05-01`, labelKey: 'calendar.holiday.labour_day' },
+    { isoDate: `${year}-05-09`, labelKey: 'calendar.holiday.victory_day' },
+    {
+      isoDate: `${year}-07-03`,
+      labelKey: 'calendar.holiday.independence_day',
+    },
+    {
+      isoDate: `${year}-11-07`,
+      labelKey: 'calendar.holiday.october_revolution',
+    },
+    {
+      isoDate: `${year}-12-25`,
+      labelKey: 'calendar.holiday.catholic_christmas',
+    },
+  ];
 }
 
 export function parseCalendarFilters(
@@ -358,6 +446,75 @@ function toOverviewTarget(ev: DirectoryEvent): YearOverviewDayTarget {
   };
 }
 
+interface NormalizedOverviewLayer {
+  kind: 'brevet' | 'window' | 'fest_date' | 'cycling';
+  event: DirectoryEvent;
+  startIso: string;
+  endIso: string;
+  isSpan: boolean;
+}
+
+function classifyOverviewLayers(
+  events: ReadonlyArray<DirectoryEvent>
+): NormalizedOverviewLayer[] {
+  const layers: NormalizedOverviewLayer[] = [];
+
+  for (const ev of events) {
+    if (!ev.dateStart) continue;
+    const effectiveEnd =
+      ev.dateEnd && ev.dateEnd >= ev.dateStart ? ev.dateEnd : ev.dateStart;
+    const spanDays = countDaysInclusive(ev.dateStart, effectiveEnd);
+
+    if (ev.type === 'cycling') {
+      layers.push({
+        kind: 'cycling',
+        event: ev,
+        startIso: ev.dateStart,
+        endIso: effectiveEnd,
+        isSpan: spanDays >= 2,
+      });
+      continue;
+    }
+
+    if (ev.type === 'fest') {
+      if (spanDays >= 2 && spanDays <= EXTENDED_WINDOW_MAX_DAYS) {
+        layers.push({
+          kind: 'window',
+          event: ev,
+          startIso: ev.dateStart,
+          endIso: effectiveEnd,
+          isSpan: true,
+        });
+      } else {
+        const homologationIso = spanDays > 1 ? effectiveEnd : ev.dateStart;
+        layers.push({
+          kind: 'fest_date',
+          event: ev,
+          startIso: homologationIso,
+          endIso: homologationIso,
+          isSpan: false,
+        });
+      }
+      continue;
+    }
+
+    const maxDist = ev.distancesKm.length > 0 ? Math.max(...ev.distancesKm) : 0;
+    const isMultiDaySpan =
+      maxDist >= 600 && spanDays >= 2 && spanDays <= MAX_MULTI_DAY_BREVET_DAYS;
+    const spanEnd = isMultiDaySpan ? effectiveEnd : ev.dateStart;
+
+    layers.push({
+      kind: 'brevet',
+      event: ev,
+      startIso: ev.dateStart,
+      endIso: spanEnd,
+      isSpan: isMultiDaySpan,
+    });
+  }
+
+  return layers;
+}
+
 export function buildYearOverviewData(
   seasonYear: number,
   events: ReadonlyArray<PublicEvent | DirectoryEvent>,
@@ -368,6 +525,14 @@ export function buildYearOverviewData(
   const normalizedEvents = events
     .map(toDirectoryEvent)
     .filter((ev) => Boolean(ev.dateStart));
+  const layers = classifyOverviewLayers(normalizedEvents);
+
+  const holidayMap = new Map<string, OverviewHoliday>();
+  for (const year of [seasonYear - 1, seasonYear]) {
+    for (const h of getBelarusPublicHolidays(year)) {
+      holidayMap.set(h.isoDate, h);
+    }
+  }
 
   return months.map((monthKey) => {
     const [yearStr, monthStr] = monthKey.split('-');
@@ -385,61 +550,139 @@ export function buildYearOverviewData(
       return monthKey >= startMonth && monthKey <= endMonth;
     });
 
+    const monthStartIso = `${monthKey}-01`;
+    const monthEndIso = `${monthKey}-${String(daysInMonth).padStart(2, '0')}`;
+    const monthLayers = layers.filter(
+      (layer) => layer.startIso <= monthEndIso && layer.endIso >= monthStartIso
+    );
+
     const days: YearOverviewDayCell[] = [];
     for (let day = 1; day <= daysInMonth; day++) {
       const isoDate = `${monthKey}-${String(day).padStart(2, '0')}`;
       const colIndex = (leadingBlanks + day - 1) % 7;
+      const isSaturday = colIndex === 5;
       const isWeekend = colIndex === 5 || colIndex === 6;
 
-      // Decision 04: multi-day rides highlight start day only; fests highlight their window.
-      const dayRides = monthEvents.filter(
-        (ev) => ev.type !== 'fest' && ev.dateStart === isoDate
+      const dayLayers = monthLayers.filter(
+        (layer) => isoDate >= layer.startIso && isoDate <= layer.endIso
       );
-      const dayFests = monthEvents.filter(
-        (ev) =>
-          ev.type === 'fest' &&
-          isoDate >= ev.dateStart &&
-          isoDate <= (ev.dateEnd || ev.dateStart)
-      );
+      const dayBrevets = dayLayers.filter((l) => l.kind === 'brevet');
+      const dayFestDates = dayLayers.filter((l) => l.kind === 'fest_date');
+      const dayWindows = dayLayers.filter((l) => l.kind === 'window');
+      const dayCycling = dayLayers.filter((l) => l.kind === 'cycling');
+      const holiday = holidayMap.get(isoDate);
 
       let kind: OverviewDayKind = isWeekend ? 'weekend' : 'weekday';
+      if (dayBrevets.length > 0) {
+        kind = 'brevet';
+      } else if (dayFestDates.length > 0) {
+        kind = 'fest_date';
+      } else if (holiday) {
+        kind = 'holiday';
+      } else if (dayCycling.length > 0) {
+        kind = 'cycling';
+      } else if (dayWindows.length > 0) {
+        kind = 'window';
+      }
+
+      // Compute span-respecting corner radii across any active multi-day layer.
+      const spanningLayer =
+        dayBrevets.find((l) => l.isSpan) ??
+        dayWindows.find((l) => l.isSpan) ??
+        dayCycling.find((l) => l.isSpan);
+
       let isRangeStart = false;
       let isRangeEnd = false;
-      const titles: string[] = [];
-      let firstEventId: string | undefined;
-      let firstEventTarget: YearOverviewDayTarget | undefined;
-
-      if (dayRides.length > 0) {
-        kind = 'brevet';
-        const primary = dayRides[0];
-        firstEventTarget = toOverviewTarget(primary);
-        if (primary.source === 'brevly') {
-          firstEventId = primary.id;
-        }
-        for (const r of dayRides) titles.push(r.name);
-        for (const f of dayFests) titles.push(f.name);
-      } else if (dayFests.length > 0) {
-        kind = 'fest';
-        const primaryFest = dayFests[0];
-        firstEventTarget = toOverviewTarget(primaryFest);
-        if (primaryFest.source === 'brevly') {
-          firstEventId = primaryFest.id;
-        }
-        for (const f of dayFests) titles.push(f.name);
-        const festEnd = primaryFest.dateEnd || primaryFest.dateStart;
+      if (spanningLayer) {
         isRangeStart =
-          isoDate === primaryFest.dateStart || colIndex === 0 || day === 1;
+          isoDate === spanningLayer.startIso || colIndex === 0 || day === 1;
         isRangeEnd =
-          isoDate === festEnd || colIndex === 6 || day === daysInMonth;
+          isoDate === spanningLayer.endIso ||
+          colIndex === 6 ||
+          day === daysInMonth;
       }
+
+      const markerCount = dayLayers.length + (holiday ? 1 : 0);
+      let overlapDot: OverviewOverlapDotKind | undefined;
+      if (markerCount >= 2) {
+        if (
+          dayCycling.length > 0 &&
+          (kind === 'brevet' || kind === 'fest_date')
+        ) {
+          overlapDot = 'cycling';
+        } else if (kind === 'brevet' || kind === 'fest_date') {
+          overlapDot = 'lime';
+        } else {
+          overlapDot = 'accent';
+        }
+      }
+
+      const orderedLayers = [
+        ...dayBrevets,
+        ...dayFestDates,
+        ...dayWindows,
+        ...dayCycling,
+      ];
+
+      const items: YearOverviewDayItem[] = orderedLayers.map((layer) => {
+        const ev = layer.event;
+        const primaryDist = ev.distancesKm[0];
+        const externalUrl =
+          ev.source === 'external'
+            ? (ev.resultsUrl ?? ev.announcementUrl)
+            : undefined;
+        const itemKind: YearOverviewDayItem['kind'] =
+          layer.kind === 'brevet' && ev.type === 'fleche'
+            ? 'fleche'
+            : layer.kind;
+
+        return {
+          kind: itemKind,
+          title: ev.name,
+          ...(ev.clubName ? { clubName: ev.clubName } : {}),
+          ...(layer.kind === 'window' && ev.dateStart && ev.dateEnd
+            ? {
+                dateRange: formatDateWindowRange(
+                  ev.dateStart,
+                  ev.dateEnd,
+                  lang
+                ),
+              }
+            : {}),
+          ...(primaryDist !== undefined ? { distanceKm: primaryDist } : {}),
+          target: toOverviewTarget(ev),
+          ...(externalUrl ? { externalUrl } : {}),
+        };
+      });
+
+      if (holiday) {
+        items.push({
+          kind: 'holiday',
+          title: holiday.labelKey,
+          titleKey: holiday.labelKey,
+        });
+      }
+
+      const titles = items.map((item) => item.title);
+      const primaryEvent = orderedLayers[0]?.event;
+      const firstEventTarget = primaryEvent
+        ? toOverviewTarget(primaryEvent)
+        : undefined;
+      const firstEventId =
+        primaryEvent?.source === 'brevly' ? primaryEvent.id : undefined;
 
       days.push({
         day,
         isoDate,
+        isSaturday,
+        isWeekend,
         kind,
+        inSpan: Boolean(spanningLayer),
         isRangeStart,
         isRangeEnd,
+        ...(overlapDot ? { overlapDot } : {}),
         titles,
+        items,
         ...(firstEventId ? { firstEventId } : {}),
         ...(firstEventTarget ? { firstEventTarget } : {}),
       });
@@ -454,6 +697,23 @@ export function buildYearOverviewData(
       eventCount: monthEvents.length,
     };
   });
+}
+
+export function formatOverviewDayPopoverDate(
+  isoDate: string,
+  lang: BrevlyLocale
+): string {
+  const date = parseIsoDateUtc(isoDate);
+  if (!date) return isoDate;
+  return new Intl.DateTimeFormat(LOCALE_TAGS[lang], {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  })
+    .format(date)
+    .replace(/\.+$/, '');
 }
 
 /**

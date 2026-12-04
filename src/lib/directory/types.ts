@@ -44,7 +44,7 @@ export interface BrevlyDirectoryEvent {
   key: string;
   id: string;
   name: string;
-  type: 'brevet' | 'fleche' | 'fest';
+  type: 'brevet' | 'fleche' | 'fest' | 'cycling';
   dateStart: string;
   dateEnd: string;
   distancesKm: number[];
@@ -59,7 +59,7 @@ export interface ExternalDirectoryEvent {
   slug: string;
   seasonYear: number;
   name: string;
-  type: 'brevet' | 'fleche' | 'fest';
+  type: 'brevet' | 'fleche' | 'fest' | 'cycling';
   dateStart: string;
   dateEnd: string;
   distancesKm: number[];

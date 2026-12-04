@@ -162,6 +162,7 @@ function buildExternalClubSummaries(
   return clubs.map((club) => {
     const clubEvents = events.filter(
       (ev) =>
+        ev.type !== 'cycling' &&
         ev.clubAcpCode === club.acpCode &&
         (seasonYear === undefined || ev.seasonYear === seasonYear)
     );
@@ -434,7 +435,7 @@ export async function getDirectorySeasonStats(
       : getDefaultSeasonYear(now);
 
   const seasonExternalEvents = externalEventDefs.filter(
-    (ev) => ev.seasonYear === seasonYear
+    (ev) => ev.type !== 'cycling' && ev.seasonYear === seasonYear
   );
   const externalActiveCount = seasonExternalEvents.filter((ev) =>
     isExternalEventActive(ev, minskTodayIso)

@@ -20,6 +20,8 @@ import {
   distanceBandToRange,
   filterCalendarEvents,
   filtersToListEventsParams,
+  getBelarusPublicHolidays,
+  getBelarusRadunitsaIsoDate,
   getDefaultSeasonYear,
   groupEventsByMonth,
   hasActiveFilters,
@@ -595,9 +597,9 @@ describe('groupEventsByMonth', () => {
     });
 
     const july = overview.find((m) => m.monthKey === '2027-07')!;
-    const july05 = july.days.find((d) => d.isoDate === '2027-07-05')!;
-    expect(july05.kind).toBe('fest');
-    expect(july05.firstEventTarget).toEqual({
+    const july15 = july.days.find((d) => d.isoDate === '2027-07-15')!;
+    expect(july15.kind).toBe('fest_date');
+    expect(july15.firstEventTarget).toEqual({
       kind: 'anchor',
       anchorId: 'event-ext-summer-fest',
       startMonthKey: '2027-06',
@@ -606,6 +608,100 @@ describe('groupEventsByMonth', () => {
     const mixedGroups = groupEventsByMonth([externalRide, externalFest]);
     expect(mixedGroups.map((g) => g.monthKey)).toEqual(['2027-04', '2027-06']);
     expect(mixedGroups[0].rides[0].key).toBe('event-ext-siabry-200');
+  });
+
+  it('computes Belarusian holidays, multi-day 600+ spans, extended windows, cycling events, and overlap dots', () => {
+    expect(getBelarusRadunitsaIsoDate(2026)).toBe('2026-04-21');
+    expect(getBelarusRadunitsaIsoDate(2027)).toBe('2027-05-11');
+    const holidays2027 = getBelarusPublicHolidays(2027).map((h) => h.isoDate);
+    expect(holidays2027).toContain('2027-05-01');
+    expect(holidays2027).toContain('2027-05-09');
+    expect(holidays2027).toContain('2027-07-03');
+    expect(holidays2027).toContain('2027-11-07');
+
+    const overnight300 = makeEvent({
+      id: 'b-300',
+      name: 'Overnight 300',
+      dateStart: '2027-04-24',
+      dateEnd: '2027-04-25',
+      distancesKm: [300],
+    });
+    const brevet600 = makeEvent({
+      id: 'b-600',
+      name: 'Polesie 600',
+      dateStart: '2027-06-12',
+      dateEnd: '2027-06-13',
+      distancesKm: [600],
+    });
+    const mayWindowFest = makeEvent({
+      id: 'f-may',
+      type: 'fest',
+      name: 'May Extended Fest',
+      dateStart: '2027-05-01',
+      dateEnd: '2027-05-09',
+      distancesKm: [200],
+    });
+    const mayBrevet = makeEvent({
+      id: 'b-may',
+      name: 'May 8 Brevet',
+      dateStart: '2027-05-08',
+      dateEnd: '2027-05-08',
+      distancesKm: [300],
+    });
+    const junCycling: ExternalDirectoryEvent = {
+      source: 'external',
+      key: 'event-ext-cycling-jun',
+      slug: 'cycling-jun',
+      seasonYear: 2027,
+      name: 'Minsk Fondo',
+      type: 'cycling',
+      dateStart: '2027-06-12',
+      dateEnd: '2027-06-12',
+      distancesKm: [120],
+      clubName: 'Siabry Randonneurs',
+      clubAcpCode: '520002',
+      status: 'scheduled',
+    };
+
+    const overview = buildYearOverviewData(
+      2027,
+      [overnight300, brevet600, mayWindowFest, mayBrevet, junCycling],
+      'en'
+    );
+
+    const apr = overview.find((m) => m.monthKey === '2027-04')!;
+    const apr24 = apr.days.find((d) => d.isoDate === '2027-04-24')!;
+    expect(apr24.kind).toBe('brevet');
+    expect(apr24.inSpan).toBe(false);
+    expect(apr.days.find((d) => d.isoDate === '2027-04-25')!.kind).toBe(
+      'weekend'
+    );
+
+    const may = overview.find((m) => m.monthKey === '2027-05')!;
+    const may1 = may.days.find((d) => d.isoDate === '2027-05-01')!;
+    const may4 = may.days.find((d) => d.isoDate === '2027-05-04')!;
+    const may8 = may.days.find((d) => d.isoDate === '2027-05-08')!;
+    const may9 = may.days.find((d) => d.isoDate === '2027-05-09')!;
+    expect(may1.kind).toBe('holiday');
+    expect(may1.overlapDot).toBe('accent');
+    expect(may1.isRangeStart).toBe(true);
+    expect(may4.kind).toBe('window');
+    expect(may4.inSpan).toBe(true);
+    expect(may8.kind).toBe('brevet');
+    expect(may8.overlapDot).toBe('lime');
+    expect(may9.kind).toBe('holiday');
+    expect(may9.isRangeEnd).toBe(true);
+
+    const jun = overview.find((m) => m.monthKey === '2027-06')!;
+    const jun12 = jun.days.find((d) => d.isoDate === '2027-06-12')!;
+    const jun13 = jun.days.find((d) => d.isoDate === '2027-06-13')!;
+    expect(jun12.kind).toBe('brevet');
+    expect(jun12.inSpan).toBe(true);
+    expect(jun12.isRangeStart).toBe(true);
+    expect(jun12.isRangeEnd).toBe(false);
+    expect(jun12.overlapDot).toBe('cycling');
+    expect(jun13.kind).toBe('brevet');
+    expect(jun13.isRangeEnd).toBe(true);
   });
 });
 

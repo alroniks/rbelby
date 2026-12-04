@@ -1,17 +1,27 @@
 ---
 /**
  * YearOverview per design/rbelby.pen: `Calendar / Year Overview` (`G0Atj` / `i9inG`).
- * Shows the 12-month ACP season grid with per-month event counts and day anchors.
- * Brevly event days link to `/events/{id}`; external event days scroll/jump to `#event-ext-{slug}`.
+ * Displays 12 months with 2px x/y gaps, 6-item legend (Weekend, Holiday, Brevet,
+ * Extended window, Fest date, Cycling event), span-respecting corner radii, overlap
+ * corner dots, and an interactive `DayPopover` (`J5O1Si`) on marked days.
  */
 import type { BrevlyLocale, PublicEvent } from '../../lib/brevly';
 import type { DirectoryEvent } from '../../lib/directory/types';
 import { useTranslatedPath, useTranslations } from '../../i18n/utils';
+import DayPopover, {
+  type RenderedPopoverItem,
+  type RenderedPopoverPayload,
+} from './DayPopover.astro';
 import {
   buildCalendarHref,
   buildYearOverviewData,
   formatMessage,
+  formatMonthYearLong,
+  formatOverviewDayPopoverDate,
+  selectPluralForm,
   type CalendarFilters,
+  type OverviewOverlapDotKind,
+  type YearOverviewDayItem,
 } from './calendar-helpers';
 
 interface Props {
@@ -42,11 +52,186 @@ const translatePath = useTranslatedPath(lang);
 const months = buildYearOverviewData(seasonYear, events, lang);
 const visibleSet = new Set(visibleMonthKeys);
 const renderedSet = renderedEventKeys ? new Set(renderedEventKeys) : undefined;
+
+function toDistanceBand(
+  km?: number
+): RenderedPopoverItem['distanceBand'] | undefined {
+  if (km === undefined) return undefined;
+  if (km >= 1000) return '1000';
+  if (km >= 600) return '600';
+  if (km >= 400) return '400';
+  if (km >= 300) return '300';
+  return '200';
+}
+
+function resolveTypeLabel(kind: YearOverviewDayItem['kind']): string {
+  switch (kind) {
+    case 'fleche':
+      return t('calendar.popover.type_fleche');
+    case 'window':
+      return t('calendar.popover.type_window');
+    case 'fest_date':
+      return t('calendar.popover.type_fest_date');
+    case 'cycling':
+      return t('calendar.popover.type_cycling');
+    case 'holiday':
+      return t('calendar.popover.type_holiday');
+    default:
+      return t('calendar.popover.type_brevet');
+  }
+}
+
+function resolveMonthHref(monthKey: string): string {
+  if (!filters.month && visibleSet.has(monthKey)) {
+    return `#month-${monthKey}`;
+  }
+  return buildCalendarHref(calendarPath, {
+    ...filters,
+    month: monthKey,
+  });
+}
+
+function resolveItemHref(
+  item: YearOverviewDayItem,
+  monthKey: string
+): { href?: string; external?: boolean } {
+  if (item.target?.kind === 'internal') {
+    return {
+      href: translatePath(`/events/${item.target.id}`),
+      external: false,
+    };
+  }
+  if (item.externalUrl) {
+    return { href: item.externalUrl, external: true };
+  }
+  if (item.target?.kind === 'anchor') {
+    const inDom = renderedSet
+      ? renderedSet.has(item.target.anchorId)
+      : (!filters.month || filters.month === monthKey) &&
+        visibleSet.has(monthKey);
+    const href = inDom
+      ? `#${item.target.anchorId}`
+      : `${buildCalendarHref(calendarPath, {
+          month: item.target.startMonthKey || monthKey,
+        })}#${item.target.anchorId}`;
+    return { href, external: false };
+  }
+  return {};
+}
+
+const dayPayloads: Record<string, RenderedPopoverPayload> = {};
+for (const month of months) {
+  const monthLong = formatMonthYearLong(month.monthKey, lang).split(' ')[0];
+  const monthJumpHref = resolveMonthHref(month.monthKey);
+  const monthJumpLabel = formatMessage(t('calendar.popover.month_list'), {
+    month: monthLong,
+  });
+
+  for (const cell of month.days) {
+    if (cell.items.length === 0) continue;
+
+    const countLabel = formatMessage(
+      selectPluralForm(lang, cell.items.length, {
+        one: t('calendar.popover.events_one'),
+        few: t('calendar.popover.events_few'),
+        many: t('calendar.popover.events_many'),
+        other: t('calendar.popover.events_other'),
+      }),
+      { count: cell.items.length }
+    );
+
+    const renderedItems: RenderedPopoverItem[] = cell.items.map((item) => {
+      const title = item.titleKey ? t(item.titleKey) : item.title;
+      const metaParts: string[] = [];
+      if (item.kind === 'holiday') {
+        metaParts.push(t('calendar.popover.public_holiday'));
+      } else {
+        if (item.clubName) metaParts.push(item.clubName);
+        if (item.kind === 'fest_date') {
+          metaParts.push(t('calendar.popover.homologation_day'));
+        } else if (item.kind === 'window' && item.dateRange) {
+          metaParts.push(
+            formatMessage(t('calendar.popover.ride_any_day_range'), {
+              range: item.dateRange,
+            })
+          );
+        }
+      }
+
+      const distanceBand = toDistanceBand(item.distanceKm);
+      const distanceLabel =
+        item.distanceKm !== undefined && item.distanceKm > 0
+          ? item.kind === 'fleche' && item.distanceKm === 360
+            ? `360+ ${t('event.unit.km')}`
+            : `${item.distanceKm} ${t('event.unit.km')}`
+          : undefined;
+      const resolvedLink = resolveItemHref(item, month.monthKey);
+
+      return {
+        kind: item.kind,
+        typeLabel: resolveTypeLabel(item.kind),
+        title,
+        meta: metaParts.join(' · '),
+        ...(distanceLabel && distanceBand
+          ? { distanceLabel, distanceBand }
+          : {}),
+        ...(resolvedLink.href ? { href: resolvedLink.href } : {}),
+        ...(resolvedLink.external !== undefined
+          ? { external: resolvedLink.external }
+          : {}),
+      };
+    });
+
+    dayPayloads[cell.isoDate] = {
+      dateLabel: formatOverviewDayPopoverDate(cell.isoDate, lang),
+      countLabel,
+      monthJumpLabel,
+      monthJumpHref,
+      items: renderedItems,
+    };
+  }
+}
+
+const serializedPayloads = JSON.stringify(dayPayloads);
+
+const OVERLAP_DOT_CLASS: Record<OverviewOverlapDotKind, string> = {
+  accent: 'bg-brand-accent',
+  lime: 'bg-cal-overlap-lime',
+  cycling: 'bg-cal-cycling-dot',
+};
+
+const legendItems = [
+  {
+    label: t('calendar.overview.legend_weekend'),
+    swatchClass: 'bg-surface-muted border-border-strong border',
+  },
+  {
+    label: t('calendar.overview.legend_holiday'),
+    swatchClass: 'bg-cal-holiday-bg border-cal-holiday border',
+  },
+  {
+    label: t('calendar.overview.legend_brevet'),
+    swatchClass: 'bg-brand-accent',
+  },
+  {
+    label: t('calendar.overview.legend_window'),
+    swatchClass: 'bg-brand-accent-tint border-brand-accent-tint-border border',
+  },
+  {
+    label: t('calendar.overview.legend_fest_date'),
+    swatchClass: 'bg-cal-fest',
+  },
+  {
+    label: t('calendar.overview.legend_cycling'),
+    swatchClass: 'bg-cal-cycling-bg border-cal-cycling border',
+  },
+];
 ---
 
 <section
+  data-year-overview
   class:list={[
-    'bg-surface border-border flex w-full flex-col gap-5 rounded-md border p-5 sm:p-6',
+    'bg-surface border-border relative flex w-full flex-col gap-[18px] rounded-md border p-5 sm:p-6',
     className,
   ]}
 >
@@ -56,54 +241,33 @@ const renderedSet = renderedEventKeys ? new Set(renderedEventKeys) : undefined;
         {formatMessage(t('calendar.overview.title'), { year: seasonYear })}
       </h2>
       <p class="font-body text-text-muted text-[12px]">
-        {formatMessage(t('calendar.overview.subtitle'), {
-          year: seasonYear,
-          prevYear: seasonYear - 1,
-        })}
+        {t('calendar.overview.subtitle')}
       </p>
     </div>
 
-    <div class="flex flex-wrap items-center gap-4">
-      <span class="font-body text-text-muted inline-flex items-center gap-1.5 text-[11px]">
-        <span
-          aria-hidden="true"
-          class="bg-surface-muted border-border-strong inline-block size-3 rounded-[3px] border"
-        ></span>
-        <span>{t('calendar.overview.legend_weekend')}</span>
-      </span>
-      <span class="font-body text-text-muted inline-flex items-center gap-1.5 text-[11px]">
-        <span
-          aria-hidden="true"
-          class="bg-brand-accent-tint border-brand-accent-tint-border inline-block size-3 rounded-[3px] border"
-        ></span>
-        <span>{t('calendar.overview.legend_brevet')}</span>
-      </span>
-      <span class="font-body text-text-muted inline-flex items-center gap-1.5 text-[11px]">
-        <span
-          aria-hidden="true"
-          class="bg-brand-accent inline-block size-3 rounded-[3px]"
-        ></span>
-        <span>{t('calendar.overview.legend_fest')}</span>
-      </span>
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+      {legendItems.map((item) => (
+        <span class="font-body text-text-muted inline-flex items-center gap-1.5 text-[11px]">
+          <span
+            aria-hidden="true"
+            class:list={['inline-block size-3 rounded-[3px]', item.swatchClass]}
+          ></span>
+          <span>{item.label}</span>
+        </span>
+      ))}
     </div>
   </div>
 
   <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6">
     {months.map((month) => {
       const isSelected = filters.month === month.monthKey;
-      const monthHref =
-        !filters.month && visibleSet.has(month.monthKey)
-          ? `#month-${month.monthKey}`
-          : buildCalendarHref(calendarPath, {
-              ...filters,
-              month: month.monthKey,
-            });
+      const monthHref = resolveMonthHref(month.monthKey);
       return (
         <div
           class:list={[
-            'flex flex-col gap-1 rounded-sm p-1.5 transition-colors',
+            'flex flex-col gap-0.5 rounded-sm transition-colors',
             isSelected &&
-              'bg-brand-accent-tint ring-brand-accent-tint-border ring-1',
+              'bg-brand-accent-tint ring-brand-accent-tint-border p-1.5 ring-1',
           ]}
         >
           <a
@@ -113,7 +277,7 @@ const renderedSet = renderedEventKeys ? new Set(renderedEventKeys) : undefined;
             {month.shortLabel}
           </a>
 
-          <div class="grid grid-cols-7 gap-y-0.5">
+          <div class="grid grid-cols-7 gap-0.5">
             {month.weekdayLabels.map((label, colIndex) => (
               <span
                 class:list={[
@@ -132,53 +296,76 @@ const renderedSet = renderedEventKeys ? new Set(renderedEventKeys) : undefined;
             ))}
 
             {month.days.map((cell) => {
-              const titleText =
-                cell.titles.length > 0 ? cell.titles.join(' · ') : undefined;
-              const cellClasses = [
-                'font-body flex h-5 items-center justify-center text-[10px] leading-none transition-colors',
-                cell.kind === 'brevet' &&
-                  'bg-brand-accent-tint border-brand-accent-tint-border text-brand-accent rounded-[4px] border font-bold',
-                cell.kind === 'fest' && [
-                  'bg-brand-accent text-brand-on-accent font-bold',
-                  cell.isRangeStart && cell.isRangeEnd
-                    ? 'rounded-[4px]'
-                    : cell.isRangeStart
-                      ? 'rounded-l-[4px]'
-                      : cell.isRangeEnd
-                        ? 'rounded-r-[4px]'
-                        : 'rounded-none',
-                ],
-                cell.kind === 'weekend' &&
-                  'bg-surface-muted text-text rounded-[4px] font-medium',
-                cell.kind === 'weekday' && 'text-text-muted rounded-[4px]',
-              ];
+              const radiusClass = !cell.inSpan
+                ? 'rounded-[4px]'
+                : cell.isRangeStart && cell.isRangeEnd
+                  ? 'rounded-[4px]'
+                  : cell.isRangeStart
+                    ? 'rounded-l-[4px] rounded-r-none'
+                    : cell.isRangeEnd
+                      ? 'rounded-r-[4px] rounded-l-none'
+                      : 'rounded-none';
 
-              const target = cell.firstEventTarget;
-              let cellHref: string | undefined;
-              if (target?.kind === 'internal') {
-                cellHref = translatePath(`/events/${target.id}`);
-              } else if (target?.kind === 'anchor') {
-                const inDom = renderedSet
-                  ? renderedSet.has(target.anchorId)
-                  : (!filters.month || filters.month === month.monthKey) &&
-                    visibleSet.has(month.monthKey);
-                cellHref = inDom
-                  ? `#${target.anchorId}`
-                  : `${buildCalendarHref(calendarPath, {
-                      month: target.startMonthKey || month.monthKey,
-                    })}#${target.anchorId}`;
-              }
+              const styleClass =
+                cell.kind === 'brevet'
+                  ? 'bg-brand-accent text-brand-on-accent font-bold'
+                  : cell.kind === 'fest_date'
+                    ? 'bg-cal-fest text-cal-on-fest font-bold'
+                    : cell.kind === 'holiday'
+                      ? 'bg-cal-holiday-bg text-cal-holiday font-bold'
+                      : cell.kind === 'cycling'
+                        ? 'bg-cal-cycling-bg text-cal-cycling font-bold'
+                        : cell.kind === 'window'
+                          ? 'bg-brand-accent-tint border-brand-accent-tint-border text-brand-accent border font-bold'
+                          : cell.kind === 'weekend'
+                            ? cell.isSaturday
+                              ? 'bg-surface-muted text-text font-bold'
+                              : 'bg-surface-muted text-text font-normal'
+                            : 'text-text-muted font-normal';
 
-              return cellHref ? (
-                <a
-                  href={cellHref}
-                  title={titleText}
-                  class:list={[cellClasses, 'hover:opacity-85']}
+              const hasPopover = cell.items.length > 0;
+              const tooltip =
+                cell.titles.length > 0
+                  ? cell.items
+                      .map((item) =>
+                        item.titleKey ? t(item.titleKey) : item.title
+                      )
+                      .join(' · ')
+                  : undefined;
+
+              return hasPopover ? (
+                <button
+                  type="button"
+                  data-overview-day={cell.isoDate}
+                  aria-expanded="false"
+                  title={tooltip}
+                  class:list={[
+                    'font-body relative flex h-5 items-center justify-center text-[10px] leading-none transition-colors hover:opacity-85 aria-expanded:z-10 aria-expanded:ring-[1.5px] aria-expanded:ring-cal-selected-ring',
+                    radiusClass,
+                    styleClass,
+                  ]}
+                >
+                  <span>{cell.day}</span>
+                  {cell.overlapDot && (
+                    <span
+                      aria-hidden="true"
+                      class:list={[
+                        'pointer-events-none absolute top-[2px] right-[2px] size-1 rounded-full',
+                        OVERLAP_DOT_CLASS[cell.overlapDot],
+                      ]}
+                    />
+                  )}
+                </button>
+              ) : (
+                <span
+                  class:list={[
+                    'font-body flex h-5 items-center justify-center text-[10px] leading-none',
+                    radiusClass,
+                    styleClass,
+                  ]}
                 >
                   {cell.day}
-                </a>
-              ) : (
-                <span class:list={cellClasses}>{cell.day}</span>
+                </span>
               );
             })}
           </div>
@@ -186,4 +373,289 @@ const renderedSet = renderedEventKeys ? new Set(renderedEventKeys) : undefined;
       );
     })}
   </div>
+
+  <DayPopover lang={lang} />
+
+  <script
+    type="application/json"
+    data-year-overview-days
+    set:html={serializedPayloads}
+  />
 </section>
+
+<script>
+  interface DayItemPayload {
+    kind: 'brevet' | 'fleche' | 'window' | 'fest_date' | 'cycling' | 'holiday';
+    typeLabel: string;
+    title: string;
+    meta: string;
+    distanceLabel?: string;
+    distanceBand?: '200' | '300' | '400' | '600' | '1000';
+    href?: string;
+    external?: boolean;
+  }
+
+  interface DayPayload {
+    dateLabel: string;
+    countLabel: string;
+    monthJumpLabel: string;
+    monthJumpHref: string;
+    items: DayItemPayload[];
+  }
+
+  const ACCENT_MAP: Record<DayItemPayload['kind'], string> = {
+    brevet: 'bg-brand-accent',
+    fleche: 'bg-brand-accent',
+    window: 'bg-brand-accent',
+    fest_date: 'bg-cal-fest',
+    cycling: 'bg-cal-cycling',
+    holiday: 'bg-cal-holiday',
+  };
+
+  const TYPE_PILL_MAP: Record<DayItemPayload['kind'], string> = {
+    brevet: 'bg-brand-accent-tint text-brand-accent',
+    fleche: 'bg-brand-accent-tint text-brand-accent',
+    window:
+      'bg-brand-accent-tint border border-brand-accent-tint-border text-brand-accent',
+    fest_date: 'bg-cal-fest-tint text-cal-fest-text',
+    cycling: 'bg-cal-cycling-bg text-cal-cycling',
+    holiday: 'bg-cal-holiday-bg text-cal-holiday',
+  };
+
+  const DIST_MAP: Record<
+    NonNullable<DayItemPayload['distanceBand']>,
+    string
+  > = {
+    '200': 'bg-dist-200 text-on-dist',
+    '300': 'bg-dist-300 text-on-dist',
+    '400': 'bg-dist-400 text-on-dist',
+    '600': 'bg-dist-600 text-on-dist',
+    '1000': 'bg-dist-1000 text-on-dist',
+  };
+
+  const bindYearOverviews = () => {
+    for (const root of document.querySelectorAll<HTMLElement>(
+      '[data-year-overview]'
+    )) {
+      if (root.dataset.bound === 'true') continue;
+      root.dataset.bound = 'true';
+
+      const dataScript = root.querySelector<HTMLScriptElement>(
+        '[data-year-overview-days]'
+      );
+      const popover = root.querySelector<HTMLElement>('[data-day-popover]');
+      const iconTemplates = root.querySelector<HTMLTemplateElement>(
+        '[data-popover-icons]'
+      );
+      if (!dataScript || !popover) continue;
+
+      let payloads: Record<string, DayPayload> = {};
+      try {
+        payloads = JSON.parse(dataScript.textContent || '{}');
+      } catch {
+        continue;
+      }
+
+      const dateEl = popover.querySelector<HTMLElement>('[data-popover-date]');
+      const countEl = popover.querySelector<HTMLElement>(
+        '[data-popover-count]'
+      );
+      const itemsEl = popover.querySelector<HTMLElement>(
+        '[data-popover-items]'
+      );
+      const closeBtn = popover.querySelector<HTMLButtonElement>(
+        '[data-popover-close]'
+      );
+      const jumpLink = popover.querySelector<HTMLAnchorElement>(
+        '[data-popover-jump]'
+      );
+      const jumpLabel = popover.querySelector<HTMLElement>(
+        '[data-popover-jump-label]'
+      );
+
+      let activeBtn: HTMLButtonElement | null = null;
+
+      const cloneIcon = (selector: string): Node | null => {
+        const tmplSpan = iconTemplates?.content.querySelector(selector);
+        return tmplSpan?.firstElementChild
+          ? tmplSpan.firstElementChild.cloneNode(true)
+          : null;
+      };
+
+      const closePopover = (restoreFocus = false) => {
+        popover.hidden = true;
+        if (activeBtn) {
+          activeBtn.setAttribute('aria-expanded', 'false');
+          if (restoreFocus) activeBtn.focus();
+          activeBtn = null;
+        }
+      };
+
+      const positionPopover = (trigger: HTMLElement) => {
+        const rootRect = root.getBoundingClientRect();
+        const trigRect = trigger.getBoundingClientRect();
+        popover.hidden = false;
+        const popRect = popover.getBoundingClientRect();
+        const pad = 12;
+
+        let left =
+          trigRect.left -
+          rootRect.left +
+          trigRect.width / 2 -
+          popRect.width / 2;
+        left = Math.max(
+          pad,
+          Math.min(left, rootRect.width - popRect.width - pad)
+        );
+
+        let top = trigRect.bottom - rootRect.top + 8;
+        const overflowBottom =
+          trigRect.bottom + 8 + popRect.height - window.innerHeight;
+        if (
+          overflowBottom > 0 &&
+          trigRect.top - rootRect.top - popRect.height - 8 > 0
+        ) {
+          top = trigRect.top - rootRect.top - popRect.height - 8;
+        }
+
+        popover.style.left = `${Math.round(left)}px`;
+        popover.style.top = `${Math.round(top)}px`;
+      };
+
+      const openPopover = (btn: HTMLButtonElement) => {
+        const isoDate = btn.dataset.overviewDay;
+        if (!isoDate || !payloads[isoDate]) return;
+
+        if (activeBtn === btn && !popover.hidden) {
+          closePopover(false);
+          return;
+        }
+
+        if (activeBtn) {
+          activeBtn.setAttribute('aria-expanded', 'false');
+        }
+        activeBtn = btn;
+        btn.setAttribute('aria-expanded', 'true');
+
+        const data = payloads[isoDate];
+        if (dateEl) dateEl.textContent = data.dateLabel;
+        if (countEl) countEl.textContent = data.countLabel;
+        if (jumpLink) jumpLink.href = data.monthJumpHref;
+        if (jumpLabel) jumpLabel.textContent = data.monthJumpLabel;
+
+        if (itemsEl) {
+          itemsEl.replaceChildren();
+          data.items.forEach((item, idx) => {
+            if (idx > 0) {
+              const divider = document.createElement('div');
+              divider.className = 'bg-border h-px w-full';
+              divider.setAttribute('aria-hidden', 'true');
+              itemsEl.appendChild(divider);
+            }
+
+            const row = item.href
+              ? document.createElement('a')
+              : document.createElement('div');
+            if (item.href && row instanceof HTMLAnchorElement) {
+              row.href = item.href;
+              if (item.external) {
+                row.target = '_blank';
+                row.rel = 'noopener noreferrer nofollow';
+              } else if (item.href.startsWith('#')) {
+                row.addEventListener('click', () => closePopover(false));
+              }
+            }
+            row.className = item.href
+              ? 'group hover:bg-surface-hover flex w-full items-center gap-2.5 rounded-sm p-2.5 transition-colors focus-visible:-outline-offset-[2px]'
+              : 'flex w-full items-center gap-2.5 rounded-sm p-2.5';
+
+            const bar = document.createElement('span');
+            bar.setAttribute('aria-hidden', 'true');
+            bar.className = `h-12 w-[3px] shrink-0 rounded-[2px] ${ACCENT_MAP[item.kind]}`;
+
+            const content = document.createElement('div');
+            content.className = 'flex min-w-0 flex-1 flex-col gap-1';
+
+            const badges = document.createElement('div');
+            badges.className = 'flex flex-wrap items-center gap-1.5';
+
+            const typePill = document.createElement('span');
+            typePill.className = `font-body inline-flex items-center rounded-[4px] px-1.5 py-0.5 text-[9.5px] leading-none font-bold tracking-[0.6px] uppercase ${TYPE_PILL_MAP[item.kind]}`;
+            typePill.textContent = item.typeLabel;
+            badges.appendChild(typePill);
+
+            if (item.distanceLabel && item.distanceBand) {
+              const distPill = document.createElement('span');
+              distPill.className = `font-body inline-flex items-center rounded-[4px] px-1.5 py-0.5 text-[9.5px] leading-none font-bold ${DIST_MAP[item.distanceBand]}`;
+              distPill.textContent = item.distanceLabel;
+              badges.appendChild(distPill);
+            }
+
+            const title = document.createElement('span');
+            title.className =
+              'font-heading text-text group-hover:text-brand-accent truncate text-[14px] leading-tight font-bold transition-colors';
+            title.textContent = item.title;
+
+            content.appendChild(badges);
+            content.appendChild(title);
+
+            if (item.meta) {
+              const meta = document.createElement('span');
+              meta.className =
+                'font-body text-text-muted truncate text-[11.5px] leading-snug';
+              meta.textContent = item.meta;
+              content.appendChild(meta);
+            }
+
+            row.appendChild(bar);
+            row.appendChild(content);
+
+            if (item.href) {
+              const iconNode = cloneIcon(
+                item.external ? '[data-icon-external]' : '[data-icon-chevron]'
+              );
+              if (iconNode) row.appendChild(iconNode);
+            }
+
+            itemsEl.appendChild(row);
+          });
+        }
+
+        positionPopover(btn);
+      };
+
+      root.addEventListener('click', (event) => {
+        const target = event.target;
+        if (!(target instanceof Element)) return;
+        const dayBtn = target.closest<HTMLButtonElement>('[data-overview-day]');
+        if (dayBtn && root.contains(dayBtn)) {
+          openPopover(dayBtn);
+        }
+      });
+
+      closeBtn?.addEventListener('click', () => closePopover(true));
+      jumpLink?.addEventListener('click', () => closePopover(false));
+
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !popover.hidden) {
+          closePopover(true);
+        }
+      });
+
+      document.addEventListener('click', (event) => {
+        if (popover.hidden) return;
+        const target = event.target;
+        if (!(target instanceof Node)) return;
+        if (
+          !popover.contains(target) &&
+          !(target instanceof Element && target.closest('[data-overview-day]'))
+        ) {
+          closePopover(false);
+        }
+      });
+    }
+  };
+
+  bindYearOverviews();
+  document.addEventListener('astro:page-load', bindYearOverviews);
+</script>

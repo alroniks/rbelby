@@ -69,21 +69,24 @@ if (event.status === 'cancelled') {
   ctaLabel = hasPublishedResults
     ? t('event.action.see_results')
     : t('event.action.open_on_brevly');
-  ctaHref = event.publicUrl || undefined;
-  ctaExternal = true;
-  ctaIcon = 'arrow-up-right';
+  ctaHref = hasPublishedResults
+    ? translatePath(`/events/${event.id}/results`, locale)
+    : event.publicUrl || undefined;
+  ctaExternal = !hasPublishedResults;
+  ctaIcon = hasPublishedResults ? 'arrow-right' : 'arrow-up-right';
   footerLine = undefined;
-  microLine = ctaHref ? t('event.action.micro') : undefined;
+  microLine =
+    !hasPublishedResults && ctaHref ? t('event.action.micro') : undefined;
 } else if (event.status === 'live') {
   title = t('event.action.live_title');
   body = t('event.action.live_body');
   chipState = 'live';
-  ctaLabel = t('event.action.open_on_brevly');
-  ctaHref = event.publicUrl || event.registerUrl || undefined;
-  ctaExternal = true;
-  ctaIcon = 'arrow-up-right';
+  ctaLabel = t('event.action.follow_live');
+  ctaHref = translatePath(`/events/${event.id}/results`, locale);
+  ctaExternal = false;
+  ctaIcon = 'arrow-right';
   footerLine = undefined;
-  microLine = ctaHref ? t('event.action.micro') : undefined;
+  microLine = undefined;
 } else if (
   (event.status === 'scheduled' || event.status === 'postponed') &&
   regState === 'closed'

@@ -1,6 +1,6 @@
 ---
 /**
- * CtaBand per design/rbelby.pen: `Block / Common / CTA Band` (`QT5d9`).
+ * CtaBand per design/rbelby.pen: `Block / Common / CTA Band` (`QT5d9` and `fNJoR` card variant).
  */
 import type { LucideProps } from '@lucide/astro';
 import { resolveSiteHref } from '../../content.config';
@@ -13,6 +13,7 @@ interface Props {
   actionLabel: string;
   actionHref: string;
   icon?: (props: LucideProps) => unknown;
+  variant?: 'horizontal' | 'card';
   class?: string;
 }
 
@@ -22,6 +23,7 @@ const {
   actionLabel,
   actionHref,
   icon,
+  variant = 'horizontal',
   class: className,
 } = Astro.props;
 
@@ -32,11 +34,19 @@ const resolved = resolveSiteHref(actionHref, translatePath);
 
 <section
   class:list={[
-    'on-dark bg-brand-ink flex w-full flex-col gap-6 rounded-lg px-5 py-7 sm:px-12 sm:py-10 lg:flex-row lg:items-center lg:justify-between lg:gap-8',
+    'on-dark bg-brand-ink flex w-full rounded-lg',
+    variant === 'card'
+      ? 'min-h-[260px] flex-col items-start justify-between gap-5 px-6 py-7 sm:px-9 sm:py-8'
+      : 'flex-col gap-6 px-5 py-7 sm:px-12 sm:py-10 lg:flex-row lg:items-center lg:justify-between lg:gap-8',
     className,
   ]}
 >
-  <div class="flex min-w-0 flex-1 flex-col gap-2.5">
+  <div
+    class:list={[
+      'flex min-w-0 flex-col gap-2.5',
+      variant === 'horizontal' && 'flex-1',
+    ]}
+  >
     <h2 class="font-heading text-brand-on-ink text-[24px] leading-[1.15] font-extrabold wrap-break-word sm:text-[28px]">
       {title}
     </h2>
