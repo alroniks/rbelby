@@ -177,6 +177,10 @@ function buildExternalClubSummaries(
       name: club.name,
       ...(club.city ? { city: club.city } : {}),
       eventsCount: clubEvents.length,
+      ...(club.ridersCount !== undefined
+        ? { ridersCount: club.ridersCount }
+        : {}),
+      ...(club.seasonKm !== undefined ? { seasonKm: club.seasonKm } : {}),
       ...(activeDates[0] ? { nextStartDate: activeDates[0] } : {}),
       ...(club.externalUrl ? { externalUrl: club.externalUrl } : {}),
     };
@@ -295,6 +299,10 @@ export async function listDirectoryClubs(
     };
   }
 
+  const externalClubByAcpCode = new Map(
+    externalClubDefs.map((club) => [club.acpCode, club])
+  );
+
   const hydratedBrevlyClubs: DirectoryClub[] = hydrations
     .filter(({ detailResult }) => detailResult.status === 'ok')
     .map(({ summary, detailResult }) => {
@@ -302,10 +310,14 @@ export async function listDirectoryClubs(
         detailResult.status === 'ok'
           ? detailResult.data.club.code?.trim() || undefined
           : undefined;
+      const matchedExternal = acpCode
+        ? externalClubByAcpCode.get(acpCode)
+        : undefined;
       return {
         source: 'brevly',
         ...(acpCode ? { acpCode } : {}),
         name: summary.name,
+        ...(matchedExternal?.city ? { city: matchedExternal.city } : {}),
         eventsCount: summary.eventsCount,
         ...(summary.nextStartDate
           ? { nextStartDate: summary.nextStartDate }

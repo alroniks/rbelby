@@ -41,11 +41,11 @@ UI blocks and fields intentionally hidden across Specs `0021`–`0024` due to up
      - [ ] `started` / `onCourse` / `dnf` / `otl` counts on `PublicEventResultsSummary` (`JfXQ1` / `SW5lq`), using canonical `DNF` and `OTL` statuses.
      - [ ] Track time limit display.
      - [ ] Route map embed.
-   - **Clubs (`0023`)**:
-     - [ ] `/clubs` `PageHeader` right-hand stats (`RIDERS`, `EVENTS`, `CITIES`).
-     - [ ] `/clubs` search and city filter.
-     - [ ] `Club / Card` city, members, and km metadata.
-     - [ ] `Clubs / In Numbers` km chart and milestone tiles.
+   - **Clubs (`0023` / `0037`)**:
+     - [ ] `/clubs` `PageHeader` right-hand stats (`RIDERS`, `EVENTS`, `CITIES`) — currently hybrid in Spec `0037` (`EVENTS` and `CITIES` live, `RIDERS` & city fallback from `clubs-in-numbers.json`); wire `RIDERS` and live club cities from `brevly.public.v1` once Brevly `0095` ships.
+     - [ ] `/clubs` search and city filter — UI & client/SSR toolbar shipped in Spec `0037` using external ACP `city` backfill; switch `city` source to `brevly.public.v1` once Brevly `0095` ships.
+     - [ ] `Club / Card` city, members, and km metadata — 3-column stats (`EVENTS`, `RIDERS`, `KM`) shipped in Spec `0037` with `Soon` pills when Brevly omits `ridersCount`/`seasonKm`; wire live Brevly fields once Brevly `0095` ships.
+     - [ ] `Clubs / In Numbers` km chart and milestone tiles — `avo44` UI shipped in Spec `0037` backed by static `clubs-in-numbers.json`; switch to live `brevly.public.v1` stats once Brevly `0095` ships.
      - [ ] `/clubs/[id]` `Club Stats` bar (`SEASON DISTANCE`, `MEMBERS`, `FINISHES`), club logo, `Story` description, `Riding Together`, `Season Kilometres`, `Recent Finishes`, and email/Telegram contact rows.
    - **Home (`0024`)**:
      - [ ] `Season highlights` (`Event / Card` carousel via `getRegionShowcase`, Brevly `0074`, keeping automatic list fallback).

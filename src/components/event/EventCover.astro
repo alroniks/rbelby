@@ -178,31 +178,38 @@ const breadcrumbJsonLdHtml = JSON.stringify(breadcrumbJsonLd).replace(
             {statePill.icon === 'flag' && (
               <Flag size={13} aria-hidden="true" class="shrink-0" />
             )}
-            <span>{statePill.label}</span>
+            <span class="badge-text">{statePill.label}</span>
           </span>
         )}
 
         <span class="bg-brand-accent-on-dark text-brand-on-accent-on-dark rounded-button font-body inline-flex items-center px-3 py-1.5 text-[11px] leading-none font-extrabold tracking-[1px] whitespace-nowrap uppercase">
-          {t('event.cover.acp_certified')}
+          <span class="badge-text">{t('event.cover.acp_certified')}</span>
         </span>
 
-        <span class="font-heading bg-brand-on-ink/15 border-brand-on-ink/40 text-brand-on-ink rounded-button inline-flex max-w-full items-center border px-3 py-1.5 text-[13px] leading-snug font-extrabold whitespace-normal uppercase sm:leading-none sm:whitespace-nowrap">
-          {typeBadge}
+        <span class="bg-brand-on-ink/15 border-brand-on-ink/40 text-brand-on-ink rounded-button inline-flex max-w-full items-center border px-3 py-1.5 text-[13px] leading-snug font-extrabold whitespace-normal uppercase sm:leading-none sm:whitespace-nowrap">
+          <span class="heading-badge-text">{typeBadge}</span>
         </span>
 
         {(clubName || clubCode) && (
           <span class="font-body text-brand-on-ink/85 inline-flex items-center gap-1.5 text-[12px] font-bold tracking-[1px] uppercase">
             {clubName && clubHref ? (
-              <a
-                href={clubHref}
-                class="hover:text-brand-on-ink rounded-[4px] underline-offset-4 transition-colors hover:underline"
-              >
-                {clubName}
-              </a>
+              <span>
+                <a
+                  href={clubHref}
+                  class="hover:text-brand-on-ink rounded-[4px] underline-offset-4 transition-colors hover:underline"
+                >
+                  {clubName}
+                </a>
+                {clubCode ? ',' : ''}
+              </span>
             ) : (
-              clubName && <span>{clubName}</span>
+              clubName && (
+                <span>
+                  {clubName}
+                  {clubCode ? ',' : ''}
+                </span>
+              )
             )}
-            {clubName && clubCode && <span aria-hidden="true">·</span>}
             {clubCode && <span>{clubCode}</span>}
           </span>
         )}

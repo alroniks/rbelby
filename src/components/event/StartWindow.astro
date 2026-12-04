@@ -45,10 +45,10 @@ const totalDaysUnit = pluralizeCount(progress.totalDays, locale, {
 
 const statusLine =
   progress.state === 'open'
-    ? `${interpolate(t('event.facts.days_left'), { count: `${progress.daysLeft} ${daysUnit}` })} · ${t('event.start_window.choose_any_day')}`
+    ? `${interpolate(t('event.facts.days_left'), { count: `${progress.daysLeft} ${daysUnit}` })}, ${t('event.start_window.choose_any_day')}`
     : progress.state === 'closed'
       ? t('event.start_window.closed')
-      : `${progress.totalDays} ${totalDaysUnit} · ${t('event.start_window.choose_any_day')}`;
+      : `${progress.totalDays} ${totalDaysUnit}, ${t('event.start_window.choose_any_day')}`;
 ---
 
 <aside class="bg-brand-highlight text-brand-on-highlight flex w-full flex-col gap-2.5 rounded-lg p-6">

@@ -45,7 +45,7 @@ const countLabel = `${sorted.length} ${pluralizeCount(sorted.length, locale, {
           <div class="flex flex-wrap items-center gap-2.5">
             <span class="bg-surface-muted text-text-muted rounded-button font-body inline-flex items-center gap-1.5 px-2.5 py-1 text-[10px] leading-none font-extrabold tracking-[1px] uppercase">
               <Megaphone size={12} aria-hidden="true" class="shrink-0" />
-              <span>{t('event.announcements.badge')}</span>
+              <span class="badge-text">{t('event.announcements.badge')}</span>
             </span>
             <time
               datetime={item.publishedAt}

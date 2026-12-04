@@ -52,7 +52,7 @@ const showRegisterLink =
 
 const title =
   teams.length > 0
-    ? `${t('event.teams.title')} · ${teams.length}`
+    ? `${t('event.teams.title')} (${teams.length})`
     : t('event.teams.title');
 
 const totalMembers = teams.reduce((acc, team) => acc + team.members.length, 0);
@@ -66,7 +66,7 @@ const registeredCount = event.registrationCount;
     </h2>
     <p class="font-body text-text-muted text-[13px] leading-[1.5] font-medium">
       {teams.length > 0 && totalMembers > 0
-        ? `${formatNumber(totalMembers, locale)} ${pluralizeCount(totalMembers, locale, { one: t('event.facts.rider_one'), few: t('event.facts.rider_few'), many: t('event.facts.rider_many') })} · ${t('event.teams.subtitle')}`
+        ? `${formatNumber(totalMembers, locale)} ${pluralizeCount(totalMembers, locale, { one: t('event.facts.rider_one'), few: t('event.facts.rider_few'), many: t('event.facts.rider_many') })}. ${t('event.teams.subtitle')}`
         : t('event.teams.subtitle')}
     </p>
   </div>

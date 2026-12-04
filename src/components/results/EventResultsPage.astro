@@ -177,7 +177,7 @@ const headerSubtitleParts = [
       : t('results.subtitle.official'),
 ].filter(Boolean);
 
-const seoTitle = event ? `${event.name} · ${t('results.breadcrumb')}` : '';
+const seoTitle = event ? `${event.name} — ${t('results.breadcrumb')}` : '';
 const seoDescription = event
   ? interpolateMessage(t('results.meta_description'), { event: event.name })
   : t('results.breadcrumb');
@@ -307,7 +307,7 @@ const headerControls = activeTrack?.controls ?? [];
                 {isLiveResults ? (
                   <span class="bg-brand-highlight text-brand-on-highlight rounded-button font-body inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] leading-none font-extrabold tracking-[1px] whitespace-nowrap uppercase">
                     <Radio size={13} aria-hidden="true" class="shrink-0" />
-                    <span>{t('results.badge.live')}</span>
+                    <span class="badge-text">{t('results.badge.live')}</span>
                   </span>
                 ) : (
                   <span class="bg-status-success-bg text-status-success rounded-button font-body inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] leading-none font-extrabold tracking-[1px] whitespace-nowrap uppercase">
@@ -316,7 +316,9 @@ const headerControls = activeTrack?.controls ?? [];
                       aria-hidden="true"
                       class="shrink-0"
                     />
-                    <span>{t('results.badge.official')}</span>
+                    <span class="badge-text">
+                      {t('results.badge.official')}
+                    </span>
                   </span>
                 )}
               </div>
@@ -327,7 +329,7 @@ const headerControls = activeTrack?.controls ?? [];
             </h1>
 
             <p class="font-body text-text-secondary max-w-[780px] text-[15px] leading-[1.55] sm:text-[17px]">
-              {headerSubtitleParts.join(' · ')}
+              {headerSubtitleParts.join(', ')}
             </p>
           </div>
 
@@ -399,7 +401,7 @@ const headerControls = activeTrack?.controls ?? [];
                           {t('results.stats.teams')}
                         </dt>
                         <dd class="font-heading text-text text-[17px] leading-tight font-extrabold">
-                          {`${formatNumber(flecheStats.teamsCount, locale)} · ${formatNumber(flecheStats.ridersCount, locale)} ${pluralizeCount(flecheStats.ridersCount, locale, { one: t('event.facts.rider_one'), few: t('event.facts.rider_few'), many: t('event.facts.rider_many') })}`}
+                          {`${formatNumber(flecheStats.teamsCount, locale)}, ${formatNumber(flecheStats.ridersCount, locale)} ${pluralizeCount(flecheStats.ridersCount, locale, { one: t('event.facts.rider_one'), few: t('event.facts.rider_few'), many: t('event.facts.rider_many') })}`}
                         </dd>
                       </div>
                     </div>
@@ -529,7 +531,7 @@ const headerControls = activeTrack?.controls ?? [];
                           {t('results.stats.dnf_otl')}
                         </dt>
                         <dd class="font-heading text-text text-[17px] leading-tight font-extrabold">
-                          {`${formatNumber(stats.dnf, locale)} · ${formatNumber(stats.otl, locale)}`}
+                          {`${formatNumber(stats.dnf, locale)} / ${formatNumber(stats.otl, locale)}`}
                         </dd>
                       </div>
                     </div>
@@ -557,10 +559,12 @@ const headerControls = activeTrack?.controls ?? [];
                               : 'border-border-strong bg-surface text-text hover:border-text hover:bg-surface-hover border',
                           ]}
                         >
-                          <span>{tab.label}</span>
+                          <span class="badge-text leading-none">
+                            {tab.label}
+                          </span>
                           <span
                             class:list={[
-                              'font-medium',
+                              'badge-text leading-none font-medium',
                               isActive
                                 ? 'text-brand-on-ink-muted'
                                 : 'text-text-subtle',
@@ -594,7 +598,7 @@ const headerControls = activeTrack?.controls ?? [];
                         <select
                           name="track"
                           data-auto-submit
-                          class="border-border-strong bg-surface text-text hover:border-text rounded-button font-body h-10 max-w-full truncate border px-3.5 text-[13px] font-semibold transition-colors"
+                          class="border-border-strong bg-surface text-text hover:border-text rounded-button font-body h-10 max-w-full truncate border px-3.5 pt-px pb-0 text-[13px] leading-none font-semibold transition-colors"
                         >
                           <option value="">
                             {t('results.toolbar.all_tracks')}
@@ -619,7 +623,7 @@ const headerControls = activeTrack?.controls ?? [];
                         <select
                           name="club"
                           data-auto-submit
-                          class="border-border-strong bg-surface text-text hover:border-text rounded-button font-body h-10 max-w-full truncate border px-3.5 text-[13px] font-semibold transition-colors sm:max-w-[220px]"
+                          class="border-border-strong bg-surface text-text hover:border-text rounded-button font-body h-10 max-w-full truncate border px-3.5 pt-px pb-0 text-[13px] leading-none font-semibold transition-colors sm:max-w-[220px]"
                         >
                           <option value="">
                             {t('results.toolbar.all_clubs')}
@@ -657,7 +661,7 @@ const headerControls = activeTrack?.controls ?? [];
                             ? t('results.toolbar.search_teams_placeholder')
                             : t('results.toolbar.search_placeholder')
                         }
-                        class="border-border-strong bg-surface text-text placeholder:text-text-subtle hover:border-text rounded-button font-body h-10 w-full border pr-3.5 pl-9 text-[13px] font-medium transition-colors"
+                        class="border-border-strong bg-surface text-text placeholder:text-text-subtle hover:border-text rounded-button font-body h-10 w-full appearance-none border pt-px pr-3.5 pb-0 pl-9 text-[13px] leading-none font-medium transition-colors"
                       />
                     </div>
 
@@ -884,7 +888,7 @@ const headerControls = activeTrack?.controls ?? [];
                                       : undefined,
                                   ]
                                     .filter(Boolean)
-                                    .join(' · ')}
+                                    .join(', ')}
                                 </p>
                               )}
                             </div>

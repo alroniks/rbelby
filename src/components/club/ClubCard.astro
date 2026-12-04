@@ -2,30 +2,48 @@
 /**
  * ClubCard per design/rbelby.pen: `Block / Club / Card` (`hvgxD`) and
  * `Item · Club card · platform states` (`mDtAc`).
- * Sorted strictly by ACP code across all Belarusian clubs; only Brevly-managed
- * clubs display the `ON BREVLY` pill, while external clubs carry no platform
- * badge and either open in a new tab (`ArrowUpRight`) or render statically.
+ * Sorted by ACP code (or toolbar sort key); only Brevly-managed clubs display the
+ * `ON BREVLY` pill, while external clubs carry no platform badge and either open in
+ * a new tab (`ArrowUpRight`) or render statically.
  */
 import { ArrowUpRight, Calendar, CircleCheck } from '@lucide/astro';
 import { useTranslatedPath, useTranslations } from '../../i18n/utils';
 import type { BrevlyLocale } from '../../lib/brevly';
 import type { DirectoryClub } from '../../lib/directory/types';
 import { formatMessage } from '../common/event-helpers';
-import { formatShortDateBadge, getClubInitials } from './format';
+import {
+  formatClubCity,
+  formatClubCount,
+  formatCompactClubKm,
+  formatShortDateBadge,
+  getClubInitials,
+} from './format';
 
 interface Props {
   club: DirectoryClub;
   lang: BrevlyLocale;
   logoUrl?: string;
+  statsYear?: number;
+  hidden?: boolean;
+  class?: string;
+  dataAttributes?: Record<string, string | number | undefined>;
 }
 
-const { club, lang, logoUrl } = Astro.props;
+const {
+  club,
+  lang,
+  logoUrl,
+  statsYear = 2026,
+  hidden = false,
+  class: className,
+  dataAttributes,
+} = Astro.props;
 
 const t = useTranslations(lang);
 const translatePath = useTranslatedPath(lang);
 const initials = getClubInitials(club.name);
 const nextBadge = formatShortDateBadge(club.nextStartDate, lang);
-const city = club.source === 'external' ? club.city : undefined;
+const city = formatClubCity(club.city, t);
 
 const isInternal = club.source === 'brevly';
 const isExternalLinked =
@@ -43,6 +61,12 @@ const elementProps: Record<string, unknown> = isInternal
       }
     : {};
 
+const resolvedDataAttrs = Object.fromEntries(
+  Object.entries(dataAttributes ?? {})
+    .filter(([, value]) => value !== undefined)
+    .map(([key, value]) => [key, String(value)])
+);
+
 const hasPlatformRow = Boolean(
   club.acpCode || club.source === 'brevly' || isExternalLinked
 );
@@ -50,28 +74,33 @@ const hasPlatformRow = Boolean(
 
 <Element
   {...elementProps}
+  {...resolvedDataAttrs}
+  hidden={hidden || undefined}
   class:list={[
     'bg-surface-muted flex flex-col justify-between gap-[18px] rounded-tr-[40px] p-5 sm:p-6',
     isInteractive &&
       'hover:bg-border-strong/60 active:bg-border-strong/80 active:inset-shadow-pressed transition-colors',
+    className,
   ]}
 >
   <div class="flex flex-col gap-3.5">
     {hasPlatformRow && (
       <div class="flex min-h-[22px] flex-wrap items-center gap-x-1.5 gap-y-1">
         {club.acpCode && (
-          <span class="bg-surface border-border-strong rounded-button font-body text-text-muted inline-flex items-center border px-[9px] py-1 text-[10px] leading-[1.1] font-bold tracking-[0.6px] whitespace-nowrap uppercase">
-            {formatMessage(t('clubs.badge.acp'), { code: club.acpCode })}
+          <span class="bg-surface border-border-strong rounded-button font-body text-text-muted inline-flex items-center border px-[9px] py-1 text-[10px] leading-none font-bold tracking-[0.6px] whitespace-nowrap uppercase">
+            <span class="badge-text">
+              {formatMessage(t('clubs.badge.acp'), { code: club.acpCode })}
+            </span>
           </span>
         )}
         {club.source === 'brevly' && (
-          <span class="bg-surface border-border-strong rounded-button font-body text-text inline-flex items-center gap-[5px] border px-2.5 py-1 text-[10px] leading-[1.1] font-bold tracking-[0.8px] whitespace-nowrap uppercase">
+          <span class="bg-surface border-border-strong rounded-button font-body text-text inline-flex items-center gap-[5px] border px-2.5 py-1 text-[10px] leading-none font-bold tracking-[0.8px] whitespace-nowrap uppercase">
             <CircleCheck
               size={11}
               aria-hidden="true"
               class="text-status-success shrink-0"
             />
-            <span>{t('clubs.badge.on_brevly')}</span>
+            <span class="badge-text">{t('clubs.badge.on_brevly')}</span>
           </span>
         )}
         {isExternalLinked && (
@@ -96,9 +125,9 @@ const hasPlatformRow = Boolean(
       ) : (
         <div
           aria-hidden="true"
-          class="bg-surface border-border-strong flex size-12 shrink-0 items-center justify-center rounded-full border pt-px"
+          class="bg-surface border-border-strong flex size-12 shrink-0 items-center justify-center rounded-full border"
         >
-          <span class="font-heading text-brand-ink text-[17px] leading-none font-black">
+          <span class="heading-badge-text text-brand-ink text-[17px] leading-none font-black">
             {initials}
           </span>
         </div>
@@ -117,13 +146,47 @@ const hasPlatformRow = Boolean(
 
     <div class="bg-border-strong h-px w-full" aria-hidden="true"></div>
 
-    <div class="flex items-center justify-between gap-4">
-      <div class="flex flex-col gap-1">
+    <div class="grid grid-cols-3 gap-4">
+      <div class="flex min-w-0 flex-col gap-1">
         <span class="font-heading text-text text-[26px] leading-[1.1] font-black">
-          {club.eventsCount}
+          {formatClubCount(club.eventsCount, lang)}
         </span>
-        <span class="font-body text-text-subtle text-[11px] font-bold tracking-[1px] uppercase">
+        <span class="font-body text-text-subtle truncate text-[11px] font-bold tracking-[1px] uppercase">
           {t('clubs.card.events')}
+        </span>
+      </div>
+
+      <div class="flex min-w-0 flex-col gap-1">
+        {club.ridersCount !== undefined ? (
+          <span class="font-heading text-text text-[26px] leading-[1.1] font-black">
+            {formatClubCount(club.ridersCount, lang)}
+          </span>
+        ) : (
+          <span class="flex h-[28.6px] items-center">
+            <span class="bg-surface border-border-strong rounded-button font-body text-text-subtle inline-flex items-center border px-2 py-1 text-[10px] leading-none font-bold tracking-[0.8px] uppercase">
+              <span class="badge-text">{t('clubs.card.soon')}</span>
+            </span>
+          </span>
+        )}
+        <span class="font-body text-text-subtle truncate text-[11px] font-bold tracking-[1px] uppercase">
+          {t('clubs.card.riders')}
+        </span>
+      </div>
+
+      <div class="flex min-w-0 flex-col gap-1">
+        {club.seasonKm !== undefined ? (
+          <span class="font-heading text-text text-[26px] leading-[1.1] font-black">
+            {formatCompactClubKm(club.seasonKm, lang)}
+          </span>
+        ) : (
+          <span class="flex h-[28.6px] items-center">
+            <span class="bg-surface border-border-strong rounded-button font-body text-text-subtle inline-flex items-center border px-2 py-1 text-[10px] leading-none font-bold tracking-[0.8px] uppercase">
+              <span class="badge-text">{t('clubs.card.soon')}</span>
+            </span>
+          </span>
+        )}
+        <span class="font-body text-text-subtle truncate text-[11px] font-bold tracking-[1px] uppercase">
+          {formatMessage(t('clubs.card.km_in_year'), { year: statsYear })}
         </span>
       </div>
     </div>
@@ -146,8 +209,8 @@ const hasPlatformRow = Boolean(
           <span class="font-body text-text min-w-0 flex-1 truncate text-[13px] font-semibold">
             {t('clubs.card.next_start')}
           </span>
-          <span class="bg-brand-accent text-brand-on-accent rounded-button font-body shrink-0 px-2.5 py-1 text-[11px] leading-[1.2] font-bold tracking-[1px] uppercase">
-            {nextBadge}
+          <span class="bg-brand-accent text-brand-on-accent rounded-button font-body inline-flex shrink-0 items-center px-2.5 py-1 text-[11px] leading-none font-bold tracking-[1px] uppercase">
+            <span class="badge-text">{nextBadge}</span>
           </span>
         </>
       ) : (

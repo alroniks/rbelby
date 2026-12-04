@@ -343,8 +343,7 @@ export function matchDirectoryEvents(
 }
 
 function clubMatchesToken(club: DirectoryClub, token: string): boolean {
-  const city = club.source === 'external' ? club.city : undefined;
-  const textFields = expandTownAliases([club.name, city]);
+  const textFields = expandTownAliases([club.name, club.city]);
   if (textFields.some((field) => textMatchesToken(field, token))) {
     return true;
   }

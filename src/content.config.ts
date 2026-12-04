@@ -113,8 +113,10 @@ const siteShellSchema = z.strictObject({
   rideLinks: z.array(siteLinkItemSchema).min(1),
   learnTitle: z.string().trim().min(1),
   learnLinks: z.array(siteLinkItemSchema).min(1),
-  aboutTitle: z.string().trim().min(1),
-  aboutLinks: z.array(siteLinkItemSchema).min(1),
+  aboutLink: z.strictObject({
+    label: z.string().trim().min(1),
+    href: z.string().trim().min(1),
+  }),
 });
 
 const clubsWhyJoinIconSchema = z.enum([
@@ -139,6 +141,36 @@ const siteClubsWhyJoinSchema = z.strictObject({
   title: z.string().trim().min(1),
   note: z.string().trim().min(1),
   reasons: z.array(siteClubsWhyJoinReasonSchema).min(1),
+});
+
+const clubsInNumbersTileIconSchema = z.enum(['user-plus', 'sparkles', 'award']);
+
+const siteClubsInNumbersSchema = z.strictObject({
+  statsYear: z.number().int().min(2020).max(2100),
+  ridersCount: z.string().trim().min(1),
+  citiesCountFallback: z.number().int().nonnegative(),
+  kilometres: z.strictObject({
+    title: z.string().trim().min(1),
+    subtitle: z.string().trim().min(1),
+    clubs: z
+      .array(
+        z.strictObject({
+          name: z.string().trim().min(1),
+          km: z.number().nonnegative(),
+          kmLabel: z.string().trim().min(1),
+        })
+      )
+      .min(1),
+  }),
+  tiles: z
+    .array(
+      z.strictObject({
+        icon: clubsInNumbersTileIconSchema,
+        value: z.string().trim().min(1),
+        label: z.string().trim().min(1),
+      })
+    )
+    .length(3),
 });
 
 const whyPeopleRideIconSchema = z.enum(['flag', 'trophy', 'users']);
@@ -288,6 +320,15 @@ const siteClubsWhyJoin = defineCollection({
   schema: siteClubsWhyJoinSchema,
 });
 
+const siteClubsInNumbers = defineCollection({
+  loader: glob({
+    pattern: '*/clubs-in-numbers.json',
+    base: './rbelby/site',
+    generateId: ({ entry }) => entry.split('/')[0],
+  }),
+  schema: siteClubsInNumbersSchema,
+});
+
 const siteHome = defineCollection({
   loader: glob({
     pattern: '*/home.json',
@@ -341,6 +382,10 @@ export type SiteClubsWhyJoinReason = z.infer<
   typeof siteClubsWhyJoinReasonSchema
 >;
 export type SiteClubsWhyJoin = z.infer<typeof siteClubsWhyJoinSchema>;
+export type ClubsInNumbersTileIcon = z.infer<
+  typeof clubsInNumbersTileIconSchema
+>;
+export type SiteClubsInNumbers = z.infer<typeof siteClubsInNumbersSchema>;
 export type WhyPeopleRideIcon = z.infer<typeof whyPeopleRideIconSchema>;
 export type WhyPeopleRideProofIcon = z.infer<
   typeof whyPeopleRideProofIconSchema
@@ -385,6 +430,20 @@ export async function getSiteClubsWhyJoin(
   if (!entry) {
     throw new Error(
       'Missing rbelby/site/ru/clubs-why-join.json entry in siteClubsWhyJoin.'
+    );
+  }
+  return entry.data;
+}
+
+export async function getSiteClubsInNumbers(
+  lang: 'ru' | 'be' | 'en'
+): Promise<SiteClubsInNumbers> {
+  const entry =
+    (await getEntry('siteClubsInNumbers', lang)) ??
+    (await getEntry('siteClubsInNumbers', 'ru'));
+  if (!entry) {
+    throw new Error(
+      'Missing rbelby/site/ru/clubs-in-numbers.json entry in siteClubsInNumbers.'
     );
   }
   return entry.data;
@@ -628,6 +687,7 @@ export const collections = {
   siteLinks,
   siteShell,
   siteClubsWhyJoin,
+  siteClubsInNumbers,
   siteHome,
   siteWhyPeopleRide,
   siteHowItWorks,

@@ -135,8 +135,8 @@ const elementProps: Record<string, unknown> = isInteractive
       {(pbpQualifier || (presentation.status && statusLabel)) && (
         <div class="flex shrink-0 items-center gap-1.5">
           {pbpQualifier && (
-            <span class="bg-brand-highlight text-brand-on-highlight rounded-button font-body inline-flex items-center px-2 py-[3px] text-[10px] leading-none font-extrabold tracking-[1px] whitespace-nowrap uppercase">
-              {t('event.row.pbp_qualifier')}
+            <span class="bg-brand-highlight text-brand-on-highlight rounded-button font-body inline-flex items-center px-2 py-1 text-[10px] leading-none font-extrabold tracking-[1px] whitespace-nowrap uppercase">
+              <span class="badge-text">{t('event.row.pbp_qualifier')}</span>
             </span>
           )}
           {presentation.status && statusLabel && (
@@ -148,7 +148,7 @@ const elementProps: Record<string, unknown> = isInteractive
 
     {metaParts.length > 0 && (
       <p class="font-body text-text-muted text-[13px] leading-snug font-medium sm:truncate">
-        {metaParts.join(' · ')}
+        {metaParts.join(', ')}
       </p>
     )}
 
@@ -157,8 +157,10 @@ const elementProps: Record<string, unknown> = isInteractive
         {(distances.length > 0 || detailText) && (
           <div class="flex min-w-0 flex-wrap items-center gap-2">
             {distances.map((distance) => (
-              <span class="bg-surface-muted text-text font-body inline-flex items-center rounded-[6px] px-[7px] pt-0.5 pb-[3px] text-[11px] leading-none font-bold whitespace-nowrap uppercase">
-                {formatCompactDistance(distance)}
+              <span class="bg-surface-muted text-text font-body inline-flex items-center rounded-[6px] px-[7px] py-1 text-[11px] leading-none font-bold whitespace-nowrap uppercase">
+                <span class="badge-text">
+                  {formatCompactDistance(distance)}
+                </span>
               </span>
             ))}
             {detailText && (

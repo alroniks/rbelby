@@ -178,6 +178,19 @@
   top: 0.035em;
 }
 
+/* Optical vertical centering for inner text inside Overpass badges & monogram circles */
+@utility heading-badge-text {
+  font-family: var(--font-heading);
+  position: relative;
+  top: 0.095em;
+}
+
+/* Optical vertical centering for compact Montserrat badge/pill labels (9.5px–12px) */
+@utility badge-text {
+  position: relative;
+  top: 0.05em;
+}
+
 @layer base {
   html,
   body {
@@ -186,6 +199,20 @@
 
   body {
     @apply bg-surface-page text-text font-body;
+  }
+
+  input[type='search'],
+  input[type='text'] {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  input[type='search']::-webkit-search-decoration,
+  input[type='search']::-webkit-search-cancel-button,
+  input[type='search']::-webkit-search-results-button,
+  input[type='search']::-webkit-search-results-decoration {
+    -webkit-appearance: none;
+    display: none;
   }
 
   /* heading-nudge: corrects Overpass vertical metrics for visual centering */

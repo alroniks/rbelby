@@ -42,9 +42,9 @@ const initials = getClubInitials(club.name);
       ) : (
         <div
           aria-hidden="true"
-          class="bg-surface border-brand-ink flex size-28 shrink-0 items-center justify-center rounded-full border-4 pt-0.5"
+          class="bg-surface border-brand-ink flex size-28 shrink-0 items-center justify-center rounded-full border-4"
         >
-          <span class="font-heading text-brand-ink text-[36px] leading-none font-black">
+          <span class="heading-badge-text text-brand-ink text-[36px] leading-none font-black">
             {initials}
           </span>
         </div>
@@ -55,7 +55,7 @@ const initials = getClubInitials(club.name);
           <div class="flex flex-wrap items-center gap-2.5">
             {acpCode && (
               <span class="bg-brand-ink text-brand-on-ink rounded-button font-body inline-flex items-center px-3 py-[5px] text-[11px] leading-none font-extrabold tracking-[1px] uppercase">
-                {`ACP · ${acpCode}`}
+                <span class="badge-text">{`ACP ${acpCode}`}</span>
               </span>
             )}
             {founding.year && (

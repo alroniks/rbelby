@@ -40,8 +40,8 @@ const secondary = resolveSiteHref(content.secondaryHref, translatePath);
       </span>
 
       {content.seasonState && (
-        <span class="bg-brand-on-highlight text-brand-highlight rounded-button font-body px-2.5 py-1 text-[10px] leading-none font-extrabold tracking-[1px] uppercase">
-          {content.seasonState}
+        <span class="bg-brand-on-highlight text-brand-highlight rounded-button font-body inline-flex items-center px-2.5 py-1 text-[10px] leading-none font-extrabold tracking-[1px] uppercase">
+          <span class="badge-text">{content.seasonState}</span>
         </span>
       )}
 

@@ -187,7 +187,7 @@ const learnIconComponents = {
           placeholder={t('search.placeholder')}
           autofocus={!query}
           autocomplete="off"
-          class="font-heading text-text placeholder:text-text-subtle h-full min-w-0 flex-1 appearance-none bg-transparent text-[20px] font-bold focus:outline-none focus-visible:outline-none sm:text-[24px] [&::-webkit-search-cancel-button]:hidden"
+          class="font-heading text-text placeholder:text-text-subtle top-0 h-full min-w-0 flex-1 appearance-none bg-transparent pt-1 pb-0 text-[20px] leading-none font-bold focus:outline-none focus-visible:outline-none sm:text-[24px] [&::-webkit-search-cancel-button]:hidden"
         />
         {query !== '' && (
           <a
@@ -226,10 +226,10 @@ const learnIconComponents = {
                       : 'bg-surface border-border-strong text-text hover:bg-surface-hover border',
                   ]}
                 >
-                  <span>{tab.label}</span>
+                  <span class="badge-text leading-none">{tab.label}</span>
                   <span
                     class:list={[
-                      'font-medium',
+                      'badge-text leading-none font-medium',
                       isActive ? 'text-brand-on-ink-muted' : 'text-text-subtle',
                     ]}
                   >
@@ -436,7 +436,7 @@ const learnIconComponents = {
                                 code: club.acpCode,
                               })
                             : undefined,
-                          club.source === 'external' ? club.city : undefined,
+                          club.city,
                           clubEventsLabel,
                         ].filter((part): part is string => Boolean(part));
 
@@ -451,9 +451,11 @@ const learnIconComponents = {
                           >
                             <div
                               aria-hidden="true"
-                              class="bg-brand-accent-tint text-brand-accent font-heading flex size-11 shrink-0 items-center justify-center rounded-full text-[14px] font-black"
+                              class="bg-brand-accent-tint text-brand-accent flex size-11 shrink-0 items-center justify-center rounded-full text-[14px] font-black"
                             >
-                              {getClubInitials(club.name)}
+                              <span class="heading-badge-text leading-none">
+                                {getClubInitials(club.name)}
+                              </span>
                             </div>
 
                             <div class="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -468,19 +470,21 @@ const learnIconComponents = {
                                   {club.name}
                                 </h3>
                                 {club.source === 'brevly' && (
-                                  <span class="bg-surface-muted border-border-strong rounded-button font-body text-text inline-flex shrink-0 items-center gap-1.5 border px-2.5 py-[3px] text-[10px] leading-[1.1] font-bold tracking-[0.8px] whitespace-nowrap uppercase">
+                                  <span class="bg-surface-muted border-border-strong rounded-button font-body text-text inline-flex shrink-0 items-center gap-1.5 border px-2.5 py-1 text-[10px] leading-none font-bold tracking-[0.8px] whitespace-nowrap uppercase">
                                     <CircleCheck
                                       size={11}
                                       aria-hidden="true"
                                       class="text-status-success shrink-0"
                                     />
-                                    <span>{t('clubs.badge.on_brevly')}</span>
+                                    <span class="badge-text">
+                                      {t('clubs.badge.on_brevly')}
+                                    </span>
                                   </span>
                                 )}
                               </div>
 
                               <p class="font-body text-text-muted truncate text-[12px] font-medium">
-                                {metaParts.join(' · ')}
+                                {metaParts.join(', ')}
                               </p>
                             </div>
 

@@ -202,7 +202,7 @@ export function formatMinskCheckInParts(
   return { time, shortDate };
 }
 
-/** Formats an ISO UTC timestamp in `Europe/Minsk` as `HH:MM` (or `Date · HH:MM` when `includeDate`). */
+/** Formats an ISO UTC timestamp in `Europe/Minsk` as `HH:MM` (or `Date, HH:MM` when `includeDate`). */
 export function formatMinskTime(
   iso?: string,
   locale: BrevlyLocale = 'ru',
@@ -211,7 +211,7 @@ export function formatMinskTime(
   const parts = formatMinskCheckInParts(iso, locale);
   if (!parts) return '—';
   if (options?.includeDate) {
-    return `${parts.shortDate} · ${parts.time}`;
+    return `${parts.shortDate}, ${parts.time}`;
   }
   return parts.time;
 }

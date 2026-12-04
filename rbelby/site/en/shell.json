@@ -14,10 +14,5 @@
     { "label": "Awards", "href": "/learn/awards" },
     { "label": "FAQ", "href": "/learn/faq" }
   ],
-  "aboutTitle": "About",
-  "aboutLinks": [
-    { "label": "About us", "href": "/learn/about" },
-    { "label": "ACP", "href": "https://www.audax-club-parisien.com/" },
-    { "label": "info@rbel.by", "href": "mailto:info@rbel.by" }
-  ]
+  "aboutLink": { "label": "About us", "href": "/learn/about" }
 }

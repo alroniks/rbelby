@@ -94,7 +94,7 @@
                       "id": "iYnYV",
                       "name": "Val",
                       "fill": "$text-white",
-                      "content": "/ · /calendar · /calendar/map · /events/{id} · /events/{id}/results · /clubs · /clubs/{id} · /riders/{id} · /results/{id} · /journal · /journal/{slug} · /learn · /learn/{slug} · /search",
+                      "content": "/ · /calendar · /events/{id} · /events/{id}/results · /clubs · /clubs/{id} · /riders/{id} · /results/{id} · /journal · /journal/{slug} · /learn · /learn/{slug} · /search",
                       "fontFamily": "$font-sans",
                       "fontSize": 14,
                       "fontWeight": "600"
@@ -345,31 +345,35 @@
                               "type": "frame",
                               "id": "k4M8KH",
                               "name": "Links",
-                              "height": "fill_container",
-                              "gap": 36,
+                              "height": 36,
+                              "gap": 8,
                               "alignItems": "center",
                               "children": [
                                 {
                                   "type": "frame",
                                   "id": "G3z3dN",
                                   "name": "Link · Brevets",
-                                  "height": "fill_container",
-                                  "stroke": "$yellow-400",
-                                  "strokeWidth": {
-                                    "bottom": 2
-                                  },
+                                  "height": 36,
+                                  "fill": "$brand-accent-tint",
+                                  "cornerRadius": "$radius-pill",
+                                  "stroke": "#00000000",
                                   "strokeAlignment": "inner",
+                                  "padding": [
+                                    0,
+                                    16
+                                  ],
+                                  "justifyContent": "center",
                                   "alignItems": "center",
                                   "children": [
                                     {
                                       "type": "text",
                                       "id": "sOBZw",
                                       "name": "Label",
-                                      "fill": "$text-white",
+                                      "fill": "$brand-accent",
                                       "content": "BREVETS",
                                       "fontFamily": "$font-sans",
                                       "fontSize": 13,
-                                      "fontWeight": "600",
+                                      "fontWeight": "700",
                                       "letterSpacing": 1
                                     }
                                   ]
@@ -378,7 +382,14 @@
                                   "type": "frame",
                                   "id": "ZOhP1",
                                   "name": "Link · Clubs",
-                                  "height": "fill_container",
+                                  "height": 36,
+                                  "fill": "#00000000",
+                                  "cornerRadius": "$radius-pill",
+                                  "padding": [
+                                    0,
+                                    16
+                                  ],
+                                  "justifyContent": "center",
                                   "alignItems": "center",
                                   "children": [
                                     {
@@ -398,7 +409,14 @@
                                   "type": "frame",
                                   "id": "IT3A9",
                                   "name": "Link · Journal",
-                                  "height": "fill_container",
+                                  "height": 36,
+                                  "fill": "#00000000",
+                                  "cornerRadius": "$radius-pill",
+                                  "padding": [
+                                    0,
+                                    16
+                                  ],
+                                  "justifyContent": "center",
                                   "alignItems": "center",
                                   "children": [
                                     {
@@ -418,7 +436,14 @@
                                   "type": "frame",
                                   "id": "YWUtE",
                                   "name": "Link · Learn",
-                                  "height": "fill_container",
+                                  "height": 36,
+                                  "fill": "#00000000",
+                                  "cornerRadius": "$radius-pill",
+                                  "padding": [
+                                    0,
+                                    16
+                                  ],
+                                  "justifyContent": "center",
                                   "alignItems": "center",
                                   "children": [
                                     {
@@ -638,6 +663,21 @@
                           "ref": "SldPJ",
                           "name": "Block / Common / Nav · Guest · Sign in disabled",
                           "descendants": {
+                            "k4M8KH": {
+                              "height": 36
+                            },
+                            "G3z3dN": {
+                              "height": 36
+                            },
+                            "ZOhP1": {
+                              "height": 36
+                            },
+                            "IT3A9": {
+                              "height": 36
+                            },
+                            "YWUtE": {
+                              "height": 36
+                            },
                             "d8zcws": {
                               "opacity": 0.4
                             }
@@ -744,31 +784,35 @@
                               "type": "frame",
                               "id": "GbuAH",
                               "name": "Links",
-                              "height": "fill_container",
-                              "gap": 36,
+                              "height": 36,
+                              "gap": 8,
                               "alignItems": "center",
                               "children": [
                                 {
                                   "type": "frame",
                                   "id": "M6acQM",
                                   "name": "Link · Brevets",
-                                  "height": "fill_container",
-                                  "stroke": "$yellow-400",
-                                  "strokeWidth": {
-                                    "bottom": 2
-                                  },
+                                  "height": 36,
+                                  "fill": "$brand-accent-tint",
+                                  "cornerRadius": "$radius-pill",
+                                  "stroke": "#00000000",
                                   "strokeAlignment": "inner",
+                                  "padding": [
+                                    0,
+                                    16
+                                  ],
+                                  "justifyContent": "center",
                                   "alignItems": "center",
                                   "children": [
                                     {
                                       "type": "text",
                                       "id": "mWUIW",
                                       "name": "Label",
-                                      "fill": "$text-white",
+                                      "fill": "$brand-accent",
                                       "content": "BREVETS",
                                       "fontFamily": "$font-sans",
                                       "fontSize": 13,
-                                      "fontWeight": "600",
+                                      "fontWeight": "700",
                                       "letterSpacing": 1
                                     }
                                   ]
@@ -777,7 +821,14 @@
                                   "type": "frame",
                                   "id": "iuSKw",
                                   "name": "Link · Clubs",
-                                  "height": "fill_container",
+                                  "height": 36,
+                                  "fill": "#00000000",
+                                  "cornerRadius": "$radius-pill",
+                                  "padding": [
+                                    0,
+                                    16
+                                  ],
+                                  "justifyContent": "center",
                                   "alignItems": "center",
                                   "children": [
                                     {
@@ -797,7 +848,14 @@
                                   "type": "frame",
                                   "id": "ZRAOq",
                                   "name": "Link · Journal",
-                                  "height": "fill_container",
+                                  "height": 36,
+                                  "fill": "#00000000",
+                                  "cornerRadius": "$radius-pill",
+                                  "padding": [
+                                    0,
+                                    16
+                                  ],
+                                  "justifyContent": "center",
                                   "alignItems": "center",
                                   "children": [
                                     {
@@ -817,7 +875,14 @@
                                   "type": "frame",
                                   "id": "eVlae",
                                   "name": "Link · Learn",
-                                  "height": "fill_container",
+                                  "height": 36,
+                                  "fill": "#00000000",
+                                  "cornerRadius": "$radius-pill",
+                                  "padding": [
+                                    0,
+                                    16
+                                  ],
+                                  "justifyContent": "center",
                                   "alignItems": "center",
                                   "children": [
                                     {
@@ -1922,7 +1987,24 @@
                               "type": "ref",
                               "ref": "GBR5A",
                               "name": "Nav",
-                              "width": "fill_container"
+                              "width": "fill_container",
+                              "descendants": {
+                                "GbuAH": {
+                                  "height": 36
+                                },
+                                "M6acQM": {
+                                  "height": 36
+                                },
+                                "iuSKw": {
+                                  "height": 36
+                                },
+                                "ZRAOq": {
+                                  "height": 36
+                                },
+                                "eVlae": {
+                                  "height": 36
+                                }
+                              }
                             },
                             {
                               "id": "NL4fO",
@@ -30270,7 +30352,24 @@
                       "type": "ref",
                       "ref": "HSUag",
                       "name": "Nav",
-                      "width": "fill_container"
+                      "width": "fill_container",
+                      "descendants": {
+                        "k4M8KH": {
+                          "height": 36
+                        },
+                        "G3z3dN": {
+                          "height": 36
+                        },
+                        "ZOhP1": {
+                          "height": 36
+                        },
+                        "IT3A9": {
+                          "height": 36
+                        },
+                        "YWUtE": {
+                          "height": 36
+                        }
+                      }
                     },
                     {
                       "id": "u2J0xt",
@@ -31713,7 +31812,24 @@
                       "type": "ref",
                       "ref": "GBR5A",
                       "name": "Nav",
-                      "width": "fill_container"
+                      "width": "fill_container",
+                      "descendants": {
+                        "GbuAH": {
+                          "height": 36
+                        },
+                        "M6acQM": {
+                          "height": 36
+                        },
+                        "iuSKw": {
+                          "height": 36
+                        },
+                        "ZRAOq": {
+                          "height": 36
+                        },
+                        "eVlae": {
+                          "height": 36
+                        }
+                      }
                     },
                     {
                       "id": "EZZkh",
@@ -32898,90 +33014,6 @@
                                   "fontWeight": "500"
                                 }
                               ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "f5UnV1",
-                              "name": "View",
-                              "fill": "$bg-zinc-700",
-                              "cornerRadius": "$radius-button",
-                              "gap": 4,
-                              "padding": 4,
-                              "children": [
-                                {
-                                  "type": "frame",
-                                  "id": "qUmMH",
-                                  "name": "List",
-                                  "height": 36,
-                                  "fill": "$bg-zinc-800",
-                                  "cornerRadius": "$radius-button",
-                                  "gap": 6,
-                                  "padding": [
-                                    0,
-                                    16
-                                  ],
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "icon",
-                                      "id": "npCZW",
-                                      "name": "Icon",
-                                      "width": 14,
-                                      "height": 14,
-                                      "icon": "list",
-                                      "library": "lucide",
-                                      "fill": "$yellow-400"
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "IcSNk",
-                                      "name": "Label",
-                                      "fill": "$text-white",
-                                      "content": "LIST",
-                                      "fontFamily": "$font-sans",
-                                      "fontSize": 13,
-                                      "fontWeight": "600",
-                                      "letterSpacing": 0.8
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "d91SDA",
-                                  "name": "Map",
-                                  "height": 36,
-                                  "cornerRadius": "$radius-button",
-                                  "gap": 6,
-                                  "padding": [
-                                    0,
-                                    16
-                                  ],
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "icon",
-                                      "id": "d0pbQ",
-                                      "name": "Icon",
-                                      "width": 14,
-                                      "height": 14,
-                                      "icon": "map",
-                                      "library": "lucide",
-                                      "fill": "$text-zinc-400"
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "u8OHi",
-                                      "name": "Label",
-                                      "fill": "$text-zinc-400",
-                                      "content": "MAP",
-                                      "fontFamily": "$font-sans",
-                                      "fontSize": 13,
-                                      "fontWeight": "600",
-                                      "letterSpacing": 0.8
-                                    }
-                                  ]
-                                }
-                              ]
                             }
                           ]
                         },
@@ -33674,1353 +33706,6 @@
                 },
                 {
                   "type": "frame",
-                  "id": "h3M4zj",
-                  "name": "rbel.by Screen: Calendar · Map",
-                  "theme": {
-                    "mode": "light"
-                  },
-                  "clip": true,
-                  "width": 1440,
-                  "fill": "$bg-zinc-800",
-                  "layout": "vertical",
-                  "children": [
-                    {
-                      "id": "VFjJJ",
-                      "type": "ref",
-                      "ref": "GBR5A",
-                      "name": "Nav",
-                      "width": "fill_container"
-                    },
-                    {
-                      "id": "kZXRl",
-                      "type": "ref",
-                      "ref": "TNL1O",
-                      "name": "Page Header",
-                      "width": "fill_container",
-                      "descendants": {
-                        "IGeKu/y8pj3h": {
-                          "fill": "$text-white",
-                          "content": "Calendar"
-                        },
-                        "IGeKu/Yfb6W": {
-                          "enabled": false
-                        },
-                        "IGeKu/s7wnl": {
-                          "enabled": false
-                        },
-                        "aV0dc": {
-                          "content": "CALENDAR 2027"
-                        },
-                        "T2doil": {
-                          "content": "ACP season Nov 1, 2026 – Oct 31, 2027 · 41 brevets and fests from 6 clubs, homologated by Audax Club Parisien."
-                        },
-                        "FyeaC": {
-                          "enabled": false
-                        }
-                      }
-                    },
-                    {
-                      "type": "frame",
-                      "id": "tBJL6",
-                      "name": "Body",
-                      "width": "fill_container",
-                      "layout": "vertical",
-                      "gap": 24,
-                      "padding": [
-                        40,
-                        120,
-                        96,
-                        120
-                      ],
-                      "children": [
-                        {
-                          "id": "EiNNu",
-                          "type": "ref",
-                          "ref": "a2ntkO",
-                          "name": "Finder",
-                          "width": "fill_container"
-                        },
-                        {
-                          "type": "frame",
-                          "id": "VtNuu",
-                          "name": "Results Header",
-                          "width": "fill_container",
-                          "justifyContent": "space_between",
-                          "alignItems": "end",
-                          "children": [
-                            {
-                              "type": "frame",
-                              "id": "zKF8o",
-                              "name": "Text",
-                              "layout": "vertical",
-                              "gap": 6,
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "NLdSz",
-                                  "name": "Title",
-                                  "fill": "$text-white",
-                                  "content": "9 EVENTS · 6 START TOWNS",
-                                  "fontFamily": "$font-heading",
-                                  "fontSize": 32,
-                                  "fontWeight": "900"
-                                },
-                                {
-                                  "type": "text",
-                                  "id": "Sy5HY",
-                                  "name": "Sub",
-                                  "fill": "$text-zinc-400",
-                                  "content": "Pins are start points. Fests start from their club's town.",
-                                  "fontFamily": "$font-sans",
-                                  "fontSize": 13,
-                                  "fontWeight": "500"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "recZX",
-                              "name": "View",
-                              "fill": "$bg-zinc-700",
-                              "cornerRadius": "$radius-button",
-                              "gap": 4,
-                              "padding": 4,
-                              "children": [
-                                {
-                                  "type": "frame",
-                                  "id": "MySPk",
-                                  "name": "List",
-                                  "height": 36,
-                                  "cornerRadius": "$radius-button",
-                                  "gap": 6,
-                                  "padding": [
-                                    0,
-                                    16
-                                  ],
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "icon",
-                                      "id": "V0HAml",
-                                      "name": "Icon",
-                                      "width": 14,
-                                      "height": 14,
-                                      "icon": "list",
-                                      "library": "lucide",
-                                      "fill": "$text-zinc-400"
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "UnZG3",
-                                      "name": "Label",
-                                      "fill": "$text-zinc-400",
-                                      "content": "LIST",
-                                      "fontFamily": "$font-sans",
-                                      "fontSize": 13,
-                                      "fontWeight": "600",
-                                      "letterSpacing": 0.8
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "XFJLM",
-                                  "name": "Map",
-                                  "height": 36,
-                                  "fill": "$bg-zinc-800",
-                                  "cornerRadius": "$radius-button",
-                                  "gap": 6,
-                                  "padding": [
-                                    0,
-                                    16
-                                  ],
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "icon",
-                                      "id": "j1VjNB",
-                                      "name": "Icon",
-                                      "width": 14,
-                                      "height": 14,
-                                      "icon": "map",
-                                      "library": "lucide",
-                                      "fill": "$yellow-400"
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "Dma3O",
-                                      "name": "Label",
-                                      "fill": "$text-white",
-                                      "content": "MAP",
-                                      "fontFamily": "$font-sans",
-                                      "fontSize": 13,
-                                      "fontWeight": "600",
-                                      "letterSpacing": 0.8
-                                    }
-                                  ]
-                                }
-                              ]
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "qvr5a",
-                          "name": "Map",
-                          "clip": true,
-                          "width": "fill_container",
-                          "height": 640,
-                          "fill": "$section-band",
-                          "cornerRadius": "$radius-l",
-                          "stroke": "$bg-zinc-700",
-                          "strokeWidth": 2,
-                          "strokeAlignment": "inner",
-                          "layout": "none",
-                          "children": [
-                            {
-                              "type": "frame",
-                              "id": "QXfny",
-                              "x": 0,
-                              "y": 0,
-                              "name": "Map Background",
-                              "width": 1200,
-                              "height": 640,
-                              "fill": {
-                                "type": "image",
-                                "enabled": true,
-                                "url": "generated.png",
-                                "mode": "cover"
-                              }
-                            },
-                            {
-                              "type": "frame",
-                              "id": "rzoIq",
-                              "x": 132,
-                              "y": 262,
-                              "name": "Pin · Hrodna",
-                              "layout": "vertical",
-                              "gap": 6,
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "frame",
-                                  "id": "O95Cb",
-                                  "name": "Bubble",
-                                  "width": 36,
-                                  "height": 36,
-                                  "fill": "$yellow-400",
-                                  "cornerRadius": 18,
-                                  "stroke": "#FFFFFF",
-                                  "strokeWidth": 3,
-                                  "strokeAlignment": "outer",
-                                  "effect": {
-                                    "type": "shadow",
-                                    "shadowType": "outer",
-                                    "color": "#071A3633",
-                                    "offset": {
-                                      "x": 0,
-                                      "y": 4
-                                    },
-                                    "blur": 12
-                                  },
-                                  "justifyContent": "center",
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "frame",
-                                      "id": "tvKdS",
-                                      "name": "Nudge",
-                                      "padding": [
-                                        "$heading-nudge",
-                                        0,
-                                        0,
-                                        0
-                                      ],
-                                      "children": [
-                                        {
-                                          "type": "text",
-                                          "id": "efEMy",
-                                          "name": "Count",
-                                          "fill": "$on-accent",
-                                          "content": "1",
-                                          "fontFamily": "$font-heading",
-                                          "fontSize": 15,
-                                          "fontWeight": "900"
-                                        }
-                                      ]
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "c46mK",
-                                  "name": "Label",
-                                  "fill": "#FFFFFFE6",
-                                  "cornerRadius": "$radius-button",
-                                  "padding": [
-                                    3,
-                                    8
-                                  ],
-                                  "children": [
-                                    {
-                                      "type": "text",
-                                      "id": "tnxs8",
-                                      "name": "Town",
-                                      "fill": "$text-white",
-                                      "content": "Hrodna",
-                                      "fontFamily": "$font-sans",
-                                      "fontSize": 12,
-                                      "fontWeight": "700"
-                                    }
-                                  ]
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "RgJWj",
-                              "x": 232,
-                              "y": 312,
-                              "name": "Pin · Lida",
-                              "layout": "vertical",
-                              "gap": 6,
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "frame",
-                                  "id": "xm3v8",
-                                  "name": "Bubble",
-                                  "width": 36,
-                                  "height": 36,
-                                  "fill": "$yellow-400",
-                                  "cornerRadius": 18,
-                                  "stroke": "#FFFFFF",
-                                  "strokeWidth": 3,
-                                  "strokeAlignment": "outer",
-                                  "effect": {
-                                    "type": "shadow",
-                                    "shadowType": "outer",
-                                    "color": "#071A3633",
-                                    "offset": {
-                                      "x": 0,
-                                      "y": 4
-                                    },
-                                    "blur": 12
-                                  },
-                                  "justifyContent": "center",
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "frame",
-                                      "id": "Ysd0P",
-                                      "name": "Nudge",
-                                      "padding": [
-                                        "$heading-nudge",
-                                        0,
-                                        0,
-                                        0
-                                      ],
-                                      "children": [
-                                        {
-                                          "type": "text",
-                                          "id": "ioiWw",
-                                          "name": "Count",
-                                          "fill": "$on-accent",
-                                          "content": "1",
-                                          "fontFamily": "$font-heading",
-                                          "fontSize": 15,
-                                          "fontWeight": "900"
-                                        }
-                                      ]
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "HdBw4",
-                                  "name": "Label",
-                                  "fill": "#FFFFFFE6",
-                                  "cornerRadius": "$radius-button",
-                                  "padding": [
-                                    3,
-                                    8
-                                  ],
-                                  "children": [
-                                    {
-                                      "type": "text",
-                                      "id": "L7Vfe",
-                                      "name": "Town",
-                                      "fill": "$text-white",
-                                      "content": "Lida",
-                                      "fontFamily": "$font-sans",
-                                      "fontSize": 12,
-                                      "fontWeight": "700"
-                                    }
-                                  ]
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "Er9VC",
-                              "x": 112,
-                              "y": 522,
-                              "name": "Pin · Brest",
-                              "layout": "vertical",
-                              "gap": 6,
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "frame",
-                                  "id": "Sbtii",
-                                  "name": "Bubble",
-                                  "width": 36,
-                                  "height": 36,
-                                  "fill": "$yellow-400",
-                                  "cornerRadius": 18,
-                                  "stroke": "#FFFFFF",
-                                  "strokeWidth": 3,
-                                  "strokeAlignment": "outer",
-                                  "effect": {
-                                    "type": "shadow",
-                                    "shadowType": "outer",
-                                    "color": "#071A3633",
-                                    "offset": {
-                                      "x": 0,
-                                      "y": 4
-                                    },
-                                    "blur": 12
-                                  },
-                                  "justifyContent": "center",
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "frame",
-                                      "id": "XbOQu",
-                                      "name": "Nudge",
-                                      "padding": [
-                                        "$heading-nudge",
-                                        0,
-                                        0,
-                                        0
-                                      ],
-                                      "children": [
-                                        {
-                                          "type": "text",
-                                          "id": "GBpQY",
-                                          "name": "Count",
-                                          "fill": "$on-accent",
-                                          "content": "1",
-                                          "fontFamily": "$font-heading",
-                                          "fontSize": 15,
-                                          "fontWeight": "900"
-                                        }
-                                      ]
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "nre4N",
-                                  "name": "Label",
-                                  "fill": "#FFFFFFE6",
-                                  "cornerRadius": "$radius-button",
-                                  "padding": [
-                                    3,
-                                    8
-                                  ],
-                                  "children": [
-                                    {
-                                      "type": "text",
-                                      "id": "XVqJs",
-                                      "name": "Town",
-                                      "fill": "$text-white",
-                                      "content": "Brest",
-                                      "fontFamily": "$font-sans",
-                                      "fontSize": 12,
-                                      "fontWeight": "700"
-                                    }
-                                  ]
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "AYqPB",
-                              "x": 452,
-                              "y": 222,
-                              "name": "Pin · Maladzyechna",
-                              "layout": "vertical",
-                              "gap": 6,
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "frame",
-                                  "id": "ijODp",
-                                  "name": "Bubble",
-                                  "width": 36,
-                                  "height": 36,
-                                  "fill": "$yellow-400",
-                                  "cornerRadius": 18,
-                                  "stroke": "#FFFFFF",
-                                  "strokeWidth": 3,
-                                  "strokeAlignment": "outer",
-                                  "effect": {
-                                    "type": "shadow",
-                                    "shadowType": "outer",
-                                    "color": "#071A3633",
-                                    "offset": {
-                                      "x": 0,
-                                      "y": 4
-                                    },
-                                    "blur": 12
-                                  },
-                                  "justifyContent": "center",
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "frame",
-                                      "id": "v6hju",
-                                      "name": "Nudge",
-                                      "padding": [
-                                        "$heading-nudge",
-                                        0,
-                                        0,
-                                        0
-                                      ],
-                                      "children": [
-                                        {
-                                          "type": "text",
-                                          "id": "aTh5I",
-                                          "name": "Count",
-                                          "fill": "$on-accent",
-                                          "content": "1",
-                                          "fontFamily": "$font-heading",
-                                          "fontSize": 15,
-                                          "fontWeight": "900"
-                                        }
-                                      ]
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "AvOVD",
-                                  "name": "Label",
-                                  "fill": "#FFFFFFE6",
-                                  "cornerRadius": "$radius-button",
-                                  "padding": [
-                                    3,
-                                    8
-                                  ],
-                                  "children": [
-                                    {
-                                      "type": "text",
-                                      "id": "MeJxb",
-                                      "name": "Town",
-                                      "fill": "$text-white",
-                                      "content": "Maladzyechna",
-                                      "fontFamily": "$font-sans",
-                                      "fontSize": 12,
-                                      "fontWeight": "700"
-                                    }
-                                  ]
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "g1BebH",
-                              "x": 534,
-                              "y": 304,
-                              "name": "Pin · Minsk",
-                              "layout": "vertical",
-                              "gap": 6,
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "frame",
-                                  "id": "X1jXH",
-                                  "name": "Bubble",
-                                  "width": 52,
-                                  "height": 52,
-                                  "fill": "$ink",
-                                  "cornerRadius": 26,
-                                  "stroke": "#FFFFFF",
-                                  "strokeWidth": 3,
-                                  "strokeAlignment": "outer",
-                                  "effect": {
-                                    "type": "shadow",
-                                    "shadowType": "outer",
-                                    "color": "#071A3633",
-                                    "offset": {
-                                      "x": 0,
-                                      "y": 4
-                                    },
-                                    "blur": 12
-                                  },
-                                  "justifyContent": "center",
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "frame",
-                                      "id": "d2m0M",
-                                      "name": "Nudge",
-                                      "padding": [
-                                        "$heading-nudge",
-                                        0,
-                                        0,
-                                        0
-                                      ],
-                                      "children": [
-                                        {
-                                          "type": "text",
-                                          "id": "d96NH",
-                                          "name": "Count",
-                                          "fill": "$on-ink",
-                                          "content": "5",
-                                          "fontFamily": "$font-heading",
-                                          "fontSize": 20,
-                                          "fontWeight": "900"
-                                        }
-                                      ]
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "XAaOw",
-                                  "name": "Label",
-                                  "fill": "#FFFFFFE6",
-                                  "cornerRadius": "$radius-button",
-                                  "padding": [
-                                    3,
-                                    8
-                                  ],
-                                  "children": [
-                                    {
-                                      "type": "text",
-                                      "id": "xkACY",
-                                      "name": "Town",
-                                      "fill": "$text-white",
-                                      "content": "Minsk",
-                                      "fontFamily": "$font-sans",
-                                      "fontSize": 12,
-                                      "fontWeight": "700"
-                                    }
-                                  ]
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "uGbhi",
-                              "x": 862,
-                              "y": 502,
-                              "name": "Pin · Gomel",
-                              "layout": "vertical",
-                              "gap": 6,
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "frame",
-                                  "id": "mfyA9",
-                                  "name": "Bubble",
-                                  "width": 36,
-                                  "height": 36,
-                                  "fill": "$yellow-400",
-                                  "cornerRadius": 18,
-                                  "stroke": "#FFFFFF",
-                                  "strokeWidth": 3,
-                                  "strokeAlignment": "outer",
-                                  "effect": {
-                                    "type": "shadow",
-                                    "shadowType": "outer",
-                                    "color": "#071A3633",
-                                    "offset": {
-                                      "x": 0,
-                                      "y": 4
-                                    },
-                                    "blur": 12
-                                  },
-                                  "justifyContent": "center",
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "frame",
-                                      "id": "f8XRu",
-                                      "name": "Nudge",
-                                      "padding": [
-                                        "$heading-nudge",
-                                        0,
-                                        0,
-                                        0
-                                      ],
-                                      "children": [
-                                        {
-                                          "type": "text",
-                                          "id": "k94nbh",
-                                          "name": "Count",
-                                          "fill": "$on-accent",
-                                          "content": "1",
-                                          "fontFamily": "$font-heading",
-                                          "fontSize": 15,
-                                          "fontWeight": "900"
-                                        }
-                                      ]
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "o5SkIm",
-                                  "name": "Label",
-                                  "fill": "#FFFFFFE6",
-                                  "cornerRadius": "$radius-button",
-                                  "padding": [
-                                    3,
-                                    8
-                                  ],
-                                  "children": [
-                                    {
-                                      "type": "text",
-                                      "id": "u9Y9RB",
-                                      "name": "Town",
-                                      "fill": "$text-white",
-                                      "content": "Gomel",
-                                      "fontFamily": "$font-sans",
-                                      "fontSize": 12,
-                                      "fontWeight": "700"
-                                    }
-                                  ]
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "AVm0X",
-                              "x": 24,
-                              "y": 24,
-                              "name": "Zoom",
-                              "clip": true,
-                              "fill": "$bg-zinc-800",
-                              "cornerRadius": "$radius-m",
-                              "stroke": "$bg-zinc-700",
-                              "strokeWidth": 1,
-                              "strokeAlignment": "inner",
-                              "layout": "vertical",
-                              "children": [
-                                {
-                                  "type": "frame",
-                                  "id": "bWJ0z",
-                                  "name": "plus",
-                                  "width": 40,
-                                  "height": 40,
-                                  "stroke": "$bg-zinc-700",
-                                  "strokeWidth": {
-                                    "bottom": 1
-                                  },
-                                  "strokeAlignment": "inner",
-                                  "justifyContent": "center",
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "icon",
-                                      "id": "ZF8Og",
-                                      "name": "Icon",
-                                      "width": 16,
-                                      "height": 16,
-                                      "icon": "plus",
-                                      "library": "lucide",
-                                      "fill": "$text-white"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "LGIU3",
-                                  "name": "minus",
-                                  "width": 40,
-                                  "height": 40,
-                                  "stroke": "$bg-zinc-700",
-                                  "strokeWidth": {
-                                    "bottom": 1
-                                  },
-                                  "strokeAlignment": "inner",
-                                  "justifyContent": "center",
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "icon",
-                                      "id": "Mbew1",
-                                      "name": "Icon",
-                                      "width": 16,
-                                      "height": 16,
-                                      "icon": "minus",
-                                      "library": "lucide",
-                                      "fill": "$text-white"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "Iod7V",
-                                  "name": "locate-fixed",
-                                  "width": 40,
-                                  "height": 40,
-                                  "stroke": "$bg-zinc-700",
-                                  "strokeAlignment": "inner",
-                                  "justifyContent": "center",
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "icon",
-                                      "id": "Spsgk",
-                                      "name": "Icon",
-                                      "width": 16,
-                                      "height": 16,
-                                      "icon": "locate-fixed",
-                                      "library": "lucide",
-                                      "fill": "$text-white"
-                                    }
-                                  ]
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "LErgR",
-                              "x": 24,
-                              "y": 584,
-                              "name": "Legend",
-                              "fill": "#FFFFFFE6",
-                              "cornerRadius": "$radius-button",
-                              "gap": 16,
-                              "padding": [
-                                8,
-                                14
-                              ],
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "frame",
-                                  "id": "vZgBx",
-                                  "name": "Item",
-                                  "gap": 6,
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "ellipse",
-                                      "id": "Cfeoe",
-                                      "name": "Dot",
-                                      "fill": "$yellow-400",
-                                      "width": 10,
-                                      "height": 10
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "dp4mj",
-                                      "name": "Label",
-                                      "fill": "$text-zinc-300",
-                                      "content": "Start town · number = events",
-                                      "fontFamily": "$font-sans",
-                                      "fontSize": 12,
-                                      "fontWeight": "600"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "hMmMH",
-                                  "name": "Item",
-                                  "gap": 6,
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "ellipse",
-                                      "id": "bU06j",
-                                      "name": "Dot",
-                                      "fill": "$ink",
-                                      "width": 10,
-                                      "height": 10
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "cBi9d",
-                                      "name": "Label",
-                                      "fill": "$text-zinc-300",
-                                      "content": "Selected",
-                                      "fontFamily": "$font-sans",
-                                      "fontSize": 12,
-                                      "fontWeight": "600"
-                                    }
-                                  ]
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "KTDZy",
-                              "x": 796,
-                              "y": 24,
-                              "name": "Town Panel",
-                              "width": 380,
-                              "fill": "$bg-zinc-800",
-                              "cornerRadius": "$radius-l",
-                              "stroke": "$bg-zinc-700",
-                              "strokeWidth": 1,
-                              "strokeAlignment": "inner",
-                              "effect": {
-                                "type": "shadow",
-                                "shadowType": "outer",
-                                "color": "#071A3626",
-                                "offset": {
-                                  "x": 0,
-                                  "y": 12
-                                },
-                                "blur": 32
-                              },
-                              "layout": "vertical",
-                              "gap": 12,
-                              "padding": 20,
-                              "children": [
-                                {
-                                  "type": "frame",
-                                  "id": "B0GlB0",
-                                  "name": "Head",
-                                  "width": "fill_container",
-                                  "justifyContent": "space_between",
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "frame",
-                                      "id": "KpwFV",
-                                      "name": "Text",
-                                      "layout": "vertical",
-                                      "gap": 2,
-                                      "children": [
-                                        {
-                                          "type": "text",
-                                          "id": "pRGDo",
-                                          "name": "Eyebrow",
-                                          "fill": "$text-zinc-500",
-                                          "content": "STARTS IN",
-                                          "fontFamily": "$font-sans",
-                                          "fontSize": 10,
-                                          "fontWeight": "700",
-                                          "letterSpacing": 1
-                                        },
-                                        {
-                                          "type": "text",
-                                          "id": "Wmri9",
-                                          "name": "Town",
-                                          "fill": "$text-white",
-                                          "content": "MINSK · 5 EVENTS",
-                                          "fontFamily": "$font-heading",
-                                          "fontSize": 20,
-                                          "fontWeight": "900"
-                                        }
-                                      ]
-                                    },
-                                    {
-                                      "type": "frame",
-                                      "id": "Xw6yl",
-                                      "name": "Close",
-                                      "width": 32,
-                                      "height": 32,
-                                      "fill": "$bg-zinc-700",
-                                      "cornerRadius": 16,
-                                      "justifyContent": "center",
-                                      "alignItems": "center",
-                                      "children": [
-                                        {
-                                          "type": "icon",
-                                          "id": "w9W2kS",
-                                          "name": "Icon",
-                                          "width": 14,
-                                          "height": 14,
-                                          "icon": "x",
-                                          "library": "lucide",
-                                          "fill": "$text-white"
-                                        }
-                                      ]
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "O6BV1p",
-                                  "name": "Event · Lakes 300",
-                                  "width": "fill_container",
-                                  "stroke": "$bg-zinc-700",
-                                  "strokeWidth": {
-                                    "top": 1
-                                  },
-                                  "strokeAlignment": "inner",
-                                  "gap": 12,
-                                  "padding": [
-                                    10,
-                                    0
-                                  ],
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "text",
-                                      "id": "x1Fr4x",
-                                      "name": "Date",
-                                      "fill": "$yellow-400",
-                                      "textGrowth": "fixed-width",
-                                      "width": 52,
-                                      "content": "APR 24",
-                                      "fontFamily": "$font-heading",
-                                      "fontSize": 13,
-                                      "fontWeight": "800"
-                                    },
-                                    {
-                                      "type": "frame",
-                                      "id": "p4udVs",
-                                      "name": "Text",
-                                      "width": "fill_container",
-                                      "layout": "vertical",
-                                      "gap": 2,
-                                      "children": [
-                                        {
-                                          "type": "text",
-                                          "id": "DJbFN",
-                                          "name": "Title",
-                                          "fill": "$text-white",
-                                          "content": "Lakes 300",
-                                          "fontFamily": "$font-sans",
-                                          "fontSize": 14,
-                                          "fontWeight": "700"
-                                        },
-                                        {
-                                          "type": "text",
-                                          "id": "u5LUgm",
-                                          "name": "Meta",
-                                          "fill": "$text-zinc-400",
-                                          "content": "Siabry · Stela",
-                                          "fontFamily": "$font-sans",
-                                          "fontSize": 11,
-                                          "fontWeight": "500"
-                                        }
-                                      ]
-                                    },
-                                    {
-                                      "id": "OPnn7",
-                                      "type": "ref",
-                                      "ref": "bRD6V",
-                                      "name": "Distance",
-                                      "descendants": {
-                                        "b9Iyy": {
-                                          "content": "300 KM"
-                                        }
-                                      }
-                                    },
-                                    {
-                                      "type": "ellipse",
-                                      "id": "hRkkH",
-                                      "name": "State",
-                                      "fill": "$yellow-400",
-                                      "width": 8,
-                                      "height": 8
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "v1IrI",
-                                  "name": "Event · Minsk 300",
-                                  "width": "fill_container",
-                                  "stroke": "$bg-zinc-700",
-                                  "strokeWidth": {
-                                    "top": 1
-                                  },
-                                  "strokeAlignment": "inner",
-                                  "gap": 12,
-                                  "padding": [
-                                    10,
-                                    0
-                                  ],
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "text",
-                                      "id": "GALXW",
-                                      "name": "Date",
-                                      "fill": "$yellow-400",
-                                      "textGrowth": "fixed-width",
-                                      "width": 52,
-                                      "content": "MAY 8",
-                                      "fontFamily": "$font-heading",
-                                      "fontSize": 13,
-                                      "fontWeight": "800"
-                                    },
-                                    {
-                                      "type": "frame",
-                                      "id": "GCsJj",
-                                      "name": "Text",
-                                      "width": "fill_container",
-                                      "layout": "vertical",
-                                      "gap": 2,
-                                      "children": [
-                                        {
-                                          "type": "text",
-                                          "id": "q4J7ay",
-                                          "name": "Title",
-                                          "fill": "$text-white",
-                                          "content": "Minsk 300",
-                                          "fontFamily": "$font-sans",
-                                          "fontSize": 14,
-                                          "fontWeight": "700"
-                                        },
-                                        {
-                                          "type": "text",
-                                          "id": "zFmQM",
-                                          "name": "Meta",
-                                          "fill": "$text-zinc-400",
-                                          "content": "Minsk CC · Uruchcha",
-                                          "fontFamily": "$font-sans",
-                                          "fontSize": 11,
-                                          "fontWeight": "500"
-                                        }
-                                      ]
-                                    },
-                                    {
-                                      "id": "oTqTR",
-                                      "type": "ref",
-                                      "ref": "bRD6V",
-                                      "name": "Distance",
-                                      "descendants": {
-                                        "b9Iyy": {
-                                          "content": "300 KM"
-                                        }
-                                      }
-                                    },
-                                    {
-                                      "type": "ellipse",
-                                      "id": "xt0IK",
-                                      "name": "State",
-                                      "fill": "$green-600",
-                                      "width": 8,
-                                      "height": 8
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "jcdn7",
-                                  "name": "Event · Belarus 600",
-                                  "width": "fill_container",
-                                  "stroke": "$bg-zinc-700",
-                                  "strokeWidth": {
-                                    "top": 1
-                                  },
-                                  "strokeAlignment": "inner",
-                                  "gap": 12,
-                                  "padding": [
-                                    10,
-                                    0
-                                  ],
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "text",
-                                      "id": "R1H0V",
-                                      "name": "Date",
-                                      "fill": "$yellow-400",
-                                      "textGrowth": "fixed-width",
-                                      "width": 52,
-                                      "content": "JUN 5",
-                                      "fontFamily": "$font-heading",
-                                      "fontSize": 13,
-                                      "fontWeight": "800"
-                                    },
-                                    {
-                                      "type": "frame",
-                                      "id": "umaVt",
-                                      "name": "Text",
-                                      "width": "fill_container",
-                                      "layout": "vertical",
-                                      "gap": 2,
-                                      "children": [
-                                        {
-                                          "type": "text",
-                                          "id": "mSIir",
-                                          "name": "Title",
-                                          "fill": "$text-white",
-                                          "content": "Belarus 600",
-                                          "fontFamily": "$font-sans",
-                                          "fontSize": 14,
-                                          "fontWeight": "700"
-                                        },
-                                        {
-                                          "type": "text",
-                                          "id": "dVBv6",
-                                          "name": "Meta",
-                                          "fill": "$text-zinc-400",
-                                          "content": "Minsk CC · Stela",
-                                          "fontFamily": "$font-sans",
-                                          "fontSize": 11,
-                                          "fontWeight": "500"
-                                        }
-                                      ]
-                                    },
-                                    {
-                                      "id": "OPKTp",
-                                      "type": "ref",
-                                      "ref": "bRD6V",
-                                      "name": "Distance",
-                                      "descendants": {
-                                        "b9Iyy": {
-                                          "content": "600 KM"
-                                        }
-                                      }
-                                    },
-                                    {
-                                      "type": "ellipse",
-                                      "id": "wLubu",
-                                      "name": "State",
-                                      "fill": "$text-zinc-400",
-                                      "width": 8,
-                                      "height": 8
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "pBzBF",
-                                  "name": "Event · Night Ride 400",
-                                  "width": "fill_container",
-                                  "stroke": "$bg-zinc-700",
-                                  "strokeWidth": {
-                                    "top": 1
-                                  },
-                                  "strokeAlignment": "inner",
-                                  "gap": 12,
-                                  "padding": [
-                                    10,
-                                    0
-                                  ],
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "text",
-                                      "id": "OvP6q",
-                                      "name": "Date",
-                                      "fill": "$yellow-400",
-                                      "textGrowth": "fixed-width",
-                                      "width": 52,
-                                      "content": "JUN 19",
-                                      "fontFamily": "$font-heading",
-                                      "fontSize": 13,
-                                      "fontWeight": "800"
-                                    },
-                                    {
-                                      "type": "frame",
-                                      "id": "Ndx9g",
-                                      "name": "Text",
-                                      "width": "fill_container",
-                                      "layout": "vertical",
-                                      "gap": 2,
-                                      "children": [
-                                        {
-                                          "type": "text",
-                                          "id": "dkwAb",
-                                          "name": "Title",
-                                          "fill": "$text-white",
-                                          "content": "Night Ride 400",
-                                          "fontFamily": "$font-sans",
-                                          "fontSize": 14,
-                                          "fontWeight": "700"
-                                        },
-                                        {
-                                          "type": "text",
-                                          "id": "asTu3",
-                                          "name": "Meta",
-                                          "fill": "$text-zinc-400",
-                                          "content": "Minsk CC · Stela",
-                                          "fontFamily": "$font-sans",
-                                          "fontSize": 11,
-                                          "fontWeight": "500"
-                                        }
-                                      ]
-                                    },
-                                    {
-                                      "id": "p0ZEUd",
-                                      "type": "ref",
-                                      "ref": "bRD6V",
-                                      "name": "Distance",
-                                      "descendants": {
-                                        "b9Iyy": {
-                                          "content": "400 KM"
-                                        }
-                                      }
-                                    },
-                                    {
-                                      "type": "ellipse",
-                                      "id": "q9fDmg",
-                                      "name": "State",
-                                      "fill": "$text-zinc-400",
-                                      "width": 8,
-                                      "height": 8
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "kR8iC",
-                                  "name": "All",
-                                  "width": "fill_container",
-                                  "gap": 6,
-                                  "padding": [
-                                    6,
-                                    0,
-                                    0,
-                                    0
-                                  ],
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "text",
-                                      "id": "b3WlQ",
-                                      "name": "Label",
-                                      "fill": "$yellow-400",
-                                      "content": "SHOW ALL 5 IN THE LIST",
-                                      "fontFamily": "$font-sans",
-                                      "fontSize": 12,
-                                      "fontWeight": "600",
-                                      "letterSpacing": 1
-                                    },
-                                    {
-                                      "type": "icon",
-                                      "id": "p7PDW2",
-                                      "name": "Icon",
-                                      "width": 14,
-                                      "height": 14,
-                                      "icon": "arrow-right",
-                                      "library": "lucide",
-                                      "fill": "$yellow-400"
-                                    }
-                                  ]
-                                }
-                              ]
-                            }
-                          ]
-                        }
-                      ]
-                    },
-                    {
-                      "id": "a8o92F",
-                      "type": "ref",
-                      "ref": "USshk",
-                      "name": "Footer",
-                      "width": "fill_container"
-                    }
-                  ]
-                },
-                {
-                  "type": "frame",
                   "id": "yQgVV",
                   "name": "rbel.by Screen: Event · Brevet (registered)",
                   "theme": {
@@ -35036,7 +33721,24 @@
                       "type": "ref",
                       "ref": "GBR5A",
                       "name": "Nav",
-                      "width": "fill_container"
+                      "width": "fill_container",
+                      "descendants": {
+                        "GbuAH": {
+                          "height": 36
+                        },
+                        "M6acQM": {
+                          "height": 36
+                        },
+                        "iuSKw": {
+                          "height": 36
+                        },
+                        "ZRAOq": {
+                          "height": 36
+                        },
+                        "eVlae": {
+                          "height": 36
+                        }
+                      }
                     },
                     {
                       "id": "O0RFD",
@@ -35237,7 +33939,24 @@
                       "type": "ref",
                       "ref": "SldPJ",
                       "name": "Nav",
-                      "width": "fill_container"
+                      "width": "fill_container",
+                      "descendants": {
+                        "k4M8KH": {
+                          "height": 36
+                        },
+                        "G3z3dN": {
+                          "height": 36
+                        },
+                        "ZOhP1": {
+                          "height": 36
+                        },
+                        "IT3A9": {
+                          "height": 36
+                        },
+                        "YWUtE": {
+                          "height": 36
+                        }
+                      }
                     },
                     {
                       "id": "PsP3l",
@@ -35448,7 +34167,24 @@
                       "type": "ref",
                       "ref": "SldPJ",
                       "name": "Nav",
-                      "width": "fill_container"
+                      "width": "fill_container",
+                      "descendants": {
+                        "k4M8KH": {
+                          "height": 36
+                        },
+                        "G3z3dN": {
+                          "height": 36
+                        },
+                        "ZOhP1": {
+                          "height": 36
+                        },
+                        "IT3A9": {
+                          "height": 36
+                        },
+                        "YWUtE": {
+                          "height": 36
+                        }
+                      }
                     },
                     {
                       "id": "nLQaQ",
@@ -35643,7 +34379,24 @@
                       "type": "ref",
                       "ref": "SldPJ",
                       "name": "Nav",
-                      "width": "fill_container"
+                      "width": "fill_container",
+                      "descendants": {
+                        "k4M8KH": {
+                          "height": 36
+                        },
+                        "G3z3dN": {
+                          "height": 36
+                        },
+                        "ZOhP1": {
+                          "height": 36
+                        },
+                        "IT3A9": {
+                          "height": 36
+                        },
+                        "YWUtE": {
+                          "height": 36
+                        }
+                      }
                     },
                     {
                       "id": "xpWu5",
@@ -36104,7 +34857,24 @@
                       "type": "ref",
                       "ref": "SldPJ",
                       "name": "Nav",
-                      "width": "fill_container"
+                      "width": "fill_container",
+                      "descendants": {
+                        "k4M8KH": {
+                          "height": 36
+                        },
+                        "G3z3dN": {
+                          "height": 36
+                        },
+                        "ZOhP1": {
+                          "height": 36
+                        },
+                        "IT3A9": {
+                          "height": 36
+                        },
+                        "YWUtE": {
+                          "height": 36
+                        }
+                      }
                     },
                     {
                       "id": "W2Aov",
@@ -36394,7 +35164,24 @@
                       "type": "ref",
                       "ref": "SldPJ",
                       "name": "Nav",
-                      "width": "fill_container"
+                      "width": "fill_container",
+                      "descendants": {
+                        "k4M8KH": {
+                          "height": 36
+                        },
+                        "G3z3dN": {
+                          "height": 36
+                        },
+                        "ZOhP1": {
+                          "height": 36
+                        },
+                        "IT3A9": {
+                          "height": 36
+                        },
+                        "YWUtE": {
+                          "height": 36
+                        }
+                      }
                     },
                     {
                       "id": "E6lwql",
@@ -36594,7 +35381,24 @@
                       "type": "ref",
                       "ref": "GBR5A",
                       "name": "Nav",
-                      "width": "fill_container"
+                      "width": "fill_container",
+                      "descendants": {
+                        "GbuAH": {
+                          "height": 36
+                        },
+                        "M6acQM": {
+                          "height": 36
+                        },
+                        "iuSKw": {
+                          "height": 36
+                        },
+                        "ZRAOq": {
+                          "height": 36
+                        },
+                        "eVlae": {
+                          "height": 36
+                        }
+                      }
                     },
                     {
                       "id": "e4y0o",
@@ -36865,7 +35669,24 @@
                       "type": "ref",
                       "ref": "SldPJ",
                       "name": "Nav",
-                      "width": "fill_container"
+                      "width": "fill_container",
+                      "descendants": {
+                        "k4M8KH": {
+                          "height": 36
+                        },
+                        "G3z3dN": {
+                          "height": 36
+                        },
+                        "ZOhP1": {
+                          "height": 36
+                        },
+                        "IT3A9": {
+                          "height": 36
+                        },
+                        "YWUtE": {
+                          "height": 36
+                        }
+                      }
                     },
                     {
                       "id": "arDIl",
@@ -38473,7 +37294,24 @@
                       "type": "ref",
                       "ref": "SldPJ",
                       "name": "Nav",
-                      "width": "fill_container"
+                      "width": "fill_container",
+                      "descendants": {
+                        "k4M8KH": {
+                          "height": 36
+                        },
+                        "G3z3dN": {
+                          "height": 36
+                        },
+                        "ZOhP1": {
+                          "height": 36
+                        },
+                        "IT3A9": {
+                          "height": 36
+                        },
+                        "YWUtE": {
+                          "height": 36
+                        }
+                      }
                     },
                     {
                       "id": "xIZoC",
@@ -39217,20 +38055,34 @@
                       "name": "Nav",
                       "width": "fill_container",
                       "descendants": {
+                        "k4M8KH": {
+                          "height": 36
+                        },
                         "G3z3dN": {
-                          "strokeWidth": 0
+                          "strokeWidth": 0,
+                          "fill": "#00000000",
+                          "stroke": "#00000000",
+                          "height": 36
                         },
                         "sOBZw": {
-                          "fill": "$text-zinc-400"
+                          "fill": "$text-zinc-400",
+                          "fontWeight": "600"
                         },
                         "ZOhP1": {
-                          "stroke": "$yellow-400",
-                          "strokeWidth": {
-                            "bottom": 2
-                          }
+                          "stroke": "#00000000",
+                          "strokeWidth": 0,
+                          "fill": "$brand-accent-tint",
+                          "height": 36
                         },
                         "rqfU1": {
-                          "fill": "$text-white"
+                          "fill": "$brand-accent",
+                          "fontWeight": "700"
+                        },
+                        "IT3A9": {
+                          "height": 36
+                        },
+                        "YWUtE": {
+                          "height": 36
                         }
                       }
                     },
@@ -40106,20 +38958,34 @@
                       "name": "Nav",
                       "width": "fill_container",
                       "descendants": {
+                        "k4M8KH": {
+                          "height": 36
+                        },
                         "G3z3dN": {
-                          "strokeWidth": 0
+                          "strokeWidth": 0,
+                          "fill": "#00000000",
+                          "stroke": "#00000000",
+                          "height": 36
                         },
                         "sOBZw": {
-                          "fill": "$text-zinc-400"
+                          "fill": "$text-zinc-400",
+                          "fontWeight": "600"
                         },
                         "ZOhP1": {
-                          "stroke": "$yellow-400",
-                          "strokeWidth": {
-                            "bottom": 2
-                          }
+                          "stroke": "#00000000",
+                          "strokeWidth": 0,
+                          "fill": "$brand-accent-tint",
+                          "height": 36
                         },
                         "rqfU1": {
-                          "fill": "$text-white"
+                          "fill": "$brand-accent",
+                          "fontWeight": "700"
+                        },
+                        "IT3A9": {
+                          "height": 36
+                        },
+                        "YWUtE": {
+                          "height": 36
                         }
                       }
                     },
@@ -40783,11 +39649,27 @@
                       "name": "Nav",
                       "width": "fill_container",
                       "descendants": {
+                        "k4M8KH": {
+                          "height": 36
+                        },
                         "G3z3dN": {
-                          "strokeWidth": 0
+                          "strokeWidth": 0,
+                          "fill": "#00000000",
+                          "stroke": "#00000000",
+                          "height": 36
                         },
                         "sOBZw": {
-                          "fill": "$text-zinc-400"
+                          "fill": "$text-zinc-400",
+                          "fontWeight": "600"
+                        },
+                        "ZOhP1": {
+                          "height": 36
+                        },
+                        "IT3A9": {
+                          "height": 36
+                        },
+                        "YWUtE": {
+                          "height": 36
                         }
                       }
                     },
@@ -40988,11 +39870,27 @@
                       "name": "Nav",
                       "width": "fill_container",
                       "descendants": {
+                        "k4M8KH": {
+                          "height": 36
+                        },
                         "G3z3dN": {
-                          "strokeWidth": 0
+                          "strokeWidth": 0,
+                          "fill": "#00000000",
+                          "stroke": "#00000000",
+                          "height": 36
                         },
                         "sOBZw": {
-                          "fill": "$text-zinc-400"
+                          "fill": "$text-zinc-400",
+                          "fontWeight": "600"
+                        },
+                        "ZOhP1": {
+                          "height": 36
+                        },
+                        "IT3A9": {
+                          "height": 36
+                        },
+                        "YWUtE": {
+                          "height": 36
                         }
                       }
                     },
@@ -42365,20 +41263,34 @@
                       "name": "Nav",
                       "width": "fill_container",
                       "descendants": {
+                        "k4M8KH": {
+                          "height": 36
+                        },
                         "G3z3dN": {
-                          "strokeWidth": 0
+                          "strokeWidth": 0,
+                          "fill": "#00000000",
+                          "stroke": "#00000000",
+                          "height": 36
                         },
                         "sOBZw": {
-                          "fill": "$text-zinc-400"
+                          "fill": "$text-zinc-400",
+                          "fontWeight": "600"
+                        },
+                        "ZOhP1": {
+                          "height": 36
                         },
                         "IT3A9": {
-                          "stroke": "$yellow-400",
-                          "strokeWidth": {
-                            "bottom": 2
-                          }
+                          "stroke": "#00000000",
+                          "strokeWidth": 0,
+                          "fill": "$brand-accent-tint",
+                          "height": 36
                         },
                         "Wsaxz": {
-                          "fill": "$text-white"
+                          "fill": "$brand-accent",
+                          "fontWeight": "700"
+                        },
+                        "YWUtE": {
+                          "height": 36
                         }
                       }
                     },
@@ -42975,20 +41887,34 @@
                       "name": "Nav",
                       "width": "fill_container",
                       "descendants": {
+                        "k4M8KH": {
+                          "height": 36
+                        },
                         "G3z3dN": {
-                          "strokeWidth": 0
+                          "strokeWidth": 0,
+                          "fill": "#00000000",
+                          "stroke": "#00000000",
+                          "height": 36
                         },
                         "sOBZw": {
-                          "fill": "$text-zinc-400"
+                          "fill": "$text-zinc-400",
+                          "fontWeight": "600"
+                        },
+                        "ZOhP1": {
+                          "height": 36
                         },
                         "IT3A9": {
-                          "stroke": "$yellow-400",
-                          "strokeWidth": {
-                            "bottom": 2
-                          }
+                          "stroke": "#00000000",
+                          "strokeWidth": 0,
+                          "fill": "$brand-accent-tint",
+                          "height": 36
                         },
                         "Wsaxz": {
-                          "fill": "$text-white"
+                          "fill": "$brand-accent",
+                          "fontWeight": "700"
+                        },
+                        "YWUtE": {
+                          "height": 36
                         }
                       }
                     },
@@ -43529,20 +42455,34 @@
                       "name": "Nav",
                       "width": "fill_container",
                       "descendants": {
+                        "k4M8KH": {
+                          "height": 36
+                        },
                         "G3z3dN": {
-                          "strokeWidth": 0
+                          "strokeWidth": 0,
+                          "fill": "#00000000",
+                          "stroke": "#00000000",
+                          "height": 36
                         },
                         "sOBZw": {
-                          "fill": "$text-zinc-400"
+                          "fill": "$text-zinc-400",
+                          "fontWeight": "600"
+                        },
+                        "ZOhP1": {
+                          "height": 36
+                        },
+                        "IT3A9": {
+                          "height": 36
                         },
                         "YWUtE": {
-                          "stroke": "$yellow-400",
-                          "strokeWidth": {
-                            "bottom": 2
-                          }
+                          "stroke": "#00000000",
+                          "strokeWidth": 0,
+                          "fill": "$brand-accent-tint",
+                          "height": 36
                         },
                         "XJFaM": {
-                          "fill": "$text-white"
+                          "fill": "$brand-accent",
+                          "fontWeight": "700"
                         }
                       }
                     },
@@ -44128,20 +43068,34 @@
                       "name": "Nav",
                       "width": "fill_container",
                       "descendants": {
+                        "k4M8KH": {
+                          "height": 36
+                        },
                         "G3z3dN": {
-                          "strokeWidth": 0
+                          "strokeWidth": 0,
+                          "fill": "#00000000",
+                          "stroke": "#00000000",
+                          "height": 36
                         },
                         "sOBZw": {
-                          "fill": "$text-zinc-400"
+                          "fill": "$text-zinc-400",
+                          "fontWeight": "600"
+                        },
+                        "ZOhP1": {
+                          "height": 36
+                        },
+                        "IT3A9": {
+                          "height": 36
                         },
                         "YWUtE": {
-                          "stroke": "$yellow-400",
-                          "strokeWidth": {
-                            "bottom": 2
-                          }
+                          "stroke": "#00000000",
+                          "strokeWidth": 0,
+                          "fill": "$brand-accent-tint",
+                          "height": 36
                         },
                         "XJFaM": {
-                          "fill": "$text-white"
+                          "fill": "$brand-accent",
+                          "fontWeight": "700"
                         }
                       }
                     },
@@ -45389,20 +44343,34 @@
                       "name": "Nav",
                       "width": "fill_container",
                       "descendants": {
+                        "k4M8KH": {
+                          "height": 36
+                        },
                         "G3z3dN": {
-                          "strokeWidth": 0
+                          "strokeWidth": 0,
+                          "fill": "#00000000",
+                          "stroke": "#00000000",
+                          "height": 36
                         },
                         "sOBZw": {
-                          "fill": "$text-zinc-400"
+                          "fill": "$text-zinc-400",
+                          "fontWeight": "600"
+                        },
+                        "ZOhP1": {
+                          "height": 36
+                        },
+                        "IT3A9": {
+                          "height": 36
                         },
                         "YWUtE": {
-                          "stroke": "$yellow-400",
-                          "strokeWidth": {
-                            "bottom": 2
-                          }
+                          "stroke": "#00000000",
+                          "strokeWidth": 0,
+                          "fill": "$brand-accent-tint",
+                          "height": 36
                         },
                         "XJFaM": {
-                          "fill": "$text-white"
+                          "fill": "$brand-accent",
+                          "fontWeight": "700"
                         }
                       }
                     },
@@ -46328,20 +45296,34 @@
                       "name": "Nav",
                       "width": "fill_container",
                       "descendants": {
+                        "k4M8KH": {
+                          "height": 36
+                        },
                         "G3z3dN": {
-                          "strokeWidth": 0
+                          "strokeWidth": 0,
+                          "fill": "#00000000",
+                          "stroke": "#00000000",
+                          "height": 36
                         },
                         "sOBZw": {
-                          "fill": "$text-zinc-400"
+                          "fill": "$text-zinc-400",
+                          "fontWeight": "600"
+                        },
+                        "ZOhP1": {
+                          "height": 36
+                        },
+                        "IT3A9": {
+                          "height": 36
                         },
                         "YWUtE": {
-                          "stroke": "$yellow-400",
-                          "strokeWidth": {
-                            "bottom": 2
-                          }
+                          "stroke": "#00000000",
+                          "strokeWidth": 0,
+                          "fill": "$brand-accent-tint",
+                          "height": 36
                         },
                         "XJFaM": {
-                          "fill": "$text-white"
+                          "fill": "$brand-accent",
+                          "fontWeight": "700"
                         }
                       }
                     },
@@ -47163,20 +46145,34 @@
                       "name": "Nav",
                       "width": "fill_container",
                       "descendants": {
+                        "k4M8KH": {
+                          "height": 36
+                        },
                         "G3z3dN": {
-                          "strokeWidth": 0
+                          "strokeWidth": 0,
+                          "fill": "#00000000",
+                          "stroke": "#00000000",
+                          "height": 36
                         },
                         "sOBZw": {
-                          "fill": "$text-zinc-400"
+                          "fill": "$text-zinc-400",
+                          "fontWeight": "600"
+                        },
+                        "ZOhP1": {
+                          "height": 36
+                        },
+                        "IT3A9": {
+                          "height": 36
                         },
                         "YWUtE": {
-                          "stroke": "$yellow-400",
-                          "strokeWidth": {
-                            "bottom": 2
-                          }
+                          "stroke": "#00000000",
+                          "strokeWidth": 0,
+                          "fill": "$brand-accent-tint",
+                          "height": 36
                         },
                         "XJFaM": {
-                          "fill": "$text-white"
+                          "fill": "$brand-accent",
+                          "fontWeight": "700"
                         }
                       }
                     },
@@ -47894,20 +46890,34 @@
                       "name": "Nav",
                       "width": "fill_container",
                       "descendants": {
+                        "k4M8KH": {
+                          "height": 36
+                        },
                         "G3z3dN": {
-                          "strokeWidth": 0
+                          "strokeWidth": 0,
+                          "fill": "#00000000",
+                          "stroke": "#00000000",
+                          "height": 36
                         },
                         "sOBZw": {
-                          "fill": "$text-zinc-400"
+                          "fill": "$text-zinc-400",
+                          "fontWeight": "600"
+                        },
+                        "ZOhP1": {
+                          "height": 36
+                        },
+                        "IT3A9": {
+                          "height": 36
                         },
                         "YWUtE": {
-                          "stroke": "$yellow-400",
-                          "strokeWidth": {
-                            "bottom": 2
-                          }
+                          "stroke": "#00000000",
+                          "strokeWidth": 0,
+                          "fill": "$brand-accent-tint",
+                          "height": 36
                         },
                         "XJFaM": {
-                          "fill": "$text-white"
+                          "fill": "$brand-accent",
+                          "fontWeight": "700"
                         }
                       }
                     },
@@ -48792,11 +47802,27 @@
                       "name": "Nav",
                       "width": "fill_container",
                       "descendants": {
+                        "k4M8KH": {
+                          "height": 36
+                        },
                         "G3z3dN": {
-                          "strokeWidth": 0
+                          "strokeWidth": 0,
+                          "fill": "#00000000",
+                          "stroke": "#00000000",
+                          "height": 36
                         },
                         "sOBZw": {
-                          "fill": "$text-zinc-400"
+                          "fill": "$text-zinc-400",
+                          "fontWeight": "600"
+                        },
+                        "ZOhP1": {
+                          "height": 36
+                        },
+                        "IT3A9": {
+                          "height": 36
+                        },
+                        "YWUtE": {
+                          "height": 36
                         },
                         "XXznN": {
                           "fill": "$ink",
@@ -50340,7 +49366,24 @@
                       "type": "ref",
                       "ref": "GBR5A",
                       "name": "Nav",
-                      "width": "fill_container"
+                      "width": "fill_container",
+                      "descendants": {
+                        "GbuAH": {
+                          "height": 36
+                        },
+                        "M6acQM": {
+                          "height": 36
+                        },
+                        "iuSKw": {
+                          "height": 36
+                        },
+                        "ZRAOq": {
+                          "height": 36
+                        },
+                        "eVlae": {
+                          "height": 36
+                        }
+                      }
                     },
                     {
                       "id": "z3fft0",
@@ -51529,90 +50572,6 @@
                                   "fontWeight": "500"
                                 }
                               ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "ec2TO",
-                              "name": "View",
-                              "fill": "$bg-zinc-700",
-                              "cornerRadius": "$radius-button",
-                              "gap": 4,
-                              "padding": 4,
-                              "children": [
-                                {
-                                  "type": "frame",
-                                  "id": "dmuN8",
-                                  "name": "List",
-                                  "height": 36,
-                                  "fill": "$bg-zinc-800",
-                                  "cornerRadius": "$radius-button",
-                                  "gap": 6,
-                                  "padding": [
-                                    0,
-                                    16
-                                  ],
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "icon",
-                                      "id": "IZE2q",
-                                      "name": "Icon",
-                                      "width": 14,
-                                      "height": 14,
-                                      "icon": "list",
-                                      "library": "lucide",
-                                      "fill": "$yellow-400"
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "ABp1u",
-                                      "name": "Label",
-                                      "fill": "$text-white",
-                                      "content": "LIST",
-                                      "fontFamily": "$font-sans",
-                                      "fontSize": 13,
-                                      "fontWeight": "600",
-                                      "letterSpacing": 0.8
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "HKvyQ",
-                                  "name": "Map",
-                                  "height": 36,
-                                  "cornerRadius": "$radius-button",
-                                  "gap": 6,
-                                  "padding": [
-                                    0,
-                                    16
-                                  ],
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "icon",
-                                      "id": "xzCcP",
-                                      "name": "Icon",
-                                      "width": 14,
-                                      "height": 14,
-                                      "icon": "map",
-                                      "library": "lucide",
-                                      "fill": "$text-zinc-400"
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "Cv1g3",
-                                      "name": "Label",
-                                      "fill": "$text-zinc-400",
-                                      "content": "MAP",
-                                      "fontFamily": "$font-sans",
-                                      "fontSize": 13,
-                                      "fontWeight": "600",
-                                      "letterSpacing": 0.8
-                                    }
-                                  ]
-                                }
-                              ]
                             }
                           ]
                         },
@@ -52311,7 +51270,24 @@
                       "type": "ref",
                       "ref": "SldPJ",
                       "name": "Nav",
-                      "width": "fill_container"
+                      "width": "fill_container",
+                      "descendants": {
+                        "k4M8KH": {
+                          "height": 36
+                        },
+                        "G3z3dN": {
+                          "height": 36
+                        },
+                        "ZOhP1": {
+                          "height": 36
+                        },
+                        "IT3A9": {
+                          "height": 36
+                        },
+                        "YWUtE": {
+                          "height": 36
+                        }
+                      }
                     },
                     {
                       "id": "rLPiS",
@@ -52432,20 +51408,34 @@
                       "name": "Nav",
                       "width": "fill_container",
                       "descendants": {
+                        "k4M8KH": {
+                          "height": 36
+                        },
                         "G3z3dN": {
-                          "strokeWidth": 0
+                          "strokeWidth": 0,
+                          "fill": "#00000000",
+                          "stroke": "#00000000",
+                          "height": 36
                         },
                         "sOBZw": {
-                          "fill": "$text-zinc-400"
+                          "fill": "$text-zinc-400",
+                          "fontWeight": "600"
                         },
                         "ZOhP1": {
-                          "stroke": "$yellow-400",
-                          "strokeWidth": {
-                            "bottom": 2
-                          }
+                          "stroke": "#00000000",
+                          "strokeWidth": 0,
+                          "fill": "$brand-accent-tint",
+                          "height": 36
                         },
                         "rqfU1": {
-                          "fill": "$text-white"
+                          "fill": "$brand-accent",
+                          "fontWeight": "700"
+                        },
+                        "IT3A9": {
+                          "height": 36
+                        },
+                        "YWUtE": {
+                          "height": 36
                         }
                       }
                     },
@@ -52639,7 +51629,24 @@
                       "type": "ref",
                       "ref": "SldPJ",
                       "name": "Nav",
-                      "width": "fill_container"
+                      "width": "fill_container",
+                      "descendants": {
+                        "k4M8KH": {
+                          "height": 36
+                        },
+                        "G3z3dN": {
+                          "height": 36
+                        },
+                        "ZOhP1": {
+                          "height": 36
+                        },
+                        "IT3A9": {
+                          "height": 36
+                        },
+                        "YWUtE": {
+                          "height": 36
+                        }
+                      }
                     },
                     {
                       "type": "frame",
@@ -52710,7 +51717,24 @@
                       "type": "ref",
                       "ref": "SldPJ",
                       "name": "Nav",
-                      "width": "fill_container"
+                      "width": "fill_container",
+                      "descendants": {
+                        "k4M8KH": {
+                          "height": 36
+                        },
+                        "G3z3dN": {
+                          "height": 36
+                        },
+                        "ZOhP1": {
+                          "height": 36
+                        },
+                        "IT3A9": {
+                          "height": 36
+                        },
+                        "YWUtE": {
+                          "height": 36
+                        }
+                      }
                     },
                     {
                       "type": "frame",
@@ -69085,319 +68109,6 @@
                             {
                               "type": "text",
                               "id": "D5eMa",
-                              "name": "Name",
-                              "fill": "$text-zinc-300",
-                              "textGrowth": "fixed-width",
-                              "width": "fill_container",
-                              "content": "Common / Footer",
-                              "lineHeight": 1.4,
-                              "fontFamily": "$font-sans",
-                              "fontSize": 12,
-                              "fontWeight": "normal"
-                            }
-                          ]
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
-                      "id": "Qr6r0",
-                      "name": "Page · Screen: Calendar · Map",
-                      "width": "fill_container",
-                      "fill": "$bg-zinc-800",
-                      "cornerRadius": "$radius-m",
-                      "stroke": "$bg-zinc-600",
-                      "strokeWidth": 1,
-                      "layout": "vertical",
-                      "gap": 8,
-                      "padding": 16,
-                      "children": [
-                        {
-                          "type": "text",
-                          "id": "V7XDfo",
-                          "name": "Page",
-                          "fill": "$text-white",
-                          "textGrowth": "fixed-width",
-                          "width": "fill_container",
-                          "content": "Calendar · Map",
-                          "fontFamily": "$font-sans",
-                          "fontSize": 17,
-                          "fontWeight": "700"
-                        },
-                        {
-                          "type": "text",
-                          "id": "bBT8B",
-                          "name": "Route",
-                          "fill": "$text-zinc-500",
-                          "content": "/calendar/map",
-                          "fontFamily": "$font-sans",
-                          "fontSize": 12,
-                          "fontWeight": "normal"
-                        },
-                        {
-                          "type": "frame",
-                          "id": "OfaSm",
-                          "name": "Block 1",
-                          "width": "fill_container",
-                          "gap": 8,
-                          "children": [
-                            {
-                              "type": "frame",
-                              "id": "ZgipM",
-                              "name": "Tag",
-                              "width": 46,
-                              "height": 18,
-                              "fill": "$ink",
-                              "cornerRadius": 4,
-                              "justifyContent": "center",
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "kNN2u",
-                                  "name": "Label",
-                                  "fill": "$on-ink",
-                                  "content": "BLOCK",
-                                  "fontFamily": "$font-sans",
-                                  "fontSize": 9,
-                                  "fontWeight": "700",
-                                  "letterSpacing": 0.6
-                                }
-                              ]
-                            },
-                            {
-                              "type": "text",
-                              "id": "rFQbd",
-                              "name": "Name",
-                              "fill": "$text-zinc-300",
-                              "textGrowth": "fixed-width",
-                              "width": "fill_container",
-                              "content": "Common / Nav · Signed in",
-                              "lineHeight": 1.4,
-                              "fontFamily": "$font-sans",
-                              "fontSize": 12,
-                              "fontWeight": "normal"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "IlZkH",
-                          "name": "Block 2",
-                          "width": "fill_container",
-                          "gap": 8,
-                          "children": [
-                            {
-                              "type": "frame",
-                              "id": "y21p6E",
-                              "name": "Tag",
-                              "width": 46,
-                              "height": 18,
-                              "fill": "$ink",
-                              "cornerRadius": 4,
-                              "justifyContent": "center",
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "GlYlY",
-                                  "name": "Label",
-                                  "fill": "$on-ink",
-                                  "content": "BLOCK",
-                                  "fontFamily": "$font-sans",
-                                  "fontSize": 9,
-                                  "fontWeight": "700",
-                                  "letterSpacing": 0.6
-                                }
-                              ]
-                            },
-                            {
-                              "type": "text",
-                              "id": "o6jgm",
-                              "name": "Name",
-                              "fill": "$text-zinc-300",
-                              "textGrowth": "fixed-width",
-                              "width": "fill_container",
-                              "content": "Common / Page Header",
-                              "lineHeight": 1.4,
-                              "fontFamily": "$font-sans",
-                              "fontSize": 12,
-                              "fontWeight": "normal"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "RuhAu",
-                          "name": "Block 3",
-                          "width": "fill_container",
-                          "gap": 8,
-                          "children": [
-                            {
-                              "type": "frame",
-                              "id": "ovd3q",
-                              "name": "Tag",
-                              "width": 46,
-                              "height": 18,
-                              "fill": "$ink",
-                              "cornerRadius": 4,
-                              "justifyContent": "center",
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "oi7MK",
-                                  "name": "Label",
-                                  "fill": "$on-ink",
-                                  "content": "BLOCK",
-                                  "fontFamily": "$font-sans",
-                                  "fontSize": 9,
-                                  "fontWeight": "700",
-                                  "letterSpacing": 0.6
-                                }
-                              ]
-                            },
-                            {
-                              "type": "text",
-                              "id": "YPEP0",
-                              "name": "Name",
-                              "fill": "$text-zinc-300",
-                              "textGrowth": "fixed-width",
-                              "width": "fill_container",
-                              "content": "Calendar / Finder",
-                              "lineHeight": 1.4,
-                              "fontFamily": "$font-sans",
-                              "fontSize": 12,
-                              "fontWeight": "normal"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "oopz5",
-                          "name": "Block 4",
-                          "width": "fill_container",
-                          "gap": 8,
-                          "children": [
-                            {
-                              "type": "frame",
-                              "id": "WpCax",
-                              "name": "Tag",
-                              "width": 46,
-                              "height": 18,
-                              "fill": "$bg-zinc-700",
-                              "cornerRadius": 4,
-                              "justifyContent": "center",
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "s6NjP",
-                                  "name": "Label",
-                                  "fill": "$text-white",
-                                  "content": "PART",
-                                  "fontFamily": "$font-sans",
-                                  "fontSize": 9,
-                                  "fontWeight": "700",
-                                  "letterSpacing": 0.6
-                                }
-                              ]
-                            },
-                            {
-                              "type": "text",
-                              "id": "B6OrP",
-                              "name": "Name",
-                              "fill": "$text-zinc-300",
-                              "textGrowth": "fixed-width",
-                              "width": "fill_container",
-                              "content": "Results Header",
-                              "lineHeight": 1.4,
-                              "fontFamily": "$font-sans",
-                              "fontSize": 12,
-                              "fontWeight": "normal"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "H91iGk",
-                          "name": "Block 5",
-                          "width": "fill_container",
-                          "gap": 8,
-                          "children": [
-                            {
-                              "type": "frame",
-                              "id": "I2tqh",
-                              "name": "Tag",
-                              "width": 46,
-                              "height": 18,
-                              "fill": "$bg-zinc-700",
-                              "cornerRadius": 4,
-                              "justifyContent": "center",
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "Z2QFDi",
-                                  "name": "Label",
-                                  "fill": "$text-white",
-                                  "content": "PART",
-                                  "fontFamily": "$font-sans",
-                                  "fontSize": 9,
-                                  "fontWeight": "700",
-                                  "letterSpacing": 0.6
-                                }
-                              ]
-                            },
-                            {
-                              "type": "text",
-                              "id": "QdT4t",
-                              "name": "Name",
-                              "fill": "$text-zinc-300",
-                              "textGrowth": "fixed-width",
-                              "width": "fill_container",
-                              "content": "Map — Common / Distance Badge",
-                              "lineHeight": 1.4,
-                              "fontFamily": "$font-sans",
-                              "fontSize": 12,
-                              "fontWeight": "normal"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "bHVjp",
-                          "name": "Block 6",
-                          "width": "fill_container",
-                          "gap": 8,
-                          "children": [
-                            {
-                              "type": "frame",
-                              "id": "btyUR",
-                              "name": "Tag",
-                              "width": 46,
-                              "height": 18,
-                              "fill": "$ink",
-                              "cornerRadius": 4,
-                              "justifyContent": "center",
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "WBeCh",
-                                  "name": "Label",
-                                  "fill": "$on-ink",
-                                  "content": "BLOCK",
-                                  "fontFamily": "$font-sans",
-                                  "fontSize": 9,
-                                  "fontWeight": "700",
-                                  "letterSpacing": 0.6
-                                }
-                              ]
-                            },
-                            {
-                              "type": "text",
-                              "id": "fAQ4h",
                               "name": "Name",
                               "fill": "$text-zinc-300",
                               "textGrowth": "fixed-width",

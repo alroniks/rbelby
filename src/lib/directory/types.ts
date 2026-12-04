@@ -22,7 +22,10 @@ export interface BrevlyDirectoryClub {
   source: 'brevly';
   acpCode?: string;
   name: string;
+  city?: string;
   eventsCount: number;
+  ridersCount?: number;
+  seasonKm?: number;
   nextStartDate?: string;
   club: PublicClubSummary;
 }
@@ -33,6 +36,8 @@ export interface ExternalDirectoryClub {
   name: string;
   city?: string;
   eventsCount: number;
+  ridersCount?: number;
+  seasonKm?: number;
   nextStartDate?: string;
   externalUrl?: string;
 }

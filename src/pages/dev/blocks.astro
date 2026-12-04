@@ -11,6 +11,8 @@ import Button from '../../components/Button.astro';
 import AlertsCard from '../../components/calendar/AlertsCard.astro';
 import DayPopover from '../../components/calendar/DayPopover.astro';
 import YearOverview from '../../components/calendar/YearOverview.astro';
+import ClubCard from '../../components/club/ClubCard.astro';
+import ClubsInNumbers from '../../components/club/ClubsInNumbers.astro';
 import Breadcrumbs from '../../components/common/Breadcrumbs.astro';
 import CtaBand from '../../components/common/CtaBand.astro';
 import DataNotice from '../../components/common/DataNotice.astro';
@@ -29,20 +31,29 @@ import SupportBand from '../../components/common/SupportBand.astro';
 import SupportCard from '../../components/common/SupportCard.astro';
 import ControlTimeline from '../../components/event/ControlTimeline.astro';
 import LegPopover from '../../components/event/LegPopover.astro';
-import { getSiteLinks, getSiteShell } from '../../content.config';
+import {
+  getSiteClubsInNumbers,
+  getSiteLinks,
+  getSiteShell,
+} from '../../content.config';
 import { getLangFromUrl, useTranslatedPath } from '../../i18n/utils';
 import Layout from '../../layouts/Layout.astro';
 import {
   ControlPointSchema,
   DateWindowSchema,
+  PublicClubSummarySchema,
   PublicEventSchema,
   TrackSchema,
 } from '../../lib/brevly';
-import type { DirectoryEvent } from '../../lib/directory/types';
+import type { DirectoryClub, DirectoryEvent } from '../../lib/directory/types';
 
 const lang = getLangFromUrl(Astro.url, Astro.originPathname);
 const translatePath = useTranslatedPath(lang);
-const [links, shell] = await Promise.all([getSiteLinks(), getSiteShell(lang)]);
+const [links, shell, clubsInNumbers] = await Promise.all([
+  getSiteLinks(),
+  getSiteShell(lang),
+  getSiteClubsInNumbers(lang),
+]);
 
 const baseDevHref = translatePath('/dev/blocks');
 const buildPageHref = (page: number) =>
@@ -178,6 +189,36 @@ const sampleOverviewEvents: DirectoryEvent[] = [
     clubName: 'Minsk Cycling Club',
     clubAcpCode: '520001',
     status: 'scheduled',
+  },
+];
+
+const sampleClubs: DirectoryClub[] = [
+  {
+    source: 'brevly',
+    acpCode: '520001',
+    name: 'Eight Cycling Club',
+    city: 'Minsk',
+    eventsCount: 14,
+    nextStartDate: '2027-05-02',
+    club: create(PublicClubSummarySchema, {
+      id: '2100000000001',
+      name: 'Eight Cycling Club',
+      regionCode: 'by',
+      eventsCount: 14,
+      nextStartDate: '2027-05-02',
+      publicUrl: 'https://brevly.app/by/clubs/2100000000001',
+    }),
+  },
+  {
+    source: 'external',
+    acpCode: '520002',
+    name: 'Siabry Randonneurs',
+    city: 'Minsk',
+    eventsCount: 9,
+    ridersCount: 128,
+    seasonKm: 61000,
+    nextStartDate: '2027-04-17',
+    externalUrl: 'https://forum.poehali.net/',
   },
 ];
 ---
@@ -325,7 +366,7 @@ const sampleOverviewEvents: DirectoryEvent[] = [
                     kind: 'fest_date',
                     typeLabel: 'Fest date',
                     title: 'Summer Fest 200',
-                    meta: 'Minsk Cycling Club · Homologation day',
+                    meta: 'Minsk Cycling Club, Homologation day',
                     distanceLabel: '200 km',
                     distanceBand: '200',
                     href: '/calendar',
@@ -334,7 +375,7 @@ const sampleOverviewEvents: DirectoryEvent[] = [
                     kind: 'window',
                     typeLabel: 'Extended window',
                     title: 'Naliboki Flexible 300',
-                    meta: 'Siabry Randonneurs · Ride any day Jun 12 – 20',
+                    meta: 'Siabry Randonneurs, Ride any day Jun 12 – 20',
                     distanceLabel: '300 km',
                     distanceBand: '300',
                     href: '/calendar',
@@ -346,13 +387,13 @@ const sampleOverviewEvents: DirectoryEvent[] = [
             <LegPopover
               lang={lang}
               preview={{
-                eyebrow: 'Leg 2 · Control 1 → Control 2',
+                eyebrow: 'Leg 2: Control 1 → Control 2',
                 routeTitle: 'Lahojsk → Doksycy',
                 kmPill: '89 km',
                 segmentValue: '62 → 151',
                 estTimeValue: '3h 40m',
                 windowValue: '+04:26 – +10:04',
-                footerText: 'Doksycy, cafe Kryvicy · closes +10:04',
+                footerText: 'Doksycy, cafe Kryvicy, closes +10:04',
               }}
             />
           </div>
@@ -470,6 +511,22 @@ const sampleOverviewEvents: DirectoryEvent[] = [
           />
           <SupportBand variant="card" />
         </div>
+      </section>
+
+      <section class="flex flex-col gap-6">
+        <h2 class="font-heading text-text text-[20px] font-extrabold uppercase">
+          Club Cards & Clubs In Numbers
+        </h2>
+        <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {sampleClubs.map((club) => (
+            <ClubCard
+              club={club}
+              lang={lang}
+              statsYear={clubsInNumbers.statsYear}
+            />
+          ))}
+        </div>
+        <ClubsInNumbers content={clubsInNumbers} />
       </section>
 
       <section class="flex flex-col gap-6">

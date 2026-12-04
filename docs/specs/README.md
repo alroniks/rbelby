@@ -50,7 +50,7 @@ Specs 0006–0009 are superseded by the live pages below; 0010–0016 of the old
 
 ## M2 · After the MVP — 2027
 
-**Progress:** 5/9 specs done
+**Progress:** 6/10 specs done
 
 | #                                                         | Spec                                              | Readiness                  | Depends on       |
 | --------------------------------------------------------- | ------------------------------------------------- | -------------------------- | ---------------- |
@@ -63,6 +63,7 @@ Specs 0006–0009 are superseded by the live pages below; 0010–0016 of the old
 | [0034](./done/0034-mobile-responsive-polish.done.md)      | Mobile responsive layout & overflow fixes         | Done                       | 0021–0028        |
 | [0035](./done/0035-design-alignment-sync.done.md)         | Public site design sync & page alignment          | Done                       | 0019–0034        |
 | [0036](./0036-flagship-banner-nearest-starts.md)          | Flagship banner: pinned slides and nearest starts | Placeholder                | 0032             |
+| [0037](./done/0037-clubs-directory-alignment.done.md)     | Clubs directory design alignment                  | Done                       | 0023, 0032, 0035 |
 
 ---
 

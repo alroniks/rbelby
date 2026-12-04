@@ -1,0 +1,34 @@
+{
+  "statsYear": 2026,
+  "ridersCount": "683",
+  "citiesCountFallback": 6,
+  "kilometres": {
+    "title": "Километры за сезон 2026",
+    "subtitle": "По завершённым бреветам и фестам: 235 000 км вместе по дорогам Беларуси.",
+    "clubs": [
+      { "name": "Minsk Cycling Club", "km": 96000, "kmLabel": "96K км" },
+      { "name": "Siabry Randonneurs", "km": 61000, "kmLabel": "61K км" },
+      { "name": "Gomel Brevet Club", "km": 28000, "kmLabel": "28K км" },
+      { "name": "Hrodna Audax", "km": 22000, "kmLabel": "22K км" },
+      { "name": "Brest Randonneurs", "km": 19000, "kmLabel": "19K км" },
+      { "name": "Viciebsk Riders", "km": 9000, "kmLabel": "9K км" }
+    ]
+  },
+  "tiles": [
+    {
+      "icon": "user-plus",
+      "value": "54",
+      "label": "новых участников вступили в клубы за сезон"
+    },
+    {
+      "icon": "sparkles",
+      "value": "81",
+      "label": "финиш на первом в жизни бревете"
+    },
+    {
+      "icon": "award",
+      "value": "37",
+      "label": "Суперрандоннёров в 2026 году"
+    }
+  ]
+}
