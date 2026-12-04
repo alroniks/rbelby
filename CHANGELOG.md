@@ -1,5 +1,19 @@
 # rbelby
 
+## 0.8.0
+
+### Minor Changes
+
+- 3147590: **Implement client-side Story and PNG poster export in event ShareCard** (#214)
+
+### Patch Changes
+
+- dee59a7: **Rewrite public copy to sound human and drop untrue claims** (#206)
+- b478624: **Align public site components and pages with updated rbel.by design** (#216)
+- 2031e04: **Fix mobile view transition rejections and instrument Dataflare conversion events** (#217)
+- 268cc33: **Align clubs directory with design, remove middle dots, and center badge and input text** (#218)
+- bf6123e: **Ignore local working directory in Git and Prettier** (#219)
+
 ## 0.7.0
 
 ### Minor Changes
