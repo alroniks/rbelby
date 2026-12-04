@@ -53,9 +53,14 @@ export function buildAlternateUrls(
   ];
 }
 
+/** Serializes data safely for inline `<script>` elements by escaping `<` as `\u003c`. */
+export function serializeInlineJson(value: unknown): string {
+  return JSON.stringify(value).replace(/</g, '\\u003c');
+}
+
 /** Serializes JSON-LD safely for inline `<script type="application/ld+json">`. */
 export function serializeJsonLd(value: unknown): string {
-  return JSON.stringify(value).replace(/</g, '\\u003c');
+  return serializeInlineJson(value);
 }
 
 /** Returns `true` when any index-blocking query key is present in the URL. */

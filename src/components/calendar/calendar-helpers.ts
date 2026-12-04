@@ -48,15 +48,26 @@ export {
 export const DISTANCE_BANDS = ['200', '300', '400', '600', '1000'] as const;
 export type DistanceBand = (typeof DISTANCE_BANDS)[number];
 
+export const DISTANCE_FILTERS = [
+  '200',
+  '300',
+  '400',
+  '600',
+  '600plus',
+  '1000',
+] as const;
+export type DistanceFilter = (typeof DISTANCE_FILTERS)[number];
+
 export const EVENT_TYPES = ['brevet', 'fest', 'fleche'] as const;
 export type EventTypeFilter = (typeof EVENT_TYPES)[number];
 
 export interface CalendarFilters {
   month?: string;
-  distance?: DistanceBand;
+  distance?: DistanceFilter;
   type?: EventTypeFilter;
   weekends?: boolean;
   open?: boolean;
+  big?: boolean;
 }
 
 export interface MonthGroup<
@@ -199,16 +210,18 @@ export function parseCalendarFilters(
 ): CalendarFilters {
   const rawMonth = searchParams.get('month')?.trim() ?? '';
   const rawDistance = searchParams.get('distance')?.trim() ?? '';
+  const normalizedDistance = rawDistance === '600+' ? '600plus' : rawDistance;
   const rawType = searchParams.get('type')?.trim().toLowerCase() ?? '';
   const rawWeekends = searchParams.get('weekends')?.trim() ?? '';
   const rawOpen = searchParams.get('open')?.trim() ?? '';
+  const rawBig = searchParams.get('big')?.trim() ?? '';
 
   const filters: CalendarFilters = {};
   if (MONTH_KEY_RE.test(rawMonth)) {
     filters.month = rawMonth;
   }
-  if ((DISTANCE_BANDS as readonly string[]).includes(rawDistance)) {
-    filters.distance = rawDistance as DistanceBand;
+  if ((DISTANCE_FILTERS as readonly string[]).includes(normalizedDistance)) {
+    filters.distance = normalizedDistance as DistanceFilter;
   }
   if ((EVENT_TYPES as readonly string[]).includes(rawType)) {
     filters.type = rawType as EventTypeFilter;
@@ -219,6 +232,9 @@ export function parseCalendarFilters(
   if (rawOpen === '1') {
     filters.open = true;
   }
+  if (rawBig === '1' && !filters.distance && !filters.type) {
+    filters.big = true;
+  }
   return filters;
 }
 
@@ -228,11 +244,12 @@ export function hasActiveFilters(filters: CalendarFilters): boolean {
     filters.distance ||
     filters.type ||
     filters.weekends ||
-    filters.open
+    filters.open ||
+    filters.big
   );
 }
 
-export function distanceBandToRange(band: DistanceBand): {
+export function distanceBandToRange(band: DistanceFilter): {
   minDistanceKm: number;
   maxDistanceKm?: number;
 } {
@@ -245,6 +262,8 @@ export function distanceBandToRange(band: DistanceBand): {
       return { minDistanceKm: 400, maxDistanceKm: 599 };
     case '600':
       return { minDistanceKm: 600, maxDistanceKm: 999 };
+    case '600plus':
+      return { minDistanceKm: 600 };
     case '1000':
       return { minDistanceKm: 1000 };
   }
@@ -275,6 +294,9 @@ export function buildCalendarHref(
   if (filters.type) params.set('type', filters.type);
   if (filters.weekends) params.set('weekends', '1');
   if (filters.open) params.set('open', '1');
+  if (filters.big && !filters.distance && !filters.type) {
+    params.set('big', '1');
+  }
   const qs = params.toString();
   return qs ? `${calendarPath}?${qs}` : calendarPath;
 }

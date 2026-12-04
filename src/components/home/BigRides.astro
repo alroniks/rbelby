@@ -52,7 +52,7 @@ const bigRides = eventsResult.data.filter((ev) => {
             year: seasonYear,
           })}
           viewAllLabel={t('home.big_rides.view_all')}
-          viewAllHref="/calendar?distance=600"
+          viewAllHref="/calendar?big=1"
           lang={lang}
         >
           <button
@@ -131,4 +131,18 @@ const bigRides = eventsResult.data.filter((ev) => {
 
   bindBigRidesSliders();
   document.addEventListener('astro:page-load', bindBigRidesSliders);
+
+  const win = window as unknown as Record<string, unknown>;
+  if (!win.__rbelBigRidesObserver) {
+    win.__rbelBigRidesObserver = true;
+    const observer = new MutationObserver(() => {
+      if (document.querySelector('[data-big-rides]:not([data-bound="true"])')) {
+        bindBigRidesSliders();
+      }
+    });
+    observer.observe(document.documentElement, {
+      childList: true,
+      subtree: true,
+    });
+  }
 </script>

@@ -6,6 +6,7 @@
  */
 import { getLangFromUrl, useTranslations } from '../../i18n/utils';
 import type { BrevlyLocale, ControlPoint } from '../../lib/brevly';
+import { serializeInlineJson } from '../../lib/seo';
 import { selectPluralForm } from '../common/event-helpers';
 import LegPopover, { type RenderedLegPopoverPayload } from './LegPopover.astro';
 import { formatNumber, interpolate } from './event-page';
@@ -128,7 +129,7 @@ const endAxisText = lastCtrl
       })
   : '';
 
-const serializedLegs = JSON.stringify(
+const serializedLegs = serializeInlineJson(
   Object.fromEntries(legs.map((leg) => [String(leg.index), leg]))
 );
 ---

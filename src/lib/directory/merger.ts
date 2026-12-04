@@ -520,6 +520,11 @@ export function filterDirectoryEvents(
       );
       if (!matchesDistance) return false;
     }
+    if (filters.big) {
+      const matchesBig =
+        ev.type === 'fleche' || ev.distancesKm.some((km) => km >= 600);
+      if (!matchesBig) return false;
+    }
     if (filters.type && ev.type !== filters.type) {
       return false;
     }

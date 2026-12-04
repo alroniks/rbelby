@@ -84,7 +84,7 @@ const overviewEvents = filters.month
   ? rawSeasonEvents
   : [
       ...events,
-      ...(filters.distance || filters.type || filters.open
+      ...(filters.distance || filters.type || filters.open || filters.big
         ? []
         : cyclingEvents),
     ];
@@ -126,9 +126,17 @@ if (filters.month) {
 if (filters.distance) {
   filterSummaryParts.push(
     formatMessage(t('calendar.finder.distance_km_label'), {
-      km: filters.distance === '1000' ? '1000+' : filters.distance,
+      km:
+        filters.distance === '1000'
+          ? '1000+'
+          : filters.distance === '600plus'
+            ? '600+'
+            : filters.distance,
     })
   );
+}
+if (filters.big) {
+  filterSummaryParts.push(t('calendar.finder.big_rides'));
 }
 if (filters.type) {
   filterSummaryParts.push(typeLabelMap[filters.type]);

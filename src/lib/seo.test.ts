@@ -18,6 +18,7 @@ import {
   OG_LOCALE,
   resolveDefaultOgImageUrl,
   resolveRobotsDirective,
+  serializeInlineJson,
   serializeJsonLd,
   SITE_LOCALES,
 } from './seo';
@@ -76,7 +77,15 @@ describe('SEO locale and OpenGraph image helpers', () => {
     ]);
   });
 
-  it('escapes < characters when serializing JSON-LD', () => {
+  it('escapes < characters when serializing inline JSON and JSON-LD', () => {
+    const inlinePayload = {
+      title: '</script><img src=x onerror=alert(1)>',
+    };
+    const inlineSerialized = serializeInlineJson(inlinePayload);
+    expect(inlineSerialized).not.toContain('<');
+    expect(inlineSerialized).toContain('\\u003c/script>');
+    expect(JSON.parse(inlineSerialized)).toEqual(inlinePayload);
+
     const serialized = serializeJsonLd({
       name: 'Test </script><script>alert(1)</script>',
     });

@@ -452,6 +452,7 @@
   "calendar.finder.distance_km_label": "{km} km",
   "calendar.finder.weekends_only": "Weekends only",
   "calendar.finder.registration_open": "Registration open",
+  "calendar.finder.big_rides": "600+ km & Flèche",
   "calendar.finder.count_one": "{matched} of {total} event",
   "calendar.finder.count_few": "{matched} of {total} events",
   "calendar.finder.count_many": "{matched} of {total} events",

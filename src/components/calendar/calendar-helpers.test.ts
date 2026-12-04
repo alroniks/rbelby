@@ -140,18 +140,51 @@ describe('parseCalendarFilters', () => {
       parseCalendarFilters(new URLSearchParams('weekends=yes&open=false'))
     ).toEqual({});
   });
+
+  it('parses distance=600plus and big=1 and lets explicit distance or type supersede big', () => {
+    expect(
+      parseCalendarFilters(new URLSearchParams('distance=600plus'))
+    ).toEqual({
+      distance: '600plus',
+    });
+    expect(
+      parseCalendarFilters(new URLSearchParams('distance=600%2B'))
+    ).toEqual({
+      distance: '600plus',
+    });
+    expect(parseCalendarFilters(new URLSearchParams('big=1'))).toEqual({
+      big: true,
+    });
+    expect(
+      parseCalendarFilters(new URLSearchParams('big=1&distance=300'))
+    ).toEqual({
+      distance: '300',
+    });
+    expect(
+      parseCalendarFilters(new URLSearchParams('big=1&type=fest'))
+    ).toEqual({
+      type: 'fest',
+    });
+  });
 });
 
 describe('hasActiveFilters, buildCalendarHref, and filtersToListEventsParams', () => {
-  it('treats weekends and open flags as active filters', () => {
+  it('treats weekends, open, and big flags as active filters', () => {
     expect(hasActiveFilters({})).toBe(false);
     expect(hasActiveFilters({ weekends: true })).toBe(true);
     expect(hasActiveFilters({ open: true })).toBe(true);
+    expect(hasActiveFilters({ big: true })).toBe(true);
     expect(hasActiveFilters({ month: '2027-05' })).toBe(true);
   });
 
-  it('serializes active filters including weekends=1 and open=1 and omits cleared ones', () => {
+  it('serializes active filters including weekends=1, open=1, and big=1 and omits superseded ones', () => {
     expect(buildCalendarHref('/calendar', {})).toBe('/calendar');
+    expect(buildCalendarHref('/calendar', { big: true })).toBe(
+      '/calendar?big=1'
+    );
+    expect(
+      buildCalendarHref('/calendar', { big: true, distance: '600plus' })
+    ).toBe('/calendar?distance=600plus');
     expect(
       buildCalendarHref('/calendar', {
         month: '2027-05',
@@ -204,6 +237,9 @@ describe('distanceBandToRange', () => {
     expect(distanceBandToRange('600')).toEqual({
       minDistanceKm: 600,
       maxDistanceKm: 999,
+    });
+    expect(distanceBandToRange('600plus')).toEqual({
+      minDistanceKm: 600,
     });
     expect(distanceBandToRange('1000')).toEqual({
       minDistanceKm: 1000,

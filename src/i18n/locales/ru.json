@@ -452,6 +452,7 @@
   "calendar.finder.distance_km_label": "{km} км",
   "calendar.finder.weekends_only": "Только выходные",
   "calendar.finder.registration_open": "Регистрация открыта",
+  "calendar.finder.big_rides": "600+ км и Флеш",
   "calendar.finder.count_one": "{matched} из {total} заезда",
   "calendar.finder.count_few": "{matched} из {total} заездов",
   "calendar.finder.count_many": "{matched} из {total} заездов",

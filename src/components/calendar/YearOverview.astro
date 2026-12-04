@@ -7,6 +7,7 @@
  */
 import type { BrevlyLocale, PublicEvent } from '../../lib/brevly';
 import type { DirectoryEvent } from '../../lib/directory/types';
+import { serializeInlineJson } from '../../lib/seo';
 import { useTranslatedPath, useTranslations } from '../../i18n/utils';
 import DayPopover, {
   type RenderedPopoverItem,
@@ -192,7 +193,7 @@ for (const month of months) {
   }
 }
 
-const serializedPayloads = JSON.stringify(dayPayloads);
+const serializedPayloads = serializeInlineJson(dayPayloads);
 
 const OVERLAP_DOT_CLASS: Record<OverviewOverlapDotKind, string> = {
   accent: 'bg-brand-accent',
@@ -658,4 +659,20 @@ const legendItems = [
 
   bindYearOverviews();
   document.addEventListener('astro:page-load', bindYearOverviews);
+
+  const win = window as unknown as Record<string, unknown>;
+  if (!win.__rbelYearOverviewObserver) {
+    win.__rbelYearOverviewObserver = true;
+    const observer = new MutationObserver(() => {
+      if (
+        document.querySelector('[data-year-overview]:not([data-bound="true"])')
+      ) {
+        bindYearOverviews();
+      }
+    });
+    observer.observe(document.documentElement, {
+      childList: true,
+      subtree: true,
+    });
+  }
 </script>
