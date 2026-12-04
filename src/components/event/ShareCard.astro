@@ -44,6 +44,8 @@ const telegramShareHref = `https://t.me/share/url?url=${encodeURIComponent(canon
 
 <aside
   data-share-card
+  data-share-event-id={event.id}
+  data-share-locale={locale}
   data-poster-title={event.name}
   data-poster-type-badge={typeBadge}
   data-poster-date={dateText}
@@ -132,12 +134,6 @@ const telegramShareHref = `https://t.me/share/url?url=${encodeURIComponent(canon
       data-share-event-story
       data-story-label={t('event.share.story')}
       data-saved-label={t('event.share.saved')}
-      {...glassEventAttrs('content_shared', {
-        target: 'event',
-        method: 'story',
-        event_id: event.id,
-        locale,
-      })}
       class="border-border-strong text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-flex h-10 min-w-0 cursor-pointer items-center justify-center gap-2 border px-3 text-[13px] font-semibold transition-colors disabled:pointer-events-none disabled:opacity-55"
     >
       <svg
@@ -169,12 +165,6 @@ const telegramShareHref = `https://t.me/share/url?url=${encodeURIComponent(canon
       data-save-event-poster
       data-save-label={t('event.share.save_image')}
       data-saved-label={t('event.share.saved')}
-      {...glassEventAttrs('content_shared', {
-        target: 'event',
-        method: 'save_image',
-        event_id: event.id,
-        locale,
-      })}
       class="border-border-strong text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-flex h-10 min-w-0 cursor-pointer items-center justify-center gap-2 border px-3 text-[13px] font-semibold transition-colors disabled:pointer-events-none disabled:opacity-55"
     >
       <Download
@@ -195,12 +185,25 @@ const telegramShareHref = `https://t.me/share/url?url=${encodeURIComponent(canon
 </aside>
 
 <script>
+  import { captureGlassEvent } from '../../lib/analytics';
   import {
     canSharePosterFiles,
     createPosterStore,
     type EventPosterData,
     type PreparedEventPoster,
   } from './share-poster';
+
+  const trackEventShare = (
+    card: HTMLElement,
+    method: 'story' | 'save_image'
+  ) => {
+    captureGlassEvent('content_shared', {
+      target: 'event',
+      method,
+      event_id: card.dataset.shareEventId,
+      locale: card.dataset.shareLocale,
+    });
+  };
 
   const feedbackTimers = new WeakMap<HTMLButtonElement, number>();
 
@@ -374,6 +377,18 @@ const telegramShareHref = `https://t.me/share/url?url=${encodeURIComponent(canon
         }
 
         if (storyBtn) {
+          const shareOrDownloadStory = async (
+            ready: PreparedEventPoster
+          ): Promise<boolean> => {
+            const outcome = await invokeNativeShare(ready);
+            if (outcome === 'shared') return true;
+            if (outcome === 'fallback') {
+              downloadPoster(ready, storyBtn, 'story');
+              return true;
+            }
+            return false;
+          };
+
           storyBtn.addEventListener('click', async () => {
             if (card.dataset.posterBusy === '1') return;
             card.dataset.posterBusy = '1';
@@ -384,19 +399,18 @@ const telegramShareHref = `https://t.me/share/url?url=${encodeURIComponent(canon
                 const cached = posterStore.getReady();
                 if (cached) {
                   // Invoke Web Share synchronously within transient user activation.
-                  const outcome = await invokeNativeShare(cached);
-                  if (outcome === 'fallback') {
-                    downloadPoster(cached, storyBtn, 'story');
+                  if (await shareOrDownloadStory(cached)) {
+                    trackEventShare(card, 'story');
                   }
                   return;
                 }
 
                 const prepared = await posterStore.prepare();
-                if (navigator.userActivation?.isActive !== false) {
-                  const outcome = await invokeNativeShare(prepared);
-                  if (outcome === 'fallback') {
-                    downloadPoster(prepared, storyBtn, 'story');
-                  }
+                if (
+                  navigator.userActivation?.isActive !== false &&
+                  (await shareOrDownloadStory(prepared))
+                ) {
+                  trackEventShare(card, 'story');
                 }
                 return;
               }
@@ -404,6 +418,7 @@ const telegramShareHref = `https://t.me/share/url?url=${encodeURIComponent(canon
               const prepared =
                 posterStore.getReady() ?? (await posterStore.prepare());
               downloadPoster(prepared, storyBtn, 'story');
+              trackEventShare(card, 'story');
             } catch {
               // Poster export unavailable in this browser context.
             } finally {
@@ -423,6 +438,7 @@ const telegramShareHref = `https://t.me/share/url?url=${encodeURIComponent(canon
               const prepared =
                 posterStore.getReady() ?? (await posterStore.prepare());
               downloadPoster(prepared, saveBtn, 'save');
+              trackEventShare(card, 'save_image');
             } catch {
               // Poster export unavailable in this browser context.
             } finally {
