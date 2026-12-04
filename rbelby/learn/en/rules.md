@@ -6,31 +6,30 @@ order: 2
 icon: scroll-text
 ---
 
-Brevets are not races. They test endurance, self-reliance and camaraderie — and the rules exist to keep that fair and safe for everyone on the road.
+Brevets are not races. The rules keep them fair and safe for everyone on the road.
 
 ## Self-sufficiency
 
-No personal support cars or follow vehicles are allowed between controls. Help from other riders is fine; so is anything you can buy or find in public places along the road. Personal support is permitted only at the control points themselves.
+No support cars or follow vehicles are allowed between controls. Help from other riders is fine, and so is anything you can buy or find along the road. Friends and family can help you only at the controls.
 
 ## Controls
 
-To validate your ride, pass through every control point in order within its opening and closing window:
+Pass every control in order, inside its time window.
 
-- Every control has an opening and a closing time: 34 km/h for opening, 15 km/h for closing (on distances over 600 km, the closing average is lower).
-- Check in at each control — in the Brevly bot or by SMS with the control code.
-- The route cue sheet names something to photograph at each control. It serves as backup proof if your GPS track or mobile connection fails.
+- Each control has an opening and a closing time. Usually only the closing time is checked. It is based on a minimum average of 15 km/h up to 600 km, and a little lower on longer rides.
+- The event page lists the times for every control. On Brevly they are calculated from the ACP table.
+- How you check in depends on the event. On Brevly you check in from your phone.
+- Some organizers ask for a photo at a control as extra proof. The event page says if you need one.
 
 ## Required gear
 
-Safety after dark and in bad weather is every rider's responsibility:
-
-- Front white and rear red lights, fixed to the bike and ready to run.
-- A reflective vest or sash after dark and in low visibility.
-- A cycling helmet worn at all times on the route.
-- Your phone with the GPX route and the Brevly bot for control check-ins.
+- A white front light and a red rear light, fixed to the bike and working.
+- Reflective clothing or a vest after dark and in poor visibility. Road rules in Belarus require it.
+- A helmet, worn the whole ride. It is required on every brevet in Belarus.
+- A phone with the route and a way to check in.
 
 ## Staying on the route
 
-Stay on the official route and obey local traffic laws. Shortcuts are not allowed: if you leave the route for food, repairs, or sleep, return to the exact point where you left it before continuing.
+Stay on the route and follow traffic rules. No shortcuts. If you leave the route for food, repairs or sleep, come back to the point where you left it.
 
-> Brevets are not races. Help a rider in trouble before you think about your time.
+> If a rider is in trouble, stop and help. Your time can wait.

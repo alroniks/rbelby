@@ -1,15 +1,15 @@
 {
   "seasonLabel": "2027 Season",
   "seasonState": "Open",
-  "seasonNote": "Audax Club Parisien · Belarus",
-  "title": "Become a\nSuper Randonneur",
-  "lead": "Self-supported brevets, fests, and Flèche events across Belarus, homologated by Audax Club Parisien. Pick a distance from 200 to 1200 km, register in a minute on Brevly, and check in from your phone.",
+  "seasonNote": "Brevets in Belarus",
+  "title": "200 km is closer\nthan you think",
+  "lead": "A brevet is a long ride on a set route, from 200 km up, with controls and a time limit. It is not a race. You ride at your own pace, and finishing in time is all that counts. Here are all the brevets in Belarus this season.",
   "primaryLabel": "Find a ride",
   "primaryHref": "/calendar",
-  "secondaryLabel": "Find a club",
-  "secondaryHref": "/clubs",
+  "secondaryLabel": "What is a brevet",
+  "secondaryHref": "/learn/what-is-a-brevet",
   "ctaTitle": "Questions before your first 200?",
-  "ctaDescription": "Riders of the region answer in our Telegram chat: gear, pacing, controls, night riding.",
+  "ctaDescription": "Ask the riders in our Telegram chat about gear, pacing, controls or riding at night.",
   "ctaLabel": "Join the chat",
   "ctaHref": "https://t.me/randonneurs_belarus"
 }
