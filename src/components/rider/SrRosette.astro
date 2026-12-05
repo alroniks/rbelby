@@ -6,17 +6,14 @@
  */
 import { getLangFromUrl, useTranslations } from '../../i18n/utils';
 import type { BrevlyLocale } from '../../lib/brevly';
-import {
-  interpolateMessage,
-  type SuperRandonneurStatus,
-} from '../results/results-helpers';
+import { formatMessage } from '../../lib/format';
+import type { SuperRandonneurStatus } from './rider-helpers';
 
 interface Props {
   status: SuperRandonneurStatus;
   seasonYear?: number;
   locale?: BrevlyLocale;
   embedded?: boolean;
-  headerLabel?: string;
   caption?: string;
   class?: string;
 }
@@ -26,7 +23,6 @@ const {
   seasonYear,
   locale: explicitLocale,
   embedded = false,
-  headerLabel,
   caption,
   class: className,
 } = Astro.props;
@@ -41,14 +37,14 @@ const remainingList = status.remainingTargets
   .join(', ');
 
 const pillText = embedded
-  ? interpolateMessage(t('rider.rosette.progress'), { done: status.doneCount })
+  ? formatMessage(t('rider.rosette.progress'), { done: status.doneCount })
   : status.state === 'earned'
     ? status.seriesCount > 1
-      ? interpolateMessage(t('rider.rosette.earned_mult'), {
+      ? formatMessage(t('rider.rosette.earned_mult'), {
           count: status.seriesCount,
         })
       : t('rider.rosette.earned')
-    : interpolateMessage(t('rider.rosette.medals_progress'), {
+    : formatMessage(t('rider.rosette.medals_progress'), {
         done: status.doneCount,
       });
 
@@ -56,15 +52,15 @@ const resolvedCaption =
   caption ??
   (status.state === 'earned'
     ? status.seriesCount > 1
-      ? interpolateMessage(t('rider.rosette.caption_series_count'), {
+      ? formatMessage(t('rider.rosette.caption_series_count'), {
           count: status.seriesCount,
           year: targetYear,
         })
-      : interpolateMessage(t('rider.rosette.caption_earned'), {
+      : formatMessage(t('rider.rosette.caption_earned'), {
           year: targetYear,
         })
     : status.state === 'partial'
-      ? interpolateMessage(t('rider.rosette.caption_partial'), {
+      ? formatMessage(t('rider.rosette.caption_partial'), {
           year: targetYear,
           list: remainingList,
         })
@@ -92,14 +88,13 @@ const count600 = status.counts[600];
   <div class="flex flex-wrap items-center justify-between gap-2">
     {embedded ? (
       <p class="font-body text-text-subtle text-[10px] leading-none font-bold tracking-[1px] uppercase">
-        {headerLabel ??
-          interpolateMessage(t('results.ride.impact.sr_header'), {
-            year: targetYear,
-          })}
+        {formatMessage(t('results.ride.impact.sr_header'), {
+          year: targetYear,
+        })}
       </p>
     ) : (
       <h2 class="font-heading text-text text-[16px] leading-none font-black tracking-[0.4px] uppercase">
-        {headerLabel ?? t('rider.rosette.title')}
+        {t('rider.rosette.title')}
       </h2>
     )}
 

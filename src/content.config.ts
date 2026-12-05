@@ -297,90 +297,81 @@ const siteFlagshipsSchema = z.strictObject({
 
 // Use glob() (not file()) for single-object JSON files in rbelby/site/:
 // file() splits top-level object keys into separate entries and swallows parse errors.
+function defineLocalizedSiteCollection<S extends z.ZodType>(
+  slug: string,
+  schema: S
+) {
+  return defineCollection({
+    loader: glob({
+      pattern: `*/${slug}.json`,
+      base: './rbelby/site',
+      generateId: ({ entry }) => entry.split('/')[0],
+    }),
+    schema,
+  });
+}
+
+type LocalizedSiteCollection =
+  | 'siteShell'
+  | 'siteClubsWhyJoin'
+  | 'siteClubsInNumbers'
+  | 'siteHome'
+  | 'siteWhyPeopleRide'
+  | 'siteHowItWorks'
+  | 'siteEventRules'
+  | 'siteFlagships'
+  | 'siteLearn';
+
+async function getLocalizedSiteEntry<TData>(
+  collection: LocalizedSiteCollection,
+  slug: string,
+  lang: 'ru' | 'be' | 'en'
+): Promise<TData> {
+  const entry =
+    (await getEntry(collection, lang)) ?? (await getEntry(collection, 'ru'));
+  if (!entry) {
+    throw new Error(
+      `Missing rbelby/site/ru/${slug}.json entry in ${collection}.`
+    );
+  }
+  return entry.data as TData;
+}
+
 const siteLinks = defineCollection({
   loader: glob({ pattern: 'links.json', base: './rbelby/site' }),
   schema: siteLinksSchema,
 });
 
-const siteShell = defineCollection({
-  loader: glob({
-    pattern: '*/shell.json',
-    base: './rbelby/site',
-    generateId: ({ entry }) => entry.split('/')[0],
-  }),
-  schema: siteShellSchema,
-});
-
-const siteClubsWhyJoin = defineCollection({
-  loader: glob({
-    pattern: '*/clubs-why-join.json',
-    base: './rbelby/site',
-    generateId: ({ entry }) => entry.split('/')[0],
-  }),
-  schema: siteClubsWhyJoinSchema,
-});
-
-const siteClubsInNumbers = defineCollection({
-  loader: glob({
-    pattern: '*/clubs-in-numbers.json',
-    base: './rbelby/site',
-    generateId: ({ entry }) => entry.split('/')[0],
-  }),
-  schema: siteClubsInNumbersSchema,
-});
-
-const siteHome = defineCollection({
-  loader: glob({
-    pattern: '*/home.json',
-    base: './rbelby/site',
-    generateId: ({ entry }) => entry.split('/')[0],
-  }),
-  schema: siteHomeSchema,
-});
-
-const siteWhyPeopleRide = defineCollection({
-  loader: glob({
-    pattern: '*/why-people-ride.json',
-    base: './rbelby/site',
-    generateId: ({ entry }) => entry.split('/')[0],
-  }),
-  schema: siteWhyPeopleRideSchema,
-});
-
-const siteHowItWorks = defineCollection({
-  loader: glob({
-    pattern: '*/how-it-works.json',
-    base: './rbelby/site',
-    generateId: ({ entry }) => entry.split('/')[0],
-  }),
-  schema: siteHowItWorksSchema,
-});
-
-const siteEventRules = defineCollection({
-  loader: glob({
-    pattern: '*/event-rules.json',
-    base: './rbelby/site',
-    generateId: ({ entry }) => entry.split('/')[0],
-  }),
-  schema: siteEventRulesSchema,
-});
-
-const siteFlagships = defineCollection({
-  loader: glob({
-    pattern: '*/flagships.json',
-    base: './rbelby/site',
-    generateId: ({ entry }) => entry.split('/')[0],
-  }),
-  schema: siteFlagshipsSchema,
-});
+const siteShell = defineLocalizedSiteCollection('shell', siteShellSchema);
+const siteClubsWhyJoin = defineLocalizedSiteCollection(
+  'clubs-why-join',
+  siteClubsWhyJoinSchema
+);
+const siteClubsInNumbers = defineLocalizedSiteCollection(
+  'clubs-in-numbers',
+  siteClubsInNumbersSchema
+);
+const siteHome = defineLocalizedSiteCollection('home', siteHomeSchema);
+const siteWhyPeopleRide = defineLocalizedSiteCollection(
+  'why-people-ride',
+  siteWhyPeopleRideSchema
+);
+const siteHowItWorks = defineLocalizedSiteCollection(
+  'how-it-works',
+  siteHowItWorksSchema
+);
+const siteEventRules = defineLocalizedSiteCollection(
+  'event-rules',
+  siteEventRulesSchema
+);
+const siteFlagships = defineLocalizedSiteCollection(
+  'flagships',
+  siteFlagshipsSchema
+);
 
 export type SiteLinks = z.infer<typeof siteLinksSchema>;
 export type SiteShell = z.infer<typeof siteShellSchema>;
-export type SiteLinkItem = z.infer<typeof siteLinkItemSchema>;
 export type ClubsWhyJoinIcon = z.infer<typeof clubsWhyJoinIconSchema>;
-export type SiteClubsWhyJoinReason = z.infer<
-  typeof siteClubsWhyJoinReasonSchema
->;
 export type SiteClubsWhyJoin = z.infer<typeof siteClubsWhyJoinSchema>;
 export type ClubsInNumbersTileIcon = z.infer<
   typeof clubsInNumbersTileIconSchema
@@ -413,105 +404,47 @@ export async function getSiteLinks(): Promise<SiteLinks> {
 export async function getSiteShell(
   lang: 'ru' | 'be' | 'en'
 ): Promise<SiteShell> {
-  const entry =
-    (await getEntry('siteShell', lang)) ?? (await getEntry('siteShell', 'ru'));
-  if (!entry) {
-    throw new Error('Missing rbelby/site/ru/shell.json entry in siteShell.');
-  }
-  return entry.data;
+  return getLocalizedSiteEntry('siteShell', 'shell', lang);
 }
 
 export async function getSiteClubsWhyJoin(
   lang: 'ru' | 'be' | 'en'
 ): Promise<SiteClubsWhyJoin> {
-  const entry =
-    (await getEntry('siteClubsWhyJoin', lang)) ??
-    (await getEntry('siteClubsWhyJoin', 'ru'));
-  if (!entry) {
-    throw new Error(
-      'Missing rbelby/site/ru/clubs-why-join.json entry in siteClubsWhyJoin.'
-    );
-  }
-  return entry.data;
+  return getLocalizedSiteEntry('siteClubsWhyJoin', 'clubs-why-join', lang);
 }
 
 export async function getSiteClubsInNumbers(
   lang: 'ru' | 'be' | 'en'
 ): Promise<SiteClubsInNumbers> {
-  const entry =
-    (await getEntry('siteClubsInNumbers', lang)) ??
-    (await getEntry('siteClubsInNumbers', 'ru'));
-  if (!entry) {
-    throw new Error(
-      'Missing rbelby/site/ru/clubs-in-numbers.json entry in siteClubsInNumbers.'
-    );
-  }
-  return entry.data;
+  return getLocalizedSiteEntry('siteClubsInNumbers', 'clubs-in-numbers', lang);
 }
 
 export async function getSiteHome(lang: 'ru' | 'be' | 'en'): Promise<SiteHome> {
-  const entry =
-    (await getEntry('siteHome', lang)) ?? (await getEntry('siteHome', 'ru'));
-  if (!entry) {
-    throw new Error('Missing rbelby/site/ru/home.json entry in siteHome.');
-  }
-  return entry.data;
+  return getLocalizedSiteEntry('siteHome', 'home', lang);
 }
 
 export async function getSiteWhyPeopleRide(
   lang: 'ru' | 'be' | 'en'
 ): Promise<SiteWhyPeopleRide> {
-  const entry =
-    (await getEntry('siteWhyPeopleRide', lang)) ??
-    (await getEntry('siteWhyPeopleRide', 'ru'));
-  if (!entry) {
-    throw new Error(
-      'Missing rbelby/site/ru/why-people-ride.json entry in siteWhyPeopleRide.'
-    );
-  }
-  return entry.data;
+  return getLocalizedSiteEntry('siteWhyPeopleRide', 'why-people-ride', lang);
 }
 
 export async function getSiteHowItWorks(
   lang: 'ru' | 'be' | 'en'
 ): Promise<SiteHowItWorks> {
-  const entry =
-    (await getEntry('siteHowItWorks', lang)) ??
-    (await getEntry('siteHowItWorks', 'ru'));
-  if (!entry) {
-    throw new Error(
-      'Missing rbelby/site/ru/how-it-works.json entry in siteHowItWorks.'
-    );
-  }
-  return entry.data;
+  return getLocalizedSiteEntry('siteHowItWorks', 'how-it-works', lang);
 }
 
 export async function getSiteEventRules(
   lang: 'ru' | 'be' | 'en'
 ): Promise<SiteEventRules> {
-  const entry =
-    (await getEntry('siteEventRules', lang)) ??
-    (await getEntry('siteEventRules', 'ru'));
-  if (!entry) {
-    throw new Error(
-      'Missing rbelby/site/ru/event-rules.json entry in siteEventRules.'
-    );
-  }
-  return entry.data;
+  return getLocalizedSiteEntry('siteEventRules', 'event-rules', lang);
 }
 
 export async function getSiteFlagships(
   lang: 'ru' | 'be' | 'en'
 ): Promise<SiteFlagships> {
-  const entry =
-    (await getEntry('siteFlagships', lang)) ??
-    (await getEntry('siteFlagships', 'ru'));
-  if (!entry) {
-    throw new Error(
-      'Missing rbelby/site/ru/flagships.json entry in siteFlagships.'
-    );
-  }
-  return entry.data;
+  return getLocalizedSiteEntry('siteFlagships', 'flagships', lang);
 }
 
 export interface ResolvedSiteLink {
@@ -566,7 +499,6 @@ export function hashNoticeText(canonicalText: string): string {
 }
 
 import {
-  resolveLearnPage,
   resolveLearnPages,
   type LearnLocale,
 } from './components/learn/learn-helpers';
@@ -604,17 +536,9 @@ const learn = defineCollection({
   schema: learnSchema,
 });
 
-const siteLearn = defineCollection({
-  loader: glob({
-    pattern: '*/learn.json',
-    base: './rbelby/site',
-    generateId: ({ entry }) => entry.split('/')[0],
-  }),
-  schema: siteLearnSchema,
-});
+const siteLearn = defineLocalizedSiteCollection('learn', siteLearnSchema);
 
 export type LearnIcon = z.infer<typeof learnIconSchema>;
-export type LearnFrontmatter = z.infer<typeof learnSchema>;
 export type SiteLearn = z.infer<typeof siteLearnSchema>;
 export type LearnEntry = CollectionEntry<'learn'>;
 export type ResolvedLearnEntry = {
@@ -624,12 +548,7 @@ export type ResolvedLearnEntry = {
 };
 
 export async function getSiteLearn(lang: LearnLocale): Promise<SiteLearn> {
-  const entry =
-    (await getEntry('siteLearn', lang)) ?? (await getEntry('siteLearn', 'ru'));
-  if (!entry) {
-    throw new Error('Missing rbelby/site/ru/learn.json entry in siteLearn.');
-  }
-  return entry.data;
+  return getLocalizedSiteEntry('siteLearn', 'learn', lang);
 }
 
 export async function getLearnPages(
@@ -639,12 +558,12 @@ export async function getLearnPages(
   return resolveLearnPages(entries, lang);
 }
 
-export async function getLearnPage(
-  lang: LearnLocale,
-  slug: string
-): Promise<ResolvedLearnEntry | undefined> {
-  const entries = await getCollection('learn');
-  return resolveLearnPage(entries, lang, slug);
+export async function getLearnStaticPaths(lang: LearnLocale) {
+  const pages = await getLearnPages(lang);
+  return pages.map(({ slug, entry }) => ({
+    params: { slug },
+    props: { slug, entry },
+  }));
 }
 
 const externalClubs = defineCollection({
@@ -660,22 +579,6 @@ const externalEvents = defineCollection({
   }),
   schema: externalEventEntrySchema,
 });
-
-export async function getExternalClubs(): Promise<ExternalClub[]> {
-  const entries = await getCollection('externalClubs');
-  return entries.map(({ data }) => {
-    const { id: _id, ...club } = data;
-    return club;
-  });
-}
-
-export async function getExternalEvents(): Promise<ExternalEvent[]> {
-  const entries = await getCollection('externalEvents');
-  return entries.map(({ data }) => {
-    const { id: _id, ...ev } = data;
-    return ev;
-  });
-}
 
 export type { ExternalClub, ExternalEvent };
 

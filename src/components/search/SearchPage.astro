@@ -70,14 +70,16 @@ let eventsResult: Awaited<ReturnType<typeof listDirectoryEvents>> | undefined;
 let clubsResult: Awaited<ReturnType<typeof listDirectoryClubs>> | undefined;
 
 if (query !== '') {
-  [eventsResult, clubsResult] = await Promise.all([
-    listDirectoryEvents({ locale, now }),
-    listDirectoryClubs({
-      locale,
-      seasonYear: getDefaultSeasonYear(now),
-      now,
-    }),
-  ]);
+  clubsResult = await listDirectoryClubs({
+    locale,
+    seasonYear: getDefaultSeasonYear(now),
+    now,
+  });
+  eventsResult = await listDirectoryEvents({
+    locale,
+    now,
+    clubs: clubsResult.data,
+  });
 }
 
 const brevlyAvailable =
@@ -191,7 +193,7 @@ const learnIconComponents = {
           placeholder={t('search.placeholder')}
           autofocus={!query}
           autocomplete="off"
-          class="font-heading text-text placeholder:text-text-subtle top-0 h-full min-w-0 flex-1 appearance-none bg-transparent pt-1 pb-0 text-[18px] leading-none font-bold focus:outline-none focus-visible:outline-none sm:text-[24px] [&::-webkit-search-cancel-button]:hidden"
+          class="font-heading text-text placeholder:text-text-subtle top-0 h-full min-w-0 flex-1 appearance-none bg-transparent pt-1 pb-0 text-[18px] leading-none font-bold focus:outline-none focus-visible:outline-none sm:text-[24px]"
         />
         {query !== '' && (
           <a

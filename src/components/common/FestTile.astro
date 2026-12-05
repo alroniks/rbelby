@@ -50,7 +50,7 @@ const clubName = dirEvent.clubName;
 
 const presentation = resolveDirectoryEventPresentation(dirEvent, now, lang, t);
 const statusLabel = presentation.status
-  ? t(`status.${presentation.status}`)
+  ? t(`status.${presentation.status}` as const)
   : undefined;
 
 const progress = resolveFestProgress(dirEvent, now, lang, t);

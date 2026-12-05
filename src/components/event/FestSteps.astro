@@ -3,7 +3,7 @@
  * FestSteps per design/rbelby.pen: `Block / Event / Fest Steps` (`TFcCm`) and
  * Flèche 4-step override (`QIWGV`, `How a Flèche works`).
  */
-import { getLangFromUrl, useTranslations } from '../../i18n/utils';
+import { getLangFromUrl, useTranslations, type UiKey } from '../../i18n/utils';
 
 interface Props {
   variant?: 'fest' | 'fleche';
@@ -13,39 +13,43 @@ const { variant = 'fest' } = Astro.props;
 const lang = getLangFromUrl(Astro.url, Astro.originPathname);
 const t = useTranslations(lang);
 
-const prefix = variant === 'fleche' ? 'event.fleche_steps' : 'event.fest_steps';
+const keys =
+  variant === 'fleche'
+    ? ({
+        title: 'event.fleche_steps.title',
+        subtitle: 'event.fleche_steps.subtitle',
+        steps: [
+          ['event.fleche_steps.step1.title', 'event.fleche_steps.step1.body'],
+          ['event.fleche_steps.step2.title', 'event.fleche_steps.step2.body'],
+          ['event.fleche_steps.step3.title', 'event.fleche_steps.step3.body'],
+          ['event.fleche_steps.step4.title', 'event.fleche_steps.step4.body'],
+        ],
+      } satisfies { title: UiKey; subtitle: UiKey; steps: [UiKey, UiKey][] })
+    : ({
+        title: 'event.fest_steps.title',
+        subtitle: 'event.fest_steps.subtitle',
+        steps: [
+          ['event.fest_steps.step1.title', 'event.fest_steps.step1.body'],
+          ['event.fest_steps.step2.title', 'event.fest_steps.step2.body'],
+          ['event.fest_steps.step3.title', 'event.fest_steps.step3.body'],
+          ['event.fest_steps.step4.title', 'event.fest_steps.step4.body'],
+        ],
+      } satisfies { title: UiKey; subtitle: UiKey; steps: [UiKey, UiKey][] });
 
-const steps = [
-  {
-    num: 1,
-    title: t(`${prefix}.step1.title`),
-    body: t(`${prefix}.step1.body`),
-  },
-  {
-    num: 2,
-    title: t(`${prefix}.step2.title`),
-    body: t(`${prefix}.step2.body`),
-  },
-  {
-    num: 3,
-    title: t(`${prefix}.step3.title`),
-    body: t(`${prefix}.step3.body`),
-  },
-  {
-    num: 4,
-    title: t(`${prefix}.step4.title`),
-    body: t(`${prefix}.step4.body`),
-  },
-];
+const steps = keys.steps.map(([titleKey, bodyKey], idx) => ({
+  num: idx + 1,
+  title: t(titleKey),
+  body: t(bodyKey),
+}));
 ---
 
 <section class="bg-surface border-border flex w-full flex-col gap-5 rounded-lg border-2 p-6 sm:p-7">
   <div class="flex flex-col gap-1.5">
     <h2 class="font-heading text-text text-[22px] leading-tight font-black uppercase sm:text-[24px]">
-      {t(`${prefix}.title`)}
+      {t(keys.title)}
     </h2>
     <p class="font-body text-text-muted text-[13px] leading-[1.5] font-medium">
-      {t(`${prefix}.subtitle`)}
+      {t(keys.subtitle)}
     </p>
   </div>
 

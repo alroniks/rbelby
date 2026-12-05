@@ -74,6 +74,8 @@ const t = useTranslations(lang);
           type="button"
           data-subscribe-copy
           data-copy-url={icsUrl}
+          data-copy-require-nonempty
+          data-copy-fallback-selector="[data-subscribe-feed-input]"
           class="border-border-strong bg-surface hover:border-text hover:bg-surface-hover active:inset-shadow-pressed text-text rounded-button font-body inline-grid h-10 shrink-0 cursor-pointer grid-cols-[minmax(0,1fr)] items-center justify-items-center border px-3.5 text-[12px] leading-none font-semibold tracking-[0.6px] uppercase transition-colors"
         >
           <span
@@ -122,8 +124,6 @@ const t = useTranslations(lang);
 </dialog>
 
 <script>
-  import { showStackedButtonFeedback } from '../../lib/button-feedback';
-
   const initSubscribeDialog = () => {
     const win = window as unknown as Record<string, unknown>;
     if (!win.__rbelSubscribeDialogDocBound) {
@@ -205,26 +205,6 @@ const t = useTranslations(lang);
             dialog.close();
           }
         });
-
-        const copyBtn = dialog.querySelector<HTMLButtonElement>(
-          '[data-subscribe-copy]'
-        );
-        if (copyBtn) {
-          copyBtn.addEventListener('click', async () => {
-            const url = copyBtn.dataset.copyUrl || '';
-            if (!url) return;
-            try {
-              await navigator.clipboard.writeText(url);
-              showStackedButtonFeedback(copyBtn);
-            } catch {
-              const input = dialog.querySelector<HTMLInputElement>(
-                '[data-subscribe-feed-input]'
-              );
-              input?.focus();
-              input?.select();
-            }
-          });
-        }
       });
   };
 

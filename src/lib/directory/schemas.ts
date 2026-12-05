@@ -1,5 +1,5 @@
 import { z } from 'astro/zod';
-import { parseIsoDateUtc } from '../../components/common/event-helpers';
+import { parseIsoDateUtc } from '../format';
 
 export const ACP_CODE_RE = /^\d{6}$/;
 export const EVENT_SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;

@@ -23,17 +23,13 @@ export type {
   DirectoryEventFilterOptions,
   DirectoryResult,
   DirectoryRuntimeConfig,
-  DirectorySeasonStats,
   ExternalDirectoryClub,
   ExternalDirectoryEvent,
   ResolvedDirectoryEventPresentation,
 } from './types';
 
-export { SAMPLE_EXTERNAL_CLUBS, SAMPLE_EXTERNAL_EVENTS } from './fixtures';
-
 export {
   filterDirectoryEvents,
-  getDirectorySeasonStats,
   listDirectoryClubs,
   listDirectoryEvents,
   resolveDirectoryEventPresentation,

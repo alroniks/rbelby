@@ -3,7 +3,7 @@ import '../styles/global.css';
 import { getLangFromUrl, useTranslations } from '../i18n/utils';
 import { ClientRouter } from 'astro:transitions';
 import { Font } from 'astro:assets';
-import { BREVLY_PROD_API_URL } from '../config';
+import { isBrevlyPreviewMode } from '../lib/brevly';
 import { getSiteLinks, getSiteShell, hashNoticeText } from '../content.config';
 import {
   isNonProductionDeployment,
@@ -77,16 +77,7 @@ const alternateOgLocales = OG_ALTERNATE_LOCALES[lang];
 const [links, shell] = await Promise.all([getSiteLinks(), getSiteShell(lang)]);
 const ruShell = lang === 'ru' ? shell : await getSiteShell('ru');
 
-const rawApiUrl: string | undefined =
-  process.env?.BREVLY_API_URL ??
-  (typeof import.meta.env.BREVLY_API_URL === 'string'
-    ? import.meta.env.BREVLY_API_URL
-    : undefined);
-const apiUrl = rawApiUrl !== undefined ? rawApiUrl.trim() : BREVLY_PROD_API_URL;
-const isFixtures =
-  (process.env?.BREVLY_FIXTURES ?? import.meta.env.BREVLY_FIXTURES) === '1';
-const showPreviewNotice =
-  links.previewMode || isFixtures || apiUrl !== BREVLY_PROD_API_URL;
+const showPreviewNotice = isBrevlyPreviewMode(links.previewMode);
 
 const showSiteNotice = links.noticeEnabled && shell.notice.trim().length > 0;
 const siteNoticeKey = showSiteNotice
@@ -259,5 +250,10 @@ const siteNoticeKey = showSiteNotice
     <Nav />
     <slot />
     <Footer />
+    <script>
+      import { initGlobalClientActions } from '../lib/client-actions';
+
+      initGlobalClientActions();
+    </script>
   </body>
 </html>

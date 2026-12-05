@@ -1,20 +1,7 @@
-import { buildAlternateUrls } from '../../lib/seo';
-
 export type LearnLocale = 'ru' | 'be' | 'en';
 
 export type LearnIcon =
   'compass' | 'scroll-text' | 'award' | 'life-buoy' | 'heart';
-
-export interface LearnEntryLike {
-  id: string;
-  data: {
-    order: number;
-    title: string;
-    description: string;
-    summary?: string;
-    icon: LearnIcon;
-  };
-}
 
 export interface ResolvedLearnPage<
   T extends { id: string; data: { order: number } },
@@ -65,16 +52,6 @@ export function resolveLearnPages<
   return resolved;
 }
 
-export function resolveLearnPage<
-  T extends { id: string; data: { order: number } },
->(
-  entries: T[],
-  lang: LearnLocale,
-  slug: string
-): ResolvedLearnPage<T> | undefined {
-  return resolveLearnPages(entries, lang).find((item) => item.slug === slug);
-}
-
 export function getMoreInLearn<
   T extends { id: string; data: { order: number } },
 >(
@@ -84,5 +61,3 @@ export function getMoreInLearn<
 ): Array<ResolvedLearnPage<T>> {
   return pages.filter((page) => page.slug !== currentSlug).slice(0, limit);
 }
-
-export const buildLearnAlternates = buildAlternateUrls;

@@ -84,6 +84,7 @@ export function captureCopyShare(
       target: el.dataset.shareTarget,
       method: 'copy_link',
       event_id: el.dataset.shareEventId,
+      club_id: el.dataset.shareClubId,
       rider_id: el.dataset.shareRiderId,
       locale: el.dataset.shareLocale,
     },

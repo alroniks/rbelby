@@ -80,6 +80,7 @@ describe('captureCopyShare', () => {
           dataset: {
             shareTarget: 'event',
             shareEventId: '4695977307963',
+            shareClubId: '2100000000001',
             shareLocale: 'ru',
           },
         },
@@ -90,6 +91,7 @@ describe('captureCopyShare', () => {
       target: 'event',
       method: 'copy_link',
       event_id: '4695977307963',
+      club_id: '2100000000001',
       locale: 'ru',
     });
   });

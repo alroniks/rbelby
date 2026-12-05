@@ -10,7 +10,6 @@ import {
   ArrowRight,
   Check,
   ChevronDown,
-  ChevronRight,
   CircleCheck,
   CircleMinus,
   Clock,
@@ -21,13 +20,19 @@ import {
   Share2,
   Users,
 } from '@lucide/astro';
-import { useTranslatedPath, useTranslations } from '../../i18n/utils';
+import {
+  getLangFromUrl,
+  useTranslatedPath,
+  useTranslations,
+} from '../../i18n/utils';
 import Layout from '../../layouts/Layout.astro';
-import type {
-  BrevlyLocale,
-  BrevlyResult,
-  EventResults,
-  PublicEvent,
+import {
+  getEvent,
+  listEventResults,
+  type BrevlyLocale,
+  type BrevlyResult,
+  type EventResults,
+  type PublicEvent,
 } from '../../lib/brevly';
 import {
   buildAlternateUrls,
@@ -36,39 +41,31 @@ import {
   hasIndexBlockingQueryParams,
   serializeJsonLd,
 } from '../../lib/seo';
-import Banner from '../common/Banner.astro';
 import Breadcrumbs from '../common/Breadcrumbs.astro';
 import CtaBand from '../common/CtaBand.astro';
 import EmptyState from '../common/EmptyState.astro';
 import FilterToolbar from '../common/FilterToolbar.astro';
 import KeyFacts from '../common/KeyFacts.astro';
 import NotFoundPage from '../common/NotFoundPage.astro';
-import PageHeader from '../common/PageHeader.astro';
 import Pagination from '../common/Pagination.astro';
-import StatusChip from '../common/StatusChip.astro';
+import UnavailablePage from '../common/UnavailablePage.astro';
+import { formatDistancesSummary, formatEventWindow } from '../event/event-page';
 import {
-  formatDistancesSummary,
-  formatEventWindow,
+  INTL_LOCALE,
+  formatMessage,
   formatNumber,
   pluralizeCount,
-} from '../event/event-page';
+} from '../../lib/format';
+import IndividualResultRow from './IndividualResultRow.astro';
 import ResultsTableHead from './ResultsTableHead.astro';
 import TeamRow from './TeamRow.astro';
 import {
-  INTL_LOCALE,
-  buildControlCheckInSteps,
   buildResultsPageHref,
   computeFlecheStats,
   computeResultsStats,
   extractDistinctClubs,
   filterFlecheTeams,
   filterResultEntries,
-  formatElapsedMinutes,
-  formatMinskTime,
-  formatSignedMargin,
-  getInitials,
-  interpolateMessage,
-  normalizeResultStatus,
   paginateItems,
   parseResultsFilters,
   sortFlecheTeamsAlphabetically,
@@ -77,18 +74,44 @@ import {
 } from './results-helpers';
 
 interface Props {
-  locale: BrevlyLocale;
-  eventResult: BrevlyResult<PublicEvent>;
-  resultsResult: BrevlyResult<EventResults>;
+  locale?: BrevlyLocale;
+  eventResult?: BrevlyResult<PublicEvent>;
+  resultsResult?: BrevlyResult<EventResults>;
 }
 
-const { locale, eventResult, resultsResult } = Astro.props;
+const {
+  locale: explicitLocale,
+  eventResult: explicitEventResult,
+  resultsResult: explicitResultsResult,
+} = Astro.props;
+const locale =
+  explicitLocale ?? getLangFromUrl(Astro.url, Astro.originPathname);
+
+let eventResult = explicitEventResult;
+let resultsResult = explicitResultsResult;
+if (eventResult === undefined || resultsResult === undefined) {
+  const id = Astro.params.id ?? '';
+  const [loadedEvent, loadedResults] = await Promise.all([
+    eventResult !== undefined
+      ? Promise.resolve(eventResult)
+      : getEvent({ id, locale }),
+    resultsResult !== undefined
+      ? Promise.resolve(resultsResult)
+      : listEventResults({ eventId: id, locale }),
+  ]);
+  eventResult = loadedEvent;
+  resultsResult = loadedResults;
+}
+
 const t = useTranslations(locale);
 const translatePath = useTranslatedPath(locale);
 const origin = Astro.site?.toString() ?? Astro.url.origin;
 
 const isNotFound =
   eventResult.status === 'not_found' || resultsResult.status === 'not_found';
+if (isNotFound) {
+  Astro.response.status = 404;
+}
 const isUnavailable =
   !isNotFound &&
   (eventResult.status === 'unavailable' ||
@@ -186,7 +209,7 @@ const headerSubtitleParts = [
 
 const seoTitle = event ? `${event.name} — ${t('results.breadcrumb')}` : '';
 const seoDescription = event
-  ? interpolateMessage(t('results.meta_description'), { event: event.name })
+  ? formatMessage(t('results.meta_description'), { event: event.name })
   : t('results.breadcrumb');
 
 const collectionJsonLdHtml = event
@@ -275,20 +298,14 @@ const headerControls = activeTrack?.controls ?? [];
 {isNotFound ? (
   <NotFoundPage lang={locale} searchInputId="results-not-found-search" />
 ) : isUnavailable ? (
-  <Layout title={t('results.breadcrumb')} noindex>
-    <PageHeader
-      title={t('results.breadcrumb')}
-      breadcrumbs={[
-        { label: t('nav.brevets'), href: '/calendar' },
-        { label: t('results.breadcrumb') },
-      ]}
-    />
-    <main class="bg-surface w-full flex-1 pt-10 pb-20 sm:pb-24">
-      <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-6 px-4 sm:px-8 lg:px-12 xl:px-[120px]">
-        <Banner kind="notice" />
-      </div>
-    </main>
-  </Layout>
+  <UnavailablePage
+    title={t('results.breadcrumb')}
+    breadcrumbs={[
+      { label: t('nav.brevets'), href: '/calendar' },
+      { label: t('results.breadcrumb') },
+    ]}
+    lang={locale}
+  />
 ) : (
   event &&
   results && (
@@ -685,247 +702,15 @@ const headerControls = activeTrack?.controls ?? [];
                   />
 
                   <div class="divide-border divide-y">
-                    {paginatedEntries.items.map((entry) => {
-                      const entryStatus = normalizeResultStatus(entry.status);
-                      const entryTrack =
-                        trackById.get(entry.trackId) ?? activeTrack;
-                      const steps = buildControlCheckInSteps(entry, entryTrack);
-                      const rideHref = translatePath(
-                        `/results/${entry.resultId}`,
-                        locale
-                      );
-                      const riderHref = entry.riderId
-                        ? translatePath(`/riders/${entry.riderId}`, locale)
-                        : undefined;
-                      const elapsedLabel = formatElapsedMinutes(
-                        entry.elapsedMinutes
-                      );
-                      const legCount = Math.max(0, steps.length - 1);
-                      const checkedLegsCount = Math.max(
-                        0,
-                        steps.filter((s) => Boolean(s.checkedInAt)).length - 1
-                      );
-                      const otlStepIndex = steps.findIndex((s) => s.isOtlStep);
-
-                      return (
-                        <article class="flex flex-col gap-3 px-4 py-3.5 sm:px-5 lg:grid lg:grid-cols-[240px_minmax(300px,1fr)_110px_130px] lg:items-center lg:gap-5 lg:px-6 lg:py-3">
-                          <div class="flex min-w-0 items-start gap-3 lg:items-center">
-                            <div
-                              aria-hidden="true"
-                              class="bg-surface-muted text-text-secondary font-heading heading-badge-text flex size-9 shrink-0 items-center justify-center rounded-full text-[12px] font-bold"
-                            >
-                              {getInitials(entry.riderName)}
-                            </div>
-
-                            <div class="flex min-w-0 flex-1 flex-col gap-0.5">
-                              <div class="flex items-start justify-between gap-2">
-                                {riderHref ? (
-                                  <a
-                                    href={riderHref}
-                                    class="font-body text-text hover:text-brand-accent min-w-0 flex-1 truncate text-[14px] font-bold transition-colors"
-                                  >
-                                    {entry.riderName}
-                                  </a>
-                                ) : (
-                                  <span class="font-body text-text min-w-0 flex-1 truncate text-[14px] font-bold">
-                                    {entry.riderName}
-                                  </span>
-                                )}
-
-                                <span class="shrink-0 lg:hidden">
-                                  <StatusChip status={entryStatus} />
-                                </span>
-                              </div>
-
-                              {(entry.clubName || event.tracks.length > 1) && (
-                                <p class="font-body text-text-subtle truncate text-[12px] font-medium">
-                                  {[
-                                    entry.clubName,
-                                    event.tracks.length > 1
-                                      ? `${entry.distanceKm} ${t('event.unit.km')}`
-                                      : undefined,
-                                  ]
-                                    .filter(Boolean)
-                                    .join(', ')}
-                                </p>
-                              )}
-
-                              {legCount > 0 && (
-                                <div
-                                  aria-hidden="true"
-                                  class="flex items-center gap-[3px] pt-1"
-                                >
-                                  {Array.from(
-                                    { length: legCount },
-                                    (_, legIdx) => {
-                                      const completed =
-                                        legIdx < checkedLegsCount;
-                                      const isOtlLeg =
-                                        entryStatus === 'otl' &&
-                                        otlStepIndex === legIdx + 1;
-                                      return (
-                                        <span
-                                          class:list={[
-                                            'h-1 w-[22px] rounded-[2px]',
-                                            isOtlLeg
-                                              ? 'bg-status-warn'
-                                              : completed
-                                                ? entryStatus === 'finished'
-                                                  ? 'bg-status-success'
-                                                  : 'bg-brand-accent'
-                                                : 'bg-surface-muted',
-                                          ]}
-                                        />
-                                      );
-                                    }
-                                  )}
-                                </div>
-                              )}
-                            </div>
-                          </div>
-
-                          <div class="bg-surface-page rounded-md p-2 lg:overflow-x-auto lg:rounded-none lg:bg-transparent lg:p-0">
-                            {steps.length > 0 ? (
-                              <div
-                                class="grid grid-cols-4 items-start gap-x-2 gap-y-2.5 lg:min-w-full lg:grid-cols-[repeat(var(--cp-cols),minmax(56px,1fr))] lg:items-center lg:gap-2"
-                                style={`--cp-cols: ${steps.length};`}
-                              >
-                                {steps.map((step, idx) => {
-                                  const isChecked = Boolean(step.checkedInAt);
-                                  const timeLabel = formatMinskTime(
-                                    step.checkedInAt,
-                                    locale
-                                  );
-                                  const marginText =
-                                    idx > 0 && isChecked
-                                      ? formatSignedMargin(
-                                          step.marginMinutes,
-                                          locale
-                                        )
-                                      : undefined;
-                                  const isFinishGreen =
-                                    entryStatus === 'finished' &&
-                                    step.isFinish &&
-                                    isChecked;
-                                  const cpCode =
-                                    idx === 0
-                                      ? 'S'
-                                      : step.isFinish
-                                        ? 'F'
-                                        : String(idx);
-
-                                  return (
-                                    <div
-                                      title={`${step.name} (${step.distanceKm} ${t('event.unit.km')})`}
-                                      class="flex flex-col items-center justify-center gap-1 text-center lg:gap-0.5"
-                                    >
-                                      <span
-                                        aria-hidden="true"
-                                        class:list={[
-                                          'font-heading flex size-[18px] items-center justify-center rounded-[5px] text-[10px] leading-none font-extrabold lg:hidden',
-                                          idx === 0
-                                            ? 'bg-brand-ink text-brand-on-ink'
-                                            : isFinishGreen
-                                              ? 'bg-status-success text-brand-on-accent'
-                                              : step.isOtlStep
-                                                ? 'bg-status-warn-bg text-status-warn'
-                                                : 'bg-surface-muted text-text-secondary',
-                                        ]}
-                                      >
-                                        {cpCode}
-                                      </span>
-                                      {step.isDnfStopNext ? (
-                                        <span class="bg-surface-muted text-text-muted font-body inline-flex items-center justify-center rounded-[6px] px-2 py-0.5 text-[11px] leading-tight font-bold uppercase">
-                                          {t('status.dnf')}
-                                        </span>
-                                      ) : step.isOtlStep ? (
-                                        <span class="bg-status-warn-bg text-status-warn font-heading inline-flex items-center justify-center rounded-[6px] px-2 py-0.5 text-[14px] leading-tight font-extrabold whitespace-nowrap">
-                                          {timeLabel}
-                                        </span>
-                                      ) : (
-                                        <span
-                                          class:list={[
-                                            'inline-flex items-center justify-center rounded-[6px] px-2 py-0.5 leading-tight whitespace-nowrap',
-                                            step.isLatestChecked
-                                              ? 'font-heading text-brand-accent text-[14px] font-black'
-                                              : isFinishGreen
-                                                ? 'font-heading text-status-success text-[14px] font-extrabold'
-                                                : isChecked
-                                                  ? 'font-heading text-text text-[14px] font-bold'
-                                                  : 'font-body text-text-subtle text-[14px] font-medium',
-                                          ]}
-                                        >
-                                          {timeLabel}
-                                        </span>
-                                      )}
-
-                                      {marginText && (
-                                        <span
-                                          class:list={[
-                                            'font-body text-[10.5px] leading-none font-semibold whitespace-nowrap',
-                                            step.marginMinutes !== undefined &&
-                                            step.marginMinutes < 0
-                                              ? 'text-status-warn'
-                                              : step.isLatestChecked ||
-                                                  isFinishGreen
-                                                ? 'text-status-success'
-                                                : 'text-text-subtle',
-                                          ]}
-                                        >
-                                          {marginText}
-                                        </span>
-                                      )}
-                                    </div>
-                                  );
-                                })}
-                              </div>
-                            ) : (
-                              <span class="font-body text-text-subtle text-[12px] font-medium">
-                                —
-                              </span>
-                            )}
-                          </div>
-
-                          <div class="flex items-center justify-between gap-3 border-t border-border pt-2.5 lg:border-t-0 lg:pt-0 lg:flex-col lg:items-start lg:gap-0.5">
-                            <a
-                              href={rideHref}
-                              class="font-heading text-text hover:text-brand-accent inline-flex items-baseline gap-1.5 text-[15px] leading-tight font-black whitespace-nowrap transition-colors lg:text-[17px] lg:font-extrabold"
-                            >
-                              <span class="font-body text-text-subtle text-[12px] font-semibold lg:hidden">
-                                {t('results.mobile.total_label')}
-                              </span>
-                              <span>{elapsedLabel}</span>
-                            </a>
-                            <a
-                              href={rideHref}
-                              class="font-body text-brand-accent lg:text-text-subtle hover:text-brand-accent inline-flex items-center gap-1 truncate text-[12.5px] font-bold transition-colors lg:text-[11px] lg:font-medium"
-                            >
-                              <span>
-                                {entry.homologationNumber
-                                  ? entry.homologationNumber
-                                  : t('results.mobile.ride_card')}
-                              </span>
-                              <ChevronRight
-                                size={14}
-                                aria-hidden="true"
-                                class="shrink-0 lg:hidden"
-                              />
-                            </a>
-                          </div>
-
-                          <div class="hidden items-center justify-end gap-2 lg:flex">
-                            <StatusChip status={entryStatus} />
-                            <a
-                              href={rideHref}
-                              aria-label={`${entry.riderName} — ${t('results.table.view_ride')}`}
-                              class="text-text-subtle hover:text-text inline-flex size-7 items-center justify-center rounded-full transition-colors"
-                            >
-                              <ChevronRight size={16} aria-hidden="true" />
-                            </a>
-                          </div>
-                        </article>
-                      );
-                    })}
+                    {paginatedEntries.items.map((entry) => (
+                      <IndividualResultRow
+                        entry={entry}
+                        event={event}
+                        activeTrack={activeTrack}
+                        trackById={trackById}
+                        locale={locale}
+                      />
+                    ))}
                   </div>
                 </section>
               )}
@@ -933,11 +718,11 @@ const headerControls = activeTrack?.controls ?? [];
               <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                 <p class="font-body text-text-subtle text-[13px] font-medium">
                   {isFlecheMode
-                    ? interpolateMessage(t('results.table.showing_summary'), {
+                    ? formatMessage(t('results.table.showing_summary'), {
                         shown: paginatedTeams.items.length,
                         total: paginatedTeams.totalItems,
                       })
-                    : interpolateMessage(t('results.table.showing_summary'), {
+                    : formatMessage(t('results.table.showing_summary'), {
                         shown: paginatedEntries.items.length,
                         total: paginatedEntries.totalItems,
                       })}
@@ -988,8 +773,6 @@ const headerControls = activeTrack?.controls ?? [];
 
 <script>
   import { navigate } from 'astro:transitions/client';
-  import { captureCopyShare } from '../../lib/analytics';
-  import { showStackedButtonFeedback } from '../../lib/button-feedback';
 
   const submitResultsFilterForm = (
     form: HTMLFormElement,
@@ -1034,25 +817,6 @@ const headerControls = activeTrack?.controls ?? [];
         select.addEventListener('change', () => {
           if (select.form) {
             submitResultsFilterForm(select.form, select);
-          }
-        });
-      });
-
-    document
-      .querySelectorAll<HTMLButtonElement>('[data-copy-results-link]')
-      .forEach((btn) => {
-        if (btn.dataset.bound === '1') return;
-        btn.dataset.bound = '1';
-
-        btn.addEventListener('click', async () => {
-          const url = btn.dataset.copyUrl || window.location.href;
-
-          try {
-            await navigator.clipboard.writeText(url);
-            captureCopyShare(btn);
-            showStackedButtonFeedback(btn);
-          } catch {
-            // Clipboard permission denied or unavailable; leave URL unchanged.
           }
         });
       });

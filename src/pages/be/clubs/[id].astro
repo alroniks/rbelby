@@ -1,13 +1,6 @@
 ---
-import ClubDetailView from '../../../components/club/ClubDetailView.astro';
-import { getClub } from '../../../lib/brevly';
-
 export const prerender = false;
-
-const result = await getClub({ id: Astro.params.id ?? '', locale: 'be' });
-if (result.status === 'not_found') {
-  Astro.response.status = 404;
-}
+import ClubDetailView from '../../../components/club/ClubDetailView.astro';
 ---
 
-<ClubDetailView result={result} lang="be" />
+<ClubDetailView />

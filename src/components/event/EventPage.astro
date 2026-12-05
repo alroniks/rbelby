@@ -5,7 +5,11 @@
  * (Cover, StatusBanner, QuickFacts, Main blocks, Sidebar, SEO meta, SportsEvent JSON-LD).
  */
 import { Calendar, Flag, Mountain, Route, Users } from '@lucide/astro';
-import { useTranslatedPath, useTranslations } from '../../i18n/utils';
+import {
+  getLangFromUrl,
+  useTranslatedPath,
+  useTranslations,
+} from '../../i18n/utils';
 import Layout from '../../layouts/Layout.astro';
 import type { BrevlyLocale, PublicEvent, Track } from '../../lib/brevly';
 import {
@@ -18,8 +22,8 @@ import Banner from '../common/Banner.astro';
 import ControlTimeline from '../common/ControlTimeline.astro';
 import KeyFacts, { type KeyFactItem } from '../common/KeyFacts.astro';
 import NotFoundPage from '../common/NotFoundPage.astro';
-import PageHeader from '../common/PageHeader.astro';
 import ProseCard from '../common/ProseCard.astro';
+import UnavailablePage from '../common/UnavailablePage.astro';
 import ActionCard from './ActionCard.astro';
 import Announcements from './Announcements.astro';
 import {
@@ -28,6 +32,7 @@ import {
   formatEventWindow,
   formatNumber,
   interpolate,
+  loadEventPage,
   pluralizeCount,
   type EventPageDataResult,
 } from './event-page';
@@ -43,11 +48,20 @@ import StartWindow from './StartWindow.astro';
 import TrackOptions from './TrackOptions.astro';
 
 interface Props {
-  locale: BrevlyLocale;
-  result: EventPageDataResult;
+  locale?: BrevlyLocale;
+  result?: EventPageDataResult;
 }
 
-const { locale, result } = Astro.props;
+const { locale: explicitLocale, result: explicitResult } = Astro.props;
+const locale =
+  explicitLocale ?? getLangFromUrl(Astro.url, Astro.originPathname);
+const result =
+  explicitResult ?? (await loadEventPage(Astro.params.id ?? '', locale));
+
+if (result.kind === 'not_found') {
+  Astro.response.status = 404;
+}
+
 const t = useTranslations(locale);
 const translatePath = useTranslatedPath(locale);
 const origin = Astro.site?.toString() ?? Astro.url.origin;
@@ -218,17 +232,11 @@ if (result.kind === 'ok') {
 {result.kind === 'not_found' ? (
   <NotFoundPage lang={locale} searchInputId="event-not-found-search" />
 ) : result.kind === 'unavailable' ? (
-  <Layout title={t('nav.brevets')} noindex>
-    <PageHeader
-      title={t('nav.brevets')}
-      breadcrumbs={[{ label: t('nav.brevets'), href: '/calendar' }]}
-    />
-    <main class="bg-surface w-full flex-1 pt-10 pb-20 sm:pb-24">
-      <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-6 px-4 sm:px-8 lg:px-12 xl:px-[120px]">
-        <Banner kind="notice" />
-      </div>
-    </main>
-  </Layout>
+  <UnavailablePage
+    title={t('nav.brevets')}
+    breadcrumbs={[{ label: t('nav.brevets'), href: '/calendar' }]}
+    lang={locale}
+  />
 ) : (
   okContext && (
     <Layout

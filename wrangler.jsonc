@@ -39,6 +39,7 @@
         },
       ],
       "vars": {
+        "CLOUDFLARE_ENV": "dev",
         "BREVLY_API_URL": "https://dev.brevly.app/api",
       },
     },

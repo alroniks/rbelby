@@ -57,8 +57,6 @@
   --color-status-success: #15803d;
   --color-status-success-bg: #16a34a1a;
   --color-status-success-border: #16a34a33;
-  --color-status-info: var(--color-brand-accent);
-  --color-status-info-bg: var(--color-brand-accent-tint);
 
   /* Distance bands & medal tiers */
   --color-dist-200: var(--color-brand-accent);
@@ -108,10 +106,6 @@
   --radius-lg: 20px; /* radius-l */
   --radius-pill: 100px;
   --radius-button: 100px;
-  --radius-hero: 48px;
-  --radius-rb-sm: 8px;
-  --radius-rb-md: 16px;
-  --radius-rb-lg: 24px;
 
   /* Motion: 150 ms ease-out, colour only */
   --default-transition-duration: 150ms;

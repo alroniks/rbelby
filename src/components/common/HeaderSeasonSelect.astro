@@ -1,0 +1,59 @@
+---
+import { Calendar, ChevronDown } from '@lucide/astro';
+
+export interface SeasonSelectOption {
+  value: number | string;
+  label: string;
+  href: string;
+  selected?: boolean;
+}
+
+interface Props {
+  options: readonly SeasonSelectOption[];
+  ariaLabel: string;
+  staticLabel: string;
+  staticDataAttr?: 'data-season-static' | 'data-club-season-static';
+}
+
+const { options, ariaLabel, staticLabel, staticDataAttr } = Astro.props;
+const isInteractive = options.length > 1;
+const staticAttrs = staticDataAttr ? { [staticDataAttr]: true } : {};
+---
+
+{isInteractive ? (
+  <label class="border-border-strong bg-surface hover:border-text focus-within:border-text rounded-button relative inline-flex h-9 cursor-pointer items-center gap-2 border pr-8 pl-3.5 transition-colors sm:h-11 sm:pr-9 sm:pl-[18px]">
+    <Calendar
+      size={15}
+      aria-hidden="true"
+      class="text-brand-accent pointer-events-none shrink-0"
+    />
+    <select
+      data-season-select
+      aria-label={ariaLabel}
+      class="font-body text-text h-full cursor-pointer appearance-none bg-transparent pt-px pb-0 text-[12px] leading-none font-semibold tracking-[0.8px] uppercase focus:outline-none sm:text-[13px]"
+    >
+      {options.map((opt) => (
+        <option
+          value={String(opt.value)}
+          selected={opt.selected}
+          data-href={opt.href}
+        >
+          {opt.label}
+        </option>
+      ))}
+    </select>
+    <ChevronDown
+      size={14}
+      aria-hidden="true"
+      class="text-text-subtle pointer-events-none absolute right-3 shrink-0 sm:right-3.5"
+    />
+  </label>
+) : (
+  <span
+    {...staticAttrs}
+    class="border-border-strong bg-surface text-text rounded-button font-body inline-flex h-9 items-center gap-2 border px-3.5 text-[12px] leading-none font-semibold tracking-[0.8px] whitespace-nowrap uppercase sm:h-11 sm:px-[18px] sm:text-[13px]"
+  >
+    <Calendar size={15} aria-hidden="true" class="text-brand-accent shrink-0" />
+    <span class="badge-text">{staticLabel}</span>
+  </span>
+)}

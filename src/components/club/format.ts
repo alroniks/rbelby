@@ -1,12 +1,20 @@
+import type { Translator, UiKey } from '../../i18n/utils';
 import type { BrevlyLocale, PublicEvent } from '../../lib/brevly';
 import type { DirectoryClub } from '../../lib/directory/types';
-import { getAcpSeasonForDate } from '../results/results-helpers';
+import {
+  CITY_ALIAS_GROUPS,
+  INTL_LOCALE,
+  foldSearchText,
+  formatAcpCode as formatSharedAcpCode,
+  formatNumber,
+  getAcpSeasonForDate,
+  getInitials,
+  selectPluralForm,
+  stripTrailingDots,
+  type CanonicalCityKey,
+} from '../../lib/format';
 
-export const INTL_LOCALE: Record<BrevlyLocale, string> = {
-  ru: 'ru-RU',
-  be: 'be-BY',
-  en: 'en-US',
-};
+export { INTL_LOCALE };
 
 export const CLUB_SORT_OPTIONS = ['acp', 'name', 'events', 'next'] as const;
 export type ClubsDirectorySort = (typeof CLUB_SORT_OPTIONS)[number];
@@ -20,33 +28,26 @@ export interface ClubsDirectoryFilters {
 const VALID_CLUB_SORTS = new Set<string>(CLUB_SORT_OPTIONS);
 const MAX_CLUB_QUERY_LENGTH = 80;
 
-const CITY_ALIAS_GROUPS: ReadonlyArray<
-  readonly [key: string, aliases: readonly string[]]
-> = [
-  ['minsk', ['minsk', 'минск', 'мінск']],
-  ['gomel', ['gomel', 'homel', 'гомель']],
-  ['hrodna', ['hrodna', 'grodno', 'гродно', 'гродна', 'гародня']],
-  ['brest', ['brest', 'брест', 'брэст', 'берасце']],
-  ['viciebsk', ['viciebsk', 'vitebsk', 'vitsebsk', 'витебск', 'віцебск']],
-  ['mahiliou', ['mahiliou', 'mogilev', 'могилев', 'магілеў']],
-  ['polotsk', ['polotsk', 'polatsk', 'полоцк', 'полацк']],
-];
-
 const CANONICAL_CITY_ALIASES = new Map<string, readonly string[]>(
   CITY_ALIAS_GROUPS
 );
+
+const CITY_I18N_KEY: Record<CanonicalCityKey, UiKey> = {
+  minsk: 'clubs.city.minsk',
+  gomel: 'clubs.city.gomel',
+  hrodna: 'clubs.city.hrodna',
+  brest: 'clubs.city.brest',
+  viciebsk: 'clubs.city.viciebsk',
+  mahiliou: 'clubs.city.mahiliou',
+  polotsk: 'clubs.city.polotsk',
+};
 
 /** Formats an ACP club code with its uppercase region prefix when not already prefixed. */
 export function formatAcpCode(
   code: string | undefined,
   regionCode: string
 ): string | undefined {
-  const trimmed = code?.trim();
-  if (!trimmed) return undefined;
-  if (/^[a-z]{2}/i.test(trimmed)) {
-    return trimmed.toUpperCase();
-  }
-  return `${regionCode.trim().toUpperCase()}${trimmed}`;
+  return formatSharedAcpCode(code, regionCode.trim());
 }
 
 /** Parses an ISO date (`YYYY-MM-DD`) or timestamp into a UTC Date, returning undefined if invalid. */
@@ -79,13 +80,13 @@ export function formatShortDate(
 ): string | undefined {
   const parsed = parseUtcDate(isoOrDate);
   if (!parsed) return undefined;
-  return new Intl.DateTimeFormat(INTL_LOCALE[lang], {
-    month: 'short',
-    day: 'numeric',
-    timeZone: 'UTC',
-  })
-    .format(parsed)
-    .replace(/\./g, '');
+  return stripTrailingDots(
+    new Intl.DateTimeFormat(INTL_LOCALE[lang], {
+      month: 'short',
+      day: 'numeric',
+      timeZone: 'UTC',
+    }).format(parsed)
+  );
 }
 
 /** Formats a short uppercase date badge (e.g. "APR 17") for club cards. */
@@ -98,35 +99,25 @@ export function formatShortDateBadge(
 
 /** Extracts 2-letter uppercase initials for a club monogram badge. */
 export function getClubInitials(name: string): string {
-  const [first, second] = name.match(/[\p{L}\p{N}]+/gu) ?? [];
-  if (!first) return 'RB';
-  if (!second) {
-    return [...first].slice(0, 2).join('').toUpperCase();
-  }
-  const firstChar = [...first][0] ?? '';
-  const secondChar = [...second][0] ?? '';
-  return `${firstChar}${secondChar}`.toUpperCase();
+  return getInitials(name, 'RB');
 }
 
 /** Formats an integer count using locale grouping separators. */
 export function formatClubCount(count: number, lang: BrevlyLocale): string {
-  return new Intl.NumberFormat(INTL_LOCALE[lang]).format(count);
+  return formatNumber(count, lang);
 }
 
 /** Formats a localized event count string using `Intl.PluralRules`. */
 export function formatClubEventsCount(
   count: number,
   lang: BrevlyLocale,
-  t: (key: string) => string
+  t: Translator
 ): string {
-  const category = new Intl.PluralRules(INTL_LOCALE[lang]).select(count);
-  const key =
-    category === 'one'
-      ? 'home.clubs.events_one'
-      : category === 'few'
-        ? 'home.clubs.events_few'
-        : 'home.clubs.events_many';
-  return t(key).replace('{count}', String(count));
+  return selectPluralForm(lang, count, {
+    one: t('home.clubs.events_one'),
+    few: t('home.clubs.events_few'),
+    many: t('home.clubs.events_many'),
+  }).replace('{count}', String(count));
 }
 
 /** Formats a club's season kilometres concisely (`61K`, `12.5K`, or `850`). */
@@ -144,7 +135,7 @@ export function formatCompactClubKm(km: number, lang: BrevlyLocale): string {
 
 /** Folds text for case- and `ё`-insensitive matching across RU/BE/EN queries. */
 export function foldClubSearchText(value: string): string {
-  return value.normalize('NFC').toLowerCase().replace(/ё/g, 'е');
+  return foldSearchText(value);
 }
 
 /** Maps a city string or alias (RU/BE/EN) to its canonical key or folded form. */
@@ -163,13 +154,13 @@ export function normalizeCityKey(city: string | undefined): string {
 /** Resolves a localized city label for known Belarusian cities, preserving unknown names. */
 export function formatClubCity(
   city: string | undefined,
-  t: (key: string) => string
+  t: Translator
 ): string | undefined {
   const trimmed = city?.trim();
   if (!trimmed) return undefined;
   const key = normalizeCityKey(trimmed);
-  if (CANONICAL_CITY_ALIASES.has(key)) {
-    const i18nKey = `clubs.city.${key}`;
+  if (key in CITY_I18N_KEY) {
+    const i18nKey = CITY_I18N_KEY[key as CanonicalCityKey];
     const translated = t(i18nKey);
     return translated === i18nKey ? trimmed : translated;
   }
@@ -179,7 +170,7 @@ export function formatClubCity(
 /** Builds a folded search haystack covering club name, trilingual city aliases, and ACP codes. */
 export function buildClubSearchHaystack(
   club: DirectoryClub,
-  t: (key: string) => string
+  t: Translator
 ): string {
   const parts: string[] = [foldClubSearchText(club.name)];
   const trimmedCity = club.city?.trim();
@@ -247,7 +238,7 @@ export function buildClubsHref(
 /** Aggregates unique city filter chips sorted by club count descending, then first appearance. */
 export function extractCityChipOptions(
   clubs: readonly DirectoryClub[],
-  t: (key: string) => string
+  t: Translator
 ): Array<{ key: string; label: string; count: number }> {
   const buckets = new Map<
     string,
@@ -301,7 +292,7 @@ export function computeClubsHeaderStats(
 export function clubMatchesDirectoryFilters(
   club: DirectoryClub,
   filters: Pick<ClubsDirectoryFilters, 'q' | 'city'>,
-  t: (key: string) => string
+  t: Translator
 ): boolean {
   if (filters.city) {
     if (normalizeCityKey(club.city) !== filters.city) {

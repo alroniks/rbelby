@@ -62,6 +62,26 @@ function resolveEnvValue(
   return undefined;
 }
 
+/**
+ * Returns `true` when the layout should show the preview-environment banner:
+ * explicit CMS `previewMode`, dev fixture transport enabled, or non-prod API URL.
+ */
+export function isBrevlyPreviewMode(
+  previewModeFlag: boolean,
+  config?: BrevlyRuntimeConfig
+): boolean {
+  if (previewModeFlag) {
+    return true;
+  }
+  if (resolveEnvValue(config?.brevlyFixtures, 'BREVLY_FIXTURES') === '1') {
+    return true;
+  }
+  const rawApiUrl = resolveEnvValue(config?.apiUrl, 'BREVLY_API_URL');
+  const apiUrl =
+    rawApiUrl !== undefined ? rawApiUrl.trim() : BREVLY_PROD_API_URL;
+  return apiUrl !== BREVLY_PROD_API_URL;
+}
+
 function resolveTransport(
   config: BrevlyRuntimeConfig | undefined,
   isProd: boolean
@@ -73,7 +93,7 @@ function resolveTransport(
     config?.brevlyFixtures,
     'BREVLY_FIXTURES'
   );
-  if (!isProd && fixturesFlag === '1') {
+  if (!import.meta.env.PROD && !isProd && fixturesFlag === '1') {
     return createFixtureTransport();
   }
   const rawApiUrl = resolveEnvValue(config?.apiUrl, 'BREVLY_API_URL');
@@ -112,9 +132,6 @@ function resolveTransport(
 }
 
 function mapError<T>(err: unknown): BrevlyResult<T> {
-  if (err instanceof ConnectError && err.code === Code.NotFound) {
-    return { status: 'not_found' };
-  }
   const connectErr = ConnectError.from(err);
   if (connectErr.code === Code.NotFound) {
     return { status: 'not_found' };

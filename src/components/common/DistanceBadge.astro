@@ -2,26 +2,20 @@
 /**
  * DistanceBadge per design/rbelby.pen: `Block / Common / Distance Badge` (`bRD6V`).
  */
+import { DISTANCE_BADGE_CLASSES, getDistanceBand } from '../../lib/format';
+
 interface Props {
   distance: number;
   class?: string;
 }
 
 const { distance, class: className } = Astro.props;
-
-function getBandClass(km: number): string {
-  if (km >= 1000) return 'bg-dist-1000 text-on-dist';
-  if (km >= 600) return 'bg-dist-600 text-on-dist';
-  if (km >= 400) return 'bg-dist-400 text-on-dist';
-  if (km >= 300) return 'bg-dist-300 text-brand-on-ink';
-  return 'bg-dist-200 text-brand-on-accent';
-}
 ---
 
 <span
   class:list={[
     'rounded-button inline-flex items-center justify-center px-3 py-1.5 text-[12px] leading-none font-extrabold whitespace-nowrap uppercase',
-    getBandClass(distance),
+    DISTANCE_BADGE_CLASSES[getDistanceBand(distance)],
     className,
   ]}
 >

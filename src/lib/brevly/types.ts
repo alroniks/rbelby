@@ -12,7 +12,6 @@ import type {
 } from '@buf/brevlylabs_public.bufbuild_es/brevly/public/v1/public_pb.js';
 
 export const REGION_CODE = 'by' as const;
-export type RegionCode = typeof REGION_CODE;
 export type BrevlyLocale = 'ru' | 'be' | 'en';
 
 export type BrevlyResult<T> =

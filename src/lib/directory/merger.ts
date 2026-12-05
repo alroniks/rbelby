@@ -1,21 +1,20 @@
 import externalClubsJson from '../../../rbelby/data/external-clubs.json';
 import externalEventsJson from '../../../rbelby/data/external-events.json';
-import {
-  distanceBandToRange,
-  getDefaultSeasonYear,
-  type CalendarFilters,
-} from '../../components/calendar/calendar-helpers';
-import {
-  LOCALE_TAGS,
-  getEventDistances,
-  parseIsoDateUtc,
-  resolveEventState,
-} from '../../components/common/event-helpers';
+import type { Translator } from '../../i18n/utils';
 import {
   createBrevlyClient,
   type BrevlyLocale,
   type PublicEvent,
 } from '../brevly';
+import {
+  INTL_LOCALE,
+  MS_PER_DAY,
+  distanceBandToRange,
+  getMinskIsoDate,
+  getMinskTodayUtcMs,
+  parseIsoDateUtc,
+} from '../format';
+import { getEventDistances, resolveEventState } from './event-presentation';
 import { SAMPLE_EXTERNAL_CLUBS, SAMPLE_EXTERNAL_EVENTS } from './fixtures';
 import {
   parseExternalClubsArray,
@@ -25,38 +24,19 @@ import {
 } from './schemas';
 import type {
   BrevlyDirectoryEvent,
+  CalendarFilters,
   DirectoryClub,
   DirectoryEvent,
   DirectoryEventFilterOptions,
   DirectoryResult,
   DirectoryRuntimeConfig,
-  DirectorySeasonStats,
   ExternalDirectoryClub,
   ExternalDirectoryEvent,
   ResolvedDirectoryEventPresentation,
 } from './types';
 
-const MS_PER_DAY = 86_400_000;
-const MINSK_TIME_ZONE = 'Europe/Minsk';
-
 let cachedRepoClubs: ExternalClub[] | undefined;
 let cachedRepoEvents: ExternalEvent[] | undefined;
-
-function getMinskIsoDate(now: Date): string {
-  return new Intl.DateTimeFormat('en-CA', {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    timeZone: MINSK_TIME_ZONE,
-  }).format(now);
-}
-
-function getMinskTodayUtcMs(now: Date): number {
-  return (
-    parseIsoDateUtc(getMinskIsoDate(now))?.getTime() ??
-    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())
-  );
-}
 
 function resolveIsProd(config?: DirectoryRuntimeConfig): boolean {
   if (config?.isProd !== undefined) return config.isProd;
@@ -66,7 +46,7 @@ function resolveIsProd(config?: DirectoryRuntimeConfig): boolean {
 }
 
 function resolveUseFixtures(config?: DirectoryRuntimeConfig): boolean {
-  if (resolveIsProd(config)) return false;
+  if (import.meta.env.PROD || resolveIsProd(config)) return false;
   const flag =
     config?.brevlyFixtures ??
     process.env?.BREVLY_FIXTURES ??
@@ -119,15 +99,6 @@ function isExternalEventActive(
   if (ev.status !== 'scheduled' || ev.resultsUrl) return false;
   const effectiveEnd = ev.dateEnd ?? ev.dateStart;
   return effectiveEnd >= minskTodayIso;
-}
-
-function isExternalEventUpcoming(
-  ev: Pick<ExternalEvent, 'status' | 'resultsUrl' | 'dateStart'>,
-  minskTodayIso: string
-): boolean {
-  return (
-    ev.status === 'scheduled' && !ev.resultsUrl && ev.dateStart > minskTodayIso
-  );
 }
 
 function compareDirectoryClubs(a: DirectoryClub, b: DirectoryClub): number {
@@ -354,6 +325,7 @@ export async function listDirectoryEvents(
     seasonYear?: number;
     activeOnly?: boolean;
     now?: Date;
+    clubs?: readonly DirectoryClub[];
   },
   config?: DirectoryRuntimeConfig
 ): Promise<DirectoryResult<DirectoryEvent[]>> {
@@ -393,15 +365,23 @@ export async function listDirectoryEvents(
     return true;
   });
 
-  if (brevlyAvailable && filteredExternal.length > 0) {
-    const clubsResult = await listDirectoryClubs(
-      { locale: params?.locale, now },
-      config
-    );
-    if (clubsResult.brevlyAvailable) {
-      for (const club of clubsResult.data) {
+  if (filteredExternal.length > 0) {
+    if (params?.clubs) {
+      for (const club of params.clubs) {
         if (club.acpCode) {
           clubNameByAcpCode.set(club.acpCode, club.name);
+        }
+      }
+    } else if (brevlyAvailable) {
+      const clubsResult = await listDirectoryClubs(
+        { locale: params?.locale, now },
+        config
+      );
+      if (clubsResult.brevlyAvailable) {
+        for (const club of clubsResult.data) {
+          if (club.acpCode) {
+            clubNameByAcpCode.set(club.acpCode, club.name);
+          }
         }
       }
     }
@@ -415,64 +395,6 @@ export async function listDirectoryEvents(
     data: [...brevlyEvents, ...externalEvents].sort(compareDirectoryEvents),
     brevlyAvailable,
     reason: listResult.status === 'unavailable' ? listResult.reason : undefined,
-  };
-}
-
-/**
- * Returns combined regional headline counts across Brevly and external directory data.
- * Degrades cleanly to external-only counts on a cold Brevly outage.
- */
-export async function getDirectorySeasonStats(
-  params?: { locale?: BrevlyLocale; now?: Date },
-  config?: DirectoryRuntimeConfig
-): Promise<DirectoryResult<DirectorySeasonStats>> {
-  const now = params?.now ?? new Date();
-  const minskTodayIso = getMinskIsoDate(now);
-  const { events: externalEventDefs } = resolveExternalSources(config);
-  const client = createBrevlyClient(config);
-
-  const [regionResult, clubsResult] = await Promise.all([
-    client.getRegion(
-      params?.locale !== undefined ? { locale: params.locale } : undefined
-    ),
-    listDirectoryClubs({ locale: params?.locale, now }, config),
-  ]);
-
-  const brevlyAvailable =
-    regionResult.status === 'ok' && clubsResult.brevlyAvailable;
-
-  const seasonYear =
-    regionResult.status === 'ok' && regionResult.data.seasonYear > 0
-      ? regionResult.data.seasonYear
-      : getDefaultSeasonYear(now);
-
-  const seasonExternalEvents = externalEventDefs.filter(
-    (ev) => ev.type !== 'cycling' && ev.seasonYear === seasonYear
-  );
-  const externalActiveCount = seasonExternalEvents.filter((ev) =>
-    isExternalEventActive(ev, minskTodayIso)
-  ).length;
-  const externalUpcomingCount = seasonExternalEvents.filter((ev) =>
-    isExternalEventUpcoming(ev, minskTodayIso)
-  ).length;
-
-  const brevlyActiveCount =
-    regionResult.status === 'ok' ? regionResult.data.activeEventsCount : 0;
-  const brevlyUpcomingCount =
-    regionResult.status === 'ok' ? regionResult.data.upcomingEventsCount : 0;
-
-  return {
-    data: {
-      seasonYear,
-      activeEventsCount: brevlyActiveCount + externalActiveCount,
-      upcomingEventsCount: brevlyUpcomingCount + externalUpcomingCount,
-      clubsCount: clubsResult.data.length,
-    },
-    brevlyAvailable,
-    reason:
-      regionResult.status === 'unavailable'
-        ? regionResult.reason
-        : clubsResult.reason,
   };
 }
 
@@ -511,7 +433,7 @@ export function filterDirectoryEvents(
   filters: CalendarFilters,
   now: Date,
   lang: BrevlyLocale,
-  t: (key: string) => string
+  t: Translator
 ): DirectoryEvent[] {
   const distanceRange = filters.distance
     ? distanceBandToRange(filters.distance)
@@ -553,7 +475,7 @@ export function filterDirectoryEvents(
   });
 }
 
-function resolveResultsSubLabel(t: (key: string) => string): string {
+function resolveResultsSubLabel(t: Translator): string {
   const translated = t('calendar.row.results');
   return translated === 'calendar.row.results' ? 'Results' : translated;
 }
@@ -566,7 +488,7 @@ export function resolveDirectoryEventPresentation(
   ev: DirectoryEvent,
   now: Date,
   lang: BrevlyLocale,
-  t: (key: string) => string,
+  t: Translator,
   options?: DirectoryEventFilterOptions
 ): ResolvedDirectoryEventPresentation {
   if (ev.source === 'brevly') {
@@ -608,7 +530,7 @@ export function resolveDirectoryEventPresentation(
   const startDate = parseIsoDateUtc(ev.dateStart);
   const subLabel =
     ev.dateStart >= minskTodayIso && startDate
-      ? new Intl.RelativeTimeFormat(LOCALE_TAGS[lang], {
+      ? new Intl.RelativeTimeFormat(INTL_LOCALE[lang], {
           numeric: 'auto',
         }).format(
           Math.round((startDate.getTime() - todayUtc) / MS_PER_DAY),

@@ -9,6 +9,7 @@ import { Check, Download, Link, Send } from '@lucide/astro';
 import { useTranslations } from '../../i18n/utils';
 import { glassEventAttrs } from '../../lib/analytics';
 import type { BrevlyLocale } from '../../lib/brevly';
+import InstagramIcon from '../common/InstagramIcon.astro';
 import {
   buildResultPosterCopy,
   buildResultPosterFilename,
@@ -24,12 +25,9 @@ interface Props {
   statusLabel: string;
   dateText?: string;
   distanceText: string;
-  elevationText?: string;
-  controlsText?: string;
   elapsedLabel: string;
   officialTimeLabel: string;
   marginText?: string;
-  homologationNumber?: string;
   canonicalUrl: string;
   telegramHref: string;
   class?: string;
@@ -45,12 +43,9 @@ const {
   statusLabel,
   dateText,
   distanceText,
-  elevationText,
-  controlsText,
   elapsedLabel,
   officialTimeLabel,
   marginText,
-  homologationNumber,
   canonicalUrl,
   telegramHref,
   class: className,
@@ -65,15 +60,11 @@ const posterPayload = JSON.stringify({
   clubName,
   coverImageUrl,
   distanceText,
-  elevationText,
-  controlsText,
   officialTime: elapsedLabel,
   officialTimeLabel,
   marginText,
-  homologationNumber,
   dateText,
   canonicalUrl,
-  brandName: t('site.brand_name'),
   poweredByLabel: t('footer.powered_by'),
 });
 
@@ -349,21 +340,8 @@ const shortHostPath = canonicalUrl
         data-studio-instagram
         class="border-border-strong bg-surface text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-flex h-10 min-w-0 cursor-pointer items-center justify-center gap-2 border px-3 text-[12.5px] font-semibold transition-colors"
       >
-        <svg
-          class="size-3.5 shrink-0"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
-          <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-          <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
-        </svg>
-        <span data-studio-insta-label>{t('rideResult.share.instagram')}</span>
+        <InstagramIcon size={14} />
+        <span>{t('rideResult.share.instagram')}</span>
       </button>
 
       <a
@@ -493,26 +471,17 @@ const shortHostPath = canonicalUrl
 </section>
 
 <script>
-  import { captureCopyShare, captureGlassEvent } from '../../lib/analytics';
+  import { captureGlassEvent } from '../../lib/analytics';
   import { showStackedButtonFeedback } from '../../lib/button-feedback';
-  import { canSharePosterFiles } from '../event/share-poster';
+  import {
+    canSharePosterFiles,
+    triggerPngDownload,
+  } from '../event/share-poster';
   import {
     renderResultPosterBlob,
     type ResultPosterData,
     type ResultPosterFormat,
   } from './result-share-poster';
-
-  const triggerPngDownload = (blob: Blob, filename: string) => {
-    const objectUrl = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = objectUrl;
-    link.download = filename;
-    link.style.display = 'none';
-    document.body.append(link);
-    link.click();
-    link.remove();
-    window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
-  };
 
   const bindShareStudio = () => {
     document
@@ -538,9 +507,6 @@ const shortHostPath = canonicalUrl
         );
         const downloadBtn = root.querySelector<HTMLButtonElement>(
           '[data-studio-download]'
-        );
-        const copyBtns = root.querySelectorAll<HTMLButtonElement>(
-          '[data-copy-ride-link]'
         );
 
         const switchFormat = (fmt: string, moveFocus = false) => {
@@ -670,19 +636,6 @@ const shortHostPath = canonicalUrl
             }
           });
         }
-
-        copyBtns.forEach((copyBtn) => {
-          copyBtn.addEventListener('click', async () => {
-            const url = copyBtn.dataset.copyUrl || window.location.href;
-            try {
-              await navigator.clipboard.writeText(url);
-              captureCopyShare(copyBtn);
-              showStackedButtonFeedback(copyBtn);
-            } catch {
-              // Clipboard permission denied or unavailable; leave URL unchanged.
-            }
-          });
-        });
       });
   };
 

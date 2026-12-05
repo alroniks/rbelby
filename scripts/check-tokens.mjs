@@ -5,7 +5,7 @@ import { join, relative } from 'node:path';
 
 const SRC_DIR = 'src';
 const ALLOWED_FILE = 'src/styles/global.css';
-const CHECKED_EXT = /\.(?:astro|ts|js|css)$/;
+const CHECKED_EXT = /\.(?:astro|m?ts|m?js|css)$/;
 const RAW_RB_TOKEN =
   /\b(?:rb-pine|rb-cornflower|rb-lime|rb-sand|rb-mist|rb-ink(?:-muted)?|rb-paper|rb-rust|rb-sign-green)\b/g;
 

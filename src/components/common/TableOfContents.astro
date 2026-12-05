@@ -117,9 +117,6 @@ const telegramHref = share
 )}
 
 <script>
-  import { captureCopyShare } from '../../lib/analytics';
-  import { showStackedButtonFeedback } from '../../lib/button-feedback';
-
   const ACTIVE_CLASSES = ['border-brand-accent', 'text-text', 'font-bold'];
   const INACTIVE_CLASSES = [
     'border-border',
@@ -155,23 +152,6 @@ const telegramHref = share
     for (const nav of document.querySelectorAll<HTMLElement>(
       '[data-on-this-page]'
     )) {
-      const copyBtn = nav.querySelector<HTMLButtonElement>(
-        '[data-copy-toc-link]'
-      );
-      if (copyBtn && copyBtn.dataset.bound !== '1') {
-        copyBtn.dataset.bound = '1';
-        copyBtn.addEventListener('click', async () => {
-          const url = copyBtn.dataset.copyUrl || window.location.href;
-          try {
-            await navigator.clipboard.writeText(url);
-            captureCopyShare(copyBtn);
-            showStackedButtonFeedback(copyBtn);
-          } catch {
-            // Clipboard permission denied or unavailable; leave URL unchanged.
-          }
-        });
-      }
-
       const links = Array.from(
         nav.querySelectorAll<HTMLAnchorElement>('[data-toc-link]')
       );

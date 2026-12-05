@@ -10,8 +10,34 @@ import {
   type StartlistGroup,
   type Track,
 } from '../../lib/brevly';
-
+import {
+  formatMinskShortDate,
+  resolveRegistrationWindowState,
+} from '../../lib/directory/event-presentation';
+import type { RegistrationWindowState } from '../../lib/directory/types';
+import {
+  INTL_LOCALE,
+  MINSK_TIME_ZONE,
+  MS_PER_DAY,
+  formatAcpCode,
+  formatMessage,
+  formatNumber,
+  getInitials,
+  getMinskIsoDate,
+  parseCalendarDateNoon,
+  pluralizeCount,
+} from '../../lib/format';
 import { mapSchemaEventStatus, resolveDefaultOgImageUrl } from '../../lib/seo';
+
+export {
+  INTL_LOCALE,
+  formatMinskShortDate,
+  formatNumber,
+  getInitials,
+  pluralizeCount,
+  resolveRegistrationWindowState,
+  type RegistrationWindowState,
+};
 
 export type EventPageDataResult =
   | { kind: 'not_found' }
@@ -22,14 +48,6 @@ export type EventPageDataResult =
       startlist: BrevlyResult<StartlistGroup[]>;
       flecheTeams: PublicFlecheTeamResult[];
     };
-
-export const INTL_LOCALE: Record<BrevlyLocale, string> = {
-  ru: 'ru-BY',
-  be: 'be-BY',
-  en: 'en-US',
-};
-
-const MINSK_TIME_ZONE = 'Europe/Minsk';
 
 /** Loads an event, its startlist, and Flèche teams (if applicable) from Brevly. */
 export async function loadEventPage(
@@ -70,9 +88,7 @@ export async function loadEventPage(
 
 /** Parses a `YYYY-MM-DD` calendar date at UTC noon so it never shifts across timezones. */
 function parseCalendarDate(isoDate: string): Date | undefined {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return undefined;
-  const date = new Date(`${isoDate}T12:00:00Z`);
-  return Number.isNaN(date.getTime()) ? undefined : date;
+  return parseCalendarDateNoon(isoDate);
 }
 
 /** Formats a `YYYY-MM-DD` calendar date in the active locale without timezone drift. */
@@ -154,20 +170,6 @@ export function formatMinskDateTime(
   return `${datePart}, ${timePart}`;
 }
 
-/** Formats a short calendar date (`Apr 1`) for an ISO timestamp in `Europe/Minsk`. */
-export function formatMinskShortDate(
-  isoTimestamp: string,
-  locale: BrevlyLocale
-): string {
-  const date = new Date(isoTimestamp);
-  if (Number.isNaN(date.getTime())) return isoTimestamp;
-  return new Intl.DateTimeFormat(INTL_LOCALE[locale], {
-    month: 'short',
-    day: 'numeric',
-    timeZone: MINSK_TIME_ZONE,
-  }).format(date);
-}
-
 export interface FestWindowProgress {
   state: 'upcoming' | 'open' | 'closed';
   totalDays: number;
@@ -186,18 +188,12 @@ export function computeFestWindowProgress(
     return { state: 'upcoming', totalDays: 0, daysLeft: 0, percent: 0 };
   }
 
-  const todayIso = new Intl.DateTimeFormat('en-CA', {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    timeZone: MINSK_TIME_ZONE,
-  }).format(now);
+  const todayIso = getMinskIsoDate(now);
   const today = parseCalendarDate(todayIso) ?? now;
 
-  const dayMs = 86_400_000;
   const totalDays = Math.max(
     1,
-    Math.round((end.getTime() - start.getTime()) / dayMs) + 1
+    Math.round((end.getTime() - start.getTime()) / MS_PER_DAY) + 1
   );
 
   if (today.getTime() < start.getTime()) {
@@ -210,11 +206,11 @@ export function computeFestWindowProgress(
 
   const elapsedDays = Math.max(
     1,
-    Math.round((today.getTime() - start.getTime()) / dayMs) + 1
+    Math.round((today.getTime() - start.getTime()) / MS_PER_DAY) + 1
   );
   const daysLeft = Math.max(
     0,
-    Math.round((end.getTime() - today.getTime()) / dayMs) + 1
+    Math.round((end.getTime() - today.getTime()) / MS_PER_DAY) + 1
   );
   const percent = Math.min(
     100,
@@ -229,10 +225,7 @@ export function formatClubCode(
   code?: string,
   regionCode = 'by'
 ): string | undefined {
-  const trimmed = code?.trim();
-  if (!trimmed) return undefined;
-  if (/^[a-z]/i.test(trimmed)) return trimmed.toUpperCase();
-  return `${regionCode.toUpperCase()}${trimmed}`;
+  return formatAcpCode(code, regionCode);
 }
 
 /** Deduplicates track distances and joins them (e.g. `"200 / 300"` or `"200 / 300 km"`). */
@@ -248,39 +241,12 @@ export function formatDistancesSummary(
   return unitKm ? `${joined} ${unitKm}` : joined;
 }
 
-/** Formats a numeric value using locale-appropriate grouping. */
-export function formatNumber(value: number, locale: BrevlyLocale): string {
-  return new Intl.NumberFormat(INTL_LOCALE[locale]).format(value);
-}
-
-/** Selects the localized plural noun form via `Intl.PluralRules`. */
-export function pluralizeCount(
-  count: number,
-  locale: BrevlyLocale,
-  forms: { one: string; few: string; many: string }
-): string {
-  const rule = new Intl.PluralRules(locale).select(count);
-  if (rule === 'one') return forms.one;
-  if (rule === 'few') return forms.few;
-  return forms.many;
-}
-
-/** Extracts up to 2 uppercase initials from a rider or club name. */
-export function getInitials(name: string): string {
-  const words = name.trim().split(/\s+/).filter(Boolean);
-  if (words.length === 0) return '?';
-  if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
-  return (words[0][0] + words[1][0]).toUpperCase();
-}
-
 /** Replaces `{key}` placeholders in localized copy templates. */
 export function interpolate(
   template: string,
   vars: Record<string, string | number>
 ): string {
-  return template.replace(/\{(\w+)\}/g, (_, key: string) =>
-    key in vars ? String(vars[key]) : `{${key}}`
-  );
+  return formatMessage(template, vars);
 }
 
 /** Builds Schema.org `SportsEvent` JSON-LD from Brevly event data. */
@@ -342,26 +308,4 @@ export function buildSportsEventJsonLd(params: {
   }
 
   return jsonLd;
-}
-
-export type RegistrationWindowState = 'before_open' | 'open' | 'closed';
-
-/** Resolves whether registration has not opened yet, is open, or has passed `registrationClosesAt`. */
-export function resolveRegistrationWindowState(
-  event: Pick<PublicEvent, 'registrationOpensAt' | 'registrationClosesAt'>,
-  nowMs: number = Date.now()
-): RegistrationWindowState {
-  const closesAtMs = event.registrationClosesAt
-    ? Date.parse(event.registrationClosesAt)
-    : Number.NaN;
-  if (!Number.isNaN(closesAtMs) && closesAtMs <= nowMs) {
-    return 'closed';
-  }
-  const opensAtMs = event.registrationOpensAt
-    ? Date.parse(event.registrationOpensAt)
-    : Number.NaN;
-  if (!Number.isNaN(opensAtMs) && opensAtMs > nowMs) {
-    return 'before_open';
-  }
-  return 'open';
 }

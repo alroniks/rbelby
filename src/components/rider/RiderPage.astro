@@ -8,9 +8,7 @@
 import { create } from '@bufbuild/protobuf';
 import {
   ArrowUpRight,
-  Calendar,
   Check,
-  ChevronDown,
   ChevronRight,
   Download,
   Flag,
@@ -18,11 +16,16 @@ import {
   Send,
   Share2,
 } from '@lucide/astro';
-import { useTranslatedPath, useTranslations } from '../../i18n/utils';
+import {
+  getLangFromUrl,
+  useTranslatedPath,
+  useTranslations,
+} from '../../i18n/utils';
 import Layout from '../../layouts/Layout.astro';
 import { glassEventAttrs } from '../../lib/analytics';
 import {
   PublicClubSummarySchema,
+  getRegionalRider,
   type BrevlyLocale,
   type BrevlyResult,
   type PublicRegionalRider,
@@ -36,38 +39,52 @@ import {
 } from '../../lib/seo';
 import ClubCard from '../club/ClubCard.astro';
 import { extractFoundingInfo, formatAcpCode } from '../club/format';
-import Banner from '../common/Banner.astro';
 import Breadcrumbs from '../common/Breadcrumbs.astro';
 import EmptyState from '../common/EmptyState.astro';
+import HeaderSeasonSelect from '../common/HeaderSeasonSelect.astro';
+import InstagramIcon from '../common/InstagramIcon.astro';
 import NotFoundPage from '../common/NotFoundPage.astro';
-import PageHeader from '../common/PageHeader.astro';
 import StatusChip from '../common/StatusChip.astro';
+import UnavailablePage from '../common/UnavailablePage.astro';
+import {
+  formatMessage,
+  formatNumber,
+  getInitials,
+  pluralizeCount,
+} from '../../lib/format';
 import SrRosette from './SrRosette.astro';
 import { formatEventStartParts } from '../common/event-helpers';
-import { formatNumber, pluralizeCount } from '../event/event-page';
+import { formatElapsedMinutes } from '../results/results-helpers';
 import {
   computeRiderCareerStats,
   computeSeasonDistanceBreakdown,
   computeSuperRandonneurStatus,
-  formatElapsedMinutes,
-  getInitials,
   groupRidesByAcpSeason,
-  interpolateMessage,
   parseRiderAward,
   type AwardTier,
-} from '../results/results-helpers';
+} from './rider-helpers';
 
 interface Props {
-  locale: BrevlyLocale;
-  riderResult: BrevlyResult<PublicRegionalRider>;
+  locale?: BrevlyLocale;
+  riderResult?: BrevlyResult<PublicRegionalRider>;
 }
 
-const { locale, riderResult } = Astro.props;
+const { locale: explicitLocale, riderResult: explicitRiderResult } =
+  Astro.props;
+const locale =
+  explicitLocale ?? getLangFromUrl(Astro.url, Astro.originPathname);
+const riderResult =
+  explicitRiderResult ??
+  (await getRegionalRider({ riderId: Astro.params.id ?? '', locale }));
+
+const isNotFound = riderResult.status === 'not_found';
+if (isNotFound) {
+  Astro.response.status = 404;
+}
+
 const t = useTranslations(locale);
 const translatePath = useTranslatedPath(locale);
 const origin = Astro.site?.toString() ?? Astro.url.origin;
-
-const isNotFound = riderResult.status === 'not_found';
 const isUnavailable = riderResult.status === 'unavailable';
 const rider = riderResult.status === 'ok' ? riderResult.data : undefined;
 
@@ -121,7 +138,7 @@ const extraHistoryRidesCount = Math.max(
 let historyRideOrdinal = 0;
 
 const finishesCount = rider?.completedRidesCount ?? 0;
-const finishesText = interpolateMessage(
+const finishesText = formatMessage(
   pluralizeCount(finishesCount, locale, {
     one: t('rider.stats.finishes_one'),
     few: t('rider.stats.finishes_few'),
@@ -158,7 +175,7 @@ const primaryDirectoryClub: DirectoryClub | undefined = primaryClub
 const primaryClubSubtitle = [
   primaryClubAcp ? `ACP ${primaryClubAcp}` : undefined,
   primaryClubFounding?.year
-    ? interpolateMessage(t('clubs.detail.since'), {
+    ? formatMessage(t('clubs.detail.since'), {
         year: primaryClubFounding.year,
       })
     : undefined,
@@ -180,7 +197,7 @@ const robotsDirective = hasIndexBlockingQueryParams(Astro.url.searchParams, [
   : undefined;
 
 const seoDescription = rider
-  ? interpolateMessage(t('rider.meta_description'), { name: rider.displayName })
+  ? formatMessage(t('rider.meta_description'), { name: rider.displayName })
   : t('nav.clubs');
 
 const profileJsonLdHtml = rider
@@ -228,17 +245,11 @@ const BAND_FILL_CLASSES: Record<string, string> = {
 {isNotFound ? (
   <NotFoundPage lang={locale} searchInputId="rider-not-found-search" />
 ) : isUnavailable ? (
-  <Layout title={t('nav.clubs')} noindex>
-    <PageHeader
-      title={t('nav.clubs')}
-      breadcrumbs={[{ label: t('nav.clubs'), href: '/clubs' }]}
-    />
-    <main class="bg-surface w-full flex-1 pt-10 pb-20 sm:pb-24">
-      <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-6 px-4 sm:px-8 lg:px-12 xl:px-[120px]">
-        <Banner kind="notice" />
-      </div>
-    </main>
-  </Layout>
+  <UnavailablePage
+    title={t('nav.clubs')}
+    breadcrumbs={[{ label: t('nav.clubs'), href: '/clubs' }]}
+    lang={locale}
+  />
 ) : (
   rider && (
     <Layout
@@ -266,7 +277,7 @@ const BAND_FILL_CLASSES: Record<string, string> = {
                 aria-hidden="true"
                 class="bg-surface border-border-strong flex size-14 shrink-0 items-center justify-center rounded-full border-2 sm:size-[104px] sm:border-4"
               >
-                <span class="heading-badge-text font-heading text-brand-ink text-[20px] leading-none font-black sm:text-[34px]">
+                <span class="heading-badge-text text-brand-ink text-[20px] leading-none font-black sm:text-[34px]">
                   {getInitials(rider.displayName)}
                 </span>
               </div>
@@ -294,7 +305,7 @@ const BAND_FILL_CLASSES: Record<string, string> = {
                       )}
                       {career.earliestYear && (
                         <span class="text-text-muted">
-                          {interpolateMessage(t('rider.randonneur_since'), {
+                          {formatMessage(t('rider.randonneur_since'), {
                             year: career.earliestYear,
                           })}
                         </span>
@@ -310,58 +321,28 @@ const BAND_FILL_CLASSES: Record<string, string> = {
             </div>
 
             <div class="flex shrink-0 flex-wrap items-center gap-2.5">
-              {selectedSeasonGroup &&
-                (seasonGroups.length > 1 ? (
-                  <label class="border-border-strong bg-surface hover:border-text focus-within:border-text rounded-button relative inline-flex h-9 cursor-pointer items-center gap-2 border pr-8 pl-3.5 transition-colors sm:h-11 sm:pr-9 sm:pl-[18px]">
-                    <Calendar
-                      size={15}
-                      aria-hidden="true"
-                      class="text-brand-accent pointer-events-none shrink-0"
-                    />
-                    <select
-                      data-rider-season-select
-                      aria-label={t('rider.season_story.picker_label')}
-                      class="font-body text-text h-full cursor-pointer appearance-none bg-transparent pt-px pb-0 text-[12px] leading-none font-semibold tracking-[0.8px] uppercase focus:outline-none sm:text-[13px]"
-                    >
-                      {seasonGroups.map((group) => {
-                        const yr = group.season;
-                        const href =
-                          yr === seasonGroups[0].season
-                            ? riderPath
-                            : `${riderPath}?season=${yr}`;
-                        return (
-                          <option
-                            value={String(yr)}
-                            selected={yr === selectedSeasonGroup.season}
-                            data-href={href}
-                          >
-                            {interpolateMessage(t('calendar.actions.season'), {
-                              year: yr,
-                            })}
-                          </option>
-                        );
-                      })}
-                    </select>
-                    <ChevronDown
-                      size={14}
-                      aria-hidden="true"
-                      class="text-text-subtle pointer-events-none absolute right-3 shrink-0 sm:right-3.5"
-                    />
-                  </label>
-                ) : (
-                  <span class="border-border-strong bg-surface text-text rounded-button font-body inline-flex h-9 items-center gap-2 border px-3.5 text-[12px] leading-none font-semibold tracking-[0.8px] whitespace-nowrap uppercase sm:h-11 sm:px-[18px] sm:text-[13px]">
-                    <Calendar
-                      size={15}
-                      aria-hidden="true"
-                      class="text-brand-accent shrink-0"
-                    />
-                    <span class="badge-text">
-                      {interpolateMessage(t('calendar.actions.season'), {
-                        year: selectedSeasonGroup.season,
-                      })}
-                    </span>
-                  </span>
-                ))}
+              {selectedSeasonGroup && (
+                <HeaderSeasonSelect
+                  options={seasonGroups.map((group) => {
+                    const yr = group.season;
+                    return {
+                      value: yr,
+                      selected: yr === selectedSeasonGroup.season,
+                      href:
+                        yr === seasonGroups[0].season
+                          ? riderPath
+                          : `${riderPath}?season=${yr}`,
+                      label: formatMessage(t('calendar.actions.season'), {
+                        year: yr,
+                      }),
+                    };
+                  })}
+                  ariaLabel={t('rider.season_story.picker_label')}
+                  staticLabel={formatMessage(t('calendar.actions.season'), {
+                    year: selectedSeasonGroup.season,
+                  })}
+                />
+              )}
 
               <button
                 type="button"
@@ -407,12 +388,12 @@ const BAND_FILL_CLASSES: Record<string, string> = {
             <section class="bg-surface border-border flex w-full flex-col gap-5 rounded-lg border-2 p-5 sm:gap-6 sm:p-7">
               <div class="border-border flex flex-wrap items-baseline justify-between gap-3 border-b pb-4 sm:pb-[18px]">
                 <h2 class="font-heading text-text text-[18px] leading-tight font-black uppercase sm:text-[22px]">
-                  {interpolateMessage(t('rider.season_story.title'), {
+                  {formatMessage(t('rider.season_story.title'), {
                     year: selectedSeasonGroup.season,
                   })}
                 </h2>
                 <p class="font-body text-text-muted text-[12px] font-semibold sm:text-[13px]">
-                  {interpolateMessage(t('rider.season_story.window'), {
+                  {formatMessage(t('rider.season_story.window'), {
                     prevYear: selectedSeasonGroup.season - 1,
                     year: selectedSeasonGroup.season,
                   })}
@@ -425,7 +406,7 @@ const BAND_FILL_CLASSES: Record<string, string> = {
                     {`${formatNumber(selectedSeasonGroup.totalKm, locale)} ${t('event.unit.km')}`}
                   </p>
                   <p class="font-heading text-text text-[15px] leading-tight font-extrabold uppercase sm:text-[18px]">
-                    {interpolateMessage(
+                    {formatMessage(
                       pluralizeCount(selectedSeasonGroup.count, locale, {
                         one: t('rider.stats.finishes_one'),
                         few: t('rider.stats.finishes_few'),
@@ -473,7 +454,7 @@ const BAND_FILL_CLASSES: Record<string, string> = {
                             {item.count > 0
                               ? item.band === '1000'
                                 ? `${t('rider.season_story.band_1000')} × ${item.count}`
-                                : interpolateMessage(
+                                : formatMessage(
                                     t('rider.season_story.band_row'),
                                     {
                                       band: item.band,
@@ -512,13 +493,13 @@ const BAND_FILL_CLASSES: Record<string, string> = {
                 </h2>
                 {career.earliestYear && (
                   <p class="font-body text-brand-highlight text-[13px] font-bold">
-                    {interpolateMessage(t('rider.career.since'), {
+                    {formatMessage(t('rider.career.since'), {
                       year: career.earliestYear,
                     })}
                   </p>
                 )}
                 <p class="font-body text-brand-on-ink-muted text-[12px] font-medium">
-                  {interpolateMessage(t('rider.career.active_seasons'), {
+                  {formatMessage(t('rider.career.active_seasons'), {
                     count: formatNumber(career.activeSeasonsCount, locale),
                   })}
                 </p>
@@ -582,7 +563,7 @@ const BAND_FILL_CLASSES: Record<string, string> = {
                   </span>
                   <span
                     aria-hidden="true"
-                    class="bg-brand-ink-deep border-brand-highlight text-brand-highlight font-heading heading-badge-text flex size-[38px] shrink-0 items-center justify-center rounded-full border-2 text-[12px] font-black"
+                    class="bg-brand-ink-deep border-brand-highlight text-brand-highlight heading-badge-text flex size-[38px] shrink-0 items-center justify-center rounded-full border-2 text-[12px] font-black"
                   >
                     SR
                   </span>
@@ -608,7 +589,7 @@ const BAND_FILL_CLASSES: Record<string, string> = {
                     {t('rider.awards.title')}
                   </h2>
                   <span class="font-body text-text-muted text-[13px] font-semibold">
-                    {interpolateMessage(t('rider.awards.earned'), {
+                    {formatMessage(t('rider.awards.earned'), {
                       count: parsedAwards.length,
                     })}
                   </span>
@@ -618,17 +599,14 @@ const BAND_FILL_CLASSES: Record<string, string> = {
                   <button
                     type="button"
                     data-rider-awards-toggle
-                    data-label-all={interpolateMessage(
-                      t('rider.awards.show_all'),
-                      {
-                        count: parsedAwards.length,
-                      }
-                    )}
+                    data-label-all={formatMessage(t('rider.awards.show_all'), {
+                      count: parsedAwards.length,
+                    })}
                     data-label-less={t('rider.awards.show_less')}
                     aria-expanded="false"
                     class="bg-brand-accent-tint text-brand-accent hover:bg-brand-accent-tint-border rounded-pill font-body inline-flex h-8 cursor-pointer items-center px-3.5 text-[12px] font-bold transition-colors"
                   >
-                    {interpolateMessage(t('rider.awards.show_all'), {
+                    {formatMessage(t('rider.awards.show_all'), {
                       count: parsedAwards.length,
                     })}
                   </button>
@@ -647,7 +625,7 @@ const BAND_FILL_CLASSES: Record<string, string> = {
                     <span
                       aria-hidden="true"
                       class:list={[
-                        'bg-surface font-heading heading-badge-text flex size-11 shrink-0 items-center justify-center rounded-full border-[3px] text-[12px] font-black',
+                        'bg-surface heading-badge-text flex size-11 shrink-0 items-center justify-center rounded-full border-[3px] text-[12px] font-black',
                         AWARD_TIER_CLASSES[award.tier],
                       ]}
                     >
@@ -690,7 +668,7 @@ const BAND_FILL_CLASSES: Record<string, string> = {
               ) : (
                 <div class="flex flex-col gap-6">
                   {seasonGroups.map((group) => {
-                    const seasonFinishesText = interpolateMessage(
+                    const seasonFinishesText = formatMessage(
                       pluralizeCount(group.count, locale, {
                         one: t('rider.stats.finishes_one'),
                         few: t('rider.stats.finishes_few'),
@@ -714,18 +692,15 @@ const BAND_FILL_CLASSES: Record<string, string> = {
                       >
                         <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                           <h3 class="font-heading text-text text-[18px] leading-none font-black uppercase sm:text-[20px]">
-                            {interpolateMessage(t('rider.season_story.title'), {
+                            {formatMessage(t('rider.season_story.title'), {
                               year: group.season,
                             })}
                           </h3>
                           <span class="font-body text-text-muted text-[13px] font-semibold">
-                            {interpolateMessage(
-                              t('rider.history.season_totals'),
-                              {
-                                finishes: seasonFinishesText,
-                                km: formatNumber(group.totalKm, locale),
-                              }
-                            )}
+                            {formatMessage(t('rider.history.season_totals'), {
+                              finishes: seasonFinishesText,
+                              km: formatNumber(group.totalKm, locale),
+                            })}
                           </span>
                         </div>
 
@@ -826,7 +801,7 @@ const BAND_FILL_CLASSES: Record<string, string> = {
                       data-rider-rides-more
                       class="border-border-strong bg-surface text-text hover:border-text hover:bg-surface-hover active:inset-shadow-pressed rounded-button font-body inline-flex h-11 w-full cursor-pointer items-center justify-center border-2 px-5 text-[13px] font-bold transition-colors"
                     >
-                      {interpolateMessage(t('rider.rides.show_more'), {
+                      {formatMessage(t('rider.rides.show_more'), {
                         count: extraHistoryRidesCount,
                       })}
                     </button>
@@ -857,7 +832,7 @@ const BAND_FILL_CLASSES: Record<string, string> = {
                               Math.round((group.totalKm / maxSeasonKm) * 100)
                             )
                           : 0;
-                      const groupFinishes = interpolateMessage(
+                      const groupFinishes = formatMessage(
                         pluralizeCount(group.count, locale, {
                           one: t('rider.stats.finishes_one'),
                           few: t('rider.stats.finishes_few'),
@@ -1001,20 +976,7 @@ const BAND_FILL_CLASSES: Record<string, string> = {
                     title={t('common.soon')}
                     class="border-border-strong text-text rounded-button font-body inline-flex h-10 min-w-0 cursor-not-allowed items-center justify-center gap-2 border px-3 text-[13px] font-semibold opacity-45"
                   >
-                    <svg
-                      class="size-3.5 shrink-0"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      aria-hidden="true"
-                    >
-                      <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
-                      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-                      <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
-                    </svg>
+                    <InstagramIcon size={14} />
                     <span>{t('results.ride.story_btn')}</span>
                   </button>
 
@@ -1038,44 +1000,7 @@ const BAND_FILL_CLASSES: Record<string, string> = {
 )}
 
 <script>
-  import { navigate } from 'astro:transitions/client';
-  import { captureCopyShare } from '../../lib/analytics';
-  import { showStackedButtonFeedback } from '../../lib/button-feedback';
-
   const bindRiderPage = () => {
-    document
-      .querySelectorAll<HTMLSelectElement>('[data-rider-season-select]')
-      .forEach((select) => {
-        if (select.dataset.bound === '1') return;
-        select.dataset.bound = '1';
-        select.addEventListener('change', () => {
-          const opt = select.selectedOptions[0];
-          const href = opt?.dataset.href;
-          if (href) {
-            void navigate(href, { sourceElement: select });
-          }
-        });
-      });
-
-    document
-      .querySelectorAll<HTMLButtonElement>('[data-copy-rider-link]')
-      .forEach((btn) => {
-        if (btn.dataset.bound === '1') return;
-        btn.dataset.bound = '1';
-
-        btn.addEventListener('click', async () => {
-          const url = btn.dataset.copyUrl || window.location.href;
-
-          try {
-            await navigator.clipboard.writeText(url);
-            captureCopyShare(btn);
-            showStackedButtonFeedback(btn);
-          } catch {
-            // Clipboard permission denied or unavailable; leave URL unchanged.
-          }
-        });
-      });
-
     document
       .querySelectorAll<HTMLButtonElement>('[data-rider-awards-toggle]')
       .forEach((btn) => {

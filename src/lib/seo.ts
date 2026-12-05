@@ -1,5 +1,6 @@
-export const SITE_LOCALES = ['ru', 'be', 'en'] as const;
-export type SiteLocale = (typeof SITE_LOCALES)[number];
+import { SITE_LOCALES, type SiteLocale } from './format';
+
+export { SITE_LOCALES, type SiteLocale };
 
 export const OG_LOCALE: Record<SiteLocale, string> = {
   ru: 'ru_BY',

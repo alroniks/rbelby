@@ -309,6 +309,7 @@ const openHref = buildCalendarHref(calendarPath, {
 
 <script>
   import { navigate } from 'astro:transitions/client';
+  import { observeDeferredMount } from '../../lib/deferred-mount';
 
   function submitFinderForm(
     form: HTMLFormElement,
@@ -388,24 +389,9 @@ const openHref = buildCalendarHref(calendarPath, {
       });
   }
 
-  initCalendarFinder();
-  document.addEventListener('astro:page-load', initCalendarFinder);
-
-  const win = window as unknown as Record<string, unknown>;
-  if (!win.__rbelFinderObserver) {
-    win.__rbelFinderObserver = true;
-    const observer = new MutationObserver(() => {
-      if (
-        document.querySelector(
-          '[data-calendar-finder]:not([data-finder-bound="1"])'
-        )
-      ) {
-        initCalendarFinder();
-      }
-    });
-    observer.observe(document.documentElement, {
-      childList: true,
-      subtree: true,
-    });
-  }
+  observeDeferredMount(
+    'calendarFinder',
+    '[data-calendar-finder]:not([data-finder-bound="1"])',
+    initCalendarFinder
+  );
 </script>
