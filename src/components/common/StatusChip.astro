@@ -11,6 +11,7 @@ import {
   CircleCheck,
   CircleDot,
   CircleMinus,
+  ClockAlert,
   Hourglass,
   Radio,
   TimerOff,
@@ -63,6 +64,11 @@ const stateConfig: Record<
     classes: 'bg-status-warn-bg text-status-warn',
     icon: CalendarClock,
     labelKey: 'status.postponed',
+  },
+  no_announcement: {
+    classes: 'bg-status-warn-bg text-status-warn',
+    icon: ClockAlert,
+    labelKey: 'status.no_announcement',
   },
   live: {
     classes: 'bg-brand-highlight text-brand-on-highlight',

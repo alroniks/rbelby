@@ -22,6 +22,7 @@ import {
   MS_PER_DAY,
   distanceBandToRange,
   getDefaultSeasonYear,
+  getMinskIsoDate,
   parseIsoDateUtc,
   type DistanceBand,
   type DistanceFilter,
@@ -106,6 +107,7 @@ export interface YearOverviewDayItem {
   distanceKm?: number;
   target?: YearOverviewDayTarget;
   externalUrl?: string;
+  noAnnouncement?: boolean;
 }
 
 export type YearOverviewDayTarget =
@@ -406,8 +408,10 @@ function classifyOverviewLayers(
 export function buildYearOverviewData(
   seasonYear: number,
   events: ReadonlyArray<PublicEvent | DirectoryEvent>,
-  lang: BrevlyLocale
+  lang: BrevlyLocale,
+  now: Date = new Date()
 ): YearOverviewMonth[] {
+  const minskTodayIso = getMinskIsoDate(now);
   const weekdayLabels = getWeekdayShortHeaders(lang);
   const months = getAcpSeasonMonths(seasonYear);
   const normalizedEvents = events
@@ -519,6 +523,12 @@ export function buildYearOverviewData(
             ? 'fleche'
             : layer.kind;
         const target = toOverviewTarget(ev);
+        const noAnnouncement =
+          ev.source === 'external' &&
+          ev.status === 'scheduled' &&
+          !ev.announcementUrl &&
+          !ev.resultsUrl &&
+          minskTodayIso <= (ev.dateEnd || ev.dateStart);
 
         return {
           kind: itemKind,
@@ -536,6 +546,7 @@ export function buildYearOverviewData(
           ...(primaryDist !== undefined ? { distanceKm: primaryDist } : {}),
           ...(target ? { target } : {}),
           ...(externalUrl ? { externalUrl } : {}),
+          ...(noAnnouncement ? { noAnnouncement: true } : {}),
         };
       });
 

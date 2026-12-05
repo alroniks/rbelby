@@ -16,6 +16,7 @@ export interface RenderedPopoverItem {
   meta: string;
   distanceLabel?: string;
   distanceBand?: DistanceBand;
+  statusBadgeLabel?: string;
   href?: string;
   external?: boolean;
 }
@@ -152,6 +153,11 @@ const KIND_TYPE_PILL_MAP: Record<RenderedPopoverItem['kind'], string> = {
                       {item.distanceLabel}
                     </span>
                   )}
+                  {item.statusBadgeLabel && (
+                    <span class="bg-status-warn-bg text-status-warn font-body inline-flex h-[18px] items-center rounded-[4px] px-1.5 pt-px pb-0 text-[9.5px] leading-none font-bold tracking-[0.6px] uppercase">
+                      {item.statusBadgeLabel}
+                    </span>
+                  )}
                 </div>
                 <span class="font-heading text-text group-hover:text-brand-accent truncate text-[14px] leading-tight font-bold transition-colors">
                   {item.title}
@@ -215,7 +221,7 @@ const KIND_TYPE_PILL_MAP: Record<RenderedPopoverItem['kind'], string> = {
       />
     </span>
     <span
-      class="bg-dist-200 bg-dist-300 bg-dist-400 bg-dist-600 bg-dist-1000 text-brand-on-accent text-brand-on-ink text-on-dist bg-brand-ink text-brand-ink bg-cal-fest bg-cal-fest-tint bg-cal-holiday bg-cal-holiday-bg text-cal-holiday bg-cal-cycling bg-cal-cycling-bg text-cal-cycling border-brand-accent-tint-border"
+      class="bg-dist-200 bg-dist-300 bg-dist-400 bg-dist-600 bg-dist-1000 text-brand-on-accent text-brand-on-ink text-on-dist bg-brand-ink text-brand-ink bg-cal-fest bg-cal-fest-tint bg-cal-holiday bg-cal-holiday-bg text-cal-holiday bg-cal-cycling bg-cal-cycling-bg text-cal-cycling border-brand-accent-tint-border bg-status-warn-bg text-status-warn"
       aria-hidden="true"
     />
   </template>
