@@ -1,10 +1,20 @@
 import { defineMiddleware } from 'astro:middleware';
 import { resolveLegacyRedirect } from './lib/redirects';
 
-export const onRequest = defineMiddleware((context, next) => {
+export const onRequest = defineMiddleware(async (context, next) => {
   const target = resolveLegacyRedirect(context.url.pathname);
   if (target) {
     return context.redirect(target, 301);
   }
-  return next();
+  const response = await next();
+  if (context.url.pathname.startsWith('/_server-islands/')) {
+    const headers = new Headers(response.headers);
+    headers.set('X-Robots-Tag', 'noindex');
+    return new Response(response.body, {
+      status: response.status,
+      statusText: response.statusText,
+      headers,
+    });
+  }
+  return response;
 });

@@ -24,7 +24,7 @@ import Layout from '../../layouts/Layout.astro';
 import { glassEventAttrs } from '../../lib/analytics';
 import type { BrevlyLocale } from '../../lib/brevly';
 import { listDirectoryClubs, listDirectoryEvents } from '../../lib/directory';
-import { buildAlternateUrls, hasIndexBlockingQueryParams } from '../../lib/seo';
+import { buildAlternateUrls } from '../../lib/seo';
 import AlertsCard from '../calendar/AlertsCard.astro';
 import { getDefaultSeasonYear } from '../calendar/calendar-helpers';
 import { getClubInitials } from '../club/format';
@@ -53,10 +53,6 @@ const translatePath = useTranslatedPath(locale);
 const rawQuery = Astro.url.searchParams.get('q');
 const query = normalizeQuery(rawQuery);
 const activeTab = parseSearchTab(Astro.url.searchParams.get('tab'));
-const hasSearchParams = hasIndexBlockingQueryParams(Astro.url.searchParams, [
-  'q',
-  'tab',
-]);
 
 const baseSearchPath = translatePath('/search', locale);
 const origin = Astro.site?.toString() ?? Astro.url.origin;
@@ -159,7 +155,7 @@ const learnIconComponents = {
   description={pageDescription}
   canonicalUrl={canonicalUrl}
   alternateUrls={alternateUrls}
-  robots={hasSearchParams ? 'noindex, follow' : undefined}
+  robots="noindex, follow"
 >
   <section class="bg-brand-band w-full py-5 sm:py-10">
     <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-3 px-4 sm:gap-5 sm:px-8 lg:px-12 xl:px-[120px]">

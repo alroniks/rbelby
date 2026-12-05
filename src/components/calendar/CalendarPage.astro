@@ -48,6 +48,7 @@ const webcalUrl = icsUrl.replace(/^https?:/, 'webcal:');
 const downloadHref = `${baseIcsPath}${seasonQuery ? `${seasonQuery}&download=1` : '?download=1'}`;
 
 const pageTitle = formatMessage(t('calendar.title'), { year: seasonYear });
+const seoTitle = formatMessage(t('calendar.seo_title'), { year: seasonYear });
 const pageLead = formatMessage(t('calendar.lead'), {
   year: seasonYear,
   prevYear: seasonYear - 1,
@@ -77,7 +78,7 @@ const collectionJsonLdHtml = serializeJsonLd(
 ---
 
 <Layout
-  title={pageTitle}
+  title={seoTitle}
   description={t('calendar.seo_description')}
   canonicalUrl={canonicalUrl}
   alternateUrls={alternateUrls}
