@@ -108997,6 +108997,2851 @@
                       "width": "fill_container"
                     }
                   ]
+                },
+                {
+                  "type": "frame",
+                  "id": "rgCCK",
+                  "name": "rbel.by Screen: Partners & Media Kit",
+                  "clip": true,
+                  "width": 1440,
+                  "fill": "$bg-zinc-800",
+                  "layout": "vertical",
+                  "children": [
+                    {
+                      "id": "Z5sfut",
+                      "type": "ref",
+                      "ref": "E5TJjw",
+                      "name": "Nav",
+                      "width": "fill_container"
+                    },
+                    {
+                      "id": "K66lZ",
+                      "type": "ref",
+                      "ref": "TNL1O",
+                      "name": "Page Header",
+                      "width": "fill_container",
+                      "descendants": {
+                        "IGeKu/y8pj3h": {
+                          "enabled": false
+                        },
+                        "IGeKu/Yfb6W": {
+                          "enabled": false
+                        },
+                        "IGeKu/s7wnl": {
+                          "content": "Partners & Media Kit"
+                        },
+                        "aV0dc": {
+                          "content": "PARTNERS & MEDIA KIT"
+                        },
+                        "T2doil": {
+                          "content": "Reach Belarusian endurance cyclists through clean, cycling-relevant placements across rbel.by — no popups, no ad networks, just trusted community presence."
+                        },
+                        "c5fWL": {
+                          "icon": "file-down"
+                        },
+                        "yfM1o": {
+                          "content": "DOWNLOAD MEDIA KIT PDF"
+                        }
+                      }
+                    },
+                    {
+                      "type": "frame",
+                      "id": "F8RPxH",
+                      "name": "Audience & Reach",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 40,
+                      "padding": [
+                        64,
+                        120
+                      ],
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "yPp7T",
+                          "name": "Section Head",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 8,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "dkNKd",
+                              "name": "Eyebrow",
+                              "fill": "$brand-accent",
+                              "content": "AUDIENCE & REACH",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 12,
+                              "fontWeight": "700",
+                              "letterSpacing": 1.5
+                            },
+                            {
+                              "type": "text",
+                              "id": "Y7l6LY",
+                              "name": "Title",
+                              "fill": "$text",
+                              "content": "HIGH-INTENT ENDURANCE CYCLISTS",
+                              "fontFamily": "$font-heading",
+                              "fontSize": 32,
+                              "fontWeight": "900"
+                            },
+                            {
+                              "type": "text",
+                              "id": "Yv6rc",
+                              "name": "Subtitle",
+                              "fill": "$text-secondary",
+                              "textGrowth": "fixed-width",
+                              "width": 760,
+                              "content": "rbel.by is the central Belarusian portal for ACP-sanctioned 200–1200 km brevets. Riders visit before every season and start to plan routes, check rules, and prepare their bikes.",
+                              "lineHeight": 1.55,
+                              "fontFamily": "$font-sans",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "kgT2X",
+                          "name": "Metrics Row",
+                          "width": "fill_container",
+                          "gap": 20,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "Jtym2",
+                              "name": "Metric · NATIONAL COVERAGE",
+                              "width": "fill_container",
+                              "fill": "$bg-zinc-900",
+                              "cornerRadius": "$radius-l",
+                              "stroke": "$bg-zinc-700",
+                              "strokeWidth": 1,
+                              "strokeAlignment": "inner",
+                              "layout": "vertical",
+                              "gap": 8,
+                              "padding": 22,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "dUxkj",
+                                  "name": "Label",
+                                  "fill": "$text-muted",
+                                  "content": "ACTIVE RIDERS (2026)",
+                                  "fontFamily": "$font-sans",
+                                  "fontSize": 11,
+                                  "fontWeight": "700",
+                                  "letterSpacing": 1
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "E8U1uX",
+                                  "name": "Value",
+                                  "fill": "$text",
+                                  "content": "683",
+                                  "fontFamily": "$font-heading",
+                                  "fontSize": 24,
+                                  "fontWeight": "900"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "wt4dV",
+                                  "name": "Note",
+                                  "fill": "$text-secondary",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "Finished ACP brevets across all 6 Belarusian regions",
+                                  "lineHeight": 1.45,
+                                  "fontFamily": "$font-sans",
+                                  "fontSize": 13,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "AE3sx",
+                              "name": "Metric · CORE AUDIENCE",
+                              "width": "fill_container",
+                              "fill": "$bg-zinc-900",
+                              "cornerRadius": "$radius-l",
+                              "stroke": "$bg-zinc-700",
+                              "strokeWidth": 1,
+                              "strokeAlignment": "inner",
+                              "layout": "vertical",
+                              "gap": 8,
+                              "padding": 22,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "rJJqc",
+                                  "name": "Label",
+                                  "fill": "$text-muted",
+                                  "content": "RIDDEN IN 2026",
+                                  "fontFamily": "$font-sans",
+                                  "fontSize": 11,
+                                  "fontWeight": "700",
+                                  "letterSpacing": 1
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "e0EFJN",
+                                  "name": "Value",
+                                  "fill": "$text",
+                                  "content": "235,000 KM",
+                                  "fontFamily": "$font-heading",
+                                  "fontSize": 24,
+                                  "fontWeight": "900"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "d5hBqr",
+                                  "name": "Note",
+                                  "fill": "$text-secondary",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "Minsk 157K · Gomel 28K · Hrodna 22K · Brest 19K · Viciebsk 9K",
+                                  "lineHeight": 1.45,
+                                  "fontFamily": "$font-sans",
+                                  "fontSize": 13,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "oP5kZ",
+                              "name": "Metric · PEAK SEASON",
+                              "width": "fill_container",
+                              "fill": "$bg-zinc-900",
+                              "cornerRadius": "$radius-l",
+                              "stroke": "$bg-zinc-700",
+                              "strokeWidth": 1,
+                              "strokeAlignment": "inner",
+                              "layout": "vertical",
+                              "gap": 8,
+                              "padding": 22,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "uclJv",
+                                  "name": "Label",
+                                  "fill": "$text-muted",
+                                  "content": "FIRST-TIME FINISHERS",
+                                  "fontFamily": "$font-sans",
+                                  "fontSize": 11,
+                                  "fontWeight": "700",
+                                  "letterSpacing": 1
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "GhoQx",
+                                  "name": "Value",
+                                  "fill": "$text",
+                                  "content": "81",
+                                  "fontFamily": "$font-heading",
+                                  "fontSize": 24,
+                                  "fontWeight": "900"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "RLWPu",
+                                  "name": "Note",
+                                  "fill": "$text-secondary",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "Newcomers buying lights, tires, bags & tune-ups for 200 km",
+                                  "lineHeight": 1.45,
+                                  "fontFamily": "$font-sans",
+                                  "fontSize": 13,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "nzPTq",
+                              "name": "Metric · CHANNELS",
+                              "width": "fill_container",
+                              "fill": "$bg-zinc-900",
+                              "cornerRadius": "$radius-l",
+                              "stroke": "$bg-zinc-700",
+                              "strokeWidth": 1,
+                              "strokeAlignment": "inner",
+                              "layout": "vertical",
+                              "gap": 8,
+                              "padding": 22,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "s0ooOX",
+                                  "name": "Label",
+                                  "fill": "$text-muted",
+                                  "content": "SUPER RANDONNEURS",
+                                  "fontFamily": "$font-sans",
+                                  "fontSize": 11,
+                                  "fontWeight": "700",
+                                  "letterSpacing": 1
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "pRQls",
+                                  "name": "Value",
+                                  "fill": "$text",
+                                  "content": "37",
+                                  "fontFamily": "$font-heading",
+                                  "fontSize": 24,
+                                  "fontWeight": "900"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "JFm9Z",
+                                  "name": "Note",
+                                  "fill": "$text-secondary",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "Completed 200 + 300 + 400 + 600 km in one season",
+                                  "lineHeight": 1.45,
+                                  "fontFamily": "$font-sans",
+                                  "fontSize": 13,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "YbeH2",
+                          "name": "Traffic & Performance Proof",
+                          "width": "fill_container",
+                          "gap": 20,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "kzRgF",
+                              "name": "Website & Channel Traffic",
+                              "width": "fill_container",
+                              "fill": "$bg-zinc-900",
+                              "cornerRadius": "$radius-l",
+                              "stroke": "$bg-zinc-700",
+                              "strokeWidth": 1,
+                              "strokeAlignment": "inner",
+                              "layout": "vertical",
+                              "gap": 14,
+                              "padding": 24,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "LuLdw",
+                                  "name": "Head",
+                                  "width": "fill_container",
+                                  "justifyContent": "space_between",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "T1b45m",
+                                      "name": "Title",
+                                      "fill": "$text",
+                                      "content": "WEBSITE TRAFFIC & REACH",
+                                      "fontFamily": "$font-heading",
+                                      "fontSize": 15,
+                                      "fontWeight": "900"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "UwG8S",
+                                      "name": "Badge",
+                                      "fill": "$bg-zinc-800",
+                                      "cornerRadius": "$radius-pill",
+                                      "stroke": "$bg-zinc-700",
+                                      "strokeWidth": 1,
+                                      "padding": [
+                                        3,
+                                        9
+                                      ],
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "kmKDo",
+                                          "name": "Label",
+                                          "fill": "$text-muted",
+                                          "content": "2027 LIVE BASELINE",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 10,
+                                          "fontWeight": "700",
+                                          "letterSpacing": 0.8
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "J5VApY",
+                                  "name": "Website (rbel.by)",
+                                  "width": "fill_container",
+                                  "stroke": "$bg-zinc-700",
+                                  "strokeWidth": {
+                                    "top": 1
+                                  },
+                                  "gap": 14,
+                                  "padding": [
+                                    10,
+                                    0,
+                                    0,
+                                    0
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "imuil",
+                                      "name": "Channel",
+                                      "fill": "$text-muted",
+                                      "textGrowth": "fixed-width",
+                                      "width": 140,
+                                      "content": "Website (rbel.by)",
+                                      "fontFamily": "$font-sans",
+                                      "fontSize": 12,
+                                      "fontWeight": "700"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "MhrK1",
+                                      "name": "Metric",
+                                      "fill": "$text-secondary",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "[TBD] monthly uniques · [TBD] pageviews · [TBD]% Belarus · Peak May–Sep",
+                                      "lineHeight": 1.45,
+                                      "fontFamily": "$font-sans",
+                                      "fontSize": 13,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "hUOaq",
+                                  "name": "Top organic pages",
+                                  "width": "fill_container",
+                                  "stroke": "$bg-zinc-700",
+                                  "strokeWidth": {
+                                    "top": 1
+                                  },
+                                  "gap": 14,
+                                  "padding": [
+                                    10,
+                                    0,
+                                    0,
+                                    0
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "VrlE8",
+                                      "name": "Channel",
+                                      "fill": "$text-muted",
+                                      "textGrowth": "fixed-width",
+                                      "width": 140,
+                                      "content": "Top organic pages",
+                                      "fontFamily": "$font-sans",
+                                      "fontSize": 12,
+                                      "fontWeight": "700"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "QgN5l",
+                                      "name": "Metric",
+                                      "fill": "$text-secondary",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "/calendar · /learn/what-is-a-brevet · /learn/rules · /events/*",
+                                      "lineHeight": 1.45,
+                                      "fontFamily": "$font-sans",
+                                      "fontSize": 13,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "n7Yg0",
+                                  "name": "Languages",
+                                  "width": "fill_container",
+                                  "stroke": "$bg-zinc-700",
+                                  "strokeWidth": {
+                                    "top": 1
+                                  },
+                                  "gap": 14,
+                                  "padding": [
+                                    10,
+                                    0,
+                                    0,
+                                    0
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "M2Mfj2",
+                                      "name": "Channel",
+                                      "fill": "$text-muted",
+                                      "textGrowth": "fixed-width",
+                                      "width": 140,
+                                      "content": "Languages",
+                                      "fontFamily": "$font-sans",
+                                      "fontSize": 12,
+                                      "fontWeight": "700"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "s29CG",
+                                      "name": "Metric",
+                                      "fill": "$text-secondary",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "Russian, Belarusian & English (RU · BE · EN)",
+                                      "lineHeight": 1.45,
+                                      "fontFamily": "$font-sans",
+                                      "fontSize": 13,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "u6ysi",
+                                  "name": "Seasonality",
+                                  "width": "fill_container",
+                                  "stroke": "$bg-zinc-700",
+                                  "strokeWidth": {
+                                    "top": 1
+                                  },
+                                  "gap": 14,
+                                  "padding": [
+                                    10,
+                                    0,
+                                    0,
+                                    0
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "n7X5Em",
+                                      "name": "Channel",
+                                      "fill": "$text-muted",
+                                      "textGrowth": "fixed-width",
+                                      "width": 140,
+                                      "content": "Seasonality",
+                                      "fontFamily": "$font-sans",
+                                      "fontSize": 12,
+                                      "fontWeight": "700"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "XOq1I",
+                                      "name": "Metric",
+                                      "fill": "$text-secondary",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "Peak organic search from late spring through summer (May – September)",
+                                      "lineHeight": 1.45,
+                                      "fontFamily": "$font-sans",
+                                      "fontSize": 13,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "q0Wj3r",
+                              "name": "Performance Proof",
+                              "width": 440,
+                              "fill": "$bg-zinc-900",
+                              "cornerRadius": "$radius-l",
+                              "stroke": "$bg-zinc-700",
+                              "strokeWidth": 1,
+                              "strokeAlignment": "inner",
+                              "layout": "vertical",
+                              "gap": 14,
+                              "padding": 24,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "dvMiF",
+                                  "name": "Title",
+                                  "fill": "$text",
+                                  "content": "HOW PERFORMANCE IS PROVED",
+                                  "fontFamily": "$font-heading",
+                                  "fontSize": 15,
+                                  "fontWeight": "900"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "ybx1s",
+                                  "name": "Verified traffic summary",
+                                  "width": "fill_container",
+                                  "gap": 10,
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "gc68P",
+                                      "name": "Icon",
+                                      "width": 16,
+                                      "height": 16,
+                                      "icon": "trending-up",
+                                      "library": "lucide",
+                                      "fill": "$brand-accent"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "Qia6z",
+                                      "name": "Copy",
+                                      "width": "fill_container",
+                                      "layout": "vertical",
+                                      "gap": 2,
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "CMiei",
+                                          "name": "Head",
+                                          "fill": "$text",
+                                          "content": "Verified traffic summary",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 13,
+                                          "fontWeight": "700"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "dVjLG",
+                                          "name": "Desc",
+                                          "fill": "$text-secondary",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "Host pageviews & outbound clicks via privacy-first Cloudflare Web Analytics — shared after every period.",
+                                          "lineHeight": 1.4,
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "K8Ccla",
+                                  "name": "UTM-tracked partner links",
+                                  "width": "fill_container",
+                                  "gap": 10,
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "HAJiF",
+                                      "name": "Icon",
+                                      "width": 16,
+                                      "height": 16,
+                                      "icon": "link",
+                                      "library": "lucide",
+                                      "fill": "$brand-accent"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "T56lh",
+                                      "name": "Copy",
+                                      "width": "fill_container",
+                                      "layout": "vertical",
+                                      "gap": 2,
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "uTHed",
+                                          "name": "Head",
+                                          "fill": "$text",
+                                          "content": "UTM-tracked partner links",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 13,
+                                          "fontWeight": "700"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "Oan8O",
+                                          "name": "Desc",
+                                          "fill": "$text-secondary",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "Every placement uses utm_source=rbelby so visits and orders appear directly in your own analytics.",
+                                          "lineHeight": 1.4,
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "xnfYG",
+                                  "name": "Dedicated rider promo code",
+                                  "width": "fill_container",
+                                  "gap": 10,
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "WknHi",
+                                      "name": "Icon",
+                                      "width": 16,
+                                      "height": 16,
+                                      "icon": "ticket",
+                                      "library": "lucide",
+                                      "fill": "$brand-accent"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "WMvk3",
+                                      "name": "Copy",
+                                      "width": "fill_container",
+                                      "layout": "vertical",
+                                      "gap": 2,
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "b9G1GM",
+                                          "name": "Head",
+                                          "fill": "$text",
+                                          "content": "Dedicated rider promo code",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 13,
+                                          "fontWeight": "700"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "FOlYK",
+                                          "name": "Desc",
+                                          "fill": "$text-secondary",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "Optional code (e.g. RBELBY) tracks real workshop bookings and gear orders — measurable ROI even at niche scale.",
+                                          "lineHeight": 1.4,
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "TbtqH",
+                          "name": "Spending Categories",
+                          "width": "fill_container",
+                          "gap": 32,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "uCfA7",
+                              "name": "Category · Workshops & Wheel Building",
+                              "width": "fill_container",
+                              "stroke": "$bg-zinc-700",
+                              "strokeWidth": {
+                                "top": 1
+                              },
+                              "layout": "vertical",
+                              "gap": 10,
+                              "padding": [
+                                20,
+                                0,
+                                0,
+                                0
+                              ],
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "XC774",
+                                  "name": "Head",
+                                  "gap": 10,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "Qt3jn",
+                                      "name": "Icon",
+                                      "width": 18,
+                                      "height": 18,
+                                      "icon": "wrench",
+                                      "library": "lucide",
+                                      "fill": "$brand-accent"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "xnDtV",
+                                      "name": "Title",
+                                      "fill": "$text",
+                                      "content": "Workshops & Wheel Building",
+                                      "fontFamily": "$font-heading",
+                                      "fontSize": 17,
+                                      "fontWeight": "800"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "cWhRX",
+                                  "name": "Body",
+                                  "fill": "$text-secondary",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "Pre-season and mid-season drivetrain overhauls, dynamo wheel building, bearing service, and tubeless setup before long starts.",
+                                  "lineHeight": 1.5,
+                                  "fontFamily": "$font-sans",
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "cY8mX",
+                              "name": "Category · Bike Shops & Gear Makers",
+                              "width": "fill_container",
+                              "stroke": "$bg-zinc-700",
+                              "strokeWidth": {
+                                "top": 1
+                              },
+                              "layout": "vertical",
+                              "gap": 10,
+                              "padding": [
+                                20,
+                                0,
+                                0,
+                                0
+                              ],
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "xdQsY",
+                                  "name": "Head",
+                                  "gap": 10,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "Z0tOHE",
+                                      "name": "Icon",
+                                      "width": 18,
+                                      "height": 18,
+                                      "icon": "sun",
+                                      "library": "lucide",
+                                      "fill": "$brand-accent"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "opq5x",
+                                      "name": "Title",
+                                      "fill": "$text",
+                                      "content": "Bike Shops & Gear Makers",
+                                      "fontFamily": "$font-heading",
+                                      "fontSize": 17,
+                                      "fontWeight": "800"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "G7a7Ak",
+                                  "name": "Body",
+                                  "fill": "$text-secondary",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "Endurance tires, waxed chains, 20-hour headlights, bikepacking frame bags, rain shells, and reflective vests.",
+                                  "lineHeight": 1.5,
+                                  "fontFamily": "$font-sans",
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "T5dMeI",
+                              "name": "Category · Bike-Fit, Health & Nutrition",
+                              "width": "fill_container",
+                              "stroke": "$bg-zinc-700",
+                              "strokeWidth": {
+                                "top": 1
+                              },
+                              "layout": "vertical",
+                              "gap": 10,
+                              "padding": [
+                                20,
+                                0,
+                                0,
+                                0
+                              ],
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "CxbYR",
+                                  "name": "Head",
+                                  "gap": 10,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "IJhR9",
+                                      "name": "Icon",
+                                      "width": 18,
+                                      "height": 18,
+                                      "icon": "activity",
+                                      "library": "lucide",
+                                      "fill": "$brand-accent"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "uUvBf",
+                                      "name": "Title",
+                                      "fill": "$text",
+                                      "content": "Bike-Fit, Health & Nutrition",
+                                      "fontFamily": "$font-heading",
+                                      "fontSize": 17,
+                                      "fontWeight": "800"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "JTgXR",
+                                  "name": "Body",
+                                  "fill": "$text-secondary",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "Endurance geometry and saddle pressure fitting, sports medicine checkups, physiotherapy, gels, electrolytes, and coffee stops.",
+                                  "lineHeight": 1.5,
+                                  "fontFamily": "$font-sans",
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "s2O7g",
+                      "name": "Placement Formats",
+                      "width": "fill_container",
+                      "fill": "$section-band",
+                      "layout": "vertical",
+                      "gap": 36,
+                      "padding": [
+                        64,
+                        120
+                      ],
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "S6o1RL",
+                          "name": "Section Head",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 8,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "v6yn6",
+                              "name": "Eyebrow",
+                              "fill": "$brand-accent",
+                              "content": "PLACEMENT FORMATS",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 12,
+                              "fontWeight": "700",
+                              "letterSpacing": 1.5
+                            },
+                            {
+                              "type": "text",
+                              "id": "MWyDv",
+                              "name": "Title",
+                              "fill": "$text",
+                              "content": "THREE NATIVE, NON-INTRUSIVE FORMATS",
+                              "fontFamily": "$font-heading",
+                              "fontSize": 32,
+                              "fontWeight": "900"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "z4QQo",
+                          "name": "Formats Grid",
+                          "width": "fill_container",
+                          "gap": 20,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "MgB5Y",
+                              "name": "Format · Season Partner",
+                              "width": "fill_container",
+                              "fill": "$bg-zinc-800",
+                              "cornerRadius": "$radius-l",
+                              "stroke": "$bg-zinc-700",
+                              "strokeWidth": 1,
+                              "strokeAlignment": "inner",
+                              "layout": "vertical",
+                              "gap": 14,
+                              "padding": 24,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "GGfpY",
+                                  "name": "Format Tag",
+                                  "fill": "$bg-zinc-900",
+                                  "cornerRadius": "$radius-pill",
+                                  "padding": [
+                                    4,
+                                    10
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "RnW2x",
+                                      "name": "Label",
+                                      "fill": "$brand-accent",
+                                      "content": "FORMAT A",
+                                      "fontFamily": "$font-sans",
+                                      "fontSize": 11,
+                                      "fontWeight": "700",
+                                      "letterSpacing": 1
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "b1CkM",
+                                  "name": "Title",
+                                  "fill": "$text",
+                                  "content": "Season Partner",
+                                  "fontFamily": "$font-heading",
+                                  "fontSize": 22,
+                                  "fontWeight": "900"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "dWrg4",
+                                  "name": "Where",
+                                  "fill": "$text-muted",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "Placement: Home (/) + Calendar (/calendar)",
+                                  "fontFamily": "$font-sans",
+                                  "fontSize": 13,
+                                  "fontWeight": "600"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "ODdbV",
+                                  "name": "Description",
+                                  "fill": "$text-secondary",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "Compact partner strip with your logo, 1-line rider offer, optional promo code (RBELBY), UTM-tracked link, and required UNP disclosure.",
+                                  "lineHeight": 1.5,
+                                  "fontFamily": "$font-sans",
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "umQcA",
+                                  "name": "Cap Row",
+                                  "width": "fill_container",
+                                  "stroke": "$bg-zinc-700",
+                                  "strokeWidth": {
+                                    "top": 1
+                                  },
+                                  "gap": 8,
+                                  "padding": [
+                                    12,
+                                    0,
+                                    0,
+                                    0
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "IsXOX",
+                                      "name": "Check",
+                                      "width": 14,
+                                      "height": 14,
+                                      "icon": "circle-check",
+                                      "library": "lucide",
+                                      "fill": "$brand-accent"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "OJtJk",
+                                      "name": "Cap Text",
+                                      "fill": "$text-muted",
+                                      "content": "Limited to 3–4 partners per period",
+                                      "fontFamily": "$font-sans",
+                                      "fontSize": 12,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "Fiun1",
+                              "name": "Format · Guide Partner",
+                              "width": "fill_container",
+                              "fill": "$bg-zinc-800",
+                              "cornerRadius": "$radius-l",
+                              "stroke": "$bg-zinc-700",
+                              "strokeWidth": 1,
+                              "strokeAlignment": "inner",
+                              "layout": "vertical",
+                              "gap": 14,
+                              "padding": 24,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "tNP5X",
+                                  "name": "Format Tag",
+                                  "fill": "$bg-zinc-900",
+                                  "cornerRadius": "$radius-pill",
+                                  "padding": [
+                                    4,
+                                    10
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "a7bUu",
+                                      "name": "Label",
+                                      "fill": "$brand-accent",
+                                      "content": "FORMAT B",
+                                      "fontFamily": "$font-sans",
+                                      "fontSize": 11,
+                                      "fontWeight": "700",
+                                      "letterSpacing": 1
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "yL7vM",
+                                  "name": "Title",
+                                  "fill": "$text",
+                                  "content": "Guide Partner",
+                                  "fontFamily": "$font-heading",
+                                  "fontSize": 22,
+                                  "fontWeight": "900"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "laSl9",
+                                  "name": "Where",
+                                  "fill": "$text-muted",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "Placement: Knowledge Base (/learn/*)",
+                                  "fontFamily": "$font-sans",
+                                  "fontSize": 13,
+                                  "fontWeight": "600"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "OMc5A",
+                                  "name": "Description",
+                                  "fill": "$text-secondary",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "Native 380px sidebar card inside high-traffic preparation guides (What is a brevet, Rules, Awards, FAQ). Built for newcomers gearing up for 200 km.",
+                                  "lineHeight": 1.5,
+                                  "fontFamily": "$font-sans",
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "N4TcRZ",
+                                  "name": "Cap Row",
+                                  "width": "fill_container",
+                                  "stroke": "$bg-zinc-700",
+                                  "strokeWidth": {
+                                    "top": 1
+                                  },
+                                  "gap": 8,
+                                  "padding": [
+                                    12,
+                                    0,
+                                    0,
+                                    0
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "y5LXa",
+                                      "name": "Check",
+                                      "width": 14,
+                                      "height": 14,
+                                      "icon": "circle-check",
+                                      "library": "lucide",
+                                      "fill": "$brand-accent"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "xAtKr",
+                                      "name": "Cap Text",
+                                      "fill": "$text-muted",
+                                      "content": "1 exclusive partner per guide",
+                                      "fontFamily": "$font-sans",
+                                      "fontSize": 12,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "MZsoU",
+                              "name": "Format · Ride & Promo Bundle",
+                              "width": "fill_container",
+                              "fill": "$bg-zinc-800",
+                              "cornerRadius": "$radius-l",
+                              "stroke": "$bg-zinc-700",
+                              "strokeWidth": 1,
+                              "strokeAlignment": "inner",
+                              "layout": "vertical",
+                              "gap": 14,
+                              "padding": 24,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "OLzep",
+                                  "name": "Format Tag",
+                                  "fill": "$bg-zinc-900",
+                                  "cornerRadius": "$radius-pill",
+                                  "padding": [
+                                    4,
+                                    10
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "te6MR",
+                                      "name": "Label",
+                                      "fill": "$brand-accent",
+                                      "content": "FORMAT C",
+                                      "fontFamily": "$font-sans",
+                                      "fontSize": 11,
+                                      "fontWeight": "700",
+                                      "letterSpacing": 1
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "oGSO1",
+                                  "name": "Title",
+                                  "fill": "$text",
+                                  "content": "Ride / Event Partner",
+                                  "fontFamily": "$font-heading",
+                                  "fontSize": 22,
+                                  "fontWeight": "900"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "hJ8sV",
+                                  "name": "Where",
+                                  "fill": "$text-muted",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "Placement: Event pages (/events/*) + Calendar highlight",
+                                  "fontFamily": "$font-sans",
+                                  "fontSize": 13,
+                                  "fontWeight": "600"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "FyE4p",
+                                  "name": "Description",
+                                  "fill": "$text-secondary",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "Featured 380px partner card on specific brevet, fest, or flagship event pages, paired with a calendar highlight during the pre-start registration window.",
+                                  "lineHeight": 1.5,
+                                  "fontFamily": "$font-sans",
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "T1cpX",
+                                  "name": "Cap Row",
+                                  "width": "fill_container",
+                                  "stroke": "$bg-zinc-700",
+                                  "strokeWidth": {
+                                    "top": 1
+                                  },
+                                  "gap": 8,
+                                  "padding": [
+                                    12,
+                                    0,
+                                    0,
+                                    0
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "clOx5",
+                                      "name": "Check",
+                                      "width": 14,
+                                      "height": 14,
+                                      "icon": "circle-check",
+                                      "library": "lucide",
+                                      "fill": "$brand-accent"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "YB2mc",
+                                      "name": "Cap Text",
+                                      "fill": "$text-muted",
+                                      "content": "2-week campaign window",
+                                      "fontFamily": "$font-sans",
+                                      "fontSize": 12,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "nMtde",
+                          "name": "Live Preview",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 12,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "xtv41",
+                              "name": "Preview Label",
+                              "fill": "$text-muted",
+                              "content": "EXAMPLE OF AN INLINE PARTNER PLACEMENT ON RBEL.BY",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 11,
+                              "fontWeight": "700",
+                              "letterSpacing": 1
+                            },
+                            {
+                              "id": "HXzYp",
+                              "type": "ref",
+                              "ref": "ra54R",
+                              "name": "Partner Inline Strip Preview",
+                              "width": "fill_container"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "SV4nf",
+                      "name": "Pilot Pricing",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 32,
+                      "padding": [
+                        64,
+                        120
+                      ],
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "Lief8",
+                          "name": "Section Head",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 8,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "IgfRp",
+                              "name": "Eyebrow",
+                              "fill": "$brand-accent",
+                              "content": "PILOT RATES · SEASON 2027",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 12,
+                              "fontWeight": "700",
+                              "letterSpacing": 1.5
+                            },
+                            {
+                              "type": "text",
+                              "id": "Rihv0",
+                              "name": "Title",
+                              "fill": "$text",
+                              "content": "TRANSPARENT STARTER PACKAGES",
+                              "fontFamily": "$font-heading",
+                              "fontSize": 32,
+                              "fontWeight": "900"
+                            },
+                            {
+                              "type": "text",
+                              "id": "oA0Zw",
+                              "name": "Subtitle",
+                              "fill": "$text-secondary",
+                              "textGrowth": "fixed-width",
+                              "width": 760,
+                              "content": "Calibrated for Belarusian bike workshops, specialty shops, and endurance brands. Multi-month season commitments include a 20% discount.",
+                              "lineHeight": 1.5,
+                              "fontFamily": "$font-sans",
+                              "fontSize": 15,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Ejdkb",
+                          "name": "Pricing Grid",
+                          "width": "fill_container",
+                          "gap": 20,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "u5ZCbr",
+                              "name": "Tier · Guide Partner",
+                              "width": "fill_container",
+                              "fill": "$bg-zinc-900",
+                              "cornerRadius": "$radius-l",
+                              "stroke": "$bg-zinc-700",
+                              "strokeWidth": 1,
+                              "strokeAlignment": "inner",
+                              "layout": "vertical",
+                              "gap": 14,
+                              "padding": 22,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "BJv5s",
+                                  "name": "Head",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": 4,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "tDBoa",
+                                      "name": "Tier Name",
+                                      "fill": "$text",
+                                      "content": "Guide Partner",
+                                      "fontFamily": "$font-heading",
+                                      "fontSize": 19,
+                                      "fontWeight": "900"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "TCaaZ",
+                                      "name": "Duration",
+                                      "fill": "$text-muted",
+                                      "content": "1 month",
+                                      "fontFamily": "$font-sans",
+                                      "fontSize": 12,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "howbv",
+                                  "name": "Price",
+                                  "fill": "$text",
+                                  "content": "100 BYN",
+                                  "fontFamily": "$font-heading",
+                                  "fontSize": 28,
+                                  "fontWeight": "900"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "T1xXjR",
+                                  "name": "Included",
+                                  "width": "fill_container",
+                                  "stroke": "$bg-zinc-700",
+                                  "strokeWidth": {
+                                    "top": 1
+                                  },
+                                  "layout": "vertical",
+                                  "gap": 8,
+                                  "padding": [
+                                    14,
+                                    0,
+                                    0,
+                                    0
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "U6BJbX",
+                                      "name": "Item",
+                                      "width": "fill_container",
+                                      "gap": 8,
+                                      "children": [
+                                        {
+                                          "type": "icon",
+                                          "id": "EO4If",
+                                          "name": "Dot",
+                                          "width": 14,
+                                          "height": 14,
+                                          "icon": "check",
+                                          "library": "lucide",
+                                          "fill": "$brand-accent"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "Vn6vU",
+                                          "name": "Text",
+                                          "fill": "$text-secondary",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "Native 380px card on /learn/*",
+                                          "lineHeight": 1.4,
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 13,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "arSsS",
+                                      "name": "Item",
+                                      "width": "fill_container",
+                                      "gap": 8,
+                                      "children": [
+                                        {
+                                          "type": "icon",
+                                          "id": "AsAEL",
+                                          "name": "Dot",
+                                          "width": 14,
+                                          "height": 14,
+                                          "icon": "check",
+                                          "library": "lucide",
+                                          "fill": "$brand-accent"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "ue4OC",
+                                          "name": "Text",
+                                          "fill": "$text-secondary",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "Custom rider promo code",
+                                          "lineHeight": 1.4,
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 13,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "z7Q3iZ",
+                                      "name": "Item",
+                                      "width": "fill_container",
+                                      "gap": 8,
+                                      "children": [
+                                        {
+                                          "type": "icon",
+                                          "id": "bazy0",
+                                          "name": "Dot",
+                                          "width": 14,
+                                          "height": 14,
+                                          "icon": "check",
+                                          "library": "lucide",
+                                          "fill": "$brand-accent"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "gxrf0",
+                                          "name": "Text",
+                                          "fill": "$text-secondary",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "UTM-tracked outbound link",
+                                          "lineHeight": 1.4,
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 13,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "iGyzX",
+                              "name": "Tier · Season Partner",
+                              "width": "fill_container",
+                              "fill": "$bg-zinc-900",
+                              "cornerRadius": "$radius-l",
+                              "stroke": "$bg-zinc-700",
+                              "strokeWidth": 1,
+                              "strokeAlignment": "inner",
+                              "layout": "vertical",
+                              "gap": 14,
+                              "padding": 22,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "Od7T6",
+                                  "name": "Head",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": 4,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "IhgMO",
+                                      "name": "Tier Name",
+                                      "fill": "$text",
+                                      "content": "Season Partner",
+                                      "fontFamily": "$font-heading",
+                                      "fontSize": 19,
+                                      "fontWeight": "900"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "mFBVh",
+                                      "name": "Duration",
+                                      "fill": "$text-muted",
+                                      "content": "1 month",
+                                      "fontFamily": "$font-sans",
+                                      "fontSize": 12,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "RhW2J",
+                                  "name": "Price",
+                                  "fill": "$text",
+                                  "content": "150 BYN",
+                                  "fontFamily": "$font-heading",
+                                  "fontSize": 28,
+                                  "fontWeight": "900"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "PrYbT",
+                                  "name": "Included",
+                                  "width": "fill_container",
+                                  "stroke": "$bg-zinc-700",
+                                  "strokeWidth": {
+                                    "top": 1
+                                  },
+                                  "layout": "vertical",
+                                  "gap": 8,
+                                  "padding": [
+                                    14,
+                                    0,
+                                    0,
+                                    0
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "Zh1l8",
+                                      "name": "Item",
+                                      "width": "fill_container",
+                                      "gap": 8,
+                                      "children": [
+                                        {
+                                          "type": "icon",
+                                          "id": "zLXFH",
+                                          "name": "Dot",
+                                          "width": 14,
+                                          "height": 14,
+                                          "icon": "check",
+                                          "library": "lucide",
+                                          "fill": "$brand-accent"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "FeLZJ",
+                                          "name": "Text",
+                                          "fill": "$text-secondary",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "Home + Calendar partner strip",
+                                          "lineHeight": 1.4,
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 13,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "X1QWz",
+                                      "name": "Item",
+                                      "width": "fill_container",
+                                      "gap": 8,
+                                      "children": [
+                                        {
+                                          "type": "icon",
+                                          "id": "RpF9r",
+                                          "name": "Dot",
+                                          "width": 14,
+                                          "height": 14,
+                                          "icon": "check",
+                                          "library": "lucide",
+                                          "fill": "$brand-accent"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "wqurR",
+                                          "name": "Text",
+                                          "fill": "$text-secondary",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "Logo + 1-line offer + promo code",
+                                          "lineHeight": 1.4,
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 13,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "AbJmf",
+                                      "name": "Item",
+                                      "width": "fill_container",
+                                      "gap": 8,
+                                      "children": [
+                                        {
+                                          "type": "icon",
+                                          "id": "I0btM",
+                                          "name": "Dot",
+                                          "width": 14,
+                                          "height": 14,
+                                          "icon": "check",
+                                          "library": "lucide",
+                                          "fill": "$brand-accent"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "mQR1V",
+                                          "name": "Text",
+                                          "fill": "$text-secondary",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "End-of-month click summary",
+                                          "lineHeight": 1.4,
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 13,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "rZImj",
+                              "name": "Tier · Full Season Pass",
+                              "width": "fill_container",
+                              "fill": "$bg-zinc-800",
+                              "cornerRadius": "$radius-l",
+                              "stroke": "$brand-accent",
+                              "strokeWidth": 2,
+                              "strokeAlignment": "inner",
+                              "layout": "vertical",
+                              "gap": 14,
+                              "padding": 22,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "E2uCwa",
+                                  "name": "Badge",
+                                  "fill": "$brand-accent",
+                                  "cornerRadius": "$radius-pill",
+                                  "padding": [
+                                    3,
+                                    10
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "v3sA6l",
+                                      "name": "Label",
+                                      "fill": "$brand-on-accent",
+                                      "content": "20% OFF · BEST VALUE",
+                                      "fontFamily": "$font-sans",
+                                      "fontSize": 10,
+                                      "fontWeight": "700",
+                                      "letterSpacing": 0.8
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "oqqYC",
+                                  "name": "Head",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": 4,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "p91Sz",
+                                      "name": "Tier Name",
+                                      "fill": "$text",
+                                      "content": "Full Season Pass",
+                                      "fontFamily": "$font-heading",
+                                      "fontSize": 19,
+                                      "fontWeight": "900"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "nwGno",
+                                      "name": "Duration",
+                                      "fill": "$text-muted",
+                                      "content": "7 months (Apr–Oct)",
+                                      "fontFamily": "$font-sans",
+                                      "fontSize": 12,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "e02TY",
+                                  "name": "Price",
+                                  "fill": "$brand-accent",
+                                  "content": "840 BYN",
+                                  "fontFamily": "$font-heading",
+                                  "fontSize": 28,
+                                  "fontWeight": "900"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "q5Q4t5",
+                                  "name": "Included",
+                                  "width": "fill_container",
+                                  "stroke": "$bg-zinc-700",
+                                  "strokeWidth": {
+                                    "top": 1
+                                  },
+                                  "layout": "vertical",
+                                  "gap": 8,
+                                  "padding": [
+                                    14,
+                                    0,
+                                    0,
+                                    0
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "JVlml",
+                                      "name": "Item",
+                                      "width": "fill_container",
+                                      "gap": 8,
+                                      "children": [
+                                        {
+                                          "type": "icon",
+                                          "id": "x9B3ws",
+                                          "name": "Dot",
+                                          "width": 14,
+                                          "height": 14,
+                                          "icon": "check",
+                                          "library": "lucide",
+                                          "fill": "$brand-accent"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "Fo1Om",
+                                          "name": "Text",
+                                          "fill": "$text-secondary",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "Season Partner all active season",
+                                          "lineHeight": 1.4,
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 13,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "nkrET",
+                                      "name": "Item",
+                                      "width": "fill_container",
+                                      "gap": 8,
+                                      "children": [
+                                        {
+                                          "type": "icon",
+                                          "id": "IIAN8",
+                                          "name": "Dot",
+                                          "width": 14,
+                                          "height": 14,
+                                          "icon": "check",
+                                          "library": "lucide",
+                                          "fill": "$brand-accent"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "fIOLv",
+                                          "name": "Text",
+                                          "fill": "$text-secondary",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "Featured slot across Home, Calendar & Learn",
+                                          "lineHeight": 1.4,
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 13,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "nwiaR",
+                                      "name": "Item",
+                                      "width": "fill_container",
+                                      "gap": 8,
+                                      "children": [
+                                        {
+                                          "type": "icon",
+                                          "id": "Z6GYv",
+                                          "name": "Dot",
+                                          "width": 14,
+                                          "height": 14,
+                                          "icon": "check",
+                                          "library": "lucide",
+                                          "fill": "$brand-accent"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "fSSWa",
+                                          "name": "Text",
+                                          "fill": "$text-secondary",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "Priority slot renewal for 2028",
+                                          "lineHeight": 1.4,
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 13,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "BagaR",
+                              "name": "Tier · Ride Bundle",
+                              "width": "fill_container",
+                              "fill": "$bg-zinc-900",
+                              "cornerRadius": "$radius-l",
+                              "stroke": "$bg-zinc-700",
+                              "strokeWidth": 1,
+                              "strokeAlignment": "inner",
+                              "layout": "vertical",
+                              "gap": 14,
+                              "padding": 22,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "kU40z",
+                                  "name": "Head",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": 4,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "t0v070",
+                                      "name": "Tier Name",
+                                      "fill": "$text",
+                                      "content": "Event Partner",
+                                      "fontFamily": "$font-heading",
+                                      "fontSize": 19,
+                                      "fontWeight": "900"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "F8Qojy",
+                                      "name": "Duration",
+                                      "fill": "$text-muted",
+                                      "content": "2 weeks",
+                                      "fontFamily": "$font-sans",
+                                      "fontSize": 12,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "X1dDmZ",
+                                  "name": "Price",
+                                  "fill": "$text",
+                                  "content": "120 BYN",
+                                  "fontFamily": "$font-heading",
+                                  "fontSize": 28,
+                                  "fontWeight": "900"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "PokOm",
+                                  "name": "Included",
+                                  "width": "fill_container",
+                                  "stroke": "$bg-zinc-700",
+                                  "strokeWidth": {
+                                    "top": 1
+                                  },
+                                  "layout": "vertical",
+                                  "gap": 8,
+                                  "padding": [
+                                    14,
+                                    0,
+                                    0,
+                                    0
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "ksu7y",
+                                      "name": "Item",
+                                      "width": "fill_container",
+                                      "gap": 8,
+                                      "children": [
+                                        {
+                                          "type": "icon",
+                                          "id": "Q4r1K",
+                                          "name": "Dot",
+                                          "width": 14,
+                                          "height": 14,
+                                          "icon": "check",
+                                          "library": "lucide",
+                                          "fill": "$brand-accent"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "u8PqCE",
+                                          "name": "Text",
+                                          "fill": "$text-secondary",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "Event & Calendar highlight slot",
+                                          "lineHeight": 1.4,
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 13,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "u9iveQ",
+                                      "name": "Item",
+                                      "width": "fill_container",
+                                      "gap": 8,
+                                      "children": [
+                                        {
+                                          "type": "icon",
+                                          "id": "vKY0E",
+                                          "name": "Dot",
+                                          "width": 14,
+                                          "height": 14,
+                                          "icon": "check",
+                                          "library": "lucide",
+                                          "fill": "$brand-accent"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "esoUU",
+                                          "name": "Text",
+                                          "fill": "$text-secondary",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "Featured 380px card on target event page",
+                                          "lineHeight": 1.4,
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 13,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "kiv4F",
+                                      "name": "Item",
+                                      "width": "fill_container",
+                                      "gap": 8,
+                                      "children": [
+                                        {
+                                          "type": "icon",
+                                          "id": "kA0SY",
+                                          "name": "Dot",
+                                          "width": 14,
+                                          "height": 14,
+                                          "icon": "check",
+                                          "library": "lucide",
+                                          "fill": "$brand-accent"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "z1LvE",
+                                          "name": "Text",
+                                          "fill": "$text-secondary",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "Ideal for spring tune-up & flagships",
+                                          "lineHeight": 1.4,
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 13,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "LvIId",
+                          "name": "Pricing Footnote",
+                          "fill": "$text-muted",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "All placements include rel=\"sponsored\" links, mandatory Belarusian ad labeling (Реклама + advertiser UNP), and optional UTM / promo-code performance summary.",
+                          "fontFamily": "$font-sans",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "lVuqg",
+                      "name": "Trust & Legal",
+                      "width": "fill_container",
+                      "fill": "$section-band",
+                      "gap": 40,
+                      "padding": [
+                        64,
+                        120,
+                        80,
+                        120
+                      ],
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "hfXjo",
+                          "name": "Main",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 32,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "c78XbK",
+                              "name": "Editorial Rules & Trust",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 14,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "E0q11",
+                                  "name": "Eyebrow",
+                                  "fill": "$brand-accent",
+                                  "content": "TRUST & EDITORIAL GUARDRAILS",
+                                  "fontFamily": "$font-sans",
+                                  "fontSize": 12,
+                                  "fontWeight": "700",
+                                  "letterSpacing": 1.5
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "v5qHX",
+                                  "name": "Title",
+                                  "fill": "$text",
+                                  "content": "WHAT WE DO — AND DON'T — PUBLISH",
+                                  "fontFamily": "$font-heading",
+                                  "fontSize": 26,
+                                  "fontWeight": "900"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "CJhKb",
+                                  "name": "Cycling & endurance relevance only.",
+                                  "width": "fill_container",
+                                  "gap": 12,
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "B0lN7",
+                                      "name": "Icon",
+                                      "width": 18,
+                                      "height": 18,
+                                      "icon": "shield-check",
+                                      "library": "lucide",
+                                      "fill": "$brand-accent"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "j1Djw3",
+                                      "name": "Copy",
+                                      "width": "fill_container",
+                                      "layout": "vertical",
+                                      "gap": 2,
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "UFPCd",
+                                          "name": "Head",
+                                          "fill": "$text",
+                                          "content": "Cycling & endurance relevance only.",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 15,
+                                          "fontWeight": "700"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "CS5gI",
+                                          "name": "Desc",
+                                          "fill": "$text-secondary",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "Workshops, bike shops, gear makers, bike-fit studios, sports medicine, nutrition, and local hospitality relevant to long-distance riders.",
+                                          "lineHeight": 1.5,
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 14,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "iASBt",
+                                  "name": "Always clearly labeled.",
+                                  "width": "fill_container",
+                                  "gap": 12,
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "Y0g6N",
+                                      "name": "Icon",
+                                      "width": 18,
+                                      "height": 18,
+                                      "icon": "tag",
+                                      "library": "lucide",
+                                      "fill": "$brand-accent"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "AJ82d",
+                                      "name": "Copy",
+                                      "width": "fill_container",
+                                      "layout": "vertical",
+                                      "gap": 2,
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "h9pqnb",
+                                          "name": "Head",
+                                          "fill": "$text",
+                                          "content": "Always clearly labeled.",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 15,
+                                          "fontWeight": "700"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "s3wcjf",
+                                          "name": "Desc",
+                                          "fill": "$text-secondary",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "Every paid placement carries a clean \"Реклама\" label plus the advertiser's legal name and UNP as required by Belarusian law.",
+                                          "lineHeight": 1.5,
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 14,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "MapDF",
+                                  "name": "No paid reviews or intrusive ads.",
+                                  "width": "fill_container",
+                                  "gap": 12,
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "ZQ4kN",
+                                      "name": "Icon",
+                                      "width": 18,
+                                      "height": 18,
+                                      "icon": "ban",
+                                      "library": "lucide",
+                                      "fill": "$brand-accent"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "MMp3l",
+                                      "name": "Copy",
+                                      "width": "fill_container",
+                                      "layout": "vertical",
+                                      "gap": 2,
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "b7goQ",
+                                          "name": "Head",
+                                          "fill": "$text",
+                                          "content": "No paid reviews or intrusive ads.",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 15,
+                                          "fontWeight": "700"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "OqT7F",
+                                          "name": "Desc",
+                                          "fill": "$text-secondary",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "Editorial guides stay independent. No popups, auto-playing video, programmatic ad networks, gambling, alcohol, or tobacco.",
+                                          "lineHeight": 1.5,
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 14,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "vhYHQ",
+                              "name": "Belarus Legal & Booking Terms",
+                              "width": "fill_container",
+                              "fill": "$bg-zinc-800",
+                              "cornerRadius": "$radius-l",
+                              "stroke": "$bg-zinc-700",
+                              "strokeWidth": 1,
+                              "strokeAlignment": "inner",
+                              "layout": "vertical",
+                              "gap": 12,
+                              "padding": 24,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "e9fFCf",
+                                  "name": "Heading",
+                                  "fill": "$text",
+                                  "content": "LEGAL & BILLING DETAILS (REPUBLIC OF BELARUS)",
+                                  "fontFamily": "$font-heading",
+                                  "fontSize": 16,
+                                  "fontWeight": "900"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "JScdn",
+                                  "name": "Tax status (НПД)",
+                                  "width": "fill_container",
+                                  "stroke": "$bg-zinc-700",
+                                  "strokeWidth": {
+                                    "top": 1
+                                  },
+                                  "gap": 16,
+                                  "padding": [
+                                    10,
+                                    0,
+                                    0,
+                                    0
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "cCJRf",
+                                      "name": "Key",
+                                      "fill": "$text-muted",
+                                      "textGrowth": "fixed-width",
+                                      "width": 175,
+                                      "content": "Tax status (НПД)",
+                                      "fontFamily": "$font-sans",
+                                      "fontSize": 13,
+                                      "fontWeight": "700"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "MX5WY",
+                                      "name": "Val",
+                                      "fill": "$text-secondary",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "Self-employed · Плательщик налога на профессиональный доход (НПД), Republic of Belarus · [Full Name]",
+                                      "lineHeight": 1.45,
+                                      "fontFamily": "$font-sans",
+                                      "fontSize": 13,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "fJgE4",
+                                  "name": "Taxpayer ID (УНП)",
+                                  "width": "fill_container",
+                                  "stroke": "$bg-zinc-700",
+                                  "strokeWidth": {
+                                    "top": 1
+                                  },
+                                  "gap": 16,
+                                  "padding": [
+                                    10,
+                                    0,
+                                    0,
+                                    0
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "hPe56",
+                                      "name": "Key",
+                                      "fill": "$text-muted",
+                                      "textGrowth": "fixed-width",
+                                      "width": 175,
+                                      "content": "Taxpayer ID (УНП)",
+                                      "fontFamily": "$font-sans",
+                                      "fontSize": 13,
+                                      "fontWeight": "700"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "aMVkE",
+                                      "name": "Val",
+                                      "fill": "$text-secondary",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "УНП [XXXXXXXXX] (official НПД taxpayer number for contracts, invoices, and receipts)",
+                                      "lineHeight": 1.45,
+                                      "fontFamily": "$font-sans",
+                                      "fontSize": 13,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "sQWmY",
+                                  "name": "МАРТ Registry",
+                                  "width": "fill_container",
+                                  "stroke": "$bg-zinc-700",
+                                  "strokeWidth": {
+                                    "top": 1
+                                  },
+                                  "gap": 16,
+                                  "padding": [
+                                    10,
+                                    0,
+                                    0,
+                                    0
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "tpElY",
+                                      "name": "Key",
+                                      "fill": "$text-muted",
+                                      "textGrowth": "fixed-width",
+                                      "width": 175,
+                                      "content": "МАРТ Registry",
+                                      "fontFamily": "$font-sans",
+                                      "fontSize": 13,
+                                      "fontWeight": "700"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "alHyQ",
+                                      "name": "Val",
+                                      "fill": "$text-secondary",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "Реестр рекламораспространителей МАРТ · № п/п [XXXX] от [DD.MM.2027] (mandatory Belarus ad distributor registration)",
+                                      "lineHeight": 1.45,
+                                      "fontFamily": "$font-sans",
+                                      "fontSize": 13,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "wvo1x",
+                                  "name": "Contract & payment",
+                                  "width": "fill_container",
+                                  "stroke": "$bg-zinc-700",
+                                  "strokeWidth": {
+                                    "top": 1
+                                  },
+                                  "gap": 16,
+                                  "padding": [
+                                    10,
+                                    0,
+                                    0,
+                                    0
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "fl8I4",
+                                      "name": "Key",
+                                      "fill": "$text-muted",
+                                      "textGrowth": "fixed-width",
+                                      "width": 175,
+                                      "content": "Contract & payment",
+                                      "fontFamily": "$font-sans",
+                                      "fontSize": 13,
+                                      "fontWeight": "700"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "CW14D",
+                                      "name": "Val",
+                                      "fill": "$text-secondary",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "100% prepayment in BYN based on a 1-page Public Offer / service agreement, invoice, and official НПД receipt.",
+                                      "lineHeight": 1.45,
+                                      "fontFamily": "$font-sans",
+                                      "fontSize": 13,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "v0nwTZ",
+                                  "name": "Statutory ad fee (10%)",
+                                  "width": "fill_container",
+                                  "stroke": "$bg-zinc-700",
+                                  "strokeWidth": {
+                                    "top": 1
+                                  },
+                                  "gap": 16,
+                                  "padding": [
+                                    10,
+                                    0,
+                                    0,
+                                    0
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "J4kk4I",
+                                      "name": "Key",
+                                      "fill": "$text-muted",
+                                      "textGrowth": "fixed-width",
+                                      "width": 175,
+                                      "content": "Statutory ad fee (10%)",
+                                      "fontFamily": "$font-sans",
+                                      "fontSize": 13,
+                                      "fontWeight": "700"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "Nil1N",
+                                      "name": "Val",
+                                      "fill": "$text-secondary",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "Under Chapter 28-2 of the Tax Code of Belarus, Belarusian LLCs and sole proprietors independently calculate and remit the 10% advertising fee.",
+                                      "lineHeight": 1.45,
+                                      "fontFamily": "$font-sans",
+                                      "fontSize": 13,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "g5zXz",
+                                  "name": "Required client info",
+                                  "width": "fill_container",
+                                  "stroke": "$bg-zinc-700",
+                                  "strokeWidth": {
+                                    "top": 1
+                                  },
+                                  "gap": 16,
+                                  "padding": [
+                                    10,
+                                    0,
+                                    0,
+                                    0
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "Lkcns",
+                                      "name": "Key",
+                                      "fill": "$text-muted",
+                                      "textGrowth": "fixed-width",
+                                      "width": 175,
+                                      "content": "Required client info",
+                                      "fontFamily": "$font-sans",
+                                      "fontSize": 13,
+                                      "fontWeight": "700"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "QaFlq",
+                                      "name": "Val",
+                                      "fill": "$text-secondary",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "Advertiser legal name (or IP full name), УНП, and compliant offer copy/link — published with the mandatory \"Реклама\" label.",
+                                      "lineHeight": 1.45,
+                                      "fontFamily": "$font-sans",
+                                      "fontSize": 13,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "N3YBl",
+                          "name": "Booking Card",
+                          "width": 380,
+                          "fill": "$bg-zinc-800",
+                          "cornerRadius": "$radius-l",
+                          "stroke": "$bg-zinc-700",
+                          "strokeWidth": 2,
+                          "strokeAlignment": "inner",
+                          "layout": "vertical",
+                          "gap": 16,
+                          "padding": 24,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "hJ7rc",
+                              "name": "Eyebrow",
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "AKezx",
+                                  "name": "Icon",
+                                  "width": 14,
+                                  "height": 14,
+                                  "icon": "mail",
+                                  "library": "lucide",
+                                  "fill": "$brand-accent"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "WoAfi",
+                                  "name": "Label",
+                                  "fill": "$text-muted",
+                                  "content": "BOOK A PLACEMENT",
+                                  "fontFamily": "$font-sans",
+                                  "fontSize": 12,
+                                  "fontWeight": "700",
+                                  "letterSpacing": 1
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "gFkVP",
+                              "name": "Title",
+                              "fill": "$text",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "RESERVE A 2027 PARTNER SLOT",
+                              "lineHeight": 1.15,
+                              "fontFamily": "$font-heading",
+                              "fontSize": 20,
+                              "fontWeight": "900"
+                            },
+                            {
+                              "type": "text",
+                              "id": "q15jj",
+                              "name": "Copy",
+                              "fill": "$text-secondary",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Send your preferred format, target months, offer text, and company UNP. We confirm availability and send a 1-page invoice within 1 business day.",
+                              "lineHeight": 1.5,
+                              "fontFamily": "$font-sans",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "UfrSf",
+                              "name": "Email CTA",
+                              "width": "fill_container",
+                              "height": 48,
+                              "fill": "$brand-accent",
+                              "cornerRadius": "$radius-button",
+                              "gap": 8,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "j4wUZ",
+                                  "name": "Icon",
+                                  "width": 14,
+                                  "height": 14,
+                                  "icon": "mail",
+                                  "library": "lucide",
+                                  "fill": "$brand-on-accent"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "syhMA",
+                                  "name": "Label",
+                                  "fill": "$brand-on-accent",
+                                  "content": "EMAIL INFO@RBEL.BY",
+                                  "fontFamily": "$font-sans",
+                                  "fontSize": 13,
+                                  "fontWeight": "700",
+                                  "letterSpacing": 1
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "HiQeX",
+                              "name": "Media Kit CTA",
+                              "width": "fill_container",
+                              "height": 44,
+                              "cornerRadius": "$radius-button",
+                              "stroke": "$brand-accent",
+                              "strokeWidth": 2,
+                              "strokeAlignment": "inner",
+                              "gap": 8,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "j5TMT",
+                                  "name": "Icon",
+                                  "width": 14,
+                                  "height": 14,
+                                  "icon": "file-down",
+                                  "library": "lucide",
+                                  "fill": "$brand-accent"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "sr6iB",
+                                  "name": "Label",
+                                  "fill": "$brand-accent",
+                                  "content": "DOWNLOAD MEDIA KIT PDF",
+                                  "fontFamily": "$font-sans",
+                                  "fontSize": 12,
+                                  "fontWeight": "700",
+                                  "letterSpacing": 1
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "g0U5u",
+                              "name": "Docs Links",
+                              "width": "fill_container",
+                              "stroke": "$bg-zinc-700",
+                              "strokeWidth": {
+                                "top": 1
+                              },
+                              "layout": "vertical",
+                              "gap": 6,
+                              "padding": [
+                                14,
+                                0,
+                                0,
+                                0
+                              ],
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "OwKX9",
+                                  "name": "Offer Link",
+                                  "fill": "$text-muted",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "Public Offer & Standard Agreement (PDF) · МАРТ Registry Confirmation",
+                                  "lineHeight": 1.45,
+                                  "fontFamily": "$font-sans",
+                                  "fontSize": 12,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "kTNTl",
+                      "type": "ref",
+                      "ref": "USshk",
+                      "name": "Footer",
+                      "width": "fill_container"
+                    }
+                  ]
                 }
               ]
             }
