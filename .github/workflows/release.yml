@@ -71,6 +71,7 @@ jobs:
 
   deploy:
     name: Deploy Production
+    permissions: {}
     needs: release
     if: needs.release.outputs.released == 'true'
     uses: ./.github/workflows/deploy-production.yml
