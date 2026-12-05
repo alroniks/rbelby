@@ -1,10 +1,10 @@
 # build output
 dist/
 
-# generated types
+# generated types & runtime files
 .astro/
-.emdash/
-emdash-env.d.ts
+.emdash/*
+!.emdash/seed.json
 
 # dependencies
 node_modules/

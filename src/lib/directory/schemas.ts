@@ -27,6 +27,7 @@ export const externalClubSchema = z.strictObject({
   ridersCount: z.number().int().nonnegative().optional(),
   seasonKm: z.number().int().nonnegative().optional(),
   externalUrl: httpUrlSchema.optional(),
+  syncEvents: z.boolean().optional(),
 });
 
 export const externalEventSchema = z
@@ -34,11 +35,12 @@ export const externalEventSchema = z
     slug: z.string().trim().regex(EVENT_SLUG_RE, {
       message: 'slug must contain lowercase ASCII letters, digits, or hyphens.',
     }),
-    seasonYear: z.number().int().min(2026).max(2100),
+    seasonYear: z.number().int().min(2000).max(2100),
     clubAcpCode: z.string().trim().regex(ACP_CODE_RE, {
       message: 'clubAcpCode must be a 6-digit ACP club number.',
     }),
     name: z.string().trim().min(1),
+    nameEn: z.string().trim().min(1).optional(),
     type: z.enum(['brevet', 'fleche', 'fest', 'cycling']),
     dateStart: isoDateSchema,
     dateEnd: isoDateSchema.optional(),
@@ -50,6 +52,7 @@ export const externalEventSchema = z
       .default('scheduled'),
     announcementUrl: httpUrlSchema.optional(),
     resultsUrl: httpUrlSchema.optional(),
+    trackUrl: httpUrlSchema.optional(),
   })
   .superRefine((val, ctx) => {
     if (val.dateEnd && val.dateEnd < val.dateStart) {
@@ -64,16 +67,52 @@ export const externalEventSchema = z
 export type ExternalClub = z.infer<typeof externalClubSchema>;
 export type ExternalEvent = z.infer<typeof externalEventSchema>;
 
-export const externalClubEntrySchema = externalClubSchema.extend({
-  id: z.string(),
-});
+export interface EmDashEntryLike {
+  id?: string;
+  slug?: string | null;
+  data: Record<string, unknown>;
+}
 
-export const externalEventEntrySchema = externalEventSchema.safeExtend({
-  id: z.string(),
-});
+function optionalTrimmedString(value: unknown): string | undefined {
+  if (typeof value !== 'string') return undefined;
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : undefined;
+}
 
-export type ExternalClubEntry = z.infer<typeof externalClubEntrySchema>;
-export type ExternalEventEntry = z.infer<typeof externalEventEntrySchema>;
+function optionalInt(value: unknown): unknown {
+  if (value === undefined || value === null || value === '') return undefined;
+  if (typeof value === 'number') return Number.isFinite(value) ? value : value;
+  if (typeof value === 'string') {
+    const trimmed = value.trim();
+    if (!trimmed) return undefined;
+    const parsed = Number(trimmed);
+    return Number.isFinite(parsed) ? parsed : value;
+  }
+  return value;
+}
+
+function optionalBoolean(value: unknown): unknown {
+  if (value === undefined || value === null || value === '') return undefined;
+  if (typeof value === 'boolean') return value;
+  if (value === 0 || value === '0' || value === 'false') return false;
+  if (value === 1 || value === '1' || value === 'true') return true;
+  return value;
+}
+
+function normalizeDistances(value: unknown): unknown {
+  const items = Array.isArray(value)
+    ? value
+    : typeof value === 'string'
+      ? value
+          .split(/[,/]+/)
+          .map((part) => part.trim())
+          .filter(Boolean)
+      : undefined;
+  if (!items) return value;
+  return items.map((item) =>
+    typeof item === 'string' ? Number(item.trim()) : item
+  );
+}
 
 /** Parses and validates an array of external clubs, enforcing unique `acpCode` values. */
 export function parseExternalClubsArray(raw: unknown): ExternalClub[] {
@@ -101,20 +140,115 @@ export function parseExternalEventsArray(raw: unknown): ExternalEvent[] {
   return events;
 }
 
-/** Parser for Astro's `file()` loader on `rbelby/data/external-clubs.json`. */
-export function parseExternalClubsFile(text: string): ExternalClubEntry[] {
-  const clubs = parseExternalClubsArray(JSON.parse(text));
-  return clubs.map((club) => ({
-    ...club,
-    id: club.acpCode,
-  }));
+/**
+ * Normalizes published EmDash `external_clubs` entries into validated `ExternalClub`
+ * records, logging and skipping malformed or duplicate rows instead of throwing.
+ */
+export function parseEmDashExternalClubs(
+  entries: readonly EmDashEntryLike[]
+): ExternalClub[] {
+  const clubs: ExternalClub[] = [];
+  const seen = new Set<string>();
+
+  for (const entry of entries) {
+    const data = entry.data ?? {};
+    const raw = {
+      acpCode:
+        optionalTrimmedString(data.acp_code ?? data.acpCode) ??
+        data.acp_code ??
+        data.acpCode,
+      name: optionalTrimmedString(data.name) ?? data.name,
+      city: optionalTrimmedString(data.city),
+      ridersCount: optionalInt(data.riders_count ?? data.ridersCount),
+      seasonKm: optionalInt(data.season_km ?? data.seasonKm),
+      externalUrl: optionalTrimmedString(data.external_url ?? data.externalUrl),
+      syncEvents: optionalBoolean(data.sync_events ?? data.syncEvents),
+    };
+
+    const parsed = externalClubSchema.safeParse(raw);
+    if (!parsed.success) {
+      console.warn(
+        `[directory] Skipping invalid EmDash external club entry "${entry.slug ?? entry.id ?? 'unknown'}": ${parsed.error.issues[0]?.message ?? 'validation failed'}`
+      );
+      continue;
+    }
+
+    if (seen.has(parsed.data.acpCode)) {
+      console.warn(
+        `[directory] Skipping duplicate EmDash external club acpCode "${parsed.data.acpCode}".`
+      );
+      continue;
+    }
+
+    seen.add(parsed.data.acpCode);
+    clubs.push(parsed.data);
+  }
+
+  return clubs;
 }
 
-/** Parser for Astro's `file()` loader on `rbelby/data/external-events.json`. */
-export function parseExternalEventsFile(text: string): ExternalEventEntry[] {
-  const events = parseExternalEventsArray(JSON.parse(text));
-  return events.map((ev) => ({
-    ...ev,
-    id: ev.slug,
-  }));
+/**
+ * Normalizes published EmDash `external_events` entries into validated `ExternalEvent`
+ * records, logging and skipping malformed or duplicate rows instead of throwing.
+ */
+export function parseEmDashExternalEvents(
+  entries: readonly EmDashEntryLike[]
+): ExternalEvent[] {
+  const events: ExternalEvent[] = [];
+  const seen = new Set<string>();
+
+  for (const entry of entries) {
+    const data = entry.data ?? {};
+    const slug =
+      optionalTrimmedString(data.slug) ??
+      optionalTrimmedString(entry.slug) ??
+      optionalTrimmedString(entry.id);
+
+    const raw = {
+      slug,
+      seasonYear: optionalInt(data.season_year ?? data.seasonYear),
+      clubAcpCode:
+        optionalTrimmedString(data.club_acp_code ?? data.clubAcpCode) ??
+        data.club_acp_code ??
+        data.clubAcpCode,
+      name: optionalTrimmedString(data.name) ?? data.name,
+      nameEn: optionalTrimmedString(data.name_en ?? data.nameEn),
+      type: optionalTrimmedString(data.type) ?? data.type,
+      dateStart:
+        optionalTrimmedString(data.date_start ?? data.dateStart) ??
+        data.date_start ??
+        data.dateStart,
+      dateEnd: optionalTrimmedString(data.date_end ?? data.dateEnd),
+      distancesKm: normalizeDistances(data.distances_km ?? data.distancesKm),
+      startPlace: optionalTrimmedString(data.start_place ?? data.startPlace),
+      elevationM: optionalInt(data.elevation_m ?? data.elevationM),
+      status:
+        optionalTrimmedString(data.event_status ?? data.status) ?? 'scheduled',
+      announcementUrl: optionalTrimmedString(
+        data.announcement_url ?? data.announcementUrl
+      ),
+      resultsUrl: optionalTrimmedString(data.results_url ?? data.resultsUrl),
+      trackUrl: optionalTrimmedString(data.track_url ?? data.trackUrl),
+    };
+
+    const parsed = externalEventSchema.safeParse(raw);
+    if (!parsed.success) {
+      console.warn(
+        `[directory] Skipping invalid EmDash external event entry "${slug ?? entry.id ?? 'unknown'}": ${parsed.error.issues[0]?.message ?? 'validation failed'}`
+      );
+      continue;
+    }
+
+    if (seen.has(parsed.data.slug)) {
+      console.warn(
+        `[directory] Skipping duplicate EmDash external event slug "${parsed.data.slug}".`
+      );
+      continue;
+    }
+
+    seen.add(parsed.data.slug);
+    events.push(parsed.data);
+  }
+
+  return events;
 }

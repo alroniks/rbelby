@@ -70,7 +70,7 @@ Specs 0006–0009 are superseded by the live pages below; 0010–0016 of the old
 | [0041](./done/0041-full-design-mobile-dark-sync.done.md)    | Full design sync, mobile screens & dark mode polish  | Done                       | 0040                   |
 | [0042](./done/0042-calendar-search-discovery.done.md)       | Calendar search discovery                            | Done                       | 0032, 0033             |
 | [0043](./done/0043-emdash-cms-foundation.done.md)           | EmDash CMS foundation                                | Done                       | 0031                   |
-| [0044](./0044-emdash-external-directory.md)                 | External clubs & events in EmDash                    | Placeholder                | 0032, 0043             |
+| [0044](./done/0044-emdash-external-directory.done.md)       | External clubs & events in EmDash                    | Done                       | 0032, 0043             |
 
 ---
 
