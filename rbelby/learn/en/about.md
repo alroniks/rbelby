@@ -1,6 +1,6 @@
 ---
 title: About us
-description: rbel.by is the calendar of ACP brevets in Belarus.
+description: About rbel.by — the unified calendar of Belarusian ACP brevets, regional randonneuring clubs, and the Brevly platform for organizers and riders.
 summary: What rbel.by is and who it's for.
 order: 5
 icon: heart

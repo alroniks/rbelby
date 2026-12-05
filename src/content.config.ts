@@ -547,6 +547,7 @@ const learnIconSchema = z.enum([
 
 const learnSchema = z.strictObject({
   title: z.string().trim().min(1),
+  seoTitle: z.string().trim().min(1).optional(),
   description: z.string().trim().min(1),
   summary: z.string().trim().min(1).optional(),
   order: z.number().int().min(1),

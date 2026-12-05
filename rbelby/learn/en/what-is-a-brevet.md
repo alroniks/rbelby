@@ -1,6 +1,7 @@
 ---
 title: What is a brevet
-description: A long-distance cycling ride on a set route with controls and a time limit. Learn the rules and how to choose your first 200 km brevet.
+seoTitle: What is a brevet and what is a randonneur
+description: What a cycling brevet and a randonneur are — 200–1200 km distances, time limits, brevet cards, and checkpoint rules.
 summary: Distances, time limits and how a ride works.
 order: 1
 icon: compass
@@ -8,7 +9,9 @@ icon: compass
 
 A brevet is a ride of 200, 300, 400, 600, 1000 or 1200 km on a set route within a time limit. You check in at controls along the way. Brevets follow the rules of Audax Club Parisien (ACP), the French club that has run them since 1921.
 
-A randonneur is a cyclist who rides brevets. For a first brevet, many riders choose the 200 km distance.
+## Who is a randonneur
+
+A randonneur is a cyclist who rides brevets under ACP rules. The focus is on pacing, navigation, and self-reliance rather than speed or beating other riders. For a first brevet, many riders choose the 200 km distance.
 
 ## Not a race
 
@@ -35,7 +38,7 @@ ACP sets the same limits for every country. They leave room for food, rest and s
 
 1. Find a brevet in the calendar and register before the start. If you want ACP homologation, ask for it and pay a small fee when you register.
 2. Load the GPX track and start inside the start window. On a fest, you pick your own day inside the window.
-3. Check in at every control in order. The event page says how. Some organizers also ask for a photo at a control.
+3. Check in at every control in order — digitally on your phone or on a paper brevet card. The event page says how; some organizers also ask for a photo at a control.
 4. Finish inside the time limit. The organizer checks your ride and publishes the result. If you asked for homologation, it goes to ACP.
 
 :::tip

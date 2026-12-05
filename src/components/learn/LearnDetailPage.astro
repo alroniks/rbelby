@@ -48,11 +48,12 @@ const canonicalUrl = new URL(canonicalPath, origin).href;
 const alternateUrls = buildAlternateUrls(routePath, origin, translatePath);
 
 const pageTitle = entry.data.title;
+const seoTitle = entry.data.seoTitle ?? pageTitle;
 const pageDescription = entry.data.description;
 
 const articleJsonLdHtml = serializeJsonLd(
   buildArticleJsonLd({
-    headline: pageTitle,
+    headline: seoTitle,
     description: pageDescription,
     canonicalUrl,
     inLanguage: lang,
@@ -65,7 +66,7 @@ const articleJsonLdHtml = serializeJsonLd(
 ---
 
 <Layout
-  title={pageTitle}
+  title={seoTitle}
   description={pageDescription}
   canonicalUrl={canonicalUrl}
   alternateUrls={alternateUrls}

@@ -3,6 +3,7 @@ import legacyEventRedirects from '../../rbelby/data/legacy-event-redirects.json'
 import { BREVLY_URLS } from '../config';
 import {
   CLUB_SLUG_MAP,
+  isRetiredLegacyPath,
   resolveCanonicalRedirect,
   resolveLegacyRedirect,
   resolveMiddlewareRedirect,
@@ -318,6 +319,110 @@ describe('resolveMiddlewareRedirect', () => {
         pathname: '/be/learn/',
         method: 'POST',
         isStaticPrerender: false,
+      })
+    ).toBeNull();
+  });
+
+  it('redirects /sitemap.xml and retired account or info M0 paths', () => {
+    expect(resolveLegacyRedirect('/sitemap.xml')).toBe('/sitemap-index.xml');
+    expect(resolveLegacyRedirect('/sitemap.xml/')).toBe('/sitemap-index.xml');
+
+    expect(resolveLegacyRedirect('/login')).toBe('/');
+    expect(resolveLegacyRedirect('/login/')).toBe('/');
+    expect(resolveLegacyRedirect('/be/login')).toBe('/be');
+    expect(resolveLegacyRedirect('/en/settings/')).toBe('/en');
+    expect(resolveLegacyRedirect('/bookmarks')).toBe('/');
+
+    expect(resolveLegacyRedirect('/stats')).toBe('/clubs');
+    expect(resolveLegacyRedirect('/be/stats/')).toBe('/be/clubs');
+    expect(resolveLegacyRedirect('/en/stats')).toBe('/en/clubs');
+
+    expect(resolveLegacyRedirect('/volunteer')).toBe('/learn/about');
+    expect(resolveLegacyRedirect('/be/volunteer')).toBe('/be/learn/about');
+    expect(resolveLegacyRedirect('/en/volunteer/')).toBe('/en/learn/about');
+  });
+
+  it('identifies unmapped dated event paths for 410 Gone handling', () => {
+    expect(isRetiredLegacyPath('/events/2026/brestskaya-sotka-2026')).toBe(
+      true
+    );
+    expect(isRetiredLegacyPath('/be/events/2025/minsk-200/')).toBe(true);
+    expect(isRetiredLegacyPath('/events/123')).toBe(false);
+    expect(isRetiredLegacyPath('/events/2026')).toBe(false);
+    expect(isRetiredLegacyPath('/calendar')).toBe(false);
+    expect(isRetiredLegacyPath('/_astro/main.js')).toBe(false);
+
+    const mappedKey = Object.keys(legacyEventRedirects)[0];
+    if (mappedKey) {
+      expect(isRetiredLegacyPath(`/events/${mappedKey}`)).toBe(false);
+    }
+  });
+
+  it('upgrades plain HTTP requests on production hosts in a single hop', () => {
+    expect(
+      resolveMiddlewareRedirect({
+        pathname: '/',
+        method: 'GET',
+        protocol: 'http:',
+        hostname: 'rbel.by',
+      })
+    ).toBe('https://rbel.by/');
+
+    expect(
+      resolveMiddlewareRedirect({
+        pathname: '/be/calendar/',
+        search: '?year=2027',
+        method: 'GET',
+        protocol: 'http:',
+        hostname: 'www.rbel.by',
+      })
+    ).toBe('https://www.rbel.by/be/calendar?year=2027');
+
+    expect(
+      resolveMiddlewareRedirect({
+        pathname: '/about/',
+        method: 'HEAD',
+        protocol: 'https:',
+        forwardedProto: 'http',
+        hostname: 'rbel.by',
+      })
+    ).toBe('https://rbel.by/learn/about');
+
+    expect(
+      resolveMiddlewareRedirect({
+        pathname: '/calendar',
+        method: 'GET',
+        protocol: 'http:',
+        forwardedProto: 'https',
+        hostname: 'rbel.by',
+      })
+    ).toBeNull();
+
+    expect(
+      resolveMiddlewareRedirect({
+        pathname: '/privacy',
+        method: 'GET',
+        protocol: 'http:',
+        hostname: 'rbel.by',
+      })
+    ).toBe(BREVLY_URLS.privacy);
+
+    expect(
+      resolveMiddlewareRedirect({
+        pathname: '/',
+        method: 'GET',
+        protocol: 'http:',
+        hostname: 'localhost',
+      })
+    ).toBeNull();
+
+    expect(
+      resolveMiddlewareRedirect({
+        pathname: '/',
+        method: 'GET',
+        protocol: 'http:',
+        hostname: 'rbel.by',
+        isStaticPrerender: true,
       })
     ).toBeNull();
   });
