@@ -388,6 +388,8 @@
           "acp_code": "520001",
           "name": "Siabry Randonneurs",
           "city": "Минск",
+          "riders_count": 92,
+          "season_km": 78100,
           "sync_events": true
         }
       },
@@ -400,6 +402,8 @@
           "acp_code": "520002",
           "name": "Minsk Randonneurs",
           "city": "Минск",
+          "riders_count": 17,
+          "season_km": 4100,
           "sync_events": true
         }
       },
@@ -437,6 +441,8 @@
           "name": "BBB - Vitebsk Randonneurs",
           "city": "Витебск",
           "external_url": "https://vk.com/clubvvv974",
+          "riders_count": 38,
+          "season_km": 21000,
           "sync_events": true
         }
       },
@@ -450,6 +456,8 @@
           "name": "Versta",
           "city": "Новополоцк",
           "external_url": "http://versta.by/brevets.html",
+          "riders_count": 30,
+          "season_km": 26100,
           "sync_events": true
         }
       },
@@ -462,6 +470,8 @@
           "acp_code": "520011",
           "name": "Veloslonim",
           "city": "Слоним",
+          "riders_count": 72,
+          "season_km": 14400,
           "sync_events": true
         }
       },
@@ -474,6 +484,8 @@
           "acp_code": "520012",
           "name": "Lida Randonneurs",
           "city": "Лида",
+          "riders_count": 10,
+          "season_km": 5100,
           "sync_events": true
         }
       },
@@ -487,6 +499,8 @@
           "name": "VELO-GORKI",
           "city": "Горкі",
           "external_url": "https://vk.com/velogorki",
+          "riders_count": 5,
+          "season_km": 4500,
           "sync_events": true
         }
       },
@@ -500,6 +514,8 @@
           "name": "VeloGomel Randonneurs",
           "city": "Гомель",
           "external_url": "https://vk.com/acp520015",
+          "riders_count": 18,
+          "season_km": 12600,
           "sync_events": true
         }
       },
@@ -513,6 +529,8 @@
           "name": "ZaVeloBrest",
           "city": "Брест",
           "external_url": "https://vk.com/za_vela_brest",
+          "riders_count": 22,
+          "season_km": 10600,
           "sync_events": true
         }
       }

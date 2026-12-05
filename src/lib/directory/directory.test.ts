@@ -156,8 +156,18 @@ describe('Directory schemas & EmDash parsers', () => {
       acpCode: '520001',
       name: 'Siabry Randonneurs',
       city: 'Минск',
+      ridersCount: 92,
+      seasonKm: 78100,
       syncEvents: true,
     });
+    expect(
+      seededClubs.reduce((sum, club) => sum + (club.seasonKm ?? 0), 0)
+    ).toBe(176500);
+    for (const code of ['520003', '520005']) {
+      const inactive = seededClubs.find((club) => club.acpCode === code);
+      expect(inactive?.ridersCount).toBeUndefined();
+      expect(inactive?.seasonKm).toBeUndefined();
+    }
 
     const coercedClubs = parseEmDashExternalClubs([
       {
