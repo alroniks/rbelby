@@ -27,8 +27,8 @@ pnpm-debug.log*
 # jetbrains setting folder
 .idea/
 
-# Obsidian settings
-src/content/.obsidian/workspace.json
+# Editor / local workspace settings
+.obsidian/
 
 .claude/.headroom_*
 .codex

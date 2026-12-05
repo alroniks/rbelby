@@ -366,7 +366,6 @@ describe('robots.txt endpoint', () => {
         'Disallow: /dev/',
         'Disallow: /be/dev/',
         'Disallow: /en/dev/',
-        'Disallow: /_server-islands/',
         '',
         'Sitemap: https://rbel.by/sitemap-index.xml',
         'Sitemap: https://rbel.by/sitemap-live.xml',

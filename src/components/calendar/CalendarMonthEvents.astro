@@ -1,0 +1,45 @@
+---
+import type { BrevlyLocale } from '../../lib/brevly';
+import type { DirectoryEvent } from '../../lib/directory';
+import EventRow from '../common/EventRow.astro';
+import FestTile from '../common/FestTile.astro';
+import MonthDivider from './MonthDivider.astro';
+
+interface Props {
+  monthKey: string;
+  rides: readonly DirectoryEvent[];
+  fests: readonly DirectoryEvent[];
+  lang: BrevlyLocale;
+  now: Date;
+}
+
+const { monthKey, rides, fests, lang, now } = Astro.props;
+---
+
+<MonthDivider
+  monthKey={monthKey}
+  count={rides.length + fests.length}
+  lang={lang}
+/>
+
+{rides.length > 0 && (
+  <div class="bg-surface border-border overflow-hidden rounded-lg border-2">
+    {rides.map((event) => (
+      <EventRow
+        event={event}
+        lang={lang}
+        now={now}
+        variant="calendar"
+        anchorId={event.key}
+      />
+    ))}
+  </div>
+)}
+
+{fests.length > 0 && (
+  <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+    {fests.map((event) => (
+      <FestTile event={event} lang={lang} now={now} anchorId={event.key} />
+    ))}
+  </div>
+)}

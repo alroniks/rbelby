@@ -25,7 +25,6 @@ export function buildRobotsTxt(options: {
     'Disallow: /dev/',
     'Disallow: /be/dev/',
     'Disallow: /en/dev/',
-    'Disallow: /_server-islands/',
     '',
     `Sitemap: ${new URL('/sitemap-index.xml', options.siteOrigin).href}`,
     `Sitemap: ${new URL('/sitemap-live.xml', options.siteOrigin).href}`,

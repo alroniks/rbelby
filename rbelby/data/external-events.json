@@ -1,1 +1,90 @@
-[]
+[
+  {
+    "slug": "2026-k-velikomu-kamnyu-kk",
+    "seasonYear": 2026,
+    "clubAcpCode": "520006",
+    "name": "К Великому камню КК",
+    "type": "brevet",
+    "dateStart": "2026-05-23",
+    "distancesKm": [200],
+    "startPlace": "Витебск",
+    "announcementUrl": "https://poehali.net/event/1111/"
+  },
+  {
+    "slug": "2027-kalyadki-yalinachki",
+    "seasonYear": 2027,
+    "clubAcpCode": "520013",
+    "name": "Калядкі-Яліначкі",
+    "type": "brevet",
+    "dateStart": "2027-01-24",
+    "distancesKm": [200],
+    "startPlace": "Горкі",
+    "announcementUrl": "https://docs.google.com/spreadsheets/d/19bf6K2JTgESsKJkQFDxHE1aOREKmcxzutscPSalSx2k/edit#gid=1964479680&range=C3:N3"
+  },
+  {
+    "slug": "2027-vstrecha-s-druzyami-novopolotsk",
+    "seasonYear": 2027,
+    "clubAcpCode": "520010",
+    "name": "Встреча с Друзьями",
+    "type": "brevet",
+    "dateStart": "2027-04-10",
+    "distancesKm": [200],
+    "startPlace": "Новополоцк",
+    "announcementUrl": "https://docs.google.com/spreadsheets/d/19bf6K2JTgESsKJkQFDxHE1aOREKmcxzutscPSalSx2k/edit#gid=1964479680&range=C9:N9"
+  },
+  {
+    "slug": "2027-vstrecha-s-druzyami-vitebsk",
+    "seasonYear": 2027,
+    "clubAcpCode": "520006",
+    "name": "Встреча с Друзьями",
+    "type": "brevet",
+    "dateStart": "2027-04-10",
+    "distancesKm": [200],
+    "startPlace": "Витебск",
+    "announcementUrl": "https://docs.google.com/spreadsheets/d/19bf6K2JTgESsKJkQFDxHE1aOREKmcxzutscPSalSx2k/edit#gid=1964479680&range=C10:N10"
+  },
+  {
+    "slug": "2027-brestskaya-dvuxsotka",
+    "seasonYear": 2027,
+    "clubAcpCode": "520016",
+    "name": "Брестская двухсотка",
+    "type": "brevet",
+    "dateStart": "2027-04-24",
+    "distancesKm": [200],
+    "startPlace": "Брест",
+    "announcementUrl": "https://docs.google.com/spreadsheets/d/19bf6K2JTgESsKJkQFDxHE1aOREKmcxzutscPSalSx2k/edit#gid=1964479680&range=C14:N14"
+  },
+  {
+    "slug": "2027-pervaya-dvuxsotka-gomel",
+    "seasonYear": 2027,
+    "clubAcpCode": "520015",
+    "name": "Первая Двухсотка",
+    "type": "brevet",
+    "dateStart": "2027-04-24",
+    "distancesKm": [200],
+    "startPlace": "Гомель",
+    "announcementUrl": "https://docs.google.com/spreadsheets/d/19bf6K2JTgESsKJkQFDxHE1aOREKmcxzutscPSalSx2k/edit#gid=1964479680&range=C15:N15"
+  },
+  {
+    "slug": "2027-polotskie-zakoulki",
+    "seasonYear": 2027,
+    "clubAcpCode": "520010",
+    "name": "Полоцкие Закоулки",
+    "type": "brevet",
+    "dateStart": "2027-05-01",
+    "distancesKm": [200],
+    "startPlace": "Новополоцк",
+    "announcementUrl": "https://docs.google.com/spreadsheets/d/19bf6K2JTgESsKJkQFDxHE1aOREKmcxzutscPSalSx2k/edit#gid=1964479680&range=C17:N17"
+  },
+  {
+    "slug": "2027-zhirovichskij",
+    "seasonYear": 2027,
+    "clubAcpCode": "520011",
+    "name": "Жировичский",
+    "type": "brevet",
+    "dateStart": "2027-05-10",
+    "distancesKm": [200],
+    "startPlace": "Слоним",
+    "announcementUrl": "https://docs.google.com/spreadsheets/d/19bf6K2JTgESsKJkQFDxHE1aOREKmcxzutscPSalSx2k/edit#gid=1964479680&range=C22:N22"
+  }
+]

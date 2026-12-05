@@ -32,5 +32,7 @@ export {
   filterDirectoryEvents,
   listDirectoryClubs,
   listDirectoryEvents,
+  listExternalDirectoryClubs,
+  listExternalDirectoryEvents,
   resolveDirectoryEventPresentation,
 } from './merger';

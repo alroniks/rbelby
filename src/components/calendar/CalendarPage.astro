@@ -12,6 +12,10 @@ import {
 } from '../../i18n/utils';
 import Layout from '../../layouts/Layout.astro';
 import {
+  filterDirectoryEvents,
+  listExternalDirectoryEvents,
+} from '../../lib/directory';
+import {
   buildAlternateUrls,
   buildCollectionPageJsonLd,
   hasIndexBlockingQueryParams,
@@ -19,12 +23,14 @@ import {
 } from '../../lib/seo';
 import PageHeader from '../common/PageHeader.astro';
 import CalendarHeaderActions from './CalendarHeaderActions.astro';
+import CalendarMonthEvents from './CalendarMonthEvents.astro';
 import CalendarSchedule from './CalendarSchedule.astro';
 import CalendarSubscribeDialog from './CalendarSubscribeDialog.astro';
 import {
   buildCalendarHref,
   formatMessage,
   getDefaultSeasonYear,
+  groupEventsByMonth,
   parseCalendarFilters,
 } from './calendar-helpers';
 
@@ -35,8 +41,20 @@ const translatePath = useTranslatedPath(lang);
 const calendarPath = translatePath('/calendar');
 const filters = parseCalendarFilters(Astro.url.searchParams);
 const retryHref = buildCalendarHref(calendarPath, filters);
-const defaultSeasonYear = getDefaultSeasonYear();
+const now = new Date();
+const defaultSeasonYear = getDefaultSeasonYear(now);
 const seasonYear = filters.season ?? defaultSeasonYear;
+const externalMonthGroups = groupEventsByMonth(
+  filterDirectoryEvents(
+    listExternalDirectoryEvents(seasonYear).filter(
+      (event) => event.type !== 'cycling'
+    ),
+    filters,
+    now,
+    lang,
+    t
+  )
+);
 
 const baseIcsPath = translatePath('/calendar.ics');
 const seasonQuery =
@@ -48,6 +66,7 @@ const webcalUrl = icsUrl.replace(/^https?:/, 'webcal:');
 const downloadHref = `${baseIcsPath}${seasonQuery ? `${seasonQuery}&download=1` : '?download=1'}`;
 
 const pageTitle = formatMessage(t('calendar.title'), { year: seasonYear });
+const seoTitle = formatMessage(t('calendar.seo_title'), { year: seasonYear });
 const pageLead = formatMessage(t('calendar.lead'), {
   year: seasonYear,
   prevYear: seasonYear - 1,
@@ -68,7 +87,7 @@ const robotsDirective = hasIndexBlockingQueryParams(Astro.url.searchParams, [
   : undefined;
 const collectionJsonLdHtml = serializeJsonLd(
   buildCollectionPageJsonLd({
-    name: pageTitle,
+    name: seoTitle,
     description: t('calendar.seo_description'),
     url: canonicalUrl,
     inLanguage: lang,
@@ -77,7 +96,7 @@ const collectionJsonLdHtml = serializeJsonLd(
 ---
 
 <Layout
-  title={pageTitle}
+  title={seoTitle}
   description={t('calendar.seo_description')}
   canonicalUrl={canonicalUrl}
   alternateUrls={alternateUrls}
@@ -121,12 +140,31 @@ const collectionJsonLdHtml = serializeJsonLd(
 
       <main class="bg-surface w-full flex-1 pt-10 pb-20 sm:pb-24">
         <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-8 px-4 sm:px-8 lg:px-12 xl:px-[120px]">
-          <p
-            aria-busy="true"
-            class="font-body text-text-muted bg-surface border-border rounded-md border px-5 py-6 text-[14px]"
-          >
-            {t('calendar.loading')}
-          </p>
+          {externalMonthGroups.length > 0 ? (
+            <div id="schedule" class="flex flex-col gap-8">
+              {externalMonthGroups.map((group) => (
+                <section
+                  id={`month-${group.monthKey}`}
+                  class="flex scroll-mt-24 flex-col gap-3.5"
+                >
+                  <CalendarMonthEvents
+                    monthKey={group.monthKey}
+                    rides={group.rides}
+                    fests={group.fests}
+                    lang={lang}
+                    now={now}
+                  />
+                </section>
+              ))}
+            </div>
+          ) : (
+            <p
+              aria-busy="true"
+              class="font-body text-text-muted bg-surface border-border rounded-md border px-5 py-6 text-[14px]"
+            >
+              {t('calendar.loading')}
+            </p>
+          )}
         </div>
       </main>
     </Fragment>

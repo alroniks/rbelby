@@ -1,3 +1,4 @@
+import legacyEventRedirects from '../../rbelby/data/legacy-event-redirects.json';
 import { BREVLY_URLS } from '../config';
 
 /**
@@ -12,6 +13,10 @@ const STATIC_OR_INTERNAL_PREFIX =
 const LOCALE_PREFIX = /^\/(be|en)(?=\/|$)(.*)$/;
 const NUMERIC_ID = /^\d+$/;
 const NUMERIC_EVENT_SUBPATH = /^\d+(?:\/results)?$/;
+const LEGACY_DATED_EVENT_SUBPATH = /^\d{4}\//;
+const CANONICAL_SLASHLESS_ROUTE =
+  /^\/(?:(?:be|en)|(?:(?:be|en)\/)?(?:calendar|clubs|search|learn(?:\/[a-z0-9-]+)?|events\/\d+(?:\/results)?|clubs\/\d+|riders\/\d+|results\/\d+))\/+$/;
+const eventArchiveUrls = new Map(Object.entries(legacyEventRedirects));
 
 const LEARN_SLUG_REDIRECTS = new Set(['about', 'rules', 'faq']);
 
@@ -47,7 +52,11 @@ export function resolveLegacyRedirect(
   }
   if (subpath.startsWith('/events/')) {
     const rest = subpath.slice('/events/'.length);
-    return NUMERIC_EVENT_SUBPATH.test(rest) ? null : `${prefix}/calendar`;
+    if (NUMERIC_EVENT_SUBPATH.test(rest)) return null;
+    if (LEGACY_DATED_EVENT_SUBPATH.test(rest)) {
+      return eventArchiveUrls.get(rest) ?? null;
+    }
+    return `${prefix}/calendar`;
   }
 
   if (subpath === '/routes' || subpath.startsWith('/routes/')) {
@@ -69,15 +78,15 @@ export function resolveLegacyRedirect(
   }
 
   if (subpath === '/riders') {
-    return `${prefix}/`;
+    return prefix || '/';
   }
   if (subpath.startsWith('/riders/')) {
     const rest = subpath.slice('/riders/'.length);
-    return NUMERIC_ID.test(rest) ? null : `${prefix}/`;
+    return NUMERIC_ID.test(rest) ? null : prefix || '/';
   }
 
   if (subpath === '/journal' || subpath.startsWith('/journal/')) {
-    return `${prefix}/`;
+    return prefix || '/';
   }
 
   const learnCandidate = subpath.slice(1);
@@ -93,5 +102,25 @@ export function resolveLegacyRedirect(
     return BREVLY_URLS.terms;
   }
 
+  return null;
+}
+
+/**
+ * Resolves legacy M0 redirects first, then normalizes trailing slashes on known
+ * canonical routes (preserving `search`) to a single-hop 301 target. Returns `null`
+ * for already-canonical URLs, internal prefixes, and unknown 404 paths.
+ */
+export function resolveCanonicalRedirect(
+  pathname: string,
+  search = '',
+  clubSlugMap: Record<string, string> = CLUB_SLUG_MAP
+): string | null {
+  const legacy = resolveLegacyRedirect(pathname, clubSlugMap);
+  if (legacy) {
+    return legacy;
+  }
+  if (!pathname.startsWith('//') && CANONICAL_SLASHLESS_ROUTE.test(pathname)) {
+    return `${pathname.replace(/\/+$/, '')}${search}`;
+  }
   return null;
 }

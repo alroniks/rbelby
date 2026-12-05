@@ -74,9 +74,6 @@ export default defineConfig({
         `${siteUrl}/clubs/`,
         `${siteUrl}/be/clubs/`,
         `${siteUrl}/en/clubs/`,
-        `${siteUrl}/search/`,
-        `${siteUrl}/be/search/`,
-        `${siteUrl}/en/search/`,
       ],
       i18n: {
         defaultLocale: 'ru',
@@ -87,7 +84,9 @@ export default defineConfig({
         },
       },
       filter: (page) =>
-        !/^\/(?:(?:be|en)\/)?(?:dev|404)(?:\/|$)/.test(new URL(page).pathname),
+        !/^\/(?:(?:be|en)\/)?(?:dev|search|404)(?:\/|$)/.test(
+          new URL(page).pathname
+        ),
       serialize: (item) => {
         const dedupedLinks = new Map();
         for (const link of item.links ?? []) {

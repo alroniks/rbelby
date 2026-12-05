@@ -11,18 +11,26 @@ import {
 import { useTranslatedPath, useTranslations } from '../../i18n/utils';
 import Layout from '../../layouts/Layout.astro';
 import type { BrevlyLocale } from '../../lib/brevly';
+import { listExternalDirectoryClubs } from '../../lib/directory';
 import {
   buildAlternateUrls,
   buildCollectionPageJsonLd,
   hasIndexBlockingQueryParams,
   serializeJsonLd,
 } from '../../lib/seo';
+import { getDefaultSeasonYear } from '../calendar/calendar-helpers';
 import CtaBand from '../common/CtaBand.astro';
 import PageHeader from '../common/PageHeader.astro';
+import ClubCard from './ClubCard.astro';
 import ClubsDirectoryIsland from './ClubsDirectoryIsland.astro';
 import ClubsInNumbers from './ClubsInNumbers.astro';
 import ClubsWhyJoin from './ClubsWhyJoin.astro';
-import { buildClubsHref, parseClubsDirectoryFilters } from './format';
+import {
+  buildClubsHref,
+  clubMatchesDirectoryFilters,
+  parseClubsDirectoryFilters,
+  sortDirectoryClubs,
+} from './format';
 
 interface Props {
   lang: BrevlyLocale;
@@ -39,6 +47,15 @@ const [whyJoin, inNumbers] = await Promise.all([
 const canonicalPath = translatePath('/clubs');
 const filters = parseClubsDirectoryFilters(Astro.url.searchParams);
 const retryHref = buildClubsHref(canonicalPath, filters);
+const now = new Date();
+const fallbackClubs = sortDirectoryClubs(
+  listExternalDirectoryClubs({
+    seasonYear: getDefaultSeasonYear(now),
+    now,
+  }),
+  filters.sort,
+  lang
+).filter((club) => clubMatchesDirectoryFilters(club, filters, t));
 const origin = Astro.site?.toString() ?? Astro.url.origin;
 const canonicalUrl = new URL(canonicalPath, origin).href;
 const alternateUrls = buildAlternateUrls('/clubs', origin, translatePath);
@@ -94,7 +111,22 @@ const collectionJsonLdHtml = serializeJsonLd(
       <main class="bg-surface flex w-full flex-1 flex-col">
         <section class="bg-surface w-full">
           <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-8 px-4 pt-10 pb-20 sm:px-8 lg:px-12 xl:px-[120px]">
-            <div class="min-h-24" aria-busy="true"></div>
+            {fallbackClubs.length > 0 ? (
+              <div
+                data-clubs-grid
+                class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3"
+              >
+                {fallbackClubs.map((club) => (
+                  <ClubCard
+                    club={club}
+                    lang={lang}
+                    statsYear={inNumbers.statsYear}
+                  />
+                ))}
+              </div>
+            ) : (
+              <div class="min-h-24" aria-busy="true"></div>
+            )}
           </div>
         </section>
 

@@ -1,12 +1,14 @@
 ---
 title: What is a brevet
-description: A long ride on a set route with controls and a time limit. Not a race. Everyone who finishes in time is a randonneur.
+description: A long-distance cycling ride on a set route with controls and a time limit. Learn the rules and how to choose your first 200 km brevet.
 summary: Distances, time limits and how a ride works.
 order: 1
 icon: compass
 ---
 
 A brevet is a ride of 200, 300, 400, 600, 1000 or 1200 km on a set route within a time limit. You check in at controls along the way. Brevets follow the rules of Audax Club Parisien (ACP), the French club that has run them since 1921.
+
+A randonneur is a cyclist who rides brevets. For a first brevet, many riders choose the 200 km distance.
 
 ## Not a race
 

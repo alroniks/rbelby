@@ -50,9 +50,10 @@ const [home, whyPeopleRide, howItWorks, links, shell] = await Promise.all([
 const origin = Astro.site?.toString() ?? Astro.url.origin;
 const pageUrl = new URL(pageHref, origin).href;
 const alternateUrls = buildAlternateUrls('/', origin, translatePath);
+const description = t('home.seo_description');
 const jsonLd = buildHomeGraphJsonLd({
   siteName: t('title'),
-  description: home.lead,
+  description,
   mission: shell.mission,
   pageUrl,
   origin,
@@ -69,7 +70,8 @@ const jsonLdHtml = serializeJsonLd(jsonLd);
 ---
 
 <Layout
-  description={home.lead}
+  title={t('home.seo_title')}
+  description={description}
   canonicalUrl={pageUrl}
   alternateUrls={alternateUrls}
 >
