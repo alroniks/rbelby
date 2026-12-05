@@ -5,9 +5,10 @@
  * (or a static pill when only one season exists) alongside the Subscribe button.
  * The PDF button from design remains intentionally omitted.
  */
-import { Calendar, CalendarPlus, ChevronDown } from '@lucide/astro';
+import { CalendarPlus } from '@lucide/astro';
 import { useTranslations } from '../../i18n/utils';
 import type { BrevlyLocale } from '../../lib/brevly';
+import HeaderSeasonSelect from '../common/HeaderSeasonSelect.astro';
 import { buildCalendarHref, formatMessage } from './calendar-helpers';
 
 interface Props {
@@ -38,56 +39,26 @@ const t = useTranslations(lang);
 const orderedSeasons = availableSeasons.includes(seasonYear)
   ? availableSeasons
   : [seasonYear, ...availableSeasons].sort((a, b) => b - a);
-const isInteractive = orderedSeasons.length > 1;
 const seasonLabel = formatMessage(t('calendar.actions.season'), {
   year: seasonYear,
 });
+const seasonOptions = orderedSeasons.map((yr) => ({
+  value: yr,
+  selected: yr === seasonYear,
+  href: buildCalendarHref(calendarPath, {
+    season: yr === defaultSeasonYear ? undefined : yr,
+  }),
+  label: formatMessage(t('calendar.actions.season'), { year: yr }),
+}));
 ---
 
 <div class="flex flex-wrap items-center gap-2.5">
-  {isInteractive ? (
-    <label class="border-border-strong bg-surface hover:border-text focus-within:border-text rounded-button relative inline-flex h-9 cursor-pointer items-center gap-2 border pr-8 pl-3.5 transition-colors sm:h-11 sm:pr-9 sm:pl-[18px]">
-      <Calendar
-        size={15}
-        aria-hidden="true"
-        class="text-brand-accent pointer-events-none shrink-0"
-      />
-      <select
-        data-calendar-season-select
-        aria-label={t('calendar.actions.season_label')}
-        class="font-body text-text h-full cursor-pointer appearance-none bg-transparent pt-px pb-0 text-[12px] leading-none font-semibold tracking-[0.8px] uppercase focus:outline-none sm:text-[13px]"
-      >
-        {orderedSeasons.map((yr) => (
-          <option
-            value={String(yr)}
-            selected={yr === seasonYear}
-            data-href={buildCalendarHref(calendarPath, {
-              season: yr === defaultSeasonYear ? undefined : yr,
-            })}
-          >
-            {formatMessage(t('calendar.actions.season'), { year: yr })}
-          </option>
-        ))}
-      </select>
-      <ChevronDown
-        size={14}
-        aria-hidden="true"
-        class="text-text-subtle pointer-events-none absolute right-3 shrink-0 sm:right-3.5"
-      />
-    </label>
-  ) : (
-    <span
-      data-season-static
-      class="border-border-strong bg-surface text-text rounded-button font-body inline-flex h-9 items-center gap-2 border px-3.5 text-[12px] leading-none font-semibold tracking-[0.8px] whitespace-nowrap uppercase sm:h-11 sm:px-[18px] sm:text-[13px]"
-    >
-      <Calendar
-        size={15}
-        aria-hidden="true"
-        class="text-brand-accent shrink-0"
-      />
-      <span class="badge-text">{seasonLabel}</span>
-    </span>
-  )}
+  <HeaderSeasonSelect
+    options={seasonOptions}
+    ariaLabel={t('calendar.actions.season_label')}
+    staticLabel={seasonLabel}
+    staticDataAttr="data-season-static"
+  />
 
   <a
     href={icsHref}

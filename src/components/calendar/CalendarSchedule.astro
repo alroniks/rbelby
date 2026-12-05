@@ -7,11 +7,7 @@
  * month groups (with 20-item month-boundary `Show more` toggle), and `AlertsCard`.
  */
 import { BellRing, CalendarClock, ChevronDown } from '@lucide/astro';
-import {
-  getSiteFlagships,
-  getSiteLinks,
-  type SiteFlagshipSlide,
-} from '../../content.config';
+import { getSiteFlagships, getSiteLinks } from '../../content.config';
 import { useTranslatedPath, useTranslations } from '../../i18n/utils';
 import { getRegion, type BrevlyLocale } from '../../lib/brevly';
 import {
@@ -53,17 +49,10 @@ interface Props {
   calendarPath: string;
   retryHref: string;
   defaultSeasonYear: number;
-  flagshipSlides?: SiteFlagshipSlide[];
 }
 
-const {
-  lang,
-  filters,
-  calendarPath,
-  retryHref,
-  defaultSeasonYear,
-  flagshipSlides,
-} = Astro.props;
+const { lang, filters, calendarPath, retryHref, defaultSeasonYear } =
+  Astro.props;
 
 const t = useTranslations(lang);
 const translatePath = useTranslatedPath(lang);
@@ -74,9 +63,9 @@ const [eventsResult, regionResult, links, loadedFlagships] = await Promise.all([
   listDirectoryEvents({ locale: lang, now }),
   getRegion({ locale: lang }),
   getSiteLinks(),
-  flagshipSlides ? Promise.resolve(undefined) : getSiteFlagships(lang),
+  getSiteFlagships(lang),
 ]);
-const resolvedFlagshipSlides = flagshipSlides ?? loadedFlagships?.slides ?? [];
+const resolvedFlagshipSlides = loadedFlagships.slides;
 
 const regionSeasonYear =
   regionResult.status === 'ok' && regionResult.data.seasonYear > 0
@@ -599,7 +588,7 @@ const itemListJsonLd = itemListPayload
 )}
 
 <script>
-  import { navigate } from 'astro:transitions/client';
+  import { observeDeferredMount } from '../../lib/deferred-mount';
 
   function revealHiddenCalendarMonths() {
     document
@@ -632,20 +621,6 @@ const itemListJsonLd = itemListPayload
   }
 
   function initCalendarControls() {
-    document
-      .querySelectorAll<HTMLSelectElement>('[data-calendar-season-select]')
-      .forEach((select) => {
-        if (select.dataset.bound === '1') return;
-        select.dataset.bound = '1';
-        select.addEventListener('change', () => {
-          const opt = select.selectedOptions[0];
-          const href = opt?.dataset.href;
-          if (href) {
-            void navigate(href, { sourceElement: select });
-          }
-        });
-      });
-
     document
       .querySelectorAll<HTMLAnchorElement>('[data-calendar-show-more]')
       .forEach((btn) => {
@@ -696,24 +671,9 @@ const itemListJsonLd = itemListPayload
     }
   }
 
-  initCalendarControls();
-  document.addEventListener('astro:page-load', initCalendarControls);
-
-  const win = window as unknown as Record<string, unknown>;
-  if (!win.__rbelCalendarScheduleObserver) {
-    win.__rbelCalendarScheduleObserver = true;
-    const observer = new MutationObserver(() => {
-      if (
-        document.querySelector(
-          '[data-calendar-season-select]:not([data-bound="1"]), [data-calendar-show-more]:not([data-bound="1"])'
-        )
-      ) {
-        initCalendarControls();
-      }
-    });
-    observer.observe(document.documentElement, {
-      childList: true,
-      subtree: true,
-    });
-  }
+  observeDeferredMount(
+    'calendarSchedule',
+    '[data-calendar-show-more]:not([data-bound="1"])',
+    initCalendarControls
+  );
 </script>

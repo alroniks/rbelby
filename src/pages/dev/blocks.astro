@@ -51,10 +51,8 @@ import ResultImpact from '../../components/results/ResultImpact.astro';
 import ResultsTableHead from '../../components/results/ResultsTableHead.astro';
 import ShareStudio from '../../components/results/ShareStudio.astro';
 import TeamRow from '../../components/results/TeamRow.astro';
-import {
-  buildControlCheckInSteps,
-  computeSuperRandonneurStatus,
-} from '../../components/results/results-helpers';
+import { buildControlCheckInSteps } from '../../components/results/results-helpers';
+import { computeSuperRandonneurStatus } from '../../components/rider/rider-helpers';
 import SrRosette from '../../components/rider/SrRosette.astro';
 import PrivateRiderState from '../../components/rider/PrivateRiderState.astro';
 import {
@@ -829,12 +827,9 @@ const sampleTocHeadings = [
             statusLabel="Finished"
             dateText="Apr 17, 2027"
             distanceText="200 km"
-            elevationText="1,240 m"
-            controlsText="4 of 4"
             elapsedLabel="10:42"
             officialTimeLabel="official time"
             marginText="+2h 48m"
-            homologationNumber="BY-27-0142"
             canonicalUrl="https://rbel.by/results/6100000000001"
             telegramHref="https://t.me/share/url?url=https%3A%2F%2Frbel.by%2Fresults%2F6100000000001"
           />

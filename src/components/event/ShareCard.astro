@@ -8,6 +8,7 @@ import { Check, Download, Link, Send } from '@lucide/astro';
 import { getLangFromUrl, useTranslations } from '../../i18n/utils';
 import type { BrevlyLocale, PublicEvent } from '../../lib/brevly';
 import { glassEventAttrs } from '../../lib/analytics';
+import InstagramIcon from '../common/InstagramIcon.astro';
 import {
   formatClubCode,
   formatDistancesSummary,
@@ -139,20 +140,7 @@ const telegramShareHref = `https://t.me/share/url?url=${encodeURIComponent(canon
         data-story-state="idle"
         class="col-start-1 row-start-1 inline-flex max-w-full items-center justify-center gap-2"
       >
-        <svg
-          class="size-3.5 shrink-0"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <rect width="20" height="20" x="2" y="2" rx="5" ry="5"></rect>
-          <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
-          <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"></line>
-        </svg>
+        <InstagramIcon size={14} />
         <span>{t('event.share.story')}</span>
       </span>
       <span
@@ -198,11 +186,12 @@ const telegramShareHref = `https://t.me/share/url?url=${encodeURIComponent(canon
 </aside>
 
 <script>
-  import { captureCopyShare, captureGlassEvent } from '../../lib/analytics';
+  import { captureGlassEvent } from '../../lib/analytics';
   import { showStackedButtonFeedback } from '../../lib/button-feedback';
   import {
     canSharePosterFiles,
     createPosterStore,
+    triggerPngDownload,
     type EventPosterData,
     type PreparedEventPoster,
   } from './share-poster';
@@ -237,39 +226,6 @@ const telegramShareHref = `https://t.me/share/url?url=${encodeURIComponent(canon
         : undefined,
       bodyFont: window.getComputedStyle(card).fontFamily || undefined,
     };
-  };
-
-  const triggerPngDownload = (blob: Blob, filename: string) => {
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement('a');
-    anchor.href = url;
-    anchor.download = filename;
-    anchor.rel = 'noopener';
-    document.body.appendChild(anchor);
-    anchor.click();
-    anchor.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-  };
-
-  const bindCopyButton = (card: ParentNode) => {
-    card
-      .querySelectorAll<HTMLButtonElement>('[data-copy-event-link]')
-      .forEach((btn) => {
-        if (btn.dataset.bound === '1') return;
-        btn.dataset.bound = '1';
-
-        btn.addEventListener('click', async () => {
-          const url = btn.dataset.copyUrl || window.location.href;
-
-          try {
-            await navigator.clipboard.writeText(url);
-            captureCopyShare(btn);
-            showStackedButtonFeedback(btn, 'copy');
-          } catch {
-            // Clipboard permission denied or unavailable; leave URL unchanged.
-          }
-        });
-      });
   };
 
   const invokeNativeShare = (
@@ -312,7 +268,6 @@ const telegramShareHref = `https://t.me/share/url?url=${encodeURIComponent(canon
     document
       .querySelectorAll<HTMLElement>('[data-share-card]')
       .forEach((card) => {
-        bindCopyButton(card);
         if (card.dataset.shareBound === '1') return;
         card.dataset.shareBound = '1';
 

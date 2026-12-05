@@ -59,7 +59,7 @@ const coverSrc = resolveEventCoverImage(dirEvent);
 const dateText = formatEventCardDate(dirEvent, lang);
 const presentation = resolveDirectoryEventPresentation(dirEvent, now, lang, t);
 const statusLabel = presentation.status
-  ? t(`status.${presentation.status}`)
+  ? t(`status.${presentation.status}` as const)
   : undefined;
 
 const startPlace = getEventStartPlace(dirEvent);

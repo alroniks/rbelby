@@ -1,16 +1,25 @@
 import { describe, expect, it } from 'vitest';
 import {
-  buildLearnAlternates,
   getMoreInLearn,
   parseLearnEntryId,
-  resolveLearnPage,
   resolveLearnPages,
-  type LearnEntryLike,
+  type LearnIcon,
 } from './learn-helpers';
 import { remarkTipCallout } from '../../plugins/remark-tip-callout.mjs';
 import { remarkScrollableTables } from '../../plugins/remark-scrollable-tables.mjs';
 
-function makeEntry(id: string, order: number, title = id): LearnEntryLike {
+interface TestLearnEntry {
+  id: string;
+  data: {
+    order: number;
+    title: string;
+    description: string;
+    summary?: string;
+    icon: LearnIcon;
+  };
+}
+
+function makeEntry(id: string, order: number, title = id): TestLearnEntry {
   return {
     id,
     data: {
@@ -39,7 +48,7 @@ describe('parseLearnEntryId', () => {
   });
 });
 
-describe('resolveLearnPages & resolveLearnPage', () => {
+describe('resolveLearnPages', () => {
   const entries = [
     makeEntry('rules', 2, 'Правила'),
     makeEntry('what-is-a-brevet', 1, 'Что такое бревет'),
@@ -65,13 +74,6 @@ describe('resolveLearnPages & resolveLearnPage', () => {
     ]);
   });
 
-  it('resolves a single page with ru fallback', () => {
-    const resolved = resolveLearnPage(entries, 'be', 'rules');
-    expect(resolved?.entry.data.title).toBe('Правила');
-    expect(resolved?.locale).toBe('ru');
-    expect(resolveLearnPage(entries, 'en', 'missing')).toBeUndefined();
-  });
-
   it('returns first N other pages in order for More in Learn', () => {
     const ruEntries = [
       makeEntry('what-is-a-brevet', 1),
@@ -85,22 +87,6 @@ describe('resolveLearnPages & resolveLearnPage', () => {
       'what-is-a-brevet',
       'awards',
       'faq',
-    ]);
-  });
-});
-
-describe('buildLearnAlternates', () => {
-  it('builds localized hreflang links and x-default pointing to ru', () => {
-    const alternates = buildLearnAlternates(
-      '/learn/rules',
-      'https://rbel.by',
-      (path, lang = 'ru') => (lang === 'ru' ? path : `/${lang}${path}`)
-    );
-    expect(alternates).toEqual([
-      { hreflang: 'ru', href: 'https://rbel.by/learn/rules' },
-      { hreflang: 'be', href: 'https://rbel.by/be/learn/rules' },
-      { hreflang: 'en', href: 'https://rbel.by/en/learn/rules' },
-      { hreflang: 'x-default', href: 'https://rbel.by/learn/rules' },
     ]);
   });
 });

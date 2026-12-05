@@ -37,7 +37,7 @@ Light values; dark values are in `:root.dark`.
 
 System tokens, fixed across brands:
 
-- **Status:** `status-cancel`, `status-warn`, `status-success` (with `-bg` and `-border` on success), `status-info`, each with a `-bg`.
+- **Status:** `status-cancel`, `status-warn`, `status-success` (with `-bg` and `-border` on success).
 - **Distance:** `dist-200` (accent), `dist-300` (ink), `dist-400`, `dist-600`, `dist-1000`, plus `on-dist` (light foreground on the fixed 400+ bands). A Distance Badge picks its colour by distance band.
 - **Medal tiers:** `tier-gold`, `tier-silver`, `tier-bronze`, `tier-prime` (adjusted in `:root.dark` for readable contrast on dark cards).
 - **Calendar:** `cal-holiday` / `cal-holiday-bg`, `cal-cycling` / `cal-cycling-bg` / `cal-cycling-dot`, `cal-fest` / `cal-on-fest` / `cal-fest-tint`, `cal-selected-ring`, and `cal-overlap-lime`.
@@ -60,15 +60,13 @@ System tokens, fixed across brands:
 
 ## Shape
 
-| Design token         | Value   | Tailwind              |
-| -------------------- | ------- | --------------------- |
-| `radius-s`           | 8       | `rounded-sm`          |
-| `radius-m`           | 12      | `rounded-md`          |
-| `radius-l`           | 20      | `rounded-lg`          |
-| `radius-pill`        | 100     | `rounded-pill`        |
-| `radius-button`      | 100     | `rounded-button`      |
-| `radius-hero`        | 48      | `rounded-hero`        |
-| `rb-radius-sm/md/lg` | 8/16/24 | `rounded-rb-sm/md/lg` |
+| Design token    | Value | Tailwind         |
+| --------------- | ----- | ---------------- |
+| `radius-s`      | 8     | `rounded-sm`     |
+| `radius-m`      | 12    | `rounded-md`     |
+| `radius-l`      | 20    | `rounded-lg`     |
+| `radius-pill`   | 100   | `rounded-pill`   |
+| `radius-button` | 100   | `rounded-button` |
 
 `radius-s/m/l` use Tailwind's `sm/md/lg` keys because `rounded-s` is Tailwind's built-in start-side radius.
 

@@ -8,7 +8,6 @@
 import {
   ArrowRight,
   Award,
-  ChevronRight,
   CircleMinus,
   Clock,
   Flag,
@@ -17,69 +16,78 @@ import {
   Route,
   TimerOff,
 } from '@lucide/astro';
-import { useTranslatedPath, useTranslations } from '../../i18n/utils';
+import {
+  getLangFromUrl,
+  useTranslatedPath,
+  useTranslations,
+} from '../../i18n/utils';
 import Layout from '../../layouts/Layout.astro';
-import type {
-  BrevlyLocale,
-  BrevlyResult,
-  PublicRegionalRider,
-  PublicRideResult,
+import {
+  getRegionalRider,
+  getRideResult,
+  type BrevlyLocale,
+  type BrevlyResult,
+  type PublicRegionalRider,
+  type PublicRideResult,
 } from '../../lib/brevly';
-import type { DirectoryEvent } from '../../lib/directory';
+import { listDirectoryEvents, type DirectoryEvent } from '../../lib/directory';
 import {
   buildAlternateUrls,
   buildRideResultWebPageJsonLd,
   serializeJsonLd,
 } from '../../lib/seo';
-import Banner from '../common/Banner.astro';
+import Breadcrumbs from '../common/Breadcrumbs.astro';
 import ControlTimeline from '../common/ControlTimeline.astro';
 import CtaBand from '../common/CtaBand.astro';
 import EventRow from '../common/EventRow.astro';
 import KeyFacts, { type KeyFactItem } from '../common/KeyFacts.astro';
 import NotFoundPage from '../common/NotFoundPage.astro';
-import PageHeader from '../common/PageHeader.astro';
 import SupportCard from '../common/SupportCard.astro';
+import UnavailablePage from '../common/UnavailablePage.astro';
+import { formatEventWindow } from '../event/event-page';
 import {
-  formatEventWindow,
+  MINSK_TIME_ZONE,
+  formatMessage,
   formatNumber,
+  getInitials,
   pluralizeCount,
-} from '../event/event-page';
+} from '../../lib/format';
+import type { SuperRandonneurStatus } from '../rider/rider-helpers';
 import ResultEventLink from './ResultEventLink.astro';
 import ResultImpact, { type ResultImpactMilestone } from './ResultImpact.astro';
 import ShareStudio from './ShareStudio.astro';
 import {
-  MINSK_TIME_ZONE,
   buildControlCheckInSteps,
   formatElapsedMinutes,
   formatMinskCheckInParts,
   formatMinskTime,
   formatSignedMargin,
   formatUnsignedDuration,
-  getInitials,
-  interpolateMessage,
   normalizeResultStatus,
   resolveRideHistoricalImpact,
-  type SuperRandonneurStatus,
 } from './results-helpers';
 
 interface Props {
-  locale: BrevlyLocale;
-  rideResult: BrevlyResult<PublicRideResult>;
+  locale?: BrevlyLocale;
+  rideResult?: BrevlyResult<PublicRideResult>;
   riderResult?: BrevlyResult<PublicRegionalRider>;
   upcomingEvents?: DirectoryEvent[];
   now?: Date;
 }
 
 const {
-  locale,
-  rideResult,
-  riderResult,
-  upcomingEvents = [],
+  locale: explicitLocale,
+  rideResult: explicitRideResult,
+  riderResult: explicitRiderResult,
+  upcomingEvents: explicitUpcomingEvents,
   now = new Date(),
 } = Astro.props;
-const t = useTranslations(locale);
-const translatePath = useTranslatedPath(locale);
-const origin = Astro.site?.toString() ?? Astro.url.origin;
+const locale =
+  explicitLocale ?? getLangFromUrl(Astro.url, Astro.originPathname);
+
+const rideResult =
+  explicitRideResult ??
+  (await getRideResult({ id: Astro.params.id ?? '', locale }));
 
 const validResult =
   rideResult.status === 'ok' && rideResult.data.entry && rideResult.data.event
@@ -93,6 +101,31 @@ const validResult =
 const isNotFound =
   rideResult.status === 'not_found' ||
   (rideResult.status === 'ok' && !validResult);
+if (isNotFound) {
+  Astro.response.status = 404;
+}
+
+let riderResult = explicitRiderResult;
+let upcomingEvents = explicitUpcomingEvents ?? [];
+if (
+  validResult &&
+  (riderResult === undefined || explicitUpcomingEvents === undefined)
+) {
+  const [loadedUpcoming, loadedRider] = await Promise.all([
+    explicitUpcomingEvents !== undefined
+      ? Promise.resolve(undefined)
+      : listDirectoryEvents({ activeOnly: true, locale, now }),
+    riderResult === undefined && validResult.entry.riderId
+      ? getRegionalRider({ riderId: validResult.entry.riderId, locale })
+      : Promise.resolve(undefined),
+  ]);
+  if (loadedUpcoming) upcomingEvents = loadedUpcoming.data;
+  if (loadedRider) riderResult = loadedRider;
+}
+
+const t = useTranslations(locale);
+const translatePath = useTranslatedPath(locale);
+const origin = Astro.site?.toString() ?? Astro.url.origin;
 const isUnavailable = rideResult.status === 'unavailable';
 
 const event = validResult?.event;
@@ -131,7 +164,7 @@ const eventDateText =
   event?.window &&
   formatEventWindow(event.window, locale, event.type === 'fest', true);
 
-const statusLabel = t(`status.${entryStatus}`);
+const statusLabel = t(`status.${entryStatus}` as const);
 const heroPillLabel = eventDateText
   ? `${statusLabel}, ${eventDateText}`
   : statusLabel;
@@ -170,39 +203,12 @@ const seoTitle =
     : t('results.breadcrumb');
 const seoDescription =
   entry && event
-    ? interpolateMessage(t('results.ride.meta_description'), {
+    ? formatMessage(t('results.ride.meta_description'), {
         rider: entry.riderName,
         event: event.name,
         distance: entry.distanceKm,
       })
     : t('results.breadcrumb');
-
-const crumbs =
-  event && entry
-    ? [
-        { label: t('nav.home'), href: translatePath('/', locale) },
-        { label: event.name, href: eventHref },
-        { label: t('results.breadcrumb'), href: allResultsHref },
-        { label: entry.riderName, href: undefined },
-      ]
-    : [];
-
-const breadcrumbJsonLd =
-  crumbs.length > 0
-    ? {
-        '@context': 'https://schema.org',
-        '@type': 'BreadcrumbList',
-        itemListElement: crumbs.map((crumb, index) => ({
-          '@type': 'ListItem',
-          position: index + 1,
-          name: crumb.label,
-          item: new URL(crumb.href ?? Astro.url.pathname, origin).href,
-        })),
-      }
-    : undefined;
-const breadcrumbJsonLdHtml = breadcrumbJsonLd
-  ? serializeJsonLd(breadcrumbJsonLd)
-  : undefined;
 
 const webPageJsonLdHtml =
   event && entry
@@ -311,14 +317,14 @@ if (entryStatus === 'finished' && event && entry) {
   ) {
     impactMilestones.push({
       icon: 'flame',
-      title: interpolateMessage(t('results.ride.impact.finish_ordinal'), {
+      title: formatMessage(t('results.ride.impact.finish_ordinal'), {
         index: formatNumber(historical.careerFinishOrdinal, locale),
       }),
       subtitle:
         historical.careerFinishOrdinal <= 1 ||
         historical.earliestYear === undefined
           ? t('results.ride.impact.first_brevet_sub')
-          : interpolateMessage(t('results.ride.impact.since_first'), {
+          : formatMessage(t('results.ride.impact.since_first'), {
               year: historical.earliestYear,
             }),
     });
@@ -339,7 +345,7 @@ if (entryStatus === 'finished' && event && entry) {
         impactMilestones.push({
           icon: 'moon',
           title: t('results.ride.impact.night_finish'),
-          subtitle: interpolateMessage(t('results.ride.impact.finished_at'), {
+          subtitle: formatMessage(t('results.ride.impact.finished_at'), {
             time: finishTimeParts.time,
             date: finishTimeParts.shortDate,
           }),
@@ -360,8 +366,8 @@ if (entryStatus === 'finished' && event && entry) {
       elapsedLabel;
     impactMilestones.push({
       icon: 'gauge',
-      title: interpolateMessage(t('results.ride.impact.pace_title'), { speed }),
-      subtitle: interpolateMessage(t('results.ride.impact.pace_sub'), {
+      title: formatMessage(t('results.ride.impact.pace_title'), { speed }),
+      subtitle: formatMessage(t('results.ride.impact.pace_sub'), {
         elapsed: elapsedText,
         km: formatNumber(entry.distanceKm, locale),
       }),
@@ -375,16 +381,16 @@ if (entryStatus === 'finished' && event && entry) {
   ) {
     impactMilestones.push({
       icon: 'route',
-      title: interpolateMessage(t('results.ride.impact.season_km'), {
+      title: formatMessage(t('results.ride.impact.season_km'), {
         km: formatNumber(historical.seasonTotalKm, locale),
         year: historical.seasonYear,
       }),
       subtitle:
         historical.prevSeasonKm > 0
-          ? interpolateMessage(t('results.ride.impact.up_from'), {
+          ? formatMessage(t('results.ride.impact.up_from'), {
               prevKm: formatNumber(historical.prevSeasonKm, locale),
             })
-          : interpolateMessage(t('results.ride.impact.first_season_ride'), {
+          : formatMessage(t('results.ride.impact.first_season_ride'), {
               year: historical.seasonYear,
             }),
     });
@@ -398,10 +404,10 @@ if (entryStatus === 'finished' && event && entry) {
       status: historical.srStatus,
       seasonYear: historical.seasonYear,
       caption: historical.srStatus.isSuperRandonneur
-        ? interpolateMessage(t('results.ride.impact.sr_earned_caption'), {
+        ? formatMessage(t('results.ride.impact.sr_earned_caption'), {
             year: historical.seasonYear,
           })
-        : interpolateMessage(t('results.ride.impact.sr_locked_caption'), {
+        : formatMessage(t('results.ride.impact.sr_locked_caption'), {
             distance: formatNumber(entry.distanceKm, locale),
             remaining: remainingText,
           }),
@@ -411,7 +417,7 @@ if (entryStatus === 'finished' && event && entry) {
   if (impactMilestones.length === 0 && entry.homologationNumber) {
     impactMilestones.push({
       icon: 'award',
-      title: interpolateMessage(t('results.ride.impact.homologation_title'), {
+      title: formatMessage(t('results.ride.impact.homologation_title'), {
         code: entry.homologationNumber,
       }),
       subtitle: event.name,
@@ -423,20 +429,14 @@ if (entryStatus === 'finished' && event && entry) {
 {isNotFound ? (
   <NotFoundPage lang={locale} searchInputId="ride-result-not-found-search" />
 ) : isUnavailable ? (
-  <Layout title={t('results.breadcrumb')} noindex>
-    <PageHeader
-      title={t('results.breadcrumb')}
-      breadcrumbs={[
-        { label: t('nav.brevets'), href: '/calendar' },
-        { label: t('results.breadcrumb') },
-      ]}
-    />
-    <main class="bg-surface w-full flex-1 pt-10 pb-20 sm:pb-24">
-      <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-6 px-4 sm:px-8 lg:px-12 xl:px-[120px]">
-        <Banner kind="notice" />
-      </div>
-    </main>
-  </Layout>
+  <UnavailablePage
+    title={t('results.breadcrumb')}
+    breadcrumbs={[
+      { label: t('nav.brevets'), href: '/calendar' },
+      { label: t('results.breadcrumb') },
+    ]}
+    lang={locale}
+  />
 ) : (
   validResult &&
   event &&
@@ -449,22 +449,14 @@ if (entryStatus === 'finished' && event && entry) {
       ogTitle={seoTitle}
       ogImage={event.coverImageUrl}
     >
-      <Fragment slot="head">
-        {webPageJsonLdHtml && (
-          <script
-            is:inline
-            type="application/ld+json"
-            set:html={webPageJsonLdHtml}
-          />
-        )}
-        {breadcrumbJsonLdHtml && (
-          <script
-            is:inline
-            type="application/ld+json"
-            set:html={breadcrumbJsonLdHtml}
-          />
-        )}
-      </Fragment>
+      {webPageJsonLdHtml && (
+        <script
+          slot="head"
+          is:inline
+          type="application/ld+json"
+          set:html={webPageJsonLdHtml}
+        />
+      )}
 
       <header class="on-dark bg-brand-ink-deep relative w-full overflow-hidden">
         {event.coverImageUrl ? (
@@ -494,39 +486,18 @@ if (entryStatus === 'finished' && event && entry) {
         )}
 
         <div class="relative mx-auto flex min-h-0 w-full max-w-[1440px] flex-col justify-between gap-4 px-4 pt-5 pb-6 sm:min-h-[400px] sm:gap-10 sm:px-8 sm:pt-7 sm:pb-12 lg:px-12 xl:px-[120px]">
-          <nav aria-label={t('breadcrumbs.label')}>
-            <ol class="flex flex-wrap items-center gap-2">
-              {crumbs.map((crumb, index) => {
-                const isLast = index === crumbs.length - 1;
-                return (
-                  <li class="inline-flex items-center gap-2">
-                    {index > 0 && (
-                      <ChevronRight
-                        size={14}
-                        aria-hidden="true"
-                        class="text-brand-on-ink/60 shrink-0"
-                      />
-                    )}
-                    {isLast ? (
-                      <span
-                        aria-current="page"
-                        class="font-body text-brand-on-ink text-[13px] font-semibold"
-                      >
-                        {crumb.label}
-                      </span>
-                    ) : (
-                      <a
-                        href={crumb.href}
-                        class="font-body text-brand-on-ink/75 hover:text-brand-on-ink rounded-[4px] text-[13px] font-semibold transition-colors"
-                      >
-                        {crumb.label}
-                      </a>
-                    )}
-                  </li>
-                );
-              })}
-            </ol>
-          </nav>
+          <Breadcrumbs
+            tone="on-dark"
+            lang={locale}
+            items={[
+              { label: event.name, href: `/events/${event.id}` },
+              {
+                label: t('results.breadcrumb'),
+                href: `/events/${event.id}/results`,
+              },
+              { label: entry.riderName },
+            ]}
+          />
 
           <div class="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
             <div class="flex min-w-0 flex-1 flex-col gap-4">
@@ -602,7 +573,7 @@ if (entryStatus === 'finished' && event && entry) {
                 {entryStatus === 'live'
                   ? t('results.table.on_course')
                   : finishMargin !== undefined
-                    ? interpolateMessage(
+                    ? formatMessage(
                         t(
                           finishMargin >= 0
                             ? 'results.ride.official_in_hand'
@@ -692,20 +663,6 @@ if (entryStatus === 'finished' && event && entry) {
                 statusLabel={statusLabel}
                 dateText={eventDateText}
                 distanceText={`${formatNumber(entry.distanceKm, locale)} ${t('event.unit.km')}`}
-                elevationText={
-                  matchedTrack?.elevationM !== undefined &&
-                  matchedTrack.elevationM > 0
-                    ? `${formatNumber(matchedTrack.elevationM, locale)} ${t('event.unit.m')}`
-                    : undefined
-                }
-                controlsText={
-                  controlSteps.length > 0
-                    ? interpolateMessage(t('results.ride.facts.controls_of'), {
-                        checked: checkedSteps.length,
-                        total: controlSteps.length,
-                      })
-                    : undefined
-                }
                 elapsedLabel={elapsedLabel}
                 officialTimeLabel={
                   entryStatus === 'live'
@@ -713,7 +670,6 @@ if (entryStatus === 'finished' && event && entry) {
                     : t('results.ride.official_time_label')
                 }
                 marginText={finishMarginLabel}
-                homologationNumber={entry.homologationNumber}
                 canonicalUrl={canonicalUrl}
                 telegramHref={telegramShareHref}
               />

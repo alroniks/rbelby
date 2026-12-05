@@ -8,7 +8,7 @@ import { Award, Flame, Gauge, Moon, Route } from '@lucide/astro';
 import { getLangFromUrl, useTranslations } from '../../i18n/utils';
 import type { BrevlyLocale } from '../../lib/brevly';
 import SrRosette from '../rider/SrRosette.astro';
-import type { SuperRandonneurStatus } from './results-helpers';
+import type { SuperRandonneurStatus } from '../rider/rider-helpers';
 
 export interface ResultImpactMilestone {
   icon: 'flame' | 'moon' | 'gauge' | 'route' | 'award';

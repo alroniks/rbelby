@@ -1,4 +1,5 @@
 import type { DirectoryClub, DirectoryEvent } from '../../lib/directory/types';
+import { CITY_ALIAS_GROUPS, foldSearchText } from '../../lib/format';
 import { getEventStartPlace } from '../common/event-helpers';
 import type { LearnIcon, LearnLocale } from '../learn/learn-helpers';
 
@@ -26,16 +27,18 @@ const EVENT_TYPE_ALIASES: Record<DirectoryEvent['type'], readonly string[]> = {
   cycling: ['cycling', 'велозаезд', 'веломарафон', 'марафон'],
 };
 
+const SEARCH_CITY_EXTRA_ALIASES: Record<string, readonly string[]> = {
+  minsk: ['минская', 'мінская'],
+  brest: ['брестская', 'брэсцкая'],
+};
+
 // Trilingual Belarusian town/place synonym groups so localized chips and queries
 // match fixture and live entries across RU, BE, and EN names.
 const TOWN_ALIAS_GROUPS: ReadonlyArray<readonly string[]> = [
-  ['minsk', 'минск', 'мінск', 'минская', 'мінская'],
-  ['brest', 'брест', 'брэст', 'берасце', 'брестская', 'брэсцкая'],
-  ['hrodna', 'grodno', 'гродно', 'гродна', 'гародня'],
-  ['homel', 'gomel', 'гомель'],
-  ['vitebsk', 'vitsebsk', 'витебск', 'віцебск'],
-  ['mahiliou', 'mogilev', 'могилев', 'магілеў'],
-  ['polotsk', 'polatsk', 'полоцк', 'полацк'],
+  ...CITY_ALIAS_GROUPS.map(([key, aliases]) => [
+    ...aliases,
+    ...(SEARCH_CITY_EXTRA_ALIASES[key] ?? []),
+  ]),
   ['naliboki', 'налибоки', 'налібокі'],
   ['lida', 'лида', 'ліда'],
   ['pinsk', 'пинск', 'пінск'],
@@ -88,14 +91,6 @@ export interface SiteSearchResults<
   displayedEvents: DirectoryEvent[];
   displayedClubs: DirectoryClub[];
   displayedGuide: Array<MatchedGuide<TGuide>>;
-}
-
-function foldSearchText(value: string): string {
-  return value
-    .normalize('NFC')
-    .toLowerCase()
-    .replace(/ё/g, 'е')
-    .replace(/è/g, 'e');
 }
 
 function escapeRegExp(value: string): string {

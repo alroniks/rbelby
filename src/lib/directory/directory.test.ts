@@ -4,7 +4,6 @@ import { PublicService } from '../brevly';
 import { useTranslations } from '../../i18n/utils';
 import {
   filterDirectoryEvents,
-  getDirectorySeasonStats,
   listDirectoryClubs,
   listDirectoryEvents,
   parseExternalClubsArray,
@@ -525,13 +524,6 @@ describe('Directory clubs merger — sorting, deduplication & auto-derived stats
       '520010:external',
     ]);
 
-    const statsResult = await getDirectorySeasonStats(
-      { locale: 'en', now },
-      { isProd: true, transport, externalClubs, externalEvents }
-    );
-    expect(statsResult.brevlyAvailable).toBe(false);
-    expect(statsResult.data.clubsCount).toBe(2);
-
     // Degraded club hydration must not overwrite canonical clubInfo.name learned from ListEvents.
     const eventsResult = await listDirectoryEvents(
       { locale: 'en', now },
@@ -938,74 +930,6 @@ describe('Directory events — 5-step priority state, filtering & cold outage', 
         (e) => e.name
       )
     ).toEqual(['Belarus Fleche', 'Summer 600', 'Polesie 1000']);
-  });
-
-  it('merges season stats from Brevly + external data and degrades gracefully on outage', async () => {
-    const now = new Date('2027-04-05T10:00:00Z');
-    const transport = buildTestTransport({
-      clubs: [
-        { id: '2100000000001', name: 'ECC', code: '520001', eventsCount: 2 },
-      ],
-      region: {
-        seasonYear: 2027,
-        clubsCount: 1,
-        upcomingEventsCount: 1,
-        activeEventsCount: 2,
-      },
-    });
-    const externalClubs: ExternalClub[] = [
-      { acpCode: '520002', name: 'Siabry Randonneurs' },
-      { acpCode: '520001', name: 'Duplicate ECC' },
-    ];
-    const externalEvents: ExternalEvent[] = [
-      {
-        slug: 'active-today',
-        seasonYear: 2027,
-        clubAcpCode: '520002',
-        name: 'Ongoing Fest',
-        type: 'fest',
-        dateStart: '2027-04-01',
-        dateEnd: '2027-04-30',
-        distancesKm: [200],
-        status: 'scheduled',
-      },
-      {
-        slug: 'upcoming-ride',
-        seasonYear: 2027,
-        clubAcpCode: '520002',
-        name: 'Upcoming Ride',
-        type: 'brevet',
-        dateStart: '2027-04-20',
-        distancesKm: [300],
-        status: 'scheduled',
-      },
-    ];
-
-    const combined = await getDirectorySeasonStats(
-      { locale: 'en', now },
-      { isProd: true, transport, externalClubs, externalEvents }
-    );
-    expect(combined).toEqual({
-      brevlyAvailable: true,
-      data: {
-        seasonYear: 2027,
-        activeEventsCount: 4, // 2 Brevly + 2 external active
-        upcomingEventsCount: 2, // 1 Brevly + 1 external strictly future
-        clubsCount: 2, // deduplicated 520001 + 520002
-      },
-    });
-
-    const outage = await getDirectorySeasonStats(
-      { locale: 'en', now },
-      { isProd: true, apiUrl: '', externalClubs, externalEvents }
-    );
-    expect(outage.brevlyAvailable).toBe(false);
-    expect(outage.data).toEqual({
-      seasonYear: 2027,
-      activeEventsCount: 2,
-      upcomingEventsCount: 1,
-      clubsCount: 2,
-    });
   });
 });
 

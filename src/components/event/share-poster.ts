@@ -531,12 +531,29 @@ export function drawEventStoryPoster(
   ctx.textBaseline = 'alphabetic';
 }
 
+/** Triggers a browser download for a generated PNG Blob and revokes the temporary object URL. */
+export function triggerPngDownload(blob: Blob, filename: string): void {
+  const objectUrl = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = objectUrl;
+  link.download = filename;
+  link.style.display = 'none';
+  document.body.append(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+}
+
 export function loadImageWithTimeout(
   url: string,
-  timeoutMs: number
+  timeoutMs: number,
+  crossOrigin?: string
 ): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
     const img = new Image();
+    if (crossOrigin) {
+      img.crossOrigin = crossOrigin;
+    }
     let settled = false;
     const done = (result: HTMLImageElement | null) => {
       if (settled) return;

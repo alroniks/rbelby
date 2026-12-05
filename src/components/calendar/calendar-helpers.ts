@@ -1,15 +1,26 @@
-import type {
-  BrevlyLocale,
-  ListEventsParams,
-  PublicEvent,
-} from '../../lib/brevly';
+import type { UiKey } from '../../i18n/utils';
+import type { BrevlyLocale, PublicEvent } from '../../lib/brevly';
+import { getEventAcpSeasonYear } from '../../lib/directory/event-presentation';
 import type {
   BrevlyDirectoryEvent,
+  CalendarFilters,
   DirectoryEvent,
 } from '../../lib/directory/types';
+import {
+  DISTANCE_BAND_ORDER as DISTANCE_BANDS,
+  DISTANCE_FILTERS,
+  EVENT_TYPES,
+  INTL_LOCALE,
+  MS_PER_DAY,
+  distanceBandToRange,
+  getDefaultSeasonYear,
+  parseIsoDateUtc,
+  type DistanceBand,
+  type DistanceFilter,
+  type EventTypeFilter,
+} from '../../lib/format';
 import { mapSchemaEventStatus } from '../../lib/seo';
 import {
-  LOCALE_TAGS,
   formatDateWindowRange,
   formatEventStartParts,
   formatFestWindow,
@@ -19,7 +30,6 @@ import {
   getEventElevationLabel,
   getEventStartPlace,
   getEventTypeTag,
-  parseIsoDateUtc,
   resolveEventState,
   resolveFestProgress,
   selectPluralForm,
@@ -29,10 +39,16 @@ import {
 } from '../common/event-helpers';
 
 export {
+  DISTANCE_BANDS,
+  DISTANCE_FILTERS,
+  EVENT_TYPES,
+  distanceBandToRange,
   formatEventStartParts,
   formatFestWindow,
   formatMessage,
   formatShortDayMonth,
+  getDefaultSeasonYear,
+  getEventAcpSeasonYear,
   getEventDistances,
   getEventElevationLabel,
   getEventStartPlace,
@@ -41,36 +57,13 @@ export {
   resolveEventState,
   resolveFestProgress,
   selectPluralForm,
+  type CalendarFilters,
+  type DistanceBand,
+  type DistanceFilter,
   type EventDateParts,
+  type EventTypeFilter,
   type ResolvedEventState,
 };
-
-export const DISTANCE_BANDS = ['200', '300', '400', '600', '1000'] as const;
-export type DistanceBand = (typeof DISTANCE_BANDS)[number];
-
-export const DISTANCE_FILTERS = [
-  '200',
-  '300',
-  '400',
-  '600',
-  '600plus',
-  '1000',
-] as const;
-export type DistanceFilter = (typeof DISTANCE_FILTERS)[number];
-
-export const EVENT_TYPES = ['brevet', 'fest', 'fleche'] as const;
-export type EventTypeFilter = (typeof EVENT_TYPES)[number];
-
-export interface CalendarFilters {
-  season?: number;
-  month?: string;
-  distance?: DistanceFilter;
-  type?: EventTypeFilter;
-  weekends?: boolean;
-  open?: boolean;
-  big?: boolean;
-  all?: boolean;
-}
 
 export interface MonthGroup<
   T extends PublicEvent | DirectoryEvent = DirectoryEvent,
@@ -94,14 +87,13 @@ export type OverviewOverlapDotKind = 'accent' | 'lime' | 'cycling';
 
 export interface OverviewHoliday {
   isoDate: string;
-  labelKey: string;
+  labelKey: UiKey;
 }
 
 export interface YearOverviewDayItem {
   kind: 'brevet' | 'fleche' | 'window' | 'fest_date' | 'cycling' | 'holiday';
   title: string;
-  titleKey?: string;
-  meta?: string;
+  titleKey?: UiKey;
   clubName?: string;
   dateRange?: string;
   distanceKm?: number;
@@ -125,8 +117,6 @@ export interface YearOverviewDayCell {
   overlapDot?: OverviewOverlapDotKind;
   titles: string[];
   items: YearOverviewDayItem[];
-  firstEventId?: string;
-  firstEventTarget?: YearOverviewDayTarget;
 }
 
 export interface YearOverviewMonth {
@@ -135,23 +125,11 @@ export interface YearOverviewMonth {
   weekdayLabels: string[];
   leadingBlanks: number;
   days: YearOverviewDayCell[];
-  eventCount: number;
 }
 
 const MONTH_KEY_RE = /^\d{4}-(0[1-9]|1[0-2])$/;
-const MS_PER_DAY = 86_400_000;
-const MINSK_TIME_ZONE = 'Europe/Minsk';
 const EXTENDED_WINDOW_MAX_DAYS = 14;
 const MAX_MULTI_DAY_BREVET_DAYS = 4;
-
-function getMinskIsoDate(now: Date): string {
-  return new Intl.DateTimeFormat('en-CA', {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    timeZone: MINSK_TIME_ZONE,
-  }).format(now);
-}
 
 function countDaysInclusive(startIso: string, endIso: string): number {
   const start = parseIsoDateUtc(startIso);
@@ -262,41 +240,6 @@ export function hasActiveFilters(filters: CalendarFilters): boolean {
   );
 }
 
-export function distanceBandToRange(band: DistanceFilter): {
-  minDistanceKm: number;
-  maxDistanceKm?: number;
-} {
-  switch (band) {
-    case '200':
-      return { minDistanceKm: 200, maxDistanceKm: 299 };
-    case '300':
-      return { minDistanceKm: 300, maxDistanceKm: 399 };
-    case '400':
-      return { minDistanceKm: 400, maxDistanceKm: 599 };
-    case '600':
-      return { minDistanceKm: 600, maxDistanceKm: 999 };
-    case '600plus':
-      return { minDistanceKm: 600 };
-    case '1000':
-      return { minDistanceKm: 1000 };
-  }
-}
-
-export function filtersToListEventsParams(
-  filters: CalendarFilters,
-  locale: BrevlyLocale
-): ListEventsParams {
-  const range = filters.distance
-    ? distanceBandToRange(filters.distance)
-    : undefined;
-  return {
-    ...(filters.month ? { month: filters.month } : {}),
-    ...(filters.type ? { type: filters.type } : {}),
-    ...(range ? range : {}),
-    locale,
-  };
-}
-
 export function buildCalendarHref(
   calendarPath: string,
   filters: CalendarFilters
@@ -316,69 +259,6 @@ export function buildCalendarHref(
   if (filters.all) params.set('all', '1');
   const qs = params.toString();
   return qs ? `${calendarPath}?${qs}` : calendarPath;
-}
-
-function isUtcWeekendDay(utcDay: number): boolean {
-  return utcDay === 0 || utcDay === 6;
-}
-
-export function isWeekendEvent(event: PublicEvent): boolean {
-  if (!event.window?.dateStart) return false;
-  const start = parseIsoDateUtc(event.window.dateStart);
-  if (!start) return false;
-  if (event.type !== 'fest') {
-    return isUtcWeekendDay(start.getUTCDay());
-  }
-  const end = event.window.dateEnd
-    ? parseIsoDateUtc(event.window.dateEnd)
-    : start;
-  if (!end || end.getTime() < start.getTime()) {
-    return isUtcWeekendDay(start.getUTCDay());
-  }
-  const spanDays = Math.min(
-    7,
-    Math.round((end.getTime() - start.getTime()) / MS_PER_DAY) + 1
-  );
-  const startDay = start.getUTCDay();
-  for (let i = 0; i < spanDays; i++) {
-    if (isUtcWeekendDay((startDay + i) % 7)) {
-      return true;
-    }
-  }
-  return false;
-}
-
-export function filterCalendarEvents(
-  events: PublicEvent[],
-  filters: Pick<CalendarFilters, 'weekends' | 'open'>,
-  now: Date,
-  lang: BrevlyLocale,
-  t: (key: string) => string
-): PublicEvent[] {
-  if (!filters.weekends && !filters.open) {
-    return events;
-  }
-  return events.filter((ev) => {
-    if (filters.weekends && !isWeekendEvent(ev)) {
-      return false;
-    }
-    if (filters.open && resolveEventState(ev, now, lang, t).status !== 'open') {
-      return false;
-    }
-    return true;
-  });
-}
-
-export function getDefaultSeasonYear(now: Date = new Date()): number {
-  const minskIso = getMinskIsoDate(now);
-  const parsedYear = Number.parseInt(minskIso.slice(0, 4), 10);
-  const parsedMonth = Number.parseInt(minskIso.slice(5, 7), 10);
-  const year = Number.isFinite(parsedYear) ? parsedYear : now.getUTCFullYear();
-  const month = Number.isFinite(parsedMonth)
-    ? parsedMonth
-    : now.getUTCMonth() + 1;
-  // ACP season runs Nov 1 (year-1) – Oct 31 (year); Nov–Dec belong to next season.
-  return month >= 11 ? year + 1 : year;
 }
 
 export function getAcpSeasonMonths(seasonYear: number): string[] {
@@ -416,7 +296,7 @@ export function formatMonthYearLong(
 ): string {
   const date = parseMonthKeyUtc(monthKey);
   if (!date) return monthKey;
-  const month = new Intl.DateTimeFormat(LOCALE_TAGS[lang], {
+  const month = new Intl.DateTimeFormat(INTL_LOCALE[lang], {
     month: 'long',
     timeZone: 'UTC',
   }).format(date);
@@ -429,7 +309,7 @@ export function formatMonthYearShort(
 ): string {
   const date = parseMonthKeyUtc(monthKey);
   if (!date) return monthKey;
-  const month = new Intl.DateTimeFormat(LOCALE_TAGS[lang], {
+  const month = new Intl.DateTimeFormat(INTL_LOCALE[lang], {
     month: 'short',
     timeZone: 'UTC',
   }).format(date);
@@ -464,7 +344,7 @@ export function groupEventsByMonth<T extends PublicEvent | DirectoryEvent>(
 }
 
 function getWeekdayShortHeaders(lang: BrevlyLocale): string[] {
-  const formatter = new Intl.DateTimeFormat(LOCALE_TAGS[lang], {
+  const formatter = new Intl.DateTimeFormat(INTL_LOCALE[lang], {
     weekday: 'narrow',
     timeZone: 'UTC',
   });
@@ -588,12 +468,6 @@ export function buildYearOverviewData(
     ).getUTCDate();
     const leadingBlanks = (firstDay.getUTCDay() + 6) % 7;
 
-    const monthEvents = normalizedEvents.filter((ev) => {
-      const startMonth = ev.dateStart.slice(0, 7);
-      const endMonth = (ev.dateEnd || ev.dateStart).slice(0, 7);
-      return monthKey >= startMonth && monthKey <= endMonth;
-    });
-
     const monthStartIso = `${monthKey}-01`;
     const monthEndIso = `${monthKey}-${String(daysInMonth).padStart(2, '0')}`;
     const monthLayers = layers.filter(
@@ -709,12 +583,6 @@ export function buildYearOverviewData(
       }
 
       const titles = items.map((item) => item.title);
-      const primaryEvent = orderedLayers[0]?.event;
-      const firstEventTarget = primaryEvent
-        ? toOverviewTarget(primaryEvent)
-        : undefined;
-      const firstEventId =
-        primaryEvent?.source === 'brevly' ? primaryEvent.id : undefined;
 
       days.push({
         day,
@@ -728,8 +596,6 @@ export function buildYearOverviewData(
         ...(overlapDot ? { overlapDot } : {}),
         titles,
         items,
-        ...(firstEventId ? { firstEventId } : {}),
-        ...(firstEventTarget ? { firstEventTarget } : {}),
       });
     }
 
@@ -739,7 +605,6 @@ export function buildYearOverviewData(
       weekdayLabels,
       leadingBlanks,
       days,
-      eventCount: monthEvents.length,
     };
   });
 }
@@ -750,7 +615,7 @@ export function formatOverviewDayPopoverDate(
 ): string {
   const date = parseIsoDateUtc(isoDate);
   if (!date) return isoDate;
-  return new Intl.DateTimeFormat(LOCALE_TAGS[lang], {
+  return new Intl.DateTimeFormat(INTL_LOCALE[lang], {
     weekday: 'short',
     day: 'numeric',
     month: 'short',
@@ -841,26 +706,6 @@ export interface CalendarShowMorePartition {
   lastHiddenMonthKey?: string;
 }
 
-/**
- * Returns the ACP season year for a merged directory event (Nov 1 of `year - 1`
- * through Oct 31 of `year`), preferring explicit `seasonYear` on External events.
- */
-export function getEventAcpSeasonYear(ev: DirectoryEvent): number | undefined {
-  if (ev.source === 'external') {
-    return ev.seasonYear;
-  }
-  const parsed = parseIsoDateUtc(ev.dateStart);
-  if (!parsed) return undefined;
-  const year = parsed.getUTCFullYear();
-  const month = parsed.getUTCMonth() + 1;
-  return month >= 11 ? year + 1 : year;
-}
-
-/**
- * Collects distinct ACP season years that contain at least one ACP ride
- * (excluding non-ACP `cycling` entries), always including `defaultSeasonYear`,
- * sorted descending.
- */
 export function extractAvailableSeasonYears(
   events: ReadonlyArray<DirectoryEvent>,
   defaultSeasonYear: number
@@ -946,7 +791,7 @@ export function formatMonthNameStandalone(
 ): string {
   const date = parseMonthKeyUtc(monthKey);
   if (!date) return monthKey;
-  const month = new Intl.DateTimeFormat(LOCALE_TAGS[lang], {
+  const month = new Intl.DateTimeFormat(INTL_LOCALE[lang], {
     month: 'long',
     timeZone: 'UTC',
   }).format(date);

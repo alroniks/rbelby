@@ -14,6 +14,8 @@ import {
   formatMinskCheckInParts,
   formatSignedMargin,
   formatUnsignedDuration,
+  getControlStopBadge,
+  shortPlaceName,
   type ControlCheckInStep,
   type ResultStatus,
 } from '../results/results-helpers';
@@ -45,21 +47,6 @@ const {
 } = Astro.props;
 const lang = getLangFromUrl(Astro.url, Astro.originPathname);
 const t = useTranslations(lang);
-
-function getStopBadge(index: number, total: number): string {
-  if (index === 0) return 'S';
-  if (index === total - 1) return 'F';
-  return String(index);
-}
-
-function shortPlaceName(name: string): string {
-  return (
-    name
-      .split(',')[0]
-      .replace(/\s*\([^)]*\)\s*/g, '')
-      .trim() || name
-  );
-}
 
 function formatEstimatedTime(
   deltaKm: number,
@@ -263,7 +250,7 @@ const renderedResultSteps = steps.map((step, idx) => {
   const checkInParts = formatMinskCheckInParts(step.checkedInAt, locale);
   const isFinishChecked =
     step.isFinish && isChecked && entryStatus === 'finished';
-  const badgeText = getStopBadge(idx, steps.length);
+  const badgeText = getControlStopBadge(idx, steps.length);
   const legDurationText =
     step.legMinutes !== undefined
       ? formatUnsignedDuration(step.legMinutes, locale, 'long')
@@ -322,7 +309,7 @@ const renderedScheduleLegs = legs.map((leg, idx) => ({
 
 const renderedScheduleRows = controls.map((ctrl, index) => {
   const isEndpoint = index === 0 || index === controls.length - 1;
-  const badge = getStopBadge(index, controls.length);
+  const badge = getControlStopBadge(index, controls.length);
   const legDeltaKm =
     index > 0
       ? Math.max(
@@ -939,27 +926,47 @@ const renderedScheduleRows = controls.map((ctrl, index) => {
         }
       });
 
-      document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape' && !popover.hidden) {
-          closePopover(true);
-        }
-      });
+      const controller = new AbortController();
+      const { signal } = controller;
 
-      document.addEventListener('click', (event) => {
-        if (popover.hidden) return;
-        const target = event.target;
-        if (!(target instanceof Node)) return;
-        if (
-          !popover.contains(target) &&
-          !(
-            target instanceof Element &&
-            root.contains(target) &&
-            target.closest('[data-leg-trigger]')
-          )
-        ) {
-          closePopover(false);
-        }
-      });
+      document.addEventListener(
+        'keydown',
+        (event) => {
+          if (event.key === 'Escape' && !popover.hidden) {
+            closePopover(true);
+          }
+        },
+        { signal }
+      );
+
+      document.addEventListener(
+        'click',
+        (event) => {
+          if (popover.hidden) return;
+          const target = event.target;
+          if (!(target instanceof Node)) return;
+          if (
+            !popover.contains(target) &&
+            !(
+              target instanceof Element &&
+              root.contains(target) &&
+              target.closest('[data-leg-trigger]')
+            )
+          ) {
+            closePopover(false);
+          }
+        },
+        { signal }
+      );
+
+      document.addEventListener(
+        'astro:before-swap',
+        () => {
+          controller.abort();
+          delete root.dataset.bound;
+        },
+        { once: true, signal }
+      );
     }
   };
 

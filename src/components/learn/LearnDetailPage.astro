@@ -4,7 +4,11 @@
  */
 import { render } from 'astro:content';
 import { getLearnPages, type LearnEntry } from '../../content.config';
-import { useTranslatedPath, useTranslations } from '../../i18n/utils';
+import {
+  getLangFromUrl,
+  useTranslatedPath,
+  useTranslations,
+} from '../../i18n/utils';
 import Layout from '../../layouts/Layout.astro';
 import {
   buildAlternateUrls,
@@ -19,12 +23,13 @@ import { getMoreInLearn, type LearnLocale } from './learn-helpers';
 import LearnTopicCard from './LearnTopicCard.astro';
 
 interface Props {
-  lang: LearnLocale;
+  lang?: LearnLocale;
   slug: string;
   entry: LearnEntry;
 }
 
-const { lang, slug, entry } = Astro.props;
+const { lang: explicitLang, slug, entry } = Astro.props;
+const lang = explicitLang ?? getLangFromUrl(Astro.url, Astro.originPathname);
 const t = useTranslations(lang);
 const translatePath = useTranslatedPath(lang);
 
@@ -119,12 +124,14 @@ const articleJsonLdHtml = serializeJsonLd(
             slug === 'about' ? 'flex' : 'hidden',
           ]}
         >
-          <div class="hidden lg:block">
-            <TableOfContents
-              headings={h2Headings}
-              label={t('learn.on_this_page')}
-            />
-          </div>
+          {h2Headings.length > 0 && (
+            <div class="hidden lg:block">
+              <TableOfContents
+                headings={h2Headings}
+                label={t('learn.on_this_page')}
+              />
+            </div>
+          )}
           {slug === 'about' && <SupportCard />}
         </aside>
       )}

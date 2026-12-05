@@ -6,6 +6,7 @@
 import { getLangFromUrl, useTranslations } from '../../i18n/utils';
 import type { BrevlyLocale, ControlPoint } from '../../lib/brevly';
 import { formatNumber } from '../event/event-page';
+import { shortPlaceName } from './results-helpers';
 
 interface Props {
   mode: 'individual' | 'fleche';
@@ -17,15 +18,6 @@ interface Props {
 const { mode, controls = [], locale, totalDistanceKm } = Astro.props;
 const lang = getLangFromUrl(Astro.url, Astro.originPathname);
 const t = useTranslations(lang);
-
-function shortPlaceName(name: string): string {
-  return (
-    name
-      .split(',')[0]
-      .replace(/\s*\([^)]*\)\s*/g, '')
-      .trim() || name
-  );
-}
 ---
 
 {mode === 'fleche' ? (

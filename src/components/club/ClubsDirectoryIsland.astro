@@ -368,6 +368,9 @@ const sortLabels: Record<ClubsDirectorySort, string> = {
 </main>
 
 <script>
+  import { observeDeferredMount } from '../../lib/deferred-mount';
+  import { foldClubSearchText } from './format';
+
   const ACTIVE_CHIP_CLASSES = [
     'bg-brand-ink',
     'text-brand-on-ink',
@@ -380,10 +383,6 @@ const sortLabels: Record<ClubsDirectorySort, string> = {
     'hover:border-text',
     'hover:bg-surface-hover',
   ];
-
-  function foldSearchValue(value: string): string {
-    return value.normalize('NFC').toLowerCase().replace(/ё/g, 'е');
-  }
 
   function buildNextUrl(
     basePath: string,
@@ -475,7 +474,7 @@ const sortLabels: Record<ClubsDirectorySort, string> = {
       .replace(/\s+/g, ' ')
       .slice(0, 80)
       .trimEnd();
-    const tokens = foldSearchValue(rawQuery).split(/\s+/).filter(Boolean);
+    const tokens = foldClubSearchText(rawQuery).split(/\s+/).filter(Boolean);
     const activeCity = cityInput.value.trim();
     const activeSort = sortSelect.value || 'acp';
 
@@ -619,24 +618,9 @@ const sortLabels: Record<ClubsDirectorySort, string> = {
       });
   }
 
-  initClubsDirectory();
-  document.addEventListener('astro:page-load', initClubsDirectory);
-
-  const win = window as unknown as Record<string, unknown>;
-  if (!win.__rbelClubsToolbarObserver) {
-    win.__rbelClubsToolbarObserver = true;
-    const observer = new MutationObserver(() => {
-      if (
-        document.querySelector(
-          '[data-clubs-directory]:not([data-clubs-bound="1"])'
-        )
-      ) {
-        initClubsDirectory();
-      }
-    });
-    observer.observe(document.documentElement, {
-      childList: true,
-      subtree: true,
-    });
-  }
+  observeDeferredMount(
+    'clubsDirectory',
+    '[data-clubs-directory]:not([data-clubs-bound="1"])',
+    initClubsDirectory
+  );
 </script>

@@ -7,6 +7,7 @@
 import { ArrowDown, ArrowUpRight, ChevronRight, X } from '@lucide/astro';
 import { useTranslations } from '../../i18n/utils';
 import type { BrevlyLocale } from '../../lib/brevly';
+import { DISTANCE_BADGE_CLASSES, type DistanceBand } from '../../lib/format';
 
 export interface RenderedPopoverItem {
   kind: 'brevet' | 'fleche' | 'window' | 'fest_date' | 'cycling' | 'holiday';
@@ -14,7 +15,7 @@ export interface RenderedPopoverItem {
   title: string;
   meta: string;
   distanceLabel?: string;
-  distanceBand?: '200' | '300' | '400' | '600' | '1000';
+  distanceBand?: DistanceBand;
   href?: string;
   external?: boolean;
 }
@@ -36,16 +37,7 @@ interface Props {
 const { lang, preview, class: className } = Astro.props;
 const t = useTranslations(lang);
 
-const DISTANCE_CLASS_MAP: Record<
-  NonNullable<RenderedPopoverItem['distanceBand']>,
-  string
-> = {
-  '200': 'bg-dist-200 text-brand-on-accent',
-  '300': 'bg-dist-300 text-brand-on-ink',
-  '400': 'bg-dist-400 text-on-dist',
-  '600': 'bg-dist-600 text-on-dist',
-  '1000': 'bg-dist-1000 text-on-dist',
-};
+const DISTANCE_CLASS_MAP = DISTANCE_BADGE_CLASSES;
 
 const KIND_ACCENT_BAR_MAP: Record<RenderedPopoverItem['kind'], string> = {
   brevet: 'bg-brand-accent',
@@ -85,7 +77,7 @@ const KIND_TYPE_PILL_MAP: Record<RenderedPopoverItem['kind'], string> = {
     <div class="flex min-w-0 items-center gap-2">
       <span
         data-popover-date
-        class="font-heading heading-nudge text-text truncate text-[15px] leading-none font-bold"
+        class="font-heading text-text truncate text-[15px] leading-none font-bold"
       >
         {preview?.dateLabel ?? ''}
       </span>

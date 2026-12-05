@@ -13,13 +13,18 @@ import {
   Route,
   Users,
 } from '@lucide/astro';
-import { useTranslatedPath, useTranslations } from '../../i18n/utils';
+import {
+  getLangFromUrl,
+  useTranslatedPath,
+  useTranslations,
+} from '../../i18n/utils';
 import Layout from '../../layouts/Layout.astro';
-import type {
-  BrevlyLocale,
-  BrevlyResult,
-  ClubDetail,
-  PublicEvent,
+import {
+  getClub,
+  type BrevlyLocale,
+  type BrevlyResult,
+  type ClubDetail,
+  type PublicEvent,
 } from '../../lib/brevly';
 import {
   buildAlternateUrls,
@@ -30,13 +35,12 @@ import {
   buildCalendarHref,
   getDefaultSeasonYear,
 } from '../calendar/calendar-helpers';
-import Banner from '../common/Banner.astro';
 import BarLeaderboard from '../common/BarLeaderboard.astro';
 import EmptyState from '../common/EmptyState.astro';
 import EventRow from '../common/EventRow.astro';
 import KeyFacts from '../common/KeyFacts.astro';
 import NotFoundPage from '../common/NotFoundPage.astro';
-import PageHeader from '../common/PageHeader.astro';
+import UnavailablePage from '../common/UnavailablePage.astro';
 import { formatMessage } from '../common/event-helpers';
 import ClubActionCard from './ClubActionCard.astro';
 import ClubContact from './ClubContact.astro';
@@ -52,11 +56,20 @@ import {
 } from './format';
 
 interface Props {
-  result: BrevlyResult<ClubDetail>;
-  lang: BrevlyLocale;
+  result?: BrevlyResult<ClubDetail>;
+  lang?: BrevlyLocale;
 }
 
-const { result, lang } = Astro.props;
+const { result: explicitResult, lang: explicitLang } = Astro.props;
+const lang = explicitLang ?? getLangFromUrl(Astro.url, Astro.originPathname);
+const result =
+  explicitResult ??
+  (await getClub({ id: Astro.params.id ?? '', locale: lang }));
+
+if (result.status === 'not_found') {
+  Astro.response.status = 404;
+}
+
 const t = useTranslations(lang);
 const translatePath = useTranslatedPath(lang);
 
@@ -151,26 +164,15 @@ const sportsOrganizationJsonLd = clubData
 {result.status === 'not_found' ? (
   <NotFoundPage lang={lang} />
 ) : result.status === 'unavailable' ? (
-  <Layout
+  <UnavailablePage
     title={t('nav.clubs')}
     description={t('clubs.meta_description')}
-    noindex
-  >
-    <PageHeader
-      title={t('nav.clubs')}
-      breadcrumbs={[{ label: t('nav.clubs'), href: '/clubs' }]}
-    />
-    <main class="bg-surface flex w-full flex-1 flex-col">
-      <div class="mx-auto w-full max-w-[1440px] px-4 pt-10 pb-20 sm:px-8 sm:pb-24 lg:px-12 xl:px-[120px]">
-        <Banner
-          kind="notice"
-          title={t('data_notice.title')}
-          body={t('data_notice.body')}
-          retryLabel={t('data_notice.retry')}
-        />
-      </div>
-    </main>
-  </Layout>
+    breadcrumbs={[{ label: t('nav.clubs'), href: '/clubs' }]}
+    lang={lang}
+    bannerTitle={t('data_notice.title')}
+    bannerBody={t('data_notice.body')}
+    retryLabel={t('data_notice.retry')}
+  />
 ) : (
   clubData && (
     <Layout

@@ -8,6 +8,7 @@
 import { ChevronLeft, ChevronRight } from '@lucide/astro';
 import type { BrevlyLocale, PublicEvent } from '../../lib/brevly';
 import type { DirectoryEvent } from '../../lib/directory/types';
+import { getDistanceBand, getMinskIsoDate } from '../../lib/format';
 import { serializeInlineJson } from '../../lib/seo';
 import { useTranslatedPath, useTranslations } from '../../i18n/utils';
 import DayPopover, {
@@ -60,12 +61,7 @@ const renderedSet = renderedEventKeys ? new Set(renderedEventKeys) : undefined;
 function toDistanceBand(
   km?: number
 ): RenderedPopoverItem['distanceBand'] | undefined {
-  if (km === undefined) return undefined;
-  if (km >= 1000) return '1000';
-  if (km >= 600) return '600';
-  if (km >= 400) return '400';
-  if (km >= 300) return '300';
-  return '200';
+  return km === undefined ? undefined : getDistanceBand(km);
 }
 
 function resolveTypeLabel(kind: YearOverviewDayItem['kind']): string {
@@ -178,7 +174,7 @@ for (const month of months) {
 
 const serializedPayloads = serializeInlineJson(dayPayloads);
 
-const todayIso = new Date().toISOString().slice(0, 10);
+const todayIso = getMinskIsoDate();
 const currentMonthKey = todayIso.slice(0, 7);
 const hasEventInMonth = (m: (typeof months)[number]) =>
   m.days.some(
@@ -448,6 +444,9 @@ const legendItems = [
 </section>
 
 <script>
+  import { observeDeferredMount } from '../../lib/deferred-mount';
+  import { DISTANCE_BADGE_CLASSES } from '../../lib/format';
+
   interface DayItemPayload {
     kind: 'brevet' | 'fleche' | 'window' | 'fest_date' | 'cycling' | 'holiday';
     typeLabel: string;
@@ -486,16 +485,7 @@ const legendItems = [
     holiday: 'bg-cal-holiday-bg text-cal-holiday',
   };
 
-  const DIST_MAP: Record<
-    NonNullable<DayItemPayload['distanceBand']>,
-    string
-  > = {
-    '200': 'bg-dist-200 text-brand-on-accent',
-    '300': 'bg-dist-300 text-brand-on-ink',
-    '400': 'bg-dist-400 text-on-dist',
-    '600': 'bg-dist-600 text-on-dist',
-    '1000': 'bg-dist-1000 text-on-dist',
-  };
+  const DIST_MAP = DISTANCE_BADGE_CLASSES;
 
   const bindYearOverviews = () => {
     for (const root of document.querySelectorAll<HTMLElement>(
@@ -807,46 +797,53 @@ const legendItems = [
       closeBtn?.addEventListener('click', () => closePopover(true));
       jumpLink?.addEventListener('click', () => closePopover(false));
 
-      document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape' && !popover.hidden) {
-          closePopover(true);
-        }
-      });
+      const controller = new AbortController();
+      const { signal } = controller;
 
-      document.addEventListener('click', (event) => {
-        if (popover.hidden) return;
-        const target = event.target;
-        if (!(target instanceof Node)) return;
-        if (
-          !popover.contains(target) &&
-          !(
-            target instanceof Element &&
-            root.contains(target) &&
-            target.closest('[data-overview-day]')
-          )
-        ) {
-          closePopover(false);
-        }
-      });
+      document.addEventListener(
+        'keydown',
+        (event) => {
+          if (event.key === 'Escape' && !popover.hidden) {
+            closePopover(true);
+          }
+        },
+        { signal }
+      );
+
+      document.addEventListener(
+        'click',
+        (event) => {
+          if (popover.hidden) return;
+          const target = event.target;
+          if (!(target instanceof Node)) return;
+          if (
+            !popover.contains(target) &&
+            !(
+              target instanceof Element &&
+              root.contains(target) &&
+              target.closest('[data-overview-day]')
+            )
+          ) {
+            closePopover(false);
+          }
+        },
+        { signal }
+      );
+
+      document.addEventListener(
+        'astro:before-swap',
+        () => {
+          controller.abort();
+          delete root.dataset.bound;
+        },
+        { once: true, signal }
+      );
     }
   };
 
-  bindYearOverviews();
-  document.addEventListener('astro:page-load', bindYearOverviews);
-
-  const win = window as unknown as Record<string, unknown>;
-  if (!win.__rbelYearOverviewObserver) {
-    win.__rbelYearOverviewObserver = true;
-    const observer = new MutationObserver(() => {
-      if (
-        document.querySelector('[data-year-overview]:not([data-bound="true"])')
-      ) {
-        bindYearOverviews();
-      }
-    });
-    observer.observe(document.documentElement, {
-      childList: true,
-      subtree: true,
-    });
-  }
+  observeDeferredMount(
+    'yearOverview',
+    '[data-year-overview]:not([data-bound="true"])',
+    bindYearOverviews
+  );
 </script>

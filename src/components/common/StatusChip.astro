@@ -15,18 +15,10 @@ import {
   Radio,
   TimerOff,
 } from '@lucide/astro';
-import { getLangFromUrl, useTranslations } from '../../i18n/utils';
+import { getLangFromUrl, useTranslations, type UiKey } from '../../i18n/utils';
+import type { StatusChipState } from '../../lib/directory/types';
 
-export type StatusChipState =
-  | 'open'
-  | 'soon'
-  | 'registered'
-  | 'cancelled'
-  | 'postponed'
-  | 'live'
-  | 'finished'
-  | 'otl'
-  | 'dnf';
+export type { StatusChipState };
 
 interface Props {
   status: StatusChipState;
@@ -44,7 +36,7 @@ const stateConfig: Record<
   {
     classes: string;
     icon: (props: LucideProps) => unknown;
-    labelKey: string;
+    labelKey: UiKey;
   }
 > = {
   open: {

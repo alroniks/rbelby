@@ -1,5 +1,35 @@
-import type { StatusChipState } from '../../components/common/StatusChip.astro';
-import type { EventRowVariant } from '../../components/common/event-helpers';
+import type { DistanceFilter, EventTypeFilter } from '../format';
+
+export type StatusChipState =
+  | 'open'
+  | 'soon'
+  | 'registered'
+  | 'cancelled'
+  | 'postponed'
+  | 'live'
+  | 'finished'
+  | 'otl'
+  | 'dnf';
+
+export type EventRowVariant = 'calendar' | 'club' | 'home';
+
+export type RegistrationWindowState = 'before_open' | 'open' | 'closed';
+
+export interface ResolvedEventState {
+  status?: StatusChipState;
+  subLabel?: string;
+}
+
+export interface CalendarFilters {
+  season?: number;
+  month?: string;
+  distance?: DistanceFilter;
+  type?: EventTypeFilter;
+  weekends?: boolean;
+  open?: boolean;
+  big?: boolean;
+  all?: boolean;
+}
 import type {
   BrevlyRuntimeConfig,
   PublicClubSummary,
@@ -78,13 +108,6 @@ export interface ExternalDirectoryEvent {
 }
 
 export type DirectoryEvent = BrevlyDirectoryEvent | ExternalDirectoryEvent;
-
-export interface DirectorySeasonStats {
-  seasonYear: number;
-  activeEventsCount: number;
-  upcomingEventsCount: number;
-  clubsCount: number;
-}
 
 export interface ResolvedDirectoryEventPresentation {
   status?: StatusChipState;

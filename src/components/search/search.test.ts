@@ -437,6 +437,20 @@ describe('matchDirectoryClubs', () => {
       ['520002']
     );
     expect(matchDirectoryClubs(clubs, ['200'])).toEqual([]);
+    expect(
+      matchDirectoryClubs(
+        [
+          {
+            source: 'external',
+            acpCode: '520099',
+            name: 'Viciebsk Club',
+            city: 'Віцебск',
+            eventsCount: 1,
+          },
+        ],
+        ['viciebsk']
+      ).map((c) => c.acpCode)
+    ).toEqual(['520099']);
   });
 });
 

@@ -4,13 +4,14 @@
  * Full-bleed dark header with breadcrumbs, lifecycle/ACP/type pills, club meta,
  * uppercase title, and organizer description.
  */
-import { Ban, CalendarClock, ChevronRight, Flag, Radio } from '@lucide/astro';
+import { Ban, CalendarClock, Flag, Radio } from '@lucide/astro';
 import {
   getLangFromUrl,
   useTranslatedPath,
   useTranslations,
 } from '../../i18n/utils';
 import type { BrevlyLocale, PublicEvent } from '../../lib/brevly';
+import Breadcrumbs from '../common/Breadcrumbs.astro';
 import {
   formatCalendarDate,
   formatClubCode,
@@ -76,28 +77,6 @@ if (event.status === 'live') {
       : t('status.finished'),
   };
 }
-
-const crumbs = [
-  { label: t('nav.home'), href: translatePath('/', locale) },
-  { label: t('nav.brevets'), href: translatePath('/calendar', locale) },
-  { label: event.name, href: undefined },
-];
-
-const origin = Astro.site?.toString() ?? Astro.url.origin;
-const breadcrumbJsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'BreadcrumbList',
-  itemListElement: crumbs.map((crumb, index) => ({
-    '@type': 'ListItem',
-    position: index + 1,
-    name: crumb.label,
-    item: new URL(crumb.href ?? Astro.url.pathname, origin).href,
-  })),
-};
-const breadcrumbJsonLdHtml = JSON.stringify(breadcrumbJsonLd).replace(
-  /</g,
-  '\\u003c'
-);
 ---
 
 <header class="on-dark bg-brand-ink-deep relative w-full overflow-hidden">
@@ -128,39 +107,14 @@ const breadcrumbJsonLdHtml = JSON.stringify(breadcrumbJsonLd).replace(
   )}
 
   <div class="relative mx-auto flex min-h-0 w-full max-w-[1440px] flex-col justify-between gap-3.5 px-4 pt-5 pb-6 sm:min-h-[400px] sm:gap-10 sm:px-8 sm:pt-7 sm:pb-12 lg:px-12 xl:px-[120px]">
-    <nav aria-label={t('breadcrumbs.label')}>
-      <ol class="flex flex-wrap items-center gap-2">
-        {crumbs.map((crumb, index) => {
-          const isLast = index === crumbs.length - 1;
-          return (
-            <li class="inline-flex items-center gap-2">
-              {index > 0 && (
-                <ChevronRight
-                  size={14}
-                  aria-hidden="true"
-                  class="text-brand-on-ink/60 shrink-0"
-                />
-              )}
-              {isLast ? (
-                <span
-                  aria-current="page"
-                  class="font-body text-brand-on-ink text-[13px] font-semibold"
-                >
-                  {crumb.label}
-                </span>
-              ) : (
-                <a
-                  href={crumb.href}
-                  class="font-body text-brand-on-ink/75 hover:text-brand-on-ink rounded-[4px] text-[13px] font-semibold transition-colors"
-                >
-                  {crumb.label}
-                </a>
-              )}
-            </li>
-          );
-        })}
-      </ol>
-    </nav>
+    <Breadcrumbs
+      tone="on-dark"
+      lang={locale}
+      items={[
+        { label: t('nav.brevets'), href: '/calendar' },
+        { label: event.name },
+      ]}
+    />
 
     <div class="flex min-w-0 flex-col gap-4">
       <div class="flex flex-wrap items-center gap-2.5">
@@ -227,5 +181,3 @@ const breadcrumbJsonLdHtml = JSON.stringify(breadcrumbJsonLd).replace(
     </div>
   </div>
 </header>
-
-<script is:inline type="application/ld+json" set:html={breadcrumbJsonLdHtml} />

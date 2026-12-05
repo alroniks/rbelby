@@ -7,12 +7,13 @@
 import { ArrowRight } from '@lucide/astro';
 import { useTranslatedPath, useTranslations } from '../../i18n/utils';
 import type { BrevlyLocale, PublicFlecheTeamResult } from '../../lib/brevly';
-import { formatNumber, pluralizeCount } from '../event/event-page';
 import {
-  analyzeFlecheTeam,
+  formatMessage,
+  formatNumber,
   getInitials,
-  interpolateMessage,
-} from './results-helpers';
+  pluralizeCount,
+} from '../../lib/format';
+import { analyzeFlecheTeam } from './results-helpers';
 
 interface Props {
   team: PublicFlecheTeamResult;
@@ -30,14 +31,14 @@ const ridersCaption =
   analysis.state === 'live'
     ? analysis.liveRiders > 0
       ? analysis.liveRiders === analysis.totalRiders
-        ? interpolateMessage(t('results.fleche.riders_live'), {
+        ? formatMessage(t('results.fleche.riders_live'), {
             count: analysis.liveRiders,
           })
-        : interpolateMessage(t('results.fleche.riders_live_of'), {
+        : formatMessage(t('results.fleche.riders_live_of'), {
             live: analysis.liveRiders,
             total: analysis.totalRiders,
           })
-      : interpolateMessage(
+      : formatMessage(
           pluralizeCount(analysis.totalRiders, locale, {
             one: t('results.stats.riders_count_one'),
             few: t('results.stats.riders_count_few'),
@@ -48,15 +49,15 @@ const ridersCaption =
     : analysis.state === 'dnf' &&
         analysis.finishedRiders === 0 &&
         team.distanceKm > 0
-      ? interpolateMessage(t('results.fleche.stopped_at'), {
+      ? formatMessage(t('results.fleche.stopped_at'), {
           km: formatNumber(team.distanceKm, locale),
         })
       : analysis.state === 'short' && analysis.shortReason === 'riders'
-        ? interpolateMessage(t('results.fleche.riders_short'), {
+        ? formatMessage(t('results.fleche.riders_short'), {
             finished: analysis.finishedRiders,
             total: analysis.totalRiders,
           })
-        : interpolateMessage(t('results.fleche.riders_finished'), {
+        : formatMessage(t('results.fleche.riders_finished'), {
             finished: analysis.finishedRiders,
             total: analysis.totalRiders,
           });
@@ -68,7 +69,7 @@ const statePill =
     ? {
         label: t('results.fleche.state_qualified'),
         pillClass: 'bg-status-success-bg text-status-success',
-        subLabel: interpolateMessage(t('results.fleche.sub_qualified'), {
+        subLabel: formatMessage(t('results.fleche.sub_qualified'), {
           count: analysis.finishedRiders,
         }),
       }
@@ -79,7 +80,7 @@ const statePill =
           subLabel:
             analysis.shortReason === 'riders'
               ? analysis.totalRiders > 0
-                ? interpolateMessage(t('results.fleche.sub_only_riders'), {
+                ? formatMessage(t('results.fleche.sub_only_riders'), {
                     count: analysis.finishedRiders,
                   })
                 : t('results.fleche.sub_needs_three')
@@ -104,7 +105,7 @@ const statePill =
                 analysis.deltaKm < 0
                   ? t('results.fleche.sub_below_min')
                   : analysis.totalRiders > 0
-                    ? interpolateMessage(t('results.fleche.sub_only_riders'), {
+                    ? formatMessage(t('results.fleche.sub_only_riders'), {
                         count: analysis.finishedRiders,
                       })
                     : t('results.fleche.did_not_arrive'),
@@ -209,7 +210,7 @@ const statePill =
                 isDnf ? 'text-text-muted' : 'text-text',
               ]}
             >
-              <span class="bg-surface-muted text-text-muted font-heading heading-badge-text inline-flex size-5 items-center justify-center rounded-full text-[9px] font-bold">
+              <span class="bg-surface-muted text-text-muted heading-badge-text inline-flex size-5 items-center justify-center rounded-full text-[9px] font-bold">
                 {getInitials(member.riderName)}
               </span>
               <span>{member.riderName}</span>
@@ -221,7 +222,7 @@ const statePill =
                 isDnf ? 'text-text-muted' : 'text-text',
               ]}
             >
-              <span class="bg-surface-muted text-text-muted font-heading heading-badge-text inline-flex size-5 items-center justify-center rounded-full text-[9px] font-bold">
+              <span class="bg-surface-muted text-text-muted heading-badge-text inline-flex size-5 items-center justify-center rounded-full text-[9px] font-bold">
                 {getInitials(member.riderName)}
               </span>
               <span>{member.riderName}</span>

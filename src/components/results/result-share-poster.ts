@@ -31,15 +31,11 @@ export interface ResultPosterData {
   clubName?: string;
   coverImageUrl?: string;
   distanceText: string;
-  elevationText?: string;
-  controlsText?: string;
   officialTime: string;
   officialTimeLabel: string;
   marginText?: string;
-  homologationNumber?: string;
   dateText?: string;
   canonicalUrl: string;
-  brandName?: string;
   poweredByLabel?: string;
   headingFont?: string;
   bodyFont?: string;
@@ -110,30 +106,6 @@ export function resolveCoverCorsMode(
   } catch {
     return 'anonymous';
   }
-}
-
-function loadCoverImageWithTimeout(
-  url: string,
-  timeoutMs: number
-): Promise<HTMLImageElement | null> {
-  return new Promise((resolve) => {
-    const img = new Image();
-    const corsMode = resolveCoverCorsMode(url);
-    if (corsMode) {
-      img.crossOrigin = corsMode;
-    }
-    let settled = false;
-    const done = (result: HTMLImageElement | null) => {
-      if (settled) return;
-      settled = true;
-      window.clearTimeout(timer);
-      resolve(result);
-    };
-    const timer = window.setTimeout(() => done(null), timeoutMs);
-    img.onload = () => done(img);
-    img.onerror = () => done(null);
-    img.src = url;
-  });
 }
 
 function getSourceDimensions(
@@ -464,7 +436,11 @@ export async function renderResultPosterBlob(
     timeoutMs
   );
   const coverPromise = data.coverImageUrl
-    ? loadCoverImageWithTimeout(data.coverImageUrl, timeoutMs)
+    ? loadImageWithTimeout(
+        data.coverImageUrl,
+        timeoutMs,
+        resolveCoverCorsMode(data.coverImageUrl)
+      )
     : Promise.resolve(null);
 
   await ensureCanvasFonts(data.headingFont, data.bodyFont);

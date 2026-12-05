@@ -168,6 +168,8 @@ const hasMultiple = preparedSlides.length > 1;
 )}
 
 <script>
+  import { observeDeferredMount } from '../../lib/deferred-mount';
+
   function initFlagshipSliders() {
     document
       .querySelectorAll<HTMLElement>('[data-flagship-slider]')
@@ -224,24 +226,9 @@ const hasMultiple = preparedSlides.length > 1;
       });
   }
 
-  initFlagshipSliders();
-  document.addEventListener('astro:page-load', initFlagshipSliders);
-
-  const win = window as unknown as Record<string, unknown>;
-  if (!win.__rbelFlagshipObserver) {
-    win.__rbelFlagshipObserver = true;
-    const observer = new MutationObserver(() => {
-      if (
-        document.querySelector(
-          '[data-flagship-slider]:not([data-flagship-bound="1"])'
-        )
-      ) {
-        initFlagshipSliders();
-      }
-    });
-    observer.observe(document.documentElement, {
-      childList: true,
-      subtree: true,
-    });
-  }
+  observeDeferredMount(
+    'flagshipSlider',
+    '[data-flagship-slider]:not([data-flagship-bound="1"])',
+    initFlagshipSliders
+  );
 </script>

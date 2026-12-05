@@ -111,13 +111,8 @@ export type FilterScrollObserverConstructor = new (
 
 const SERVER_ISLAND_START_COMMENT = '[if astro]>server-island-start<![endif]';
 const FILTER_CONTAINER_SELECTOR =
-  '[data-calendar-finder], [data-year-overview], [data-results-filter-form], [data-season-picker], [data-search-form]';
-const SINGLETON_CONTROL_ATTRS = [
-  'data-calendar-season-select',
-  'data-season-select',
-  'data-season-prev',
-  'data-season-next',
-] as const;
+  '[data-calendar-finder], [data-year-overview], [data-results-filter-form], [data-search-form]';
+const SINGLETON_CONTROL_ATTRS = ['data-season-select'] as const;
 
 function escapeAttrValue(value: string): string {
   return value.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
@@ -230,9 +225,6 @@ function buildContainerSelector(el: FilterScrollSourceElement | null): {
   }
   if (container.hasAttribute?.('data-results-filter-form')) {
     return { selector: '[data-results-filter-form]', element: container };
-  }
-  if (container.hasAttribute?.('data-season-picker')) {
-    return { selector: '[data-season-picker]', element: container };
   }
   if (container.hasAttribute?.('data-search-form')) {
     return { selector: '[data-search-form]', element: container };

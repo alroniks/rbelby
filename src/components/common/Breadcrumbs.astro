@@ -11,6 +11,7 @@ import {
   useTranslations,
 } from '../../i18n/utils';
 import type { BrevlyLocale } from '../../lib/brevly';
+import { serializeJsonLd } from '../../lib/seo';
 
 export interface Crumb {
   label: string;
@@ -21,6 +22,7 @@ interface Props {
   items: Crumb[];
   lang?: BrevlyLocale;
   currentPath?: string;
+  tone?: 'default' | 'on-dark';
   class?: string;
 }
 
@@ -28,8 +30,11 @@ const {
   items,
   lang: explicitLang,
   currentPath,
+  tone = 'default',
   class: className,
 } = Astro.props;
+
+const isOnDark = tone === 'on-dark';
 
 const lang = explicitLang ?? getLangFromUrl(Astro.url, Astro.originPathname);
 const t = useTranslations(lang);
@@ -56,7 +61,7 @@ const jsonLd = {
   })),
 };
 
-const jsonLdHtml = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
+const jsonLdHtml = serializeJsonLd(jsonLd);
 ---
 
 <nav aria-label={t('breadcrumbs.label')} class={className}>
@@ -69,25 +74,41 @@ const jsonLdHtml = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
             <ChevronRight
               size={14}
               aria-hidden="true"
-              class="text-text-subtle shrink-0"
+              class:list={[
+                'shrink-0',
+                isOnDark ? 'text-brand-on-ink/60' : 'text-text-subtle',
+              ]}
             />
           )}
           {isLast ? (
             <span
               aria-current="page"
-              class="font-body text-text text-[13px] font-semibold"
+              class:list={[
+                'font-body text-[13px] font-semibold',
+                isOnDark ? 'text-brand-on-ink' : 'text-text',
+              ]}
             >
               {crumb.label}
             </span>
           ) : crumb.link ? (
             <a
               {...crumb.link}
-              class="font-body text-text-muted hover:text-text rounded-[4px] text-[13px] font-semibold transition-colors"
+              class:list={[
+                'font-body rounded-[4px] text-[13px] font-semibold transition-colors',
+                isOnDark
+                  ? 'text-brand-on-ink/75 hover:text-brand-on-ink'
+                  : 'text-text-muted hover:text-text',
+              ]}
             >
               {crumb.label}
             </a>
           ) : (
-            <span class="font-body text-text-muted text-[13px] font-semibold">
+            <span
+              class:list={[
+                'font-body text-[13px] font-semibold',
+                isOnDark ? 'text-brand-on-ink/75' : 'text-text-muted',
+              ]}
+            >
               {crumb.label}
             </span>
           )}

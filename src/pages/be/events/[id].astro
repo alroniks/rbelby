@@ -1,14 +1,6 @@
 ---
 export const prerender = false;
-
 import EventPage from '../../../components/event/EventPage.astro';
-import { loadEventPage } from '../../../components/event/event-page';
-
-const result = await loadEventPage(Astro.params.id ?? '', 'be');
-
-if (result.kind === 'not_found') {
-  Astro.response.status = 404;
-}
 ---
 
-<EventPage locale="be" result={result} />
+<EventPage />

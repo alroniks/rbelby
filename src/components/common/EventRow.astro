@@ -28,7 +28,6 @@ interface Props {
   lang: BrevlyLocale;
   variant?: EventRowVariant;
   showClub?: boolean;
-  showDetails?: boolean;
   pbpQualifier?: boolean;
   anchorId?: string;
   now?: Date;
@@ -41,7 +40,6 @@ const {
   lang,
   variant = 'home',
   showClub,
-  showDetails,
   pbpQualifier = false,
   anchorId,
   now = new Date(),
@@ -55,7 +53,7 @@ const dirEvent = toDirectoryEvent(event);
 
 const resolvedAnchorId =
   anchorId ?? (variant === 'calendar' ? dirEvent.key : undefined);
-const includeDetails = showDetails ?? variant === 'calendar';
+const includeDetails = variant === 'calendar';
 const HeadingTag = headingTag ?? (variant === 'calendar' ? 'h4' : 'h3');
 
 const dateParts = formatEventStartParts(dirEvent.dateStart, lang);
@@ -76,7 +74,7 @@ const presentation = resolveDirectoryEventPresentation(dirEvent, now, lang, t, {
   variant,
 });
 const statusLabel = presentation.status
-  ? t(`status.${presentation.status}`)
+  ? t(`status.${presentation.status}` as const)
   : undefined;
 
 const kmUnitUpper = t('event.unit.km').toUpperCase();

@@ -95,12 +95,9 @@ describe('result-share-poster helpers', () => {
       eventName: 'Минская кругосветка 200',
       clubName: 'Eight Cycling Club',
       distanceText: '200 km',
-      elevationText: '1,420 m',
-      controlsText: '4/4 CP',
       officialTime: '9:02',
       officialTimeLabel: 'official time',
       marginText: '4h 28m in hand',
-      homologationNumber: 'BY-2026-200-001',
       dateText: 'Sep 12, 2026',
       canonicalUrl: 'https://rbel.by/results/6100000000001',
     };
@@ -139,11 +136,6 @@ describe('result-share-poster helpers', () => {
         (c) => c.text === 'Eight Cycling Club, Powered by Brevly'
       )
     ).toBe(true);
-    expect(
-      story.textCalls.some(
-        (c) => c.text.includes('1,420 m') || c.text.includes('BY-2026-200-001')
-      )
-    ).toBe(false);
     expect(post.textCalls.some((c) => c.text === 'Sep 12, 2026, 200 km')).toBe(
       true
     );

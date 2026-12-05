@@ -1,18 +1,18 @@
+import type { APIRoute } from 'astro';
 import {
-  formatMessage,
-  getEventAcpSeasonYear,
-  parseIsoDateUtc,
-} from '../components/calendar/calendar-helpers';
-import {
-  getEventStartPlace,
-  getEventTypeTag,
-} from '../components/common/event-helpers';
-import { useTranslatedPath, useTranslations } from '../i18n/utils';
+  getLangFromUrl,
+  useTranslatedPath,
+  useTranslations,
+} from '../i18n/utils';
 import type { BrevlyLocale } from './brevly';
 import { listDirectoryEvents } from './directory';
+import {
+  getEventAcpSeasonYear,
+  getEventStartPlace,
+  getEventTypeTag,
+} from './directory/event-presentation';
 import type { DirectoryEvent, DirectoryRuntimeConfig } from './directory/types';
-
-const MS_PER_DAY = 86_400_000;
+import { MS_PER_DAY, formatMessage, parseIsoDateUtc } from './format';
 
 function escapeIcsText(value: string): string {
   return value
@@ -252,3 +252,13 @@ export async function renderCalendarIcsResponse(options: {
     },
   });
 }
+
+/** Shared Astro GET handler for `/calendar.ics`, `/be/calendar.ics`, and `/en/calendar.ics`. */
+export const GET: APIRoute = async ({ site, url }) => {
+  const siteOrigin = site?.toString() ?? url.origin;
+  return renderCalendarIcsResponse({
+    locale: getLangFromUrl(url, undefined),
+    siteOrigin,
+    requestUrl: url,
+  });
+};

@@ -145,27 +145,23 @@ function makeEvent(overrides: {
 describe('formatEventStartParts & formatFestWindow', () => {
   it('formats valid start date parts across locales and falls back on invalid dates', () => {
     expect(formatEventStartParts('2027-04-24', 'en')).toEqual({
-      weekday: 'SAT',
       day: '24',
       month: 'APR',
     });
 
     const ruParts = formatEventStartParts('2027-04-24', 'ru');
     expect(ruParts.day).toBe('24');
-    expect(ruParts.weekday.length).toBeGreaterThan(0);
     expect(ruParts.month.length).toBeGreaterThan(0);
 
     const beParts = formatEventStartParts('2027-04-24', 'be');
     expect(beParts.day).toBe('24');
-    expect(beParts.weekday.length).toBeGreaterThan(0);
+    expect(beParts.month.length).toBeGreaterThan(0);
 
     expect(formatEventStartParts(undefined, 'en')).toEqual({
-      weekday: '',
       day: '—',
       month: '',
     });
     expect(formatEventStartParts('2027-02-31', 'en')).toEqual({
-      weekday: '',
       day: '—',
       month: '',
     });

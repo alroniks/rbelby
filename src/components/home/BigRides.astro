@@ -86,6 +86,8 @@ const bigRides = eventsResult.data.filter((ev) => {
 )}
 
 <script>
+  import { observeDeferredMount } from '../../lib/deferred-mount';
+
   const bindBigRidesSliders = () => {
     for (const root of document.querySelectorAll<HTMLElement>(
       '[data-big-rides]'
@@ -120,26 +122,26 @@ const bigRides = eventsResult.data.filter((ev) => {
         track.scrollBy({ left: stepDistance(), behavior: 'smooth' });
       });
 
-      track.addEventListener('scroll', syncButtons, { passive: true });
-      window.addEventListener('resize', syncButtons, { passive: true });
+      const controller = new AbortController();
+      const { signal } = controller;
+
+      track.addEventListener('scroll', syncButtons, { passive: true, signal });
+      window.addEventListener('resize', syncButtons, { passive: true, signal });
+      document.addEventListener(
+        'astro:before-swap',
+        () => {
+          controller.abort();
+          delete root.dataset.bound;
+        },
+        { once: true, signal }
+      );
       syncButtons();
     }
   };
 
-  bindBigRidesSliders();
-  document.addEventListener('astro:page-load', bindBigRidesSliders);
-
-  const win = window as unknown as Record<string, unknown>;
-  if (!win.__rbelBigRidesObserver) {
-    win.__rbelBigRidesObserver = true;
-    const observer = new MutationObserver(() => {
-      if (document.querySelector('[data-big-rides]:not([data-bound="true"])')) {
-        bindBigRidesSliders();
-      }
-    });
-    observer.observe(document.documentElement, {
-      childList: true,
-      subtree: true,
-    });
-  }
+  observeDeferredMount(
+    'bigRides',
+    '[data-big-rides]:not([data-bound="true"])',
+    bindBigRidesSliders
+  );
 </script>
