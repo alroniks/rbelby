@@ -3,10 +3,11 @@
 ## 1. Context & Specification (The "What")
 
 - **Goal:** Empower the Belarusian cycling community (randonneurs, organizers, route creators) to publish ride reports, route guides, interviews, and gear tests directly on `rbel.by`, fostering a local community hub without friction from external tools (Notion, Google Docs, Telegram notes) or developer-facing Git workflows.
+- **Timing:** **Postponed until post-winter community ride reports, route guides, and photography are available.** EmDash CMS infrastructure ([0043](./0043-emdash-cms-foundation.md)) and temporary external directory management ([0044](./0044-emdash-external-directory.md)) ship first; Journal builds on that foundation when seasonal material is ready.
 - **User Flows:**
   - **Reader:** Opens `/journal` → browses featured stories and community voices → reads an article with rich photo galleries → sees an interactive Brevly Event/Route badge → taps through to event registration or homologated results on `brevly.app`.
-  - **Contributor (Cyclist/Author):** Logs into `rbel.by/admin` (EmDash CMS) → drafts a ride report with photos uploaded directly to Cloudflare R2 → selects related Brevly Event (`event_id`) → hits "Submit for Review".
-  - **Editor (Ivan / Curators):** Reviews draft in EmDash admin → polishes formatting and Belarusian typography (optionally assisted by AI agent via EmDash MCP) → sets publication status to `published`.
+  - **Contributor (Cyclist/Author):** Signs into `/_emdash/admin` (Passkey or approved OAuth) → drafts a ride report with photos uploaded to Cloudflare R2 → selects a related Brevly Event (`brevlyEventId`) → submits for editorial review.
+  - **Editor (Curators):** Reviews drafts in `/_emdash/admin` → polishes formatting and Belarusian typography (optionally assisted by an AI agent via `/_emdash/api/mcp`) → publishes the article.
 - **Design:** `design/rbelby.pen`, frame `rbel.by · Public Site` (`iexz1`) — `Journal` (`dQ6xn`), `Article` (`qKIKx`); blocks:
   - `Journal / Featured`
   - `Journal / Voices`
@@ -18,105 +19,76 @@
   - `Article / Author Card`
 - **Affected Areas:**
   - `docs/specs/0027-journal.md`
-  - `src/pages/journal/index.astro` (+ localized `/be/journal`, `/en/journal`)
-  - `src/pages/journal/[slug].astro`
+  - `src/pages/journal/index.astro`, `src/pages/journal/[slug].astro` (+ localized `/be/journal/*`, `/en/journal/*`)
   - `src/components/journal/`
-  - EmDash integration files: `emdash.config.ts`, Cloudflare D1 migrations, Cloudflare R2 bindings.
+  - `src/components/search/` (`STORIES` tab from spec [0028](./done/0028-search.done.md))
+  - `src/pages/sitemap-live.xml.ts` (from spec [0033](./done/0033-seo-opengraph-structured-data.done.md))
+  - EmDash `articles` / byline schema definitions (D1 + R2 runtime provided by spec [0043](./0043-emdash-cms-foundation.md))
 
 ---
 
 ## 2. Technical Plan (The "How")
 
-### 2.1 Architecture: Hybrid Data Layer
+### 2.1 Architecture: EmDash Collections + Live Brevly API
 
-Two systems feed the Astro frontend on Cloudflare Workers:
+Spec [0043](./0043-emdash-cms-foundation.md) provides the EmDash CMS runtime on Cloudflare Workers (D1 database, R2 media bucket, `/_emdash/admin`, `/_emdash/api/mcp`, and 5-tier RBAC). Journal adds the editorial collections and public `.astro` presentation layer:
 
-1. **Brevly Public API (`brevly.public.v1`):** Serves live event calendars, routes, startlists, and official ACP homologated results via ConnectRPC (`src/lib/brevly/`).
-2. **EmDash CMS on Cloudflare (D1 + R2):** Serves editorial journal content.
-   - **Database (Cloudflare D1):** Stores articles, drafts, authors, tags, and relational metadata in SQLite tables.
-   - **Media (Cloudflare R2):** Stores high-resolution photography with zero egress fees.
-   - **Admin UI (`/admin`):** Web-based editorial interface built natively on Astro for authors.
+1. **Brevly Public API (`brevly.public.v1`):** Serves live event facts, routes, startlists, and official ACP homologated results via `src/lib/brevly/` (already cached at the Worker edge per [ADR-0005](../adr/0005-external-directory-supplement-and-rpc-cache.md)).
+2. **EmDash CMS on Cloudflare (D1 + R2):** Stores `articles` (Portable Text JSON body, cover media, tags, locale, optional `brevlyEventId` / `brevlyRouteId`) and author bylines, queried server-side via `getEmDashCollection()` and `getEmDashEntry()`.
 
-### 2.2 Schema & Brevly Integration
+### 2.2 Public Rendering & Zero Client JS
 
-Articles stored in D1 support custom fields linking to the Brevly ecosystem:
+- **Listings (`/journal`) & Articles (`/journal/[slug]`):** Server-rendered `.astro` pages on Cloudflare Workers using EmDash cache hints (`Astro.cache.set(cacheHint)` / `Cache-Control`).
+- **Portable Text Rendering:** Render article bodies with `astro-portabletext` mapped strictly to `.astro` components styled with semantic `DESIGN.md` tokens (`scripts/check-tokens.mjs`) — zero React or CMS client bundles shipped on public `/journal` routes.
+- **Linked Brevly Widget:** When `brevlyEventId` is present, Astro fetches live event facts (`getEvent`) server-side via `createBrevlyClient()`. If the Brevly API is temporarily degraded, the article renders seamlessly with a graceful fallback or `Data Notice` per Constitution §I.5.
+- **Search & SEO:** Unlock the `STORIES` scope/tab in `/search` ([0028](./done/0028-search.done.md)), emit `Article` / `BlogPosting` JSON-LD and OpenGraph metadata, and include published article URLs in `src/pages/sitemap-live.xml.ts` ([0033](./done/0033-seo-opengraph-structured-data.done.md)).
 
-```typescript
-interface JournalArticle {
-  id: string;
-  slug: string;
-  title: string;
-  excerpt: string;
-  content: string; // Portable JSON / HTML
-  coverImage: string; // R2 URL
-  authorId: string;
-  locale: 'be' | 'ru' | 'en';
-  status: 'draft' | 'in_review' | 'published';
-  publishedAt: Date | null;
-  // Brevly Event / Route Links
-  brevlyEventId?: number; // Links story to official Brevly Brevet
-  brevlyRouteId?: number; // Links to official track
-  tags: string[];
-}
-```
+### 2.3 Localization (i18n) Strategy
 
-### 2.3 Rendering & Caching Strategy
-
-- **Listings (`/journal`) & Articles (`/journal/[slug]`):** Server-rendered on Cloudflare Workers with edge caching (`Cache-Control: public, s-maxage=3600, stale-while-revalidate=86400`).
-- **Linked Brevly Widget:** When `brevlyEventId` is present, Astro fetches live event facts (`GetEvent`) server-side. If the Brevly API is temporarily degraded, the article body still renders seamlessly with a graceful fallback badge (per Constitution Section I.5).
-- **Cache Invalidation:** EmDash publish webhook triggers edge cache purge for `/journal` and the specific article slug.
-
-### 2.4 Localization (i18n) Strategy
-
-- Per Constitution Section I.2, UI layout chrome (nav, footer, dates, reading time) is strictly localized in English, Russian, and Belarusian via `src/i18n/locales`.
-- **User-Generated Stories:** Community ride reports are kept in their native authored language (e.g. Belarusian or Russian) without forced machine translation. UI strings and Learn pages are translated in-repo files; community posts are not translated.
+- Per Constitution §I.2, UI layout chrome (navigation, labels, dates, reading time) is strictly localized across `ru`, `be`, and `en` via `src/i18n/locales/`.
+- **User-Generated Stories:** Community ride reports stay in their native authored language (e.g., Belarusian or Russian) without forced machine translation.
 
 ---
 
 ## 3. Execution Tasks (The "Checklist")
 
-### Phase 1: Spike & CMS Foundation
+### Phase 1: Journal Schema & Media Pipeline
 
-- [ ] Verify EmDash CMS compatibility with Cloudflare Workers + D1 + R2 in `rbelby`.
-- [ ] Evaluate EmDash auth & role capabilities (Contributor vs Editor RBAC).
-- [ ] Set up D1 schema for `articles`, `authors`, and `brevly_links`.
-- [ ] Configure R2 bucket for photo uploads with image compression / size limits.
+- [ ] Define the EmDash `articles` collection (Portable Text body, excerpt, cover image, locale, tags, optional `brevlyEventId` / `brevlyRouteId`, drafts/revisions/SEO) and author byline fields on top of [0043](./0043-emdash-cms-foundation.md).
+- [ ] Implement runtime R2 photo delivery and resizing/size-limit safeguards for rider camera uploads.
+- [ ] Build Portable Text `.astro` block components (prose typography, headings for `On This Page`, responsive image figures/galleries, callouts) compliant with `DESIGN.md` semantic tokens.
 
-### Phase 2: Frontend Pages & Blocks (`src/pages/journal`)
+### Phase 2: Frontend Pages & Blocks (`src/pages/journal`, `src/components/journal`)
 
-- [ ] Build `/journal` index page using the design in `design/rbelby.pen` (`dQ6xn`).
+- [ ] Build `/journal` index page (+ `/be/journal`, `/en/journal`) matching `design/rbelby.pen` (`dQ6xn`):
   - [ ] `Journal / Featured` hero block.
-  - [ ] `Journal / Voices` community columnists carousel/grid.
+  - [ ] `Journal / Voices` community columnists block.
   - [ ] `Journal / Article Card` with tags and reading time.
-- [ ] Build `/journal/[slug]` detail page (`qKIKx`).
-  - [ ] Article typography layout (Tailwind Typography).
-  - [ ] `Linked Brevly Event` widget (showing live brevet facts: distance, date, route preview).
-  - [ ] `Author Card` with rider profile and bio.
-- [ ] Add JSON-LD (`Article`, `BlogPosting`) and OpenGraph tags for social sharing.
+- [ ] Build `/journal/[slug]` detail page (+ `/be/journal/[slug]`, `/en/journal/[slug]`) matching `qKIKx`:
+  - [ ] `Article / Cover & Header`, `Article / Body`, and `Article / On This Page` anchor navigation.
+  - [ ] `Article / Linked Brevly Event Widget` (live brevet facts: distance, date, registration/results link, graceful fallback).
+  - [ ] `Article / Author Card` with rider profile and bio.
 
-### Phase 3: Editorial & AI Workflows
+### Phase 3: Search, SEO & Editorial Workflow
 
-- [ ] Implement editorial review workflow: Contributor submits draft → Editor publishes.
-- [ ] Configure EmDash MCP server for AI-assisted Belarusian proofreading and tagging.
-- [ ] Verify `npm run check` and `npm run build` pass cleanly.
+- [ ] Integrate published Journal articles into `/search` (`STORIES` tab, [0028](./done/0028-search.done.md)) and `src/pages/sitemap-live.xml.ts` ([0033](./done/0033-seo-opengraph-structured-data.done.md)), plus `Article` / `BlogPosting` JSON-LD and OpenGraph tags.
+- [ ] Validate `Contributor` draft submission → `Editor` review/publish workflow and EmDash `/_emdash/api/mcp` proofreading workflow.
+- [ ] `npm run format`, `npm run check`, `npm run tests`, and `npm run build` pass.
 
 ---
 
-## 4. Topics for the Grilling Session (`/grill-me`)
+## 4. Drafts & Notes (Living Document)
 
-Before writing production code, these architectural decisions must be grilled:
+- `Depends on:` [0019](./done/0019-brand-theme-common-blocks.done.md), [0028](./done/0028-search.done.md), [0033](./done/0033-seo-opengraph-structured-data.done.md), [0043](./0043-emdash-cms-foundation.md).
+- **Status:** Postponed until post-winter community ride reports and photo material are ready.
+- **RBAC Note:** EmDash `1.7` ships native 5-tier RBAC (`Contributor` can create/edit only their own drafts and upload media; `Editor` publishes across all authors), resolving the baseline isolation question.
 
-1. **EmDash Role-Based Access Control (RBAC):**
-   - _Question:_ Does EmDash currently restrict guest contributors so they can only create/edit their own drafts and cannot delete others' work or alter site configuration?
-   - _Alternative:_ If EmDash auth is currently single-admin, do we implement custom Cloudflare Access / auth middleware, or wait until RBAC is upstreamed?
+### Topics for the Grilling Session (`/grill-me`)
 
-2. **Image Optimization Pipeline:**
-   - _Question:_ How do we handle 8 MB phone camera uploads from riders?
-   - _Options:_ Client-side canvas resize before R2 upload vs Cloudflare Images transform on read vs Sharp background worker.
+Before implementation begins, grill these decisions:
 
-3. **Data Portability / Fallback:**
-   - _Question:_ If we ever need to migrate away from EmDash, how easy is it to export D1 articles back to standard Markdown files?
-   - _Requirement:_ Ensure an automated export script (`d1-to-markdown.ts`) is trivial to maintain.
-
-4. **Integration Boundary with Brevly:**
-   - _Question:_ Should rider profiles in Journal match Brevly user IDs directly (linking the article author to their official Brevet results)?
+1. **Contributor Login & Onboarding UX:** Passkeys + Google OAuth + outbound email provider for invite and magic-link delivery to community writers.
+2. **Runtime R2 Image Optimization:** Cloudflare Image Transformations (`/cdn-cgi/image/...`) on read vs client/upload resize for 8–12 MB phone camera photos (`imageService: 'compile'` in `astro.config.mjs` is build-time only).
+3. **Author ↔ Brevly Rider Linking:** Whether Journal author profiles store an optional Brevly rider ID linking to `/riders/{id}` ([0026](./done/0026-results-riders.done.md)).
+4. **Cross-Locale Feed & SEO Rules:** Whether `/journal`, `/be/journal`, and `/en/journal` list all stories regardless of authored language (with a language tag) or filter strictly by locale, plus canonical/hreflang behavior.
+5. **Data Portability / Fallback:** Maintaining a `d1-to-markdown` export script so all D1 articles can be exported cleanly back to Markdown if ever needed.

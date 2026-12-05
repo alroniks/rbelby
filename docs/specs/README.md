@@ -50,12 +50,12 @@ Specs 0006–0009 are superseded by the live pages below; 0010–0016 of the old
 
 ## M2 · After the MVP — 2027
 
-**Progress:** 11/15 specs done
+**Progress:** 11/17 specs done
 
 | #                                                           | Spec                                                 | Readiness                  | Depends on             |
 | ----------------------------------------------------------- | ---------------------------------------------------- | -------------------------- | ---------------------- |
 | [0026](./done/0026-results-riders.done.md)                  | Results & regional rider pages                       | Done                       | 0022                   |
-| [0027](./0027-journal.md)                                   | Journal                                              | Placeholder                | 0019                   |
+| [0027](./0027-journal.md)                                   | Journal                                              | Placeholder                | 0019, 0028, 0033, 0043 |
 | [0028](./done/0028-search.done.md)                          | Site search                                          | Done                       | 0025                   |
 | [0029](./0029-calendar-map.md)                              | Calendar map                                         | Blocked (Brevly 0095)      | 0021                   |
 | [0030](./0030-public-home-cutover.md)                       | Public Home cut-over                                 | Blocked (Brevly 0058/0047) | 0026                   |
@@ -69,6 +69,8 @@ Specs 0006–0009 are superseded by the live pages below; 0010–0016 of the old
 | [0040](./done/0040-design-system-sync.done.md)              | Design system sync (components, heights & rhythm)    | Done                       | 0035, 0037–0039        |
 | [0041](./done/0041-full-design-mobile-dark-sync.done.md)    | Full design sync, mobile screens & dark mode polish  | Done                       | 0040                   |
 | [0042](./done/0042-calendar-search-discovery.done.md)       | Calendar search discovery                            | Done                       | 0032, 0033             |
+| [0043](./0043-emdash-cms-foundation.md)                     | EmDash CMS foundation                                | Placeholder                | 0031                   |
+| [0044](./0044-emdash-external-directory.md)                 | External clubs & events in EmDash                    | Placeholder                | 0032, 0043             |
 
 ---
 
