@@ -1,8 +1,8 @@
-# Randonneurs Belarus — rbel.by
+# Randonneurs Belarus - rbel.by
 
 **[rbel.by](https://rbel.by)** is the public home for long-distance cycling (randonneuring) in Belarus. It brings every Audax Club Parisien (ACP) brevet, team Flèche, and multi-day fest across the country into one calm, readable calendar alongside practical guides for newcomers.
 
-A **brevet** is a self-supported long-distance ride (from 200 km to 1200+ km) along a set route with checkpoints and a generous time limit. It is not a race—everyone rides at their own pace, and finishing within the time window is all that counts.
+A **brevet** is a self-supported long-distance ride (from 200 km to 1200+ km) along a set route with checkpoints and a generous time limit. It is not a race, everyone rides at their own pace, and finishing within the time window is all that counts.
 
 The website is available in **Russian** ([rbel.by](https://rbel.by)), **Belarusian** ([rbel.by/be](https://rbel.by/be)), and **English** ([rbel.by/en](https://rbel.by/en)).
 
@@ -21,17 +21,16 @@ The website is available in **Russian** ([rbel.by](https://rbel.by)), **Belarusi
 
 - **Telegram chat:** [t.me/randonneurs_belarus](https://t.me/randonneurs_belarus) — questions before your first brevet, route tips, and rider company.
 - **Telegram channel:** [t.me/belarus_randonneurs](https://t.me/belarus_randonneurs) — announcements and season highlights.
-- **Email:** [info@rbel.by](mailto:info@rbel.by).
 - **Spotted a typo, broken link, or translation improvement?** Open an issue or pull request — see **[CONTRIBUTING.md](CONTRIBUTING.md)**.
 
 ## Support the Project
 
-Voluntary donations help cover infrastructure and ongoing maintenance. You can support directly via **[Tribute](https://web.tribute.tg/d/UIe)** in Telegram — there are no locked features or perks, and ride entry fees always go directly to the organizing clubs.
+Voluntary donations help cover infrastructure and ongoing maintenance. You can support directly via **[Tribute](https://web.tribute.tg/d/UIe)** in Telegram, there are no locked features or perks, and ride entry fees always go directly to the organizing clubs.
 
 ## Contributing & Project Docs
 
-- [`CONTRIBUTING.md`](CONTRIBUTING.md) — how to report issues, improve translations, edit guides, or run the site locally
-- [`GLOSSARY.md`](GLOSSARY.md) — canonical randonneuring terms used across the site
-- [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) — community behavior expectations
-- [`SECURITY.md`](SECURITY.md) — how to report security issues responsibly
-- [`LICENSE`](LICENSE) — MIT License
+- [`CONTRIBUTING.md`](CONTRIBUTING.md) - how to report issues, improve translations, edit guides, or run the site locally
+- [`GLOSSARY.md`](GLOSSARY.md) - canonical randonneuring terms used across the site
+- [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) - community behavior expectations
+- [`SECURITY.md`](SECURITY.md) - how to report security issues responsibly
+- [`LICENSE`](LICENSE) - MIT License
