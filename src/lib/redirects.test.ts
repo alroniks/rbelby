@@ -23,7 +23,7 @@ describe('resolveLegacyRedirect', () => {
       expect(resolveLegacyRedirect(`${prefix}/learn/about`)).toBeNull();
     });
 
-    it('redirects /events and non-numeric /events/* to calendar', () => {
+    it('redirects legacy event indexes and undated slugs to calendar', () => {
       expect(resolveLegacyRedirect(`${prefix}/events`)).toBe(
         `${prefix}/calendar`
       );
@@ -33,9 +33,18 @@ describe('resolveLegacyRedirect', () => {
       expect(
         resolveLegacyRedirect(`${prefix}/events/minskaya-krugosvetka-2026`)
       ).toBe(`${prefix}/calendar`);
+    });
+
+    it('redirects a matched edition to its archive and leaves retired editions to 404', () => {
       expect(
-        resolveLegacyRedirect(`${prefix}/events/2026/minskaya-krugosvetka-200/`)
-      ).toBe(`${prefix}/calendar`);
+        resolveLegacyRedirect(`${prefix}/events/2026/zhirovichskij/`)
+      ).toBe('https://poehali.net/event/1000/');
+      expect(
+        resolveLegacyRedirect(`${prefix}/events/2025/zhirovichskij`)
+      ).toBeNull();
+      expect(
+        resolveLegacyRedirect(`${prefix}/events/2026/toString`)
+      ).toBeNull();
     });
 
     it('passes through numeric /events/<id> and /events/<id>/results', () => {

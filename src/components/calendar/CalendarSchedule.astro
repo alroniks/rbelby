@@ -18,14 +18,13 @@ import {
 import Button from '../Button.astro';
 import Banner from '../common/Banner.astro';
 import EmptyState from '../common/EmptyState.astro';
-import EventRow from '../common/EventRow.astro';
 import FestTile from '../common/FestTile.astro';
 import PageHeader from '../common/PageHeader.astro';
 import AlertsCard from './AlertsCard.astro';
 import CalendarFinder from './CalendarFinder.astro';
 import CalendarHeaderActions from './CalendarHeaderActions.astro';
 import FlagshipSlider from './FlagshipSlider.astro';
-import MonthDivider from './MonthDivider.astro';
+import CalendarMonthEvents from './CalendarMonthEvents.astro';
 import YearOverview from './YearOverview.astro';
 import {
   buildCalendarHref,
@@ -483,42 +482,13 @@ const itemListJsonLd = itemListPayload
                       }
                       class="flex scroll-mt-24 flex-col gap-3.5"
                     >
-                      <MonthDivider
+                      <CalendarMonthEvents
                         monthKey={group.monthKey}
-                        count={
-                          showSidebarFests
-                            ? group.rides.length
-                            : group.events.length
-                        }
+                        rides={group.rides}
+                        fests={showSidebarFests ? [] : group.fests}
                         lang={lang}
+                        now={now}
                       />
-
-                      {group.rides.length > 0 && (
-                        <div class="bg-surface border-border overflow-hidden rounded-lg border-2">
-                          {group.rides.map((ev) => (
-                            <EventRow
-                              event={ev}
-                              lang={lang}
-                              now={now}
-                              variant="calendar"
-                              anchorId={ev.key}
-                            />
-                          ))}
-                        </div>
-                      )}
-
-                      {!showSidebarFests && group.fests.length > 0 && (
-                        <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-                          {group.fests.map((ev) => (
-                            <FestTile
-                              event={ev}
-                              lang={lang}
-                              now={now}
-                              anchorId={ev.key}
-                            />
-                          ))}
-                        </div>
-                      )}
                     </section>
                   );
                 })}

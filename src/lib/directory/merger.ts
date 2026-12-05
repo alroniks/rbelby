@@ -212,6 +212,18 @@ function normalizeExternalEvent(
   };
 }
 
+/** Reads the external supplement for the initial calendar without Brevly requests. */
+export function listExternalDirectoryEvents(
+  seasonYear: number
+): ExternalDirectoryEvent[] {
+  const { clubs, events } = resolveExternalSources();
+  const clubNames = new Map(clubs.map((club) => [club.acpCode, club.name]));
+  return events
+    .filter((event) => event.seasonYear === seasonYear)
+    .map((event) => normalizeExternalEvent(event, clubNames))
+    .sort(compareDirectoryEvents);
+}
+
 /**
  * Lists Belarusian ACP clubs sorted strictly ascending by `acpCode`, hydrating Brevly
  * `PublicClub.code` via cached `getClub` calls and deduplicating by `acpCode` (Brevly wins).

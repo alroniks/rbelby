@@ -1,4 +1,5 @@
 import { Code, ConnectError, createRouterTransport } from '@connectrpc/connect';
+import externalClubs from '../../../rbelby/data/external-clubs.json';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PublicService } from '../brevly';
 import { useTranslations } from '../../i18n/utils';
@@ -961,7 +962,9 @@ describe('Directory sample fixtures & production guard', () => {
       { isProd: true, brevlyFixtures: '1', apiUrl: '' }
     );
     expect(prodClubs.brevlyAvailable).toBe(false);
-    expect(prodClubs.data).toEqual([]);
+    expect(
+      prodClubs.data.map((club) => `${club.acpCode}:${club.source}`)
+    ).toEqual(externalClubs.map((club) => `${club.acpCode}:external`).sort());
   });
 
   it('propagates external ridersCount/seasonKm and backfills city onto ACP-matched Brevly clubs without copying stats', async () => {

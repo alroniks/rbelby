@@ -1,3 +1,4 @@
+import legacyEventRedirects from '../../rbelby/data/legacy-event-redirects.json';
 import { BREVLY_URLS } from '../config';
 
 /**
@@ -12,6 +13,8 @@ const STATIC_OR_INTERNAL_PREFIX =
 const LOCALE_PREFIX = /^\/(be|en)(?=\/|$)(.*)$/;
 const NUMERIC_ID = /^\d+$/;
 const NUMERIC_EVENT_SUBPATH = /^\d+(?:\/results)?$/;
+const LEGACY_DATED_EVENT_SUBPATH = /^\d{4}\//;
+const eventArchiveUrls = new Map(Object.entries(legacyEventRedirects));
 
 const LEARN_SLUG_REDIRECTS = new Set(['about', 'rules', 'faq']);
 
@@ -47,7 +50,11 @@ export function resolveLegacyRedirect(
   }
   if (subpath.startsWith('/events/')) {
     const rest = subpath.slice('/events/'.length);
-    return NUMERIC_EVENT_SUBPATH.test(rest) ? null : `${prefix}/calendar`;
+    if (NUMERIC_EVENT_SUBPATH.test(rest)) return null;
+    if (LEGACY_DATED_EVENT_SUBPATH.test(rest)) {
+      return eventArchiveUrls.get(rest) ?? null;
+    }
+    return `${prefix}/calendar`;
   }
 
   if (subpath === '/routes' || subpath.startsWith('/routes/')) {
