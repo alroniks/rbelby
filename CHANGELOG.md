@@ -1,5 +1,13 @@
 # rbelby
 
+## 0.9.1
+
+### Patch Changes
+
+- dbdeb03: **Potential fix for code scanning alert no. 3: Workflow does not contain permissions** (#227)
+- 1228ade: **Document EmDash CMS foundation, external directory, and Journal roadmap specs** (#228)
+- 32cbc64: **Complete GitHub community standards, refresh README and contribution guides, and fix Release workflow permissions** (#229)
+
 ## 0.9.0
 
 ### Minor Changes
