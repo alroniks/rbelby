@@ -1,0 +1,36 @@
+name: Bug report
+description: Report a broken link, display glitch, or something not working on rbel.by
+labels: ['bugfix']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting an issue on **rbel.by**. If the issue is related to ride registration or your rider account on **brevly.app**, please let us know which event or club it involves so we can route it appropriately.
+  - type: input
+    id: url
+    attributes:
+      label: Page URL
+      description: Link to the page where you noticed the issue (if applicable).
+      placeholder: https://rbel.by/calendar
+  - type: dropdown
+    id: locale
+    attributes:
+      label: Website language
+      options:
+        - Russian (default)
+        - Belarusian (/be)
+        - English (/en)
+    validations:
+      required: false
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened and what did you expect?
+      description: Describe what went wrong and how to reproduce it.
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Browser or device
+      placeholder: Chrome on Android, Safari on macOS, etc.

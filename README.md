@@ -1,63 +1,37 @@
-# Randonneurs Belarus Website
+# Randonneurs Belarus — rbel.by
 
-https://rbel.by
+**[rbel.by](https://rbel.by)** is the public home for long-distance cycling (randonneuring) in Belarus. It brings every Audax Club Parisien (ACP) brevet, team Flèche, and multi-day fest across the country into one calm, readable calendar alongside practical guides for newcomers.
 
-Welcome to the source repository for the official website of Randonneurs Belarus!
+A **brevet** is a self-supported long-distance ride (from 200 km to 1200+ km) along a set route with checkpoints and a generous time limit. It is not a race—everyone rides at their own pace, and finishing within the time window is all that counts.
 
-The site is built with **Astro** and **Tailwind CSS 4**. Brevets, clubs, results and riders come live from [Brevly](https://brevly.app), where Belarusian clubs run their events; rbel.by is the region's public home for that data. Learn pages and site settings live in this repository as Markdown/JSON (managed via **Obsidian**).
+The website is available in **Russian** ([rbel.by](https://rbel.by)), **Belarusian** ([rbel.by/be](https://rbel.by/be)), and **English** ([rbel.by/en](https://rbel.by/en)).
 
-## 🚀 The Vision
+## What You Can Do on rbel.by
 
-A "ready, alive website" with no rebuild lag: an organizer saves an event in Brevly and it shows on rbel.by right away. Registration and rider accounts stay on Brevly; rbel.by adds the region's own story, rules and guides. See [ADR-0003](docs/adr/0003-live-data-from-brevly.md).
+- **Plan your season:** Browse upcoming rides across Belarus on [`/calendar`](https://rbel.by/calendar), filter by distance, month, ride type, weekends, or open registration, and subscribe via `iCal` in your calendar app.
+- **Discover local clubs:** Find active Belarusian ACP clubs across the country on [`/clubs`](https://rbel.by/clubs).
+- **Follow results & rider milestones:** Look up homologated ride protocols, team Flèche finishes, and rider season histories.
+- **Prepare for your first 200 km:** Read beginner-friendly guides, ACP rules, time limits, and award pathways on [`/learn`](https://rbel.by/learn).
 
----
+## Part of the Brevly Ecosystem
 
-## ✍️ For Content Editors & Authors
+`rbel.by` is developed alongside **[Brevly](https://brevly.app)** as the regional public home for Belarus. Clubs that run their rides on Brevly have their events, routes, startlists, and homologated results appear on `rbel.by` live, while rider accounts and event registration stay on `brevly.app`. Clubs that coordinate rides through their own channels are listed right next to them so riders still get one complete national calendar.
 
-- **Events and clubs**: edited by club organizers in Brevly (`brevly.app/dash`), not here.
-- **Learn pages and site settings**: Markdown/JSON in the `rbelby/` folder. Clone the repository, open `rbelby` as an [Obsidian](https://obsidian.md/) vault, edit, and open a pull request. Translations are separate files in the repo (`rbelby/learn/{be,en}/`, `src/i18n/locales/`), edited by pull request.
+## Community & Feedback
 
----
+- **Telegram chat:** [t.me/randonneurs_belarus](https://t.me/randonneurs_belarus) — questions before your first brevet, route tips, and rider company.
+- **Telegram channel:** [t.me/belarus_randonneurs](https://t.me/belarus_randonneurs) — announcements and season highlights.
+- **Email:** [info@rbel.by](mailto:info@rbel.by).
+- **Spotted a typo, broken link, or translation improvement?** Open an issue or pull request — see **[CONTRIBUTING.md](CONTRIBUTING.md)**.
 
-## 💻 For Developers & AI Agents
+## Support the Project
 
-Pages are prerendered by default; live data renders on demand on Cloudflare Workers. If you want to contribute code, please read our **[CONTRIBUTING.md](CONTRIBUTING.md)** guide.
+Voluntary donations help cover infrastructure and ongoing maintenance. You can support directly via **[Tribute](https://web.tribute.tg/d/UIe)** in Telegram — there are no locked features or perks, and ride entry fees always go directly to the organizing clubs.
 
-**Tech Stack Summary**: Astro 7.x on Cloudflare Workers, Tailwind CSS 4, vanilla JS, Brevly public API (ConnectRPC), and a flat-file vault (`rbelby/`).
+## Contributing & Project Docs
 
-### 🛑 Strict Architectural Rules
-
-- **No React/Vue/Svelte**: The project relies exclusively on `.astro` components. Interactivity must use Vanilla JS.
-- **Content as Data**: Do not hardcode content into components. Live data only through `src/lib/brevly/`.
-- **Single Source of Truth**: Read our **[Constitution](docs/CONSTITUTION.md)** for the absolute architectural rules.
-
-### Resources
-
-- 🤖 **AI Instructions**: [`AGENTS.md`](AGENTS.md)
-- 🤝 **Contributing & Workflow**: [`CONTRIBUTING.md`](CONTRIBUTING.md)
-- 🏗️ **Architecture Rules**: [`docs/CONSTITUTION.md`](docs/CONSTITUTION.md)
-- 🗺️ **Specs & Milestones**: [`docs/specs/README.md`](docs/specs/README.md)
-- 🔁 **Workflow**: [`docs/agents/workflow.md`](docs/agents/workflow.md)
-
-### Deployment
-
-The site runs on Cloudflare Workers (`ws-rbelby` for production and `env.dev` → `ws-rbelby-dev` for dev preview in `wrangler.jsonc`) with Static Assets and `workers_dev` / `preview_urls` disabled:
-
-- **Merge to `main`** (`.github/workflows/deploy-preview.yml`) → `CLOUDFLARE_ENV=dev npm run build` + `CLOUDFLARE_ENV=dev npx wrangler deploy --var BREVLY_API_URL:https://dev.brevly.app/api` → **`https://dev.rbel.by`**, reading test data from `dev.brevly.app`. A manual `workflow_dispatch` trigger lets you point `dev.rbel.by` at the production API (`https://brevly.app/api`) when verifying production data safely.
-- **Published release** (`.github/workflows/release.yml` → `.github/workflows/deploy-production.yml`) → `npx wrangler deploy --var BREVLY_API_URL:https://brevly.app/api` → **`https://rbel.by`**, reading live data from `brevly.app`.
-
-The Brevly API endpoint is configured with `BREVLY_API_URL` (defaulting to `https://brevly.app/api`; local `npm run dev` sets `BREVLY_FIXTURES=1` so offline sample data continues to win unless disabled). Smoke test live endpoints with `node scripts/brevly-smoke.mjs [api-url]`.
-
-#### Required Secrets & Dashboard Setup
-
-- **GitHub Actions secrets:** set `CLOUDFLARE_API_TOKEN` (from the **"Edit Cloudflare Workers"** template on **Account API Tokens** / **My Profile → API Tokens**, scoped to the `ALRN Tech` account and `rbel.by` zone) and `CLOUDFLARE_ACCOUNT_ID` in repository secrets before running CI deploys.
-- **Cloudflare Access on `dev.rbel.by`:** Custom domains are public by default unless protected. Enable Cloudflare Access on **`dev.rbel.by`** in the Cloudflare Zero Trust dashboard while keeping `rbel.by` public.
-- **Custom domain cutover from Pages (`ws-rbelby-old`):** remove the `rbel.by` custom domain from the legacy `ws-rbelby-old` Pages project (and any leftover `rbel.by` `CNAME` record in DNS), run `npx wrangler deploy`, purge cache for `rbel.by`, verify `https://rbel.by` serves from the `ws-rbelby` Worker, then retire/delete `ws-rbelby-old`.
-
-#### Site Config & Launch Checklist
-
-- **Preview Notice (`rbelby/site/links.json`):** `"previewMode": true` keeps the non-dismissable Preview Notice visible across both `rbel.by` and `dev.rbel.by` (prerendered and on-demand pages) while test data is shown ahead of the season. When official 2027 regional data launches on Brevly production, set `"previewMode": false` in `rbelby/site/links.json` and publish a release — `rbel.by` (`https://brevly.app/api`) will hide the Preview Notice, while `dev.rbel.by` (`https://dev.brevly.app/api`) and `BREVLY_FIXTURES=1` builds continue showing it automatically.
-
----
-
-_Developed with ❤️ and AI coding agents._
+- [`CONTRIBUTING.md`](CONTRIBUTING.md) — how to report issues, improve translations, edit guides, or run the site locally
+- [`GLOSSARY.md`](GLOSSARY.md) — canonical randonneuring terms used across the site
+- [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) — community behavior expectations
+- [`SECURITY.md`](SECURITY.md) — how to report security issues responsibly
+- [`LICENSE`](LICENSE) — MIT License

@@ -2,20 +2,21 @@
 
 ## Supported Versions
 
-Use this section to tell people about which versions of your project are
-currently being supported with security updates.
+[rbel.by](https://rbel.by) deploys continuously from the `main` branch. Security fixes apply to the live website and the latest `main` branch; historical git tags are not patched separately.
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 5.1.x   | :white_check_mark: |
-| 5.0.x   | :x:                |
-| 4.0.x   | :white_check_mark: |
-| < 4.0   | :x:                |
+## Scope
+
+This policy covers `https://rbel.by` and this repository.
+
+Rider accounts, event registration, and Brevly-hosted club management run on [Brevly](https://brevly.app). If a report affects both `rbel.by` and Brevly, we will coordinate the fix with the Brevly team.
 
 ## Reporting a Vulnerability
 
-Use this section to tell people how to report a vulnerability.
+Please **do not** open a public GitHub issue for security vulnerabilities.
 
-Tell them where to go, how often they can expect to get an update on a
-reported vulnerability, what to expect if the vulnerability is accepted or
-declined, etc.
+Instead, report vulnerabilities using one of these private channels:
+
+- **GitHub Private Vulnerability Reporting:** Open the repository's **Security → Advisories → Report a vulnerability** form.
+- **Email:** Send details and reproduction steps to [info@rbel.by](mailto:info@rbel.by).
+
+We acknowledge new reports within **72 hours** and share updates as we triage, verify, and ship a fix.

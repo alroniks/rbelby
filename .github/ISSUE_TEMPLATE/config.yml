@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Randonneurs Belarus Telegram Chat
+    url: https://t.me/randonneurs_belarus
+    about: Ask riders about routes, gear, pacing, night riding, or your first 200 km brevet.
+  - name: Brevly (brevly.app)
+    url: https://brevly.app
+    about: Register for brevets, check your rider profile, or manage Brevly-hosted club events.

@@ -1,58 +1,59 @@
-# Contributing to Randonneurs Belarus (rbelby)
+# Contributing to Randonneurs Belarus (rbel.by)
 
-Welcome to the Randonneurs Belarus open-source project! We are building the most performant, accessible, and easily maintainable cycling website using Astro, Tailwind CSS, live data from Brevly, and markdown for editorial pages.
+Thank you for helping improve **[rbel.by](https://rbel.by)**! Contributions from riders, translators, editors, and developers are all welcome.
 
-This document serves as your guide to contributing to the codebase.
+## Ways to Help
 
-## 🚀 The Vision & Architecture
+- **Report a bug or broken link:** Let us know if something looks wrong on desktop or mobile, or if a link is out of date.
+- **Improve translations & guides:** Help keep Russian (`ru`), Belarusian (`be`), and English (`en`) texts clear, natural, and accurate.
+- **Update non-Brevly calendar links:** Share updated announcement or protocol links for Belarusian ACP clubs that organize rides outside Brevly.
+- **Contribute code or layout fixes:** Help refine pages, accessibility, search, or performance.
 
-Our goal is to build a "ready, alive website" that minimizes technical debt and maximizes content velocity. To achieve this, we treat **Content as Data**: Brevly owns event data, the repo owns editorial content.
+## Opening Issues & Where Data Lives
 
-- Club organizers manage events in [Brevly](https://brevly.app); the site renders them live from Brevly's public API.
-- Editors manage Learn pages and site config as Markdown and JSON in `rbelby/`.
-- AI coding agents accelerate our development workflow.
+Because `rbel.by` works alongside **[Brevly](https://brevly.app)**, content comes from two places:
 
-For the strict technical rules, read our **[Constitution](docs/CONSTITUTION.md)**.
+- **Open an issue or pull request here** for website bugs, search or calendar display issues, guide and translation improvements, and updates to Belarusian ACP clubs or rides organized outside Brevly (`rbelby/data/external-clubs.json` and `rbelby/data/external-events.json`).
+- **Managed live on [Brevly](https://brevly.app):** Clubs that organize their rides on Brevly maintain their own dates, routes, registration windows, and official results there, and `rbel.by` shows them automatically. If you have a question about event registration or a specific ride protocol, contact the organizing club (or email [info@rbel.by](mailto:info@rbel.by) if you are unsure who to reach).
 
-## 🧑‍💻 Local Setup
+## Translations & Editorial Content (`RU` / `BE` / `EN`)
 
-1. Fork and clone the repository.
-2. Ensure you have **Node.js 22** (`.node-version`) installed.
-3. Install dependencies:
+For small wording fixes or translation improvements, you do not need to install anything locally—you can edit files directly in GitHub's web editor and open a pull request:
+
+- **Interface strings:** `src/i18n/locales/ru.json` (default), `src/i18n/locales/be.json`, and `src/i18n/locales/en.json` — keep keys aligned across all three files.
+- **Learn guides:** `rbelby/learn/*.md` (Russian source), `rbelby/learn/be/*.md` (Belarusian), and `rbelby/learn/en/*.md` (English).
+- **Regional copy & links:** `rbelby/site/{ru,be,en}/*.json` and `rbelby/site/links.json`.
+- **Domain terms:** Follow [`GLOSSARY.md`](GLOSSARY.md) so cycling terms (_brevet_, _Flèche_, _fest_, _OTL_, _DNF_) stay consistent (for example, never calling a brevet a "race").
+
+## Running the Site Locally (for Code & Layout Changes)
+
+1. Ensure **Node.js 22** (`.node-version`) is installed.
+2. Install dependencies:
    ```bash
    npm install
    ```
-4. Start the development server:
+3. Start the local dev server:
    ```bash
    npm run dev
    ```
-   The site will be available at `http://localhost:4321`.
+   The site runs at `http://localhost:4321` using built-in offline sample data, so no external accounts or API credentials are needed.
 
-## 📜 Coding Conventions
+Before opening a pull request with code or configuration changes, verify everything locally:
 
-- **Naming**:
-  - `PascalCase` for Astro components (`EventCard.astro`).
-  - `kebab-case` for pages and routes (`index.astro`).
-  - `camelCase` for variables and functions.
-- **Styling**: Utility-first via Tailwind 4.
-- **Formatting**: Run `npm run format` before committing. We use Prettier with Astro and Tailwind plugins.
+```bash
+npm run format
+npm run check
+npm run tests
+npm run build
+```
 
-## 🔄 Development Workflow (Specs & Tickets)
+Please write commits, pull request titles, and documentation in plain **English** without conventional-commit prefixes (such as `feat:`, `fix:`, or `chore:`).
 
-We follow a simplified spec-driven workflow; the full process is in **[docs/agents/workflow.md](docs/agents/workflow.md)** and the plan in **[docs/specs/README.md](docs/specs/README.md)**.
+## Architecture & Deeper Reference
 
-1. **English Only**: All specs, comments, commits and PRs MUST be in English.
-2. **Architecture Decisions (ADRs)**: Major architectural changes are recorded as an ADR in `docs/adr/`. See the **[ADR README](docs/adr/README.md)**.
-3. **Specs First**: Never jump straight into code. Copy `docs/specs/_template.md` to `docs/specs/NNNN-feature.md` and add a row to `docs/specs/README.md`.
-4. **Tickets**: A spec that needs several PRs is split into `docs/tickets/NNNN-TT-slug.md`. The PR implementing a ticket deletes its ticket file.
-5. **Design Alignment**: Align with the design in `design/rbelby.pen`, frame `rbel.by · Public Site`. If spec, code and design disagree, **DO NOT update the design**; flag it to the operator.
-6. **One PR per ticket** (or per small spec), on its own branch.
-7. **Checks**: `npm run check` and `npm run build` must pass; CI runs them on every PR.
-8. **Done Specs**: Finished specs move to `docs/specs/done/` and are historical; create new specs for follow-ups.
-
-## 🤖 AI-Assisted Development
-
-We heavily use AI coding agents for planning and code execution. If you are using an AI coding assistant, please instruct it to read:
-
-- [`AGENTS.md`](AGENTS.md) - The core AI behavior instructions.
-- [`docs/CONSTITUTION.md`](docs/CONSTITUTION.md) - The strict architectural mandates.
+- [`docs/CONSTITUTION.md`](docs/CONSTITUTION.md) — core architectural principles (`.astro` components, Tailwind CSS 4, vanilla JS)
+- [`DESIGN.md`](DESIGN.md) — semantic design tokens and visual rules
+- [`docs/specs/README.md`](docs/specs/README.md) — milestones and feature specs
+- [`docs/agents/workflow.md`](docs/agents/workflow.md) — specs, tickets, and release workflow
+- [`AGENTS.md`](AGENTS.md) — guidelines for AI coding assistants
+- [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) — community participation standards
