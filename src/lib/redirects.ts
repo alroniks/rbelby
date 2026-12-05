@@ -9,7 +9,7 @@ import { BREVLY_URLS } from '../config';
 export const CLUB_SLUG_MAP: Record<string, string> = {};
 
 const STATIC_OR_INTERNAL_PREFIX =
-  /^\/(?:_astro|_server-islands|_image|images|favicon)(?:\/|$|\.)/;
+  /^\/(?:_astro|_emdash|_server-islands|_image|\.well-known|images|favicon)(?:\/|$|\.)/;
 const LOCALE_PREFIX = /^\/(be|en)(?=\/|$)(.*)$/;
 const NUMERIC_ID = /^\d+$/;
 const NUMERIC_EVENT_SUBPATH = /^\d+(?:\/results)?$/;

@@ -3,6 +3,8 @@ dist/
 
 # generated types
 .astro/
+.emdash/
+emdash-env.d.ts
 
 # dependencies
 node_modules/

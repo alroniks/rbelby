@@ -2,8 +2,11 @@
 import { dirname, resolve } from 'node:path';
 import { defineConfig, fontProviders } from 'astro/config';
 import cloudflare from '@astrojs/cloudflare';
+import react from '@astrojs/react';
 import { unified } from '@astrojs/markdown-remark';
 import sitemap from '@astrojs/sitemap';
+import { d1, r2 } from '@emdash-cms/cloudflare';
+import emdash from 'emdash/astro';
 import { remarkTipCallout } from './src/plugins/remark-tip-callout.mjs';
 import { remarkScrollableTables } from './src/plugins/remark-scrollable-tables.mjs';
 import tailwindcss from '@tailwindcss/vite';
@@ -42,10 +45,10 @@ function stripDevFixturesPlugin() {
   };
 }
 
-const siteUrl =
-  process.env.CLOUDFLARE_ENV === 'dev'
-    ? 'https://dev.rbel.by'
-    : 'https://rbel.by';
+const isDevDeploy = process.env.CLOUDFLARE_ENV === 'dev';
+const enableEmDash = !isDevDeploy;
+
+const siteUrl = isDevDeploy ? 'https://dev.rbel.by' : 'https://rbel.by';
 
 /** @param {string} rawUrl */
 const stripTrailingSlash = (rawUrl) => {
@@ -58,11 +61,23 @@ const stripTrailingSlash = (rawUrl) => {
 // https://astro.build/config
 export default defineConfig({
   site: siteUrl,
-  adapter: cloudflare({
-    imageService: 'compile',
-  }),
-  session: false,
+  output: 'server',
+  adapter: cloudflare(
+    enableEmDash
+      ? { imageService: 'compile', sessionKVBindingName: 'KV' }
+      : { imageService: 'compile' }
+  ),
+  ...(enableEmDash ? {} : { session: false }),
   integrations: [
+    ...(enableEmDash
+      ? [
+          react(),
+          emdash({
+            database: d1({ binding: 'DB', session: 'auto', coalesce: true }),
+            storage: r2({ binding: 'MEDIA' }),
+          }),
+        ]
+      : []),
     sitemap({
       customPages: [
         `${siteUrl}/`,
@@ -84,7 +99,7 @@ export default defineConfig({
         },
       },
       filter: (page) =>
-        !/^\/(?:(?:be|en)\/)?(?:dev|search|404)(?:\/|$)/.test(
+        !/^\/(?:(?:be|en)\/)?(?:_emdash|\.well-known|dev|search|404)(?:\/|$)/.test(
           new URL(page).pathname
         ),
       serialize: (item) => {

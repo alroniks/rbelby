@@ -2,5 +2,7 @@ src/components/icons.json
 .changeset/*.md
 dist/
 .astro/
+.emdash/
+emdash-env.d.ts
 design/
 .local/
