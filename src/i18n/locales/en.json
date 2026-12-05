@@ -381,7 +381,7 @@
   "calendar.title": "Calendar {year}",
   "calendar.lead": "ACP season Nov 1, {prevYear} – Oct 31, {year}: brevets and fests by clubs in Belarus.",
   "calendar.seo_title": "{year} Belarus Brevet Calendar",
-  "calendar.seo_description": "Live calendar of brevets and fests in Belarus powered by Brevly: monthly schedule, distances, and registration.",
+  "calendar.seo_description": "Monthly schedule of brevets and cycling fests in Belarus: start dates, distances, and registration links.",
   "calendar.loading": "Loading season schedule…",
   "calendar.actions.season": "Season {year}",
   "calendar.actions.season_label": "Select season",

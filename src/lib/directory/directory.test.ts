@@ -7,6 +7,8 @@ import {
   filterDirectoryEvents,
   listDirectoryClubs,
   listDirectoryEvents,
+  listExternalDirectoryClubs,
+  listExternalDirectoryEvents,
   parseExternalClubsArray,
   parseExternalClubsFile,
   parseExternalEventsArray,
@@ -1008,5 +1010,20 @@ describe('Directory sample fixtures & production guard', () => {
     expect(externalClub?.city).toBe('Gomel');
     expect(externalClub?.ridersCount).toBe(128);
     expect(externalClub?.seasonKm).toBe(61000);
+  });
+
+  it('reads sorted external clubs and events synchronously without Brevly RPC calls', () => {
+    const clubs = listExternalDirectoryClubs({
+      seasonYear: 2027,
+      now: new Date('2027-01-01T00:00:00Z'),
+    });
+    const events = listExternalDirectoryEvents(2027);
+    expect(clubs.length).toBeGreaterThan(0);
+    expect(events.length).toBeGreaterThan(0);
+    expect(clubs.every((club) => club.source === 'external')).toBe(true);
+    expect(events.every((event) => event.source === 'external')).toBe(true);
+    expect(clubs.map((club) => club.acpCode)).toEqual(
+      [...clubs.map((club) => club.acpCode)].sort()
+    );
   });
 });

@@ -24,7 +24,6 @@ import Layout from '../../layouts/Layout.astro';
 import { glassEventAttrs } from '../../lib/analytics';
 import type { BrevlyLocale } from '../../lib/brevly';
 import { listDirectoryClubs, listDirectoryEvents } from '../../lib/directory';
-import { buildAlternateUrls } from '../../lib/seo';
 import AlertsCard from '../calendar/AlertsCard.astro';
 import { getDefaultSeasonYear } from '../calendar/calendar-helpers';
 import { getClubInitials } from '../club/format';
@@ -57,7 +56,6 @@ const activeTab = parseSearchTab(Astro.url.searchParams.get('tab'));
 const baseSearchPath = translatePath('/search', locale);
 const origin = Astro.site?.toString() ?? Astro.url.origin;
 const canonicalUrl = new URL(baseSearchPath, origin).href;
-const alternateUrls = buildAlternateUrls('/search', origin, translatePath);
 
 const now = new Date();
 const learnPages = await getLearnPages(locale);
@@ -154,7 +152,6 @@ const learnIconComponents = {
   title={pageTitle}
   description={pageDescription}
   canonicalUrl={canonicalUrl}
-  alternateUrls={alternateUrls}
   robots="noindex, follow"
 >
   <section class="bg-brand-band w-full py-5 sm:py-10">
@@ -194,6 +191,7 @@ const learnIconComponents = {
         {query !== '' && (
           <a
             href={buildSearchHref(baseSearchPath, { q: '', tab: 'all' })}
+            rel="nofollow"
             aria-label={t('search.clear')}
             class="bg-surface-muted text-text hover:bg-border-strong active:bg-border-strong active:inset-shadow-pressed flex size-8 shrink-0 items-center justify-center rounded-full transition-colors"
           >
@@ -220,6 +218,7 @@ const learnIconComponents = {
                     q: query,
                     tab: tab.id,
                   })}
+                  rel="nofollow"
                   aria-current={isActive ? 'page' : undefined}
                   class:list={[
                     'rounded-button font-body active:inset-shadow-pressed inline-flex h-8 shrink-0 items-center gap-2 px-3.5 text-[12px] font-semibold tracking-[0.8px] whitespace-nowrap uppercase transition-colors sm:h-9',
@@ -251,6 +250,7 @@ const learnIconComponents = {
           {suggestionChips.map((chip) => (
             <a
               href={buildSearchHref(baseSearchPath, { q: chip })}
+              rel="nofollow"
               {...glassEventAttrs('search_submitted', {
                 source: 'suggestion',
                 tab: activeTab,
@@ -352,6 +352,7 @@ const learnIconComponents = {
                               q: query,
                               tab: 'events',
                             })}
+                            rel="nofollow"
                             class="font-body text-brand-accent hover:text-brand-accent-hover inline-flex items-center gap-1.5 rounded-[4px] text-[12px] font-semibold tracking-[1px] uppercase transition-colors"
                           >
                             <span>
@@ -397,6 +398,7 @@ const learnIconComponents = {
                               q: query,
                               tab: 'clubs',
                             })}
+                            rel="nofollow"
                             class="font-body text-brand-accent hover:text-brand-accent-hover inline-flex items-center gap-1.5 rounded-[4px] text-[12px] font-semibold tracking-[1px] uppercase transition-colors"
                           >
                             <span>
@@ -542,6 +544,7 @@ const learnIconComponents = {
                               q: query,
                               tab: 'guide',
                             })}
+                            rel="nofollow"
                             class="font-body text-brand-accent hover:text-brand-accent-hover inline-flex items-center gap-1.5 rounded-[4px] text-[12px] font-semibold tracking-[1px] uppercase transition-colors"
                           >
                             <span>

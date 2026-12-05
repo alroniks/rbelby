@@ -9,7 +9,7 @@ This document serves as your guide to contributing to the codebase.
 Our goal is to build a "ready, alive website" that minimizes technical debt and maximizes content velocity. To achieve this, we treat **Content as Data**: Brevly owns event data, the repo owns editorial content.
 
 - Club organizers manage events in [Brevly](https://brevly.app); the site renders them live from Brevly's public API.
-- Editors manage Learn pages and site config as markdown/JSON in Obsidian.
+- Editors manage Learn pages and site config as Markdown and JSON in `rbelby/`.
 - AI coding agents accelerate our development workflow.
 
 For the strict technical rules, read our **[Constitution](docs/CONSTITUTION.md)**.

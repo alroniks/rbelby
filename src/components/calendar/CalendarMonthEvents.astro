@@ -25,7 +25,13 @@ const { monthKey, rides, fests, lang, now } = Astro.props;
 {rides.length > 0 && (
   <div class="bg-surface border-border overflow-hidden rounded-lg border-2">
     {rides.map((event) => (
-      <EventRow event={event} lang={lang} now={now} variant="calendar" />
+      <EventRow
+        event={event}
+        lang={lang}
+        now={now}
+        variant="calendar"
+        anchorId={event.key}
+      />
     ))}
   </div>
 )}

@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import legacyEventRedirects from '../../rbelby/data/legacy-event-redirects.json';
 import { BREVLY_URLS } from '../config';
-import { CLUB_SLUG_MAP, resolveLegacyRedirect } from './redirects';
+import {
+  CLUB_SLUG_MAP,
+  resolveCanonicalRedirect,
+  resolveLegacyRedirect,
+} from './redirects';
 
 describe('resolveLegacyRedirect', () => {
   it('exports an empty default CLUB_SLUG_MAP until clubs are mapped', () => {
@@ -99,25 +104,27 @@ describe('resolveLegacyRedirect', () => {
     });
 
     it('passes through numeric /riders/<id> and redirects /riders and legacy rider slugs to localized home', () => {
+      const localizedHome = prefix || '/';
       expect(
         resolveLegacyRedirect(`${prefix}/riders/8100000000001`)
       ).toBeNull();
       expect(
         resolveLegacyRedirect(`${prefix}/riders/8100000000001/`)
       ).toBeNull();
-      expect(resolveLegacyRedirect(`${prefix}/riders`)).toBe(`${prefix}/`);
-      expect(resolveLegacyRedirect(`${prefix}/riders/`)).toBe(`${prefix}/`);
+      expect(resolveLegacyRedirect(`${prefix}/riders`)).toBe(localizedHome);
+      expect(resolveLegacyRedirect(`${prefix}/riders/`)).toBe(localizedHome);
       expect(resolveLegacyRedirect(`${prefix}/riders/ivan-ivanov`)).toBe(
-        `${prefix}/`
+        localizedHome
       );
     });
 
     it('redirects /journal and /journal/* to localized home', () => {
-      expect(resolveLegacyRedirect(`${prefix}/journal`)).toBe(`${prefix}/`);
-      expect(resolveLegacyRedirect(`${prefix}/journal/`)).toBe(`${prefix}/`);
+      const localizedHome = prefix || '/';
+      expect(resolveLegacyRedirect(`${prefix}/journal`)).toBe(localizedHome);
+      expect(resolveLegacyRedirect(`${prefix}/journal/`)).toBe(localizedHome);
       expect(
         resolveLegacyRedirect(`${prefix}/journal/2026/season-opening`)
-      ).toBe(`${prefix}/`);
+      ).toBe(localizedHome);
     });
 
     it('redirects /about, /rules, and /faq to /learn/*', () => {
@@ -180,5 +187,74 @@ describe('resolveLegacyRedirect', () => {
   it('does not treat locale-prefixed words like /belarus as /be locale', () => {
     expect(resolveLegacyRedirect('/belarus')).toBeNull();
     expect(resolveLegacyRedirect('/english/events')).toBeNull();
+  });
+
+  it('validates all entries in legacy-event-redirects.json and resolves them across locales', () => {
+    const entries = Object.entries(legacyEventRedirects);
+    expect(entries.length).toBeGreaterThan(0);
+    for (const [slug, url] of entries) {
+      expect(slug).toMatch(/^\d{4}\/[a-z0-9-]+$/);
+      expect(() => new URL(url)).not.toThrow();
+      expect(new URL(url).protocol).toBe('https:');
+      for (const prefix of ['', '/be', '/en']) {
+        expect(resolveLegacyRedirect(`${prefix}/events/${slug}`)).toBe(url);
+        expect(resolveLegacyRedirect(`${prefix}/events/${slug}/`)).toBe(url);
+      }
+    }
+  });
+});
+
+describe('resolveCanonicalRedirect', () => {
+  it('normalizes trailing slashes on known canonical routes while preserving query strings', () => {
+    expect(resolveCanonicalRedirect('/be/')).toBe('/be');
+    expect(resolveCanonicalRedirect('/en/', '?filter=open')).toBe(
+      '/en?filter=open'
+    );
+    expect(resolveCanonicalRedirect('/calendar/', '?season=2026')).toBe(
+      '/calendar?season=2026'
+    );
+    expect(resolveCanonicalRedirect('/be/clubs/')).toBe('/be/clubs');
+    expect(resolveCanonicalRedirect('/en/search/', '?q=200')).toBe(
+      '/en/search?q=200'
+    );
+    expect(resolveCanonicalRedirect('/learn/')).toBe('/learn');
+    expect(resolveCanonicalRedirect('/be/learn/about/')).toBe(
+      '/be/learn/about'
+    );
+    expect(resolveCanonicalRedirect('/events/4100000000001/')).toBe(
+      '/events/4100000000001'
+    );
+    expect(
+      resolveCanonicalRedirect(
+        '/events/4100000000001/results/',
+        '?filter=finished'
+      )
+    ).toBe('/events/4100000000001/results?filter=finished');
+    expect(resolveCanonicalRedirect('/clubs/2100000000001/')).toBe(
+      '/clubs/2100000000001'
+    );
+    expect(resolveCanonicalRedirect('/riders/8100000000001/')).toBe(
+      '/riders/8100000000001'
+    );
+    expect(resolveCanonicalRedirect('/results/6100000000001/')).toBe(
+      '/results/6100000000001'
+    );
+  });
+
+  it('prefers legacy 301 targets before trailing-slash normalization', () => {
+    expect(resolveCanonicalRedirect('/be/riders/')).toBe('/be');
+    expect(resolveCanonicalRedirect('/be/events/2026/zhirovichskij/')).toBe(
+      'https://poehali.net/event/1000/'
+    );
+  });
+
+  it('ignores root, already-canonical URLs, unmapped 404 paths, and protocol-relative inputs', () => {
+    expect(resolveCanonicalRedirect('/')).toBeNull();
+    expect(resolveCanonicalRedirect('/calendar', '?season=2026')).toBeNull();
+    expect(
+      resolveCanonicalRedirect('/be/events/2026/retired-slug/')
+    ).toBeNull();
+    expect(resolveCanonicalRedirect('/nonexistent-page/')).toBeNull();
+    expect(resolveCanonicalRedirect('//evil.com/')).toBeNull();
   });
 });

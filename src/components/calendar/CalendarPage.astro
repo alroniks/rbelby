@@ -87,7 +87,7 @@ const robotsDirective = hasIndexBlockingQueryParams(Astro.url.searchParams, [
   : undefined;
 const collectionJsonLdHtml = serializeJsonLd(
   buildCollectionPageJsonLd({
-    name: pageTitle,
+    name: seoTitle,
     description: t('calendar.seo_description'),
     url: canonicalUrl,
     inLanguage: lang,

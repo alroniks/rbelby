@@ -1,6 +1,5 @@
 src/components/icons.json
 .changeset/*.md
-rbelby/.obsidian/
 dist/
 .astro/
 design/

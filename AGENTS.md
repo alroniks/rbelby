@@ -42,7 +42,7 @@ When building or testing locally:
 
 - `src/lib/brevly/`: The only client for Brevly's public read API (events, clubs, results, riders).
 - `src/lib/directory/`: Merges live Brevly clubs and events with external ACP directory JSON from `rbelby/data/`.
-- `rbelby/`: The Obsidian Vault with editorial content (Learn pages, authors, flat per-locale site config in `rbelby/site/`).
+- `rbelby/`: Repository content directory with editorial Markdown and JSON (Learn pages, authors, flat per-locale site config in `rbelby/site/`).
 - `src/content.config.ts`: Defines how Astro loads content from `rbelby/`.
 - `DESIGN.md`: Semantic colour, typography, radius, and interaction tokens (raw `rb-*` palette tokens are forbidden outside `src/styles/global.css`).
 - `GLOSSARY.md`: Canonical domain vocabulary for the project.
