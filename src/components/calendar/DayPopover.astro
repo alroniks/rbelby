@@ -74,10 +74,10 @@ const KIND_TYPE_PILL_MAP: Record<RenderedPopoverItem['kind'], string> = {
   hidden={!preview}
   data-day-popover={preview ? undefined : ''}
   class:list={[
-    'bg-surface border-border-strong overflow-hidden rounded-md border text-left',
+    'border-border-strong overflow-hidden rounded-md border text-left',
     preview
-      ? 'shadow-popover w-[min(356px,calc(100vw-2rem))]'
-      : 'w-full sm:absolute sm:z-30 sm:w-[min(356px,calc(100vw-2rem))] sm:shadow-popover',
+      ? 'bg-surface shadow-popover w-[min(356px,calc(100vw-2rem))]'
+      : 'bg-surface-page sm:bg-surface w-full sm:absolute sm:z-30 sm:w-[min(356px,calc(100vw-2rem))] sm:shadow-popover',
     className,
   ]}
 >

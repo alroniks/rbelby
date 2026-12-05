@@ -8,22 +8,17 @@
 import {
   ArrowRight,
   Award,
-  Check,
   ChevronRight,
   CircleMinus,
   Clock,
-  Download,
   Flag,
-  Link,
   Mountain,
   Radio,
   Route,
-  Send,
   TimerOff,
 } from '@lucide/astro';
 import { useTranslatedPath, useTranslations } from '../../i18n/utils';
 import Layout from '../../layouts/Layout.astro';
-import { glassEventAttrs } from '../../lib/analytics';
 import type {
   BrevlyLocale,
   BrevlyResult,
@@ -49,7 +44,9 @@ import {
   formatNumber,
   pluralizeCount,
 } from '../event/event-page';
+import ResultEventLink from './ResultEventLink.astro';
 import ResultImpact, { type ResultImpactMilestone } from './ResultImpact.astro';
+import ShareStudio from './ShareStudio.astro';
 import {
   MINSK_TIME_ZONE,
   buildControlCheckInSteps,
@@ -496,7 +493,7 @@ if (entryStatus === 'finished' && event && entry) {
           </>
         )}
 
-        <div class="relative mx-auto flex min-h-[340px] w-full max-w-[1440px] flex-col justify-between gap-10 px-4 pt-7 pb-12 sm:min-h-[400px] sm:px-8 lg:px-12 xl:px-[120px]">
+        <div class="relative mx-auto flex min-h-0 w-full max-w-[1440px] flex-col justify-between gap-4 px-4 pt-5 pb-6 sm:min-h-[400px] sm:gap-10 sm:px-8 sm:pt-7 sm:pb-12 lg:px-12 xl:px-[120px]">
           <nav aria-label={t('breadcrumbs.label')}>
             <ol class="flex flex-wrap items-center gap-2">
               {crumbs.map((crumb, index) => {
@@ -562,7 +559,7 @@ if (entryStatus === 'finished' && event && entry) {
               <div class="flex items-center gap-3">
                 <div
                   aria-hidden="true"
-                  class="bg-brand-on-ink text-brand-ink flex size-11 shrink-0 items-center justify-center rounded-full text-[15px] leading-none font-black sm:size-12 sm:text-[16px]"
+                  class="bg-brand-on-ink text-brand-ink flex size-[38px] shrink-0 items-center justify-center rounded-full text-[13px] leading-none font-black sm:size-12 sm:text-[16px]"
                 >
                   <span class="heading-badge-text">
                     {getInitials(entry.riderName)}
@@ -598,13 +595,29 @@ if (entryStatus === 'finished' && event && entry) {
             </div>
 
             <div class="flex shrink-0 flex-col items-start gap-1 lg:items-end">
-              <span class="font-heading text-brand-accent-on-dark text-[64px] leading-[0.9] font-black sm:text-[96px] lg:text-[120px]">
+              <span class="font-heading text-brand-accent-on-dark text-[48px] leading-[0.9] font-black sm:text-[96px] lg:text-[120px]">
                 {elapsedLabel}
               </span>
-              <span class="font-body text-brand-on-ink/75 text-[14px] font-semibold">
+              <span class="font-body text-brand-on-ink/75 text-[13px] font-semibold sm:text-[14px]">
                 {entryStatus === 'live'
                   ? t('results.table.on_course')
-                  : t('results.ride.official_time_label')}
+                  : finishMargin !== undefined
+                    ? interpolateMessage(
+                        t(
+                          finishMargin >= 0
+                            ? 'results.ride.official_in_hand'
+                            : 'results.ride.official_over_limit'
+                        ),
+                        {
+                          time:
+                            formatUnsignedDuration(
+                              Math.abs(finishMargin),
+                              locale,
+                              'compact'
+                            ) ?? '',
+                        }
+                      )
+                    : t('results.ride.official_time_label')}
               </span>
             </div>
           </div>
@@ -669,199 +682,58 @@ if (entryStatus === 'finished' && event && entry) {
             </div>
 
             <aside class="flex min-w-0 w-full flex-col gap-4 lg:sticky lg:top-6">
-              <div class="bg-surface border-border flex w-full flex-col gap-4 rounded-lg border-2 p-5 sm:p-6">
-                <h2 class="font-heading text-text text-[18px] leading-tight font-black uppercase">
-                  {t('results.ride.share_title')}
-                </h2>
-
-                <div class="flex justify-center py-1">
-                  <div class="on-dark bg-brand-ink-deep relative flex aspect-[9/16] w-full max-w-[260px] flex-col justify-between overflow-hidden rounded-md p-5">
-                    {event.coverImageUrl ? (
-                      <>
-                        <img
-                          src={event.coverImageUrl}
-                          alt=""
-                          aria-hidden="true"
-                          class="pointer-events-none absolute inset-0 size-full object-cover"
-                        />
-                        <div
-                          aria-hidden="true"
-                          class="pointer-events-none absolute inset-0 bg-gradient-to-b from-brand-ink-deep/20 via-brand-ink-deep/55 to-brand-ink-deep/95"
-                        />
-                      </>
-                    ) : (
-                      <div
-                        aria-hidden="true"
-                        class="pointer-events-none absolute inset-0 bg-[linear-gradient(155deg,var(--color-brand-accent)_0%,var(--color-brand-ink-deep)_55%,var(--color-brand-ink)_100%)] opacity-95"
-                      />
-                    )}
-
-                    <div class="relative flex items-center justify-between">
-                      <img
-                        src="/rbel-icon.png"
-                        alt="rbel.by"
-                        width="34"
-                        height="26"
-                        class="h-[26px] w-[34px] object-contain"
-                      />
-                      <span class="font-body text-brand-on-ink text-[12px] font-bold">
-                        rbel.by
-                      </span>
-                    </div>
-
-                    <div class="relative flex flex-col gap-2">
-                      <span class="bg-brand-accent-on-dark text-brand-on-accent-on-dark rounded-button font-body inline-flex w-fit items-center px-2.5 py-1 text-[10px] leading-none font-extrabold tracking-[1px] uppercase">
-                        <span class="badge-text">{statusLabel}</span>
-                      </span>
-                      <p class="font-heading text-brand-on-ink text-[26px] leading-none font-black uppercase wrap-break-word">
-                        {event.name}
-                      </p>
-                      <p class="font-body text-brand-on-ink/75 text-[12px] font-semibold">
-                        {[
-                          eventDateText,
-                          `${formatNumber(entry.distanceKm, locale)} ${t('event.unit.km')}`,
-                        ]
-                          .filter(Boolean)
-                          .join(', ')}
-                      </p>
-                      <p class="font-heading text-brand-accent-on-dark pt-1 text-[64px] leading-[0.9] font-black">
-                        {elapsedLabel}
-                      </p>
-                      <p class="font-body text-brand-on-ink/75 text-[11px] font-semibold">
-                        {entryStatus === 'live'
-                          ? t('results.table.on_course')
-                          : t('results.ride.official_time_label')}
-                      </p>
-                    </div>
-
-                    <div class="border-brand-on-ink/20 relative flex flex-col gap-0.5 border-t pt-3">
-                      <p class="font-heading text-brand-on-ink text-[15px] leading-tight font-black uppercase wrap-break-word">
-                        {entry.riderName}
-                      </p>
-                      <p class="font-body text-brand-on-ink/65 text-[10px] font-medium">
-                        {[clubName, `${t('footer.powered_by')} Brevly`]
-                          .filter(Boolean)
-                          .join(', ')}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="grid grid-cols-2 gap-2">
-                  <a
-                    href={telegramShareHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    {...glassEventAttrs('content_shared', {
-                      target: 'ride_result',
-                      method: 'telegram',
-                      event_id: event.id,
-                      locale,
-                    })}
-                    class="border-border-strong text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-flex h-10 min-w-0 items-center justify-center gap-2 border px-3 text-[13px] font-semibold transition-colors"
-                  >
-                    <Send size={14} aria-hidden="true" class="shrink-0" />
-                    <span>{t('event.share.telegram')}</span>
-                  </a>
-
-                  <button
-                    type="button"
-                    data-copy-ride-link
-                    data-copy-url={canonicalUrl}
-                    data-share-target="ride_result"
-                    data-share-event-id={event.id}
-                    data-share-locale={locale}
-                    class="border-border-strong text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-grid h-10 min-w-0 cursor-pointer grid-cols-[minmax(0,1fr)] items-center justify-items-center border px-3 text-[13px] font-semibold transition-colors"
-                  >
-                    <span
-                      data-copy-state="idle"
-                      class="col-start-1 row-start-1 inline-flex max-w-full items-center justify-center gap-2"
-                    >
-                      <Link size={14} aria-hidden="true" class="shrink-0" />
-                      <span>{t('event.share.copy_link')}</span>
-                    </span>
-                    <span
-                      data-copy-state="done"
-                      aria-hidden="true"
-                      class="invisible col-start-1 row-start-1 inline-flex max-w-full items-center justify-center gap-2"
-                    >
-                      <Check
-                        size={14}
-                        aria-hidden="true"
-                        class="text-status-success shrink-0"
-                      />
-                      <span>{t('event.share.copied')}</span>
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    disabled
-                    title={t('common.soon')}
-                    class="border-border-strong text-text rounded-button font-body inline-flex h-10 min-w-0 cursor-not-allowed items-center justify-center gap-2 border px-3 text-[13px] font-semibold opacity-45"
-                  >
-                    <svg
-                      class="size-3.5 shrink-0"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      aria-hidden="true"
-                    >
-                      <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
-                      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-                      <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
-                    </svg>
-                    <span>{t('results.ride.story_btn')}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    disabled
-                    title={t('common.soon')}
-                    class="border-border-strong text-text rounded-button font-body inline-flex h-10 min-w-0 cursor-not-allowed items-center justify-center gap-2 border px-3 text-[13px] font-semibold opacity-45"
-                  >
-                    <Download size={14} aria-hidden="true" class="shrink-0" />
-                    <span>{t('results.ride.save_image_btn')}</span>
-                  </button>
-                </div>
-              </div>
+              <ShareStudio
+                locale={locale}
+                eventId={event.id}
+                eventName={event.name}
+                riderName={entry.riderName}
+                clubName={clubName}
+                coverImageUrl={event.coverImageUrl}
+                statusLabel={statusLabel}
+                dateText={eventDateText}
+                distanceText={`${formatNumber(entry.distanceKm, locale)} ${t('event.unit.km')}`}
+                elevationText={
+                  matchedTrack?.elevationM !== undefined &&
+                  matchedTrack.elevationM > 0
+                    ? `${formatNumber(matchedTrack.elevationM, locale)} ${t('event.unit.m')}`
+                    : undefined
+                }
+                controlsText={
+                  controlSteps.length > 0
+                    ? interpolateMessage(t('results.ride.facts.controls_of'), {
+                        checked: checkedSteps.length,
+                        total: controlSteps.length,
+                      })
+                    : undefined
+                }
+                elapsedLabel={elapsedLabel}
+                officialTimeLabel={
+                  entryStatus === 'live'
+                    ? t('results.table.on_course')
+                    : t('results.ride.official_time_label')
+                }
+                marginText={finishMarginLabel}
+                homologationNumber={entry.homologationNumber}
+                canonicalUrl={canonicalUrl}
+                telegramHref={telegramShareHref}
+              />
 
               <SupportCard
                 title={t('results.ride.support_title')}
                 class="max-w-none"
               />
 
-              <section class="bg-surface border-border flex w-full flex-col gap-2.5 rounded-lg border-2 p-5 sm:p-6">
-                <p class="font-body text-text-subtle text-[11px] leading-none font-bold tracking-[1.2px] uppercase">
-                  {t('results.ride.event_eyebrow')}
-                </p>
-                <h2 class="font-heading text-text text-[20px] leading-tight font-extrabold wrap-break-word">
-                  {event.name}
-                </h2>
-                {eventCardMeta.length > 0 && (
-                  <p class="font-body text-text-muted text-[13px] font-medium">
-                    {eventCardMeta.join(', ')}
-                  </p>
-                )}
-                <div class="flex flex-wrap items-center gap-4 pt-1">
-                  <a
-                    href={allResultsHref}
-                    class="font-body text-brand-accent inline-flex items-center gap-1.5 rounded-[4px] text-[12px] font-semibold tracking-[1px] uppercase underline-offset-4 hover:underline"
-                  >
-                    <span>{t('results.ride.all_results')}</span>
-                    <ArrowRight size={14} aria-hidden="true" class="shrink-0" />
-                  </a>
-                  <a
-                    href={eventHref}
-                    class="font-body text-text-muted hover:text-text inline-flex items-center gap-1.5 rounded-[4px] text-[12px] font-semibold tracking-[1px] uppercase underline-offset-4 hover:underline"
-                  >
-                    <span>{t('results.ride.event_details')}</span>
-                  </a>
-                </div>
-              </section>
+              <ResultEventLink
+                locale={locale}
+                eventName={event.name}
+                metaText={
+                  eventCardMeta.length > 0
+                    ? eventCardMeta.join(', ')
+                    : undefined
+                }
+                allResultsHref={allResultsHref}
+                eventHref={eventHref}
+              />
             </aside>
           </div>
 
@@ -877,32 +749,3 @@ if (entryStatus === 'finished' && event && entry) {
     </Layout>
   )
 )}
-
-<script>
-  import { captureCopyShare } from '../../lib/analytics';
-  import { showStackedButtonFeedback } from '../../lib/button-feedback';
-
-  const bindRideCopyButtons = () => {
-    document
-      .querySelectorAll<HTMLButtonElement>('[data-copy-ride-link]')
-      .forEach((btn) => {
-        if (btn.dataset.bound === '1') return;
-        btn.dataset.bound = '1';
-
-        btn.addEventListener('click', async () => {
-          const url = btn.dataset.copyUrl || window.location.href;
-
-          try {
-            await navigator.clipboard.writeText(url);
-            captureCopyShare(btn);
-            showStackedButtonFeedback(btn);
-          } catch {
-            // Clipboard permission denied or unavailable; leave URL unchanged.
-          }
-        });
-      });
-  };
-
-  bindRideCopyButtons();
-  document.addEventListener('astro:page-load', bindRideCopyButtons);
-</script>

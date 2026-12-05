@@ -84,7 +84,7 @@ const jsonLdHtml = serializeJsonLd(jsonLd);
 
     <section
       id="next-starts"
-      class="mx-auto flex w-full max-w-[1440px] scroll-mt-8 flex-col gap-7 px-4 py-14 sm:px-8 sm:py-[72px] lg:px-12 xl:px-[120px]"
+      class="mx-auto flex w-full max-w-[1440px] scroll-mt-8 flex-col gap-5 px-4 py-8 sm:gap-7 sm:px-8 sm:py-[72px] lg:px-12 xl:px-[120px]"
     >
       <NextStarts server:defer lang={lang} pageHref={pageHref}>
         <div slot="fallback" class="flex flex-col gap-7">
@@ -107,7 +107,7 @@ const jsonLdHtml = serializeJsonLd(jsonLd);
 
     <HowItWorks content={howItWorks} />
 
-    <section class="mx-auto flex w-full max-w-[1440px] flex-col gap-9 px-4 py-14 sm:px-8 sm:py-[72px] lg:px-12 xl:px-[120px]">
+    <section class="mx-auto flex w-full max-w-[1440px] flex-col gap-5 px-4 py-8 sm:gap-9 sm:px-8 sm:py-[72px] lg:px-12 xl:px-[120px]">
       <SectionHeader
         eyebrow={t('home.clubs.eyebrow')}
         title={t('home.clubs.title')}
@@ -117,7 +117,7 @@ const jsonLdHtml = serializeJsonLd(jsonLd);
       <ClubsSection server:defer lang={lang} pageHref={pageHref} />
     </section>
 
-    <section class="mx-auto grid w-full max-w-[1440px] grid-cols-1 gap-6 px-4 py-14 sm:px-8 lg:grid-cols-2 lg:px-12 xl:px-[120px]">
+    <section class="mx-auto grid w-full max-w-[1440px] grid-cols-1 gap-5 px-4 py-8 sm:gap-6 sm:px-8 sm:py-14 lg:grid-cols-2 lg:px-12 xl:px-[120px]">
       <CtaBand
         variant="card"
         eyebrow={t('home.cta.eyebrow')}

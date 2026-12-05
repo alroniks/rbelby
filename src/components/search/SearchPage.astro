@@ -31,6 +31,7 @@ import { getClubInitials } from '../club/format';
 import Banner from '../common/Banner.astro';
 import EmptyState from '../common/EmptyState.astro';
 import EventRow from '../common/EventRow.astro';
+import SearchTips from '../common/SearchTips.astro';
 import { formatMessage, selectPluralForm } from '../common/event-helpers';
 import {
   ALL_GROUP_LIMIT,
@@ -58,7 +59,6 @@ const hasSearchParams = hasIndexBlockingQueryParams(Astro.url.searchParams, [
 ]);
 
 const baseSearchPath = translatePath('/search', locale);
-const calendarHref = translatePath('/calendar', locale);
 const origin = Astro.site?.toString() ?? Astro.url.origin;
 const canonicalUrl = new URL(baseSearchPath, origin).href;
 const alternateUrls = buildAlternateUrls('/search', origin, translatePath);
@@ -159,8 +159,8 @@ const learnIconComponents = {
   alternateUrls={alternateUrls}
   robots={hasSearchParams ? 'noindex, follow' : undefined}
 >
-  <section class="bg-brand-band w-full py-10">
-    <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-5 px-4 sm:px-8 lg:px-12 xl:px-[120px]">
+  <section class="bg-brand-band w-full py-5 sm:py-10">
+    <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-3 px-4 sm:gap-5 sm:px-8 lg:px-12 xl:px-[120px]">
       <h1 class="sr-only">{t('search.title')}</h1>
 
       <form
@@ -170,7 +170,7 @@ const learnIconComponents = {
         data-search-form
         data-search-tab={activeTab}
         data-search-locale={locale}
-        class="border-brand-accent bg-surface has-[input:focus-visible]:outline-brand-ink rounded-button flex h-16 w-full items-center gap-3.5 border-2 px-5 has-[input:focus-visible]:outline-3 sm:px-6"
+        class="border-brand-accent bg-surface has-[input:focus-visible]:outline-brand-ink rounded-button flex h-12 w-full items-center gap-2.5 border-2 px-4 has-[input:focus-visible]:outline-3 sm:h-16 sm:gap-3.5 sm:px-6"
       >
         {activeTab !== 'all' && (
           <input type="hidden" name="tab" value={activeTab} />
@@ -179,9 +179,9 @@ const learnIconComponents = {
           {t('search.input_label')}
         </label>
         <Search
-          size={22}
+          size={20}
           aria-hidden="true"
-          class="text-brand-accent shrink-0"
+          class="text-brand-accent shrink-0 sm:size-[22px]"
         />
         <input
           id="site-search-input"
@@ -191,7 +191,7 @@ const learnIconComponents = {
           placeholder={t('search.placeholder')}
           autofocus={!query}
           autocomplete="off"
-          class="font-heading text-text placeholder:text-text-subtle top-0 h-full min-w-0 flex-1 appearance-none bg-transparent pt-1 pb-0 text-[20px] leading-none font-bold focus:outline-none focus-visible:outline-none sm:text-[24px] [&::-webkit-search-cancel-button]:hidden"
+          class="font-heading text-text placeholder:text-text-subtle top-0 h-full min-w-0 flex-1 appearance-none bg-transparent pt-1 pb-0 text-[18px] leading-none font-bold focus:outline-none focus-visible:outline-none sm:text-[24px] [&::-webkit-search-cancel-button]:hidden"
         />
         {query !== '' && (
           <a
@@ -212,7 +212,7 @@ const learnIconComponents = {
 
           <nav
             aria-label={t('search.tabs_label')}
-            class="flex flex-wrap items-center gap-2"
+            class="flex flex-nowrap items-center gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:flex-wrap sm:overflow-visible sm:pb-0"
           >
             {tabs.map((tab) => {
               const isActive = activeTab === tab.id;
@@ -224,7 +224,7 @@ const learnIconComponents = {
                   })}
                   aria-current={isActive ? 'page' : undefined}
                   class:list={[
-                    'rounded-button font-body active:inset-shadow-pressed inline-flex h-9 items-center gap-2 px-3.5 text-[12px] font-semibold tracking-[0.8px] uppercase transition-colors',
+                    'rounded-button font-body active:inset-shadow-pressed inline-flex h-8 shrink-0 items-center gap-2 px-3.5 text-[12px] font-semibold tracking-[0.8px] whitespace-nowrap uppercase transition-colors sm:h-9',
                     isActive
                       ? 'bg-brand-ink text-brand-on-ink'
                       : 'bg-surface border-border-strong text-text hover:bg-surface-hover border',
@@ -594,21 +594,7 @@ const learnIconComponents = {
       </div>
 
       <aside class="flex min-w-0 w-full flex-col gap-4 lg:sticky lg:top-6">
-        <div class="bg-surface border-border flex flex-col gap-3 rounded-lg border-2 p-5 sm:p-6">
-          <h2 class="font-heading text-text text-[18px] leading-tight font-black uppercase">
-            {t('search.tips.title')}
-          </h2>
-          <p class="font-body text-text-muted text-[14px] leading-[1.55]">
-            {t('search.tips.body')}
-          </p>
-          <a
-            href={calendarHref}
-            class="border-brand-accent text-brand-accent hover:bg-brand-accent-tint active:bg-brand-accent-tint active:inset-shadow-pressed rounded-button font-body inline-flex h-auto min-h-11 w-fit max-w-full items-center justify-center gap-2 border px-[18px] py-2.5 text-center text-[12px] leading-tight font-semibold tracking-[1px] whitespace-normal uppercase transition-colors sm:h-11 sm:py-0 sm:whitespace-nowrap"
-          >
-            <span>{t('search.tips.cta')}</span>
-            <ArrowRight size={14} aria-hidden="true" class="shrink-0" />
-          </a>
-        </div>
+        <SearchTips locale={locale} />
 
         <AlertsCard lang={locale} />
       </aside>

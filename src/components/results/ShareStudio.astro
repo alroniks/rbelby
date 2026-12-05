@@ -1,0 +1,691 @@
+---
+/**
+ * ShareStudio per design/rbelby.pen: `Block / Result / Share Studio` (`A221a`).
+ * Features the `STORY / POST / LINK CARD` 32px format switcher, live `.on-dark` Story (`oTBjH`)
+ * & Post (`G7cFJi`) previews + Link preview, Canvas PNG export (`result-share-poster.ts`),
+ * Web Share / Instagram action, Telegram share link, and Copy link button.
+ */
+import { Check, Download, Link, Send } from '@lucide/astro';
+import { useTranslations } from '../../i18n/utils';
+import { glassEventAttrs } from '../../lib/analytics';
+import type { BrevlyLocale } from '../../lib/brevly';
+import {
+  buildResultPosterCopy,
+  buildResultPosterFilename,
+} from './result-share-poster';
+
+interface Props {
+  locale: BrevlyLocale;
+  eventId: string;
+  eventName: string;
+  riderName: string;
+  clubName?: string;
+  coverImageUrl?: string;
+  statusLabel: string;
+  dateText?: string;
+  distanceText: string;
+  elevationText?: string;
+  controlsText?: string;
+  elapsedLabel: string;
+  officialTimeLabel: string;
+  marginText?: string;
+  homologationNumber?: string;
+  canonicalUrl: string;
+  telegramHref: string;
+  class?: string;
+}
+
+const {
+  locale,
+  eventId,
+  eventName,
+  riderName,
+  clubName,
+  coverImageUrl,
+  statusLabel,
+  dateText,
+  distanceText,
+  elevationText,
+  controlsText,
+  elapsedLabel,
+  officialTimeLabel,
+  marginText,
+  homologationNumber,
+  canonicalUrl,
+  telegramHref,
+  class: className,
+} = Astro.props;
+
+const t = useTranslations(locale);
+
+const posterPayload = JSON.stringify({
+  statusLabel,
+  riderName,
+  eventName,
+  clubName,
+  coverImageUrl,
+  distanceText,
+  elevationText,
+  controlsText,
+  officialTime: elapsedLabel,
+  officialTimeLabel,
+  marginText,
+  homologationNumber,
+  dateText,
+  canonicalUrl,
+  brandName: t('site.brand_name'),
+  poweredByLabel: t('footer.powered_by'),
+});
+
+const rawStudioKey =
+  canonicalUrl.match(/\/results\/([^/?#]+)/)?.[1] ?? eventId ?? 'ride';
+const studioId = `share-studio-${rawStudioKey.replace(/[^a-zA-Z0-9_-]/g, '')}`;
+
+const { metaLine, timeSubLine, footerMeta } = buildResultPosterCopy({
+  statusLabel,
+  dateText,
+  distanceText,
+  officialTimeLabel,
+  marginText,
+  clubName,
+  poweredByLabel: t('footer.powered_by'),
+});
+const shortHostPath = canonicalUrl
+  .replace(/^https?:\/\//i, '')
+  .replace(/^www\./i, '');
+---
+
+<section
+  data-share-studio
+  data-poster-payload={posterPayload}
+  data-active-format="story"
+  data-event-id={eventId}
+  data-locale={locale}
+  data-filename-story={buildResultPosterFilename(canonicalUrl, 'story')}
+  data-filename-post={buildResultPosterFilename(canonicalUrl, 'post')}
+  class:list={[
+    'bg-surface border-border flex w-full flex-col gap-4 rounded-lg border-2 p-5 sm:p-6',
+    className,
+  ]}
+>
+  <h2 class="font-heading text-text text-[18px] leading-tight font-black uppercase">
+    {t('results.ride.share_title')}
+  </h2>
+
+  <div
+    role="tablist"
+    aria-label={t('results.ride.share_title')}
+    class="bg-surface-muted rounded-button grid grid-cols-3 gap-1 p-1"
+  >
+    <button
+      id={`${studioId}-tab-story`}
+      type="button"
+      role="tab"
+      aria-selected="true"
+      aria-controls={`${studioId}-panel-story`}
+      tabindex={0}
+      data-studio-tab="story"
+      class="bg-surface text-text rounded-button font-body inline-flex h-8 cursor-pointer items-center justify-center px-2 text-[11px] leading-none font-bold tracking-[0.04em] uppercase transition-colors"
+    >
+      <span class="badge-text">{t('rideResult.share.format_story')}</span>
+    </button>
+    <button
+      id={`${studioId}-tab-post`}
+      type="button"
+      role="tab"
+      aria-selected="false"
+      aria-controls={`${studioId}-panel-post`}
+      tabindex={-1}
+      data-studio-tab="post"
+      class="text-text-muted hover:text-text rounded-button font-body inline-flex h-8 cursor-pointer items-center justify-center px-2 text-[11px] leading-none font-bold tracking-[0.04em] uppercase transition-colors"
+    >
+      <span class="badge-text">{t('rideResult.share.format_post')}</span>
+    </button>
+    <button
+      id={`${studioId}-tab-link`}
+      type="button"
+      role="tab"
+      aria-selected="false"
+      aria-controls={`${studioId}-panel-link`}
+      tabindex={-1}
+      data-studio-tab="link"
+      class="text-text-muted hover:text-text rounded-button font-body inline-flex h-8 cursor-pointer items-center justify-center px-2 text-[11px] leading-none font-bold tracking-[0.04em] uppercase transition-colors"
+    >
+      <span class="badge-text">{t('rideResult.share.format_link')}</span>
+    </button>
+  </div>
+
+  <div class="flex justify-center py-0.5">
+    <!-- 9:16 Story Preview (`oTBjH`, 270x480 matching Pencil `NiuXI`) -->
+    <div
+      id={`${studioId}-panel-story`}
+      role="tabpanel"
+      aria-labelledby={`${studioId}-tab-story`}
+      tabindex={0}
+      data-studio-panel="story"
+      class="on-dark bg-brand-ink-deep focus-visible:outline-brand-accent relative flex aspect-[9/16] w-full max-w-[270px] flex-col justify-between overflow-hidden rounded-md p-4 focus-visible:outline-2 focus-visible:outline-offset-2 sm:p-5"
+    >
+      {coverImageUrl ? (
+        <>
+          <img
+            src={coverImageUrl}
+            alt=""
+            aria-hidden="true"
+            class="pointer-events-none absolute inset-0 size-full object-cover"
+          />
+          <div
+            aria-hidden="true"
+            class="pointer-events-none absolute inset-0 bg-gradient-to-b from-brand-ink-deep/20 via-brand-ink-deep/55 to-brand-ink-deep/95"
+          />
+        </>
+      ) : (
+        <div
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-0 bg-[linear-gradient(155deg,var(--color-brand-accent)_0%,var(--color-brand-ink-deep)_55%,var(--color-brand-ink)_100%)] opacity-95"
+        />
+      )}
+
+      <div class="relative flex items-center justify-between">
+        <img
+          src="/rbel-icon.png"
+          alt="rbel.by"
+          width="34"
+          height="26"
+          class="h-[26px] w-[34px] object-contain"
+        />
+        <span class="font-body text-brand-on-ink text-[12px] font-bold">
+          rbel.by
+        </span>
+      </div>
+
+      <div class="relative flex flex-col gap-1.5">
+        <span class="bg-brand-accent-on-dark text-brand-on-accent-on-dark rounded-button font-body inline-flex w-fit items-center px-2 py-1 text-[9.5px] leading-none font-extrabold tracking-[1px] uppercase">
+          <span class="badge-text">{statusLabel}</span>
+        </span>
+        <p class="font-heading text-brand-on-ink text-[21px] leading-none font-black uppercase wrap-break-word">
+          {eventName}
+        </p>
+        {metaLine && (
+          <p class="font-body text-brand-on-ink/75 text-[11px] font-semibold">
+            {metaLine}
+          </p>
+        )}
+        <p class="font-heading text-brand-accent-on-dark pt-1 text-[52px] leading-[0.9] font-black">
+          {elapsedLabel}
+        </p>
+        {timeSubLine && (
+          <p class="font-body text-brand-on-ink/75 text-[10.5px] font-semibold">
+            {timeSubLine}
+          </p>
+        )}
+      </div>
+
+      <div class="border-brand-on-ink/20 relative flex flex-col gap-0.5 border-t pt-2.5">
+        <p class="font-heading text-brand-on-ink text-[13.5px] leading-tight font-black uppercase wrap-break-word">
+          {riderName}
+        </p>
+        <p class="font-body text-brand-on-ink/65 text-[9.5px] font-medium">
+          {footerMeta}
+        </p>
+      </div>
+    </div>
+
+    <!-- 4:5 Post Preview (`G7cFJi`) -->
+    <div
+      id={`${studioId}-panel-post`}
+      role="tabpanel"
+      aria-labelledby={`${studioId}-tab-post`}
+      tabindex={-1}
+      hidden
+      data-studio-panel="post"
+      class="on-dark bg-brand-ink-deep focus-visible:outline-brand-accent relative hidden aspect-[4/5] w-full max-w-[320px] flex-col justify-between overflow-hidden rounded-md p-5 focus-visible:outline-2 focus-visible:outline-offset-2"
+    >
+      {coverImageUrl ? (
+        <>
+          <img
+            src={coverImageUrl}
+            alt=""
+            aria-hidden="true"
+            class="pointer-events-none absolute inset-0 size-full object-cover"
+          />
+          <div
+            aria-hidden="true"
+            class="pointer-events-none absolute inset-0 bg-gradient-to-b from-brand-ink-deep/20 via-brand-ink-deep/55 to-brand-ink-deep/95"
+          />
+        </>
+      ) : (
+        <div
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-0 bg-[linear-gradient(145deg,var(--color-brand-accent)_0%,var(--color-brand-ink-deep)_55%,var(--color-brand-ink)_100%)] opacity-95"
+        />
+      )}
+
+      <div class="relative flex items-center justify-between gap-2">
+        <img
+          src="/rbel-icon.png"
+          alt="rbel.by"
+          width="34"
+          height="26"
+          class="h-[26px] w-[34px] object-contain"
+        />
+        <span class="font-body text-brand-on-ink text-[12px] font-bold">
+          rbel.by
+        </span>
+      </div>
+
+      <div class="relative flex flex-col gap-2">
+        <span class="bg-brand-accent-on-dark text-brand-on-accent-on-dark rounded-button font-body inline-flex w-fit items-center px-2.5 py-1 text-[10px] leading-none font-extrabold tracking-[1px] uppercase">
+          <span class="badge-text">{statusLabel}</span>
+        </span>
+        <p class="font-heading text-brand-on-ink text-[26px] leading-none font-black uppercase wrap-break-word">
+          {eventName}
+        </p>
+        {metaLine && (
+          <p class="font-body text-brand-on-ink/75 text-[12px] font-semibold">
+            {metaLine}
+          </p>
+        )}
+        <p class="font-heading text-brand-accent-on-dark pt-0.5 text-[60px] leading-[0.92] font-black">
+          {elapsedLabel}
+        </p>
+        {timeSubLine && (
+          <p class="font-body text-brand-on-ink/75 text-[11px] font-semibold">
+            {timeSubLine}
+          </p>
+        )}
+      </div>
+
+      <div class="border-brand-on-ink/20 relative flex flex-col gap-1 border-t pt-3">
+        <span class="font-heading text-brand-on-ink truncate text-[15px] font-black uppercase">
+          {riderName}
+        </span>
+        <span class="font-body text-brand-on-ink/65 text-[10px] font-medium">
+          {footerMeta}
+        </span>
+      </div>
+    </div>
+
+    <!-- Link Card Preview -->
+    <div
+      id={`${studioId}-panel-link`}
+      role="tabpanel"
+      aria-labelledby={`${studioId}-tab-link`}
+      tabindex={-1}
+      hidden
+      data-studio-panel="link"
+      class="border-border bg-surface-page focus-visible:outline-brand-accent hidden w-full flex-col gap-3 rounded-md border p-4 focus-visible:outline-2 focus-visible:outline-offset-2"
+    >
+      <div class="flex items-center justify-between gap-2">
+        <span class="font-body text-brand-accent truncate text-[11px] font-bold tracking-[0.06em] uppercase">
+          {shortHostPath}
+        </span>
+        <div class="flex shrink-0 items-center gap-1.5">
+          <span class="bg-surface-muted text-text-muted rounded-pill font-body px-2 py-0.5 text-[10px] font-extrabold uppercase">
+            {statusLabel}
+          </span>
+          <span class="bg-brand-highlight text-brand-on-highlight rounded-pill font-body px-2 py-0.5 text-[10px] font-extrabold uppercase">
+            {elapsedLabel}
+          </span>
+        </div>
+      </div>
+      <div class="flex flex-col gap-1">
+        <p class="font-heading text-text text-[18px] leading-tight font-black uppercase wrap-break-word">
+          {`${riderName}, ${eventName}`}
+        </p>
+        <p class="font-body text-text-muted text-[12px] font-medium">
+          {[distanceText, officialTimeLabel, marginText]
+            .filter(Boolean)
+            .join(', ')}
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Image mode actions (`Story` & `Post`) matching Pencil `A221a` (`UjRrG`, `YqC8L`, `hT2NI`, `u2xdQW`) -->
+  <div data-studio-actions="image" class="flex flex-col gap-2.5">
+    <div class="grid grid-cols-2 gap-2.5">
+      <button
+        type="button"
+        data-studio-instagram
+        class="border-border-strong bg-surface text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-flex h-10 min-w-0 cursor-pointer items-center justify-center gap-2 border px-3 text-[12.5px] font-semibold transition-colors"
+      >
+        <svg
+          class="size-3.5 shrink-0"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+          <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+          <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+        </svg>
+        <span data-studio-insta-label>{t('rideResult.share.instagram')}</span>
+      </button>
+
+      <a
+        href={telegramHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        {...glassEventAttrs('content_shared', {
+          target: 'ride_result',
+          method: 'telegram',
+          event_id: eventId,
+          locale,
+        })}
+        class="border-border-strong bg-surface text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-flex h-10 min-w-0 items-center justify-center gap-2 border px-3 text-[12.5px] font-semibold transition-colors"
+      >
+        <Send size={14} aria-hidden="true" class="shrink-0" />
+        <span>{t('event.share.telegram')}</span>
+      </a>
+    </div>
+
+    <div class="grid grid-cols-2 gap-2.5">
+      <button
+        type="button"
+        data-studio-download
+        class="border-border-strong bg-surface text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-grid h-10 min-w-0 cursor-pointer grid-cols-[minmax(0,1fr)] items-center justify-items-center border px-3 text-[12.5px] font-semibold transition-colors"
+      >
+        <span
+          data-copy-state="idle"
+          class="col-start-1 row-start-1 inline-flex max-w-full items-center justify-center gap-2"
+        >
+          <Download size={14} aria-hidden="true" class="shrink-0" />
+          <span>{t('rideResult.share.download')}</span>
+        </span>
+        <span
+          data-copy-state="done"
+          aria-hidden="true"
+          class="invisible col-start-1 row-start-1 inline-flex max-w-full items-center justify-center gap-2"
+        >
+          <Check
+            size={14}
+            aria-hidden="true"
+            class="text-status-success shrink-0"
+          />
+          <span>{t('event.share.saved')}</span>
+        </span>
+      </button>
+
+      <button
+        type="button"
+        data-copy-ride-link
+        data-copy-url={canonicalUrl}
+        data-share-target="ride_result"
+        data-share-event-id={eventId}
+        data-share-locale={locale}
+        class="border-border-strong bg-surface text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-grid h-10 min-w-0 cursor-pointer grid-cols-[minmax(0,1fr)] items-center justify-items-center border px-3 text-[12.5px] font-semibold transition-colors"
+      >
+        <span
+          data-copy-state="idle"
+          class="col-start-1 row-start-1 inline-flex max-w-full items-center justify-center gap-2"
+        >
+          <Link size={14} aria-hidden="true" class="shrink-0" />
+          <span>{t('event.share.copy_link')}</span>
+        </span>
+        <span
+          data-copy-state="done"
+          aria-hidden="true"
+          class="invisible col-start-1 row-start-1 inline-flex max-w-full items-center justify-center gap-2"
+        >
+          <Check
+            size={14}
+            aria-hidden="true"
+            class="text-status-success shrink-0"
+          />
+          <span>{t('event.share.copied')}</span>
+        </span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Explicit Link Card actions so Link Card never exports a Story image -->
+  <div data-studio-actions="link" hidden class="hidden grid-cols-2 gap-2.5">
+    <a
+      href={telegramHref}
+      target="_blank"
+      rel="noopener noreferrer"
+      {...glassEventAttrs('content_shared', {
+        target: 'ride_result',
+        method: 'telegram_link',
+        event_id: eventId,
+        locale,
+      })}
+      class="border-border-strong bg-surface text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-flex h-10 min-w-0 items-center justify-center gap-2 border px-3 text-[12.5px] font-semibold transition-colors"
+    >
+      <Send size={14} aria-hidden="true" class="shrink-0" />
+      <span>{t('event.share.telegram')}</span>
+    </a>
+
+    <button
+      type="button"
+      data-copy-ride-link
+      data-copy-url={canonicalUrl}
+      data-share-target="ride_result"
+      data-share-event-id={eventId}
+      data-share-locale={locale}
+      class="border-border-strong bg-surface text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-grid h-10 min-w-0 cursor-pointer grid-cols-[minmax(0,1fr)] items-center justify-items-center border px-3 text-[12.5px] font-semibold transition-colors"
+    >
+      <span
+        data-copy-state="idle"
+        class="col-start-1 row-start-1 inline-flex max-w-full items-center justify-center gap-2"
+      >
+        <Link size={14} aria-hidden="true" class="shrink-0" />
+        <span>{t('event.share.copy_link')}</span>
+      </span>
+      <span
+        data-copy-state="done"
+        aria-hidden="true"
+        class="invisible col-start-1 row-start-1 inline-flex max-w-full items-center justify-center gap-2"
+      >
+        <Check
+          size={14}
+          aria-hidden="true"
+          class="text-status-success shrink-0"
+        />
+        <span>{t('event.share.copied')}</span>
+      </span>
+    </button>
+  </div>
+</section>
+
+<script>
+  import { captureCopyShare, captureGlassEvent } from '../../lib/analytics';
+  import { showStackedButtonFeedback } from '../../lib/button-feedback';
+  import { canSharePosterFiles } from '../event/share-poster';
+  import {
+    renderResultPosterBlob,
+    type ResultPosterData,
+    type ResultPosterFormat,
+  } from './result-share-poster';
+
+  const triggerPngDownload = (blob: Blob, filename: string) => {
+    const objectUrl = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = objectUrl;
+    link.download = filename;
+    link.style.display = 'none';
+    document.body.append(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+  };
+
+  const bindShareStudio = () => {
+    document
+      .querySelectorAll<HTMLElement>('[data-share-studio]')
+      .forEach((root) => {
+        if (root.dataset.bound === '1') return;
+        root.dataset.bound = '1';
+
+        const tabs = Array.from(
+          root.querySelectorAll<HTMLButtonElement>('[data-studio-tab]')
+        );
+        const panels = root.querySelectorAll<HTMLElement>(
+          '[data-studio-panel]'
+        );
+        const imageActions = root.querySelector<HTMLElement>(
+          '[data-studio-actions="image"]'
+        );
+        const linkActions = root.querySelector<HTMLElement>(
+          '[data-studio-actions="link"]'
+        );
+        const instaBtn = root.querySelector<HTMLButtonElement>(
+          '[data-studio-instagram]'
+        );
+        const downloadBtn = root.querySelector<HTMLButtonElement>(
+          '[data-studio-download]'
+        );
+        const copyBtns = root.querySelectorAll<HTMLButtonElement>(
+          '[data-copy-ride-link]'
+        );
+
+        const switchFormat = (fmt: string, moveFocus = false) => {
+          root.dataset.activeFormat = fmt;
+          tabs.forEach((tab) => {
+            const active = tab.dataset.studioTab === fmt;
+            tab.setAttribute('aria-selected', String(active));
+            tab.tabIndex = active ? 0 : -1;
+            tab.classList.toggle('bg-surface', active);
+            tab.classList.toggle('text-text', active);
+            tab.classList.toggle('text-text-muted', !active);
+            if (active && moveFocus) tab.focus();
+          });
+          panels.forEach((panel) => {
+            const active = panel.dataset.studioPanel === fmt;
+            panel.hidden = !active;
+            panel.tabIndex = active ? 0 : -1;
+            panel.classList.toggle('hidden', !active);
+            panel.classList.toggle('flex', active);
+          });
+          const isLink = fmt === 'link';
+          if (imageActions) {
+            imageActions.hidden = isLink;
+            imageActions.classList.toggle('hidden', isLink);
+            imageActions.classList.toggle('flex', !isLink);
+          }
+          if (linkActions) {
+            linkActions.hidden = !isLink;
+            linkActions.classList.toggle('hidden', !isLink);
+            linkActions.classList.toggle('grid', isLink);
+          }
+        };
+
+        tabs.forEach((tab, index) => {
+          tab.addEventListener('click', () => {
+            if (tab.dataset.studioTab) switchFormat(tab.dataset.studioTab);
+          });
+          tab.addEventListener('keydown', (event) => {
+            let nextIndex = -1;
+            if (event.key === 'ArrowRight') {
+              nextIndex = (index + 1) % tabs.length;
+            } else if (event.key === 'ArrowLeft') {
+              nextIndex = (index - 1 + tabs.length) % tabs.length;
+            } else if (event.key === 'Home') {
+              nextIndex = 0;
+            } else if (event.key === 'End') {
+              nextIndex = tabs.length - 1;
+            }
+            if (nextIndex >= 0) {
+              event.preventDefault();
+              const targetFmt = tabs[nextIndex]?.dataset.studioTab;
+              if (targetFmt) switchFormat(targetFmt, true);
+            }
+          });
+        });
+
+        const buildPosterBlob = async (format: ResultPosterFormat) => {
+          const raw = root.dataset.posterPayload;
+          if (!raw) throw new Error('Missing poster payload');
+          const parsed = JSON.parse(raw) as Omit<ResultPosterData, 'format'>;
+          const styles = getComputedStyle(document.documentElement);
+          const headingFont = styles.getPropertyValue('--font-heading').trim();
+          const bodyFont = styles.getPropertyValue('--font-body').trim();
+          const blob = await renderResultPosterBlob({
+            ...parsed,
+            format,
+            ...(headingFont ? { headingFont } : {}),
+            ...(bodyFont ? { bodyFont } : {}),
+          });
+          const filename =
+            format === 'post'
+              ? root.dataset.filenamePost || 'rbel-result-post.png'
+              : root.dataset.filenameStory || 'rbel-result-story.png';
+          return { blob, filename, parsed };
+        };
+
+        const resolveImageFormat = (): ResultPosterFormat | null => {
+          const fmt = root.dataset.activeFormat;
+          if (fmt === 'story' || fmt === 'post') return fmt;
+          return null;
+        };
+
+        if (instaBtn) {
+          instaBtn.addEventListener('click', async () => {
+            const fmt = resolveImageFormat();
+            if (!fmt) return;
+            try {
+              const { blob, filename, parsed } = await buildPosterBlob(fmt);
+              if (canSharePosterFiles()) {
+                const file = new File([blob], filename, { type: 'image/png' });
+                await navigator.share({
+                  files: [file],
+                  title: `${parsed.riderName}, ${parsed.eventName}`,
+                  url: parsed.canonicalUrl,
+                });
+              } else {
+                triggerPngDownload(blob, filename);
+              }
+              captureGlassEvent('content_shared', {
+                target: 'ride_result',
+                method: `instagram_${fmt}`,
+                event_id: root.dataset.eventId,
+                locale: root.dataset.locale,
+              });
+            } catch {
+              // Ignore user-cancelled share sheets or failed canvas exports.
+            }
+          });
+        }
+
+        if (downloadBtn) {
+          downloadBtn.addEventListener('click', async () => {
+            const fmt = resolveImageFormat();
+            if (!fmt) return;
+            try {
+              const { blob, filename } = await buildPosterBlob(fmt);
+              triggerPngDownload(blob, filename);
+              showStackedButtonFeedback(downloadBtn);
+              captureGlassEvent('content_shared', {
+                target: 'ride_result',
+                method: `download_${fmt}`,
+                event_id: root.dataset.eventId,
+                locale: root.dataset.locale,
+              });
+            } catch {
+              // Ignore failed canvas exports cleanly.
+            }
+          });
+        }
+
+        copyBtns.forEach((copyBtn) => {
+          copyBtn.addEventListener('click', async () => {
+            const url = copyBtn.dataset.copyUrl || window.location.href;
+            try {
+              await navigator.clipboard.writeText(url);
+              captureCopyShare(copyBtn);
+              showStackedButtonFeedback(copyBtn);
+            } catch {
+              // Clipboard permission denied or unavailable; leave URL unchanged.
+            }
+          });
+        });
+      });
+  };
+
+  bindShareStudio();
+  document.addEventListener('astro:page-load', bindShareStudio);
+</script>

@@ -46,7 +46,7 @@ const seasonLabel = formatMessage(t('calendar.actions.season'), {
 
 <div class="flex flex-wrap items-center gap-2.5">
   {isInteractive ? (
-    <label class="border-border-strong bg-surface hover:border-text focus-within:border-text rounded-button relative inline-flex h-11 cursor-pointer items-center gap-2 border pr-9 pl-[18px] transition-colors">
+    <label class="border-border-strong bg-surface hover:border-text focus-within:border-text rounded-button relative inline-flex h-9 cursor-pointer items-center gap-2 border pr-8 pl-3.5 transition-colors sm:h-11 sm:pr-9 sm:pl-[18px]">
       <Calendar
         size={15}
         aria-hidden="true"
@@ -55,7 +55,7 @@ const seasonLabel = formatMessage(t('calendar.actions.season'), {
       <select
         data-calendar-season-select
         aria-label={t('calendar.actions.season_label')}
-        class="font-body text-text h-full cursor-pointer appearance-none bg-transparent pt-px pb-0 text-[13px] leading-none font-semibold tracking-[0.8px] uppercase focus:outline-none"
+        class="font-body text-text h-full cursor-pointer appearance-none bg-transparent pt-px pb-0 text-[12px] leading-none font-semibold tracking-[0.8px] uppercase focus:outline-none sm:text-[13px]"
       >
         {orderedSeasons.map((yr) => (
           <option
@@ -72,13 +72,13 @@ const seasonLabel = formatMessage(t('calendar.actions.season'), {
       <ChevronDown
         size={14}
         aria-hidden="true"
-        class="text-text-subtle pointer-events-none absolute right-3.5 shrink-0"
+        class="text-text-subtle pointer-events-none absolute right-3 shrink-0 sm:right-3.5"
       />
     </label>
   ) : (
     <span
       data-season-static
-      class="border-border-strong bg-surface text-text rounded-button font-body inline-flex h-11 items-center gap-2 border px-[18px] text-[13px] leading-none font-semibold tracking-[0.8px] whitespace-nowrap uppercase"
+      class="border-border-strong bg-surface text-text rounded-button font-body inline-flex h-9 items-center gap-2 border px-3.5 text-[12px] leading-none font-semibold tracking-[0.8px] whitespace-nowrap uppercase sm:h-11 sm:px-[18px] sm:text-[13px]"
     >
       <Calendar
         size={15}
@@ -96,7 +96,7 @@ const seasonLabel = formatMessage(t('calendar.actions.season'), {
     data-ics-url={icsUrl}
     data-webcal-url={webcalUrl}
     data-download-href={downloadHref}
-    class="border-border-strong bg-surface text-text hover:border-text hover:bg-surface-hover active:inset-shadow-pressed rounded-button font-body inline-flex h-11 items-center gap-2 border px-[18px] text-[13px] leading-none font-semibold tracking-[0.8px] whitespace-nowrap uppercase transition-colors"
+    class="border-border-strong bg-surface text-text hover:border-text hover:bg-surface-hover active:inset-shadow-pressed rounded-button font-body inline-flex h-9 items-center gap-2 border px-3.5 text-[12px] leading-none font-semibold tracking-[0.8px] whitespace-nowrap uppercase transition-colors sm:h-11 sm:px-[18px] sm:text-[13px]"
   >
     <CalendarPlus
       size={15}

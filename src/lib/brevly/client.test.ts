@@ -846,6 +846,24 @@ describe('Brevly client — fixture mode & filtering', () => {
       }
     );
   });
+
+  it('indexes Flèche team member results under GetRideResult in fixture mode', async () => {
+    vi.stubEnv('BREVLY_FIXTURES', '1');
+    const client = createBrevlyClient({
+      isProd: false,
+      brevlyFixtures: '1',
+      apiUrl: '',
+    });
+
+    for (const resultId of ['6100000000013', '6100000000021']) {
+      const res = await client.getRideResult({ id: resultId, locale: 'en' });
+      expect(res.status).toBe('ok');
+      if (res.status === 'ok') {
+        expect(res.data.event?.id).toBe('4100000000008');
+        expect(res.data.entry?.resultId).toBe(resultId);
+      }
+    }
+  });
 });
 
 describe('Brevly client — Connect HTTP GET transport & env resolution', () => {

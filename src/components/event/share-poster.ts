@@ -177,7 +177,7 @@ export function fitPosterTitle(
   };
 }
 
-function drawRoundedRectPath(
+export function drawRoundedRectPath(
   ctx: CanvasRenderingContext2D,
   x: number,
   y: number,
@@ -531,7 +531,7 @@ export function drawEventStoryPoster(
   ctx.textBaseline = 'alphabetic';
 }
 
-function loadImageWithTimeout(
+export function loadImageWithTimeout(
   url: string,
   timeoutMs: number
 ): Promise<HTMLImageElement | null> {
@@ -552,7 +552,7 @@ function loadImageWithTimeout(
   });
 }
 
-async function ensureCanvasFonts(
+export async function ensureCanvasFonts(
   headingFont?: string,
   bodyFont?: string
 ): Promise<void> {

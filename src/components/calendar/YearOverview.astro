@@ -53,6 +53,7 @@ const t = useTranslations(lang);
 const translatePath = useTranslatedPath(lang);
 
 const months = buildYearOverviewData(seasonYear, events, lang);
+const seasonStartsCount = events.filter((ev) => ev.type !== 'cycling').length;
 const visibleSet = new Set(visibleMonthKeys);
 const renderedSet = renderedEventKeys ? new Set(renderedEventKeys) : undefined;
 
@@ -236,7 +237,7 @@ const legendItems = [
   data-year-overview
   data-initial-month-index={String(initialMonthIndex)}
   class:list={[
-    'bg-surface border-border relative flex w-full flex-col gap-[18px] rounded-lg border-2 p-5 sm:p-7',
+    'bg-surface border-border relative flex w-full flex-col gap-3.5 rounded-lg border-2 p-4 sm:gap-[18px] sm:p-7',
     className,
   ]}
 >
@@ -263,32 +264,36 @@ const legendItems = [
     </div>
   </div>
 
-  <div
-    data-overview-mobile-nav
-    class="flex items-center justify-between gap-2 sm:hidden"
-  >
-    <button
-      type="button"
-      data-overview-prev
-      aria-label={t('calendar.overview.prev_month')}
-      class="bg-surface-muted text-text hover:bg-surface-hover flex size-8 shrink-0 items-center justify-center rounded-full transition-colors disabled:opacity-35"
-    >
-      <ChevronLeft size={16} aria-hidden="true" />
-    </button>
-    <span
-      data-overview-month-label
-      class="font-heading text-text text-[15px] leading-none font-extrabold uppercase"
-    >
-      {months[initialMonthIndex]?.shortLabel ?? ''}
-    </span>
-    <button
-      type="button"
-      data-overview-next
-      aria-label={t('calendar.overview.next_month')}
-      class="bg-surface-muted text-text hover:bg-surface-hover flex size-8 shrink-0 items-center justify-center rounded-full transition-colors disabled:opacity-35"
-    >
-      <ChevronRight size={16} aria-hidden="true" />
-    </button>
+  <div data-overview-mobile-nav class="flex flex-col gap-1 sm:hidden">
+    <div class="flex items-center justify-between gap-2">
+      <button
+        type="button"
+        data-overview-prev
+        aria-label={t('calendar.overview.prev_month')}
+        class="bg-surface-muted text-text hover:bg-surface-hover flex size-8 shrink-0 items-center justify-center rounded-full transition-colors disabled:opacity-35"
+      >
+        <ChevronLeft size={16} aria-hidden="true" />
+      </button>
+      <span
+        data-overview-month-label
+        class="font-heading text-text text-[15px] leading-none font-extrabold uppercase"
+      >
+        {months[initialMonthIndex]?.shortLabel ?? ''}
+      </span>
+      <button
+        type="button"
+        data-overview-next
+        aria-label={t('calendar.overview.next_month')}
+        class="bg-surface-muted text-text hover:bg-surface-hover flex size-8 shrink-0 items-center justify-center rounded-full transition-colors disabled:opacity-35"
+      >
+        <ChevronRight size={16} aria-hidden="true" />
+      </button>
+    </div>
+    <p class="font-body text-text-muted text-center text-[11.5px] font-medium">
+      {formatMessage(t('calendar.overview.mobile_hint'), {
+        count: seasonStartsCount,
+      })}
+    </p>
   </div>
 
   <div

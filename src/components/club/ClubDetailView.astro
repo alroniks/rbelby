@@ -199,36 +199,48 @@ const sportsOrganizationJsonLd = clubData
       />
 
       <main class="bg-surface flex w-full flex-1 flex-col">
-        <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-8 px-4 pt-8 pb-24 sm:px-8 lg:px-12 xl:px-[120px]">
+        <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-6 px-4 pt-6 pb-16 sm:gap-8 sm:px-8 sm:pt-8 sm:pb-24 lg:px-12 xl:px-[120px]">
+          <div class="lg:hidden">
+            <ClubActionCard
+              club={clubData.club}
+              hasEvents={hasEvents}
+              lang={lang}
+            />
+          </div>
+
           {hasEvents && seasonSummary && (
             <KeyFacts
               dataAttributes={{ 'data-club-stats-bar': '' }}
               itemMinWidthClass="min-w-0"
-              listClass="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3 lg:flex lg:flex-wrap lg:items-center lg:justify-between"
+              listClass="grid grid-cols-2 gap-x-4 gap-y-3.5 sm:grid-cols-3 lg:flex lg:flex-wrap lg:items-center lg:justify-between"
               items={[
                 {
                   icon: CalendarDays,
                   label: t('clubs.detail.stats.next_start'),
                   value: seasonSummary.nextStartLabel ?? '—',
                   statKey: 'next_start',
+                  itemClass: 'order-1 sm:order-1',
                 },
                 {
                   icon: Route,
                   label: t('clubs.detail.stats.season_distance'),
                   soonLabel: t('clubs.card.soon'),
                   statKey: 'season_distance',
+                  itemClass: 'hidden sm:flex sm:order-2',
                 },
                 {
                   icon: Users,
                   label: t('clubs.detail.stats.members'),
                   soonLabel: t('clubs.card.soon'),
                   statKey: 'members',
+                  itemClass: 'order-4 sm:order-3',
                 },
                 {
                   icon: Calendar,
                   label: t('clubs.detail.stats.events'),
                   value: formatClubCount(seasonSummary.seasonEventsCount, lang),
                   statKey: 'events',
+                  itemClass: 'order-2 sm:order-4',
                 },
                 {
                   icon: Flag,
@@ -239,18 +251,11 @@ const sportsOrganizationJsonLd = clubData
                       : undefined,
                   soonLabel: t('clubs.card.soon'),
                   statKey: 'finishes',
+                  itemClass: 'order-3 sm:order-5',
                 },
               ]}
             />
           )}
-
-          <div class="lg:hidden">
-            <ClubActionCard
-              club={clubData.club}
-              hasEvents={hasEvents}
-              lang={lang}
-            />
-          </div>
 
           <div class="flex flex-col gap-8 lg:flex-row lg:items-start">
             <div class="flex min-w-0 flex-1 flex-col gap-6">

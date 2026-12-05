@@ -55,22 +55,24 @@ const IconComponent = iconComponents[icon];
 <a
   href={href}
   class:list={[
-    'bg-surface border-border hover:border-border-strong hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed flex flex-col justify-between gap-3 rounded-lg border-2 p-6 transition-colors',
+    'bg-surface border-border hover:border-border-strong hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed flex flex-col justify-between gap-2.5 rounded-lg border-2 p-4 transition-colors sm:gap-3 sm:p-6',
     className,
   ]}
 >
-  <div class="flex flex-col gap-3">
-    <div class="bg-brand-highlight text-brand-on-highlight flex size-11 shrink-0 items-center justify-center rounded-full">
+  <div class="flex items-start gap-3 sm:flex-col sm:gap-3">
+    <div class="bg-brand-highlight text-brand-on-highlight flex size-10 shrink-0 items-center justify-center rounded-full sm:size-11">
       <IconComponent size={20} aria-hidden="true" class="shrink-0" />
     </div>
 
-    <HeadingTag class="font-heading text-text text-[20px] leading-[1.2] font-extrabold">
-      {title}
-    </HeadingTag>
+    <div class="flex min-w-0 flex-1 flex-col gap-1.5 sm:gap-2">
+      <HeadingTag class="font-heading text-text text-[18px] leading-[1.2] font-extrabold sm:text-[20px]">
+        {title}
+      </HeadingTag>
 
-    <p class="font-body text-text-muted text-[14px] leading-[1.55] font-normal">
-      {cardDescription}
-    </p>
+      <p class="font-body text-text-muted text-[13.5px] leading-[1.5] font-normal sm:text-[14px] sm:leading-[1.55]">
+        {cardDescription}
+      </p>
+    </div>
   </div>
 
   <div class="font-body text-brand-accent inline-flex items-center gap-1.5 text-[12px] font-semibold tracking-[1px] uppercase">

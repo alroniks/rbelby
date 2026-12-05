@@ -33,7 +33,7 @@ const secondary = resolveSiteHref(content.secondaryHref, translatePath);
     class="from-brand-ink-deep/66 to-brand-ink-deep/90 pointer-events-none absolute inset-0 bg-gradient-to-b"
   />
 
-  <div class="relative mx-auto flex w-full max-w-[1440px] flex-col items-center gap-7 px-4 pt-14 pb-16 text-center sm:px-8 sm:pt-[72px] sm:pb-20 lg:px-12 xl:px-[120px]">
+  <div class="relative mx-auto flex w-full max-w-[1440px] flex-col items-center gap-3.5 px-[18px] pt-7 pb-8 text-center sm:gap-7 sm:px-8 sm:pt-[72px] sm:pb-20 lg:px-12 xl:px-[120px]">
     <div class="bg-brand-highlight text-brand-on-highlight rounded-button inline-flex flex-wrap items-center justify-center gap-3.5 px-5 py-2">
       <span class="font-heading heading-nudge text-[14px] leading-none font-extrabold uppercase">
         {content.seasonLabel}
@@ -66,20 +66,20 @@ const secondary = resolveSiteHref(content.secondaryHref, translatePath);
       {content.lead}
     </p>
 
-    <div class="flex max-w-full flex-wrap items-center justify-center gap-4 pt-2">
+    <div class="flex w-full max-w-full flex-col items-center justify-center gap-2.5 pt-2 sm:w-auto sm:flex-row sm:flex-wrap sm:gap-4">
       <a
         {...primary}
-        class="bg-brand-accent-on-dark text-brand-on-accent-on-dark hover:bg-brand-accent-on-dark-hover active:bg-brand-accent-on-dark-hover active:inset-shadow-pressed rounded-button font-body inline-flex h-auto min-h-[52px] max-w-full items-center justify-center gap-2.5 px-7 py-2.5 text-center text-[14px] leading-tight font-bold tracking-[1px] whitespace-normal uppercase transition-colors select-none sm:h-[52px] sm:py-0 sm:whitespace-nowrap"
+        class="bg-brand-accent-on-dark text-brand-on-accent-on-dark hover:bg-brand-accent-on-dark-hover active:bg-brand-accent-on-dark-hover active:inset-shadow-pressed rounded-button font-body inline-flex h-12 w-full max-w-full items-center justify-center gap-2.5 px-7 text-center text-[14px] leading-none font-bold tracking-[1px] whitespace-nowrap uppercase transition-colors select-none sm:h-[52px] sm:w-auto"
       >
-        <span>{content.primaryLabel}</span>
+        <span class="badge-text">{content.primaryLabel}</span>
         <ArrowRight size={16} aria-hidden="true" class="shrink-0" />
       </a>
 
       <a
         {...secondary}
-        class="rounded-button font-body active:inset-shadow-pressed inline-flex h-auto min-h-[52px] max-w-full items-center justify-center gap-2.5 border-[1.5px] border-white/35 bg-white/[0.08] px-7 py-2.5 text-center text-[14px] leading-tight font-semibold tracking-[1px] whitespace-normal text-white uppercase transition-colors select-none hover:border-white/60 hover:bg-white/[0.14] sm:h-[52px] sm:py-0 sm:whitespace-nowrap"
+        class="rounded-button font-body active:inset-shadow-pressed inline-flex h-12 w-full max-w-full items-center justify-center gap-2.5 border-[1.5px] border-white/35 bg-white/[0.08] px-7 text-center text-[14px] leading-none font-semibold tracking-[1px] whitespace-nowrap text-white uppercase transition-colors select-none hover:border-white/60 hover:bg-white/[0.14] sm:h-[52px] sm:w-auto"
       >
-        <span>{content.secondaryLabel}</span>
+        <span class="badge-text">{content.secondaryLabel}</span>
       </a>
     </div>
   </div>
