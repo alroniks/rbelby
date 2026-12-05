@@ -48,6 +48,32 @@ function stripDevFixturesPlugin() {
 const isDevDeploy = process.env.CLOUDFLARE_ENV === 'dev';
 const enableEmDash = !isDevDeploy;
 
+/**
+ * Stubs EmDash runtime/query entrypoints when `CLOUDFLARE_ENV=dev` (`ws-rbelby-dev`)
+ * omits the `emdash()` integration and D1/KV/R2 bindings.
+ * @returns {import('vite').Plugin}
+ */
+function stubEmDashForDevDeployPlugin() {
+  return {
+    name: 'stub-emdash-dev-deploy',
+    enforce: 'pre',
+    resolveId(source) {
+      if (source === 'emdash') return '\0emdash-dev-stub:emdash';
+      if (source === 'emdash/runtime') return '\0emdash-dev-stub:runtime';
+      return null;
+    },
+    load(id) {
+      if (id === '\0emdash-dev-stub:emdash') {
+        return 'export async function getEmDashCollection() { return { entries: [], cacheHint: { tags: [] } }; }\n';
+      }
+      if (id === '\0emdash-dev-stub:runtime') {
+        return 'export function emdashLoader() { return { name: "emdash-noop", async loadCollection() { return { entries: [] }; }, async loadEntry() { return undefined; } }; }\n';
+      }
+      return null;
+    },
+  };
+}
+
 const siteUrl = isDevDeploy ? 'https://dev.rbel.by' : 'https://rbel.by';
 
 /** @param {string} rawUrl */
@@ -75,6 +101,22 @@ export default defineConfig({
           emdash({
             database: d1({ binding: 'DB', session: 'auto', coalesce: true }),
             storage: r2({ binding: 'MEDIA' }),
+            toolbar: false,
+            admin: {
+              siteName: 'Randonneurs Belarus',
+              logo: '/rbel-icon.png',
+              favicon: '/favicon.svg',
+              footerLabel: false,
+              hiddenNavItems: [
+                'calendar',
+                'comments',
+                'menus',
+                'redirects',
+                'widgets',
+                'sections',
+                'import',
+              ],
+            },
           }),
         ]
       : []),
@@ -172,6 +214,10 @@ export default defineConfig({
     }),
   },
   vite: {
-    plugins: [tailwindcss(), stripDevFixturesPlugin()],
+    plugins: [
+      tailwindcss(),
+      stripDevFixturesPlugin(),
+      ...(enableEmDash ? [] : [stubEmDashForDevDeployPlugin()]),
+    ],
   },
 });

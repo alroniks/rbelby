@@ -95,6 +95,7 @@ export interface ExternalDirectoryEvent {
   slug: string;
   seasonYear: number;
   name: string;
+  nameEn?: string;
   type: 'brevet' | 'fleche' | 'fest' | 'cycling';
   dateStart: string;
   dateEnd: string;
@@ -106,6 +107,7 @@ export interface ExternalDirectoryEvent {
   status: 'scheduled' | 'cancelled' | 'postponed';
   announcementUrl?: string;
   resultsUrl?: string;
+  trackUrl?: string;
 }
 
 export type DirectoryEvent = BrevlyDirectoryEvent | ExternalDirectoryEvent;

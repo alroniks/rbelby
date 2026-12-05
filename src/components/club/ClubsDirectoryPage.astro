@@ -48,11 +48,12 @@ const canonicalPath = translatePath('/clubs');
 const filters = parseClubsDirectoryFilters(Astro.url.searchParams);
 const retryHref = buildClubsHref(canonicalPath, filters);
 const now = new Date();
+const externalClubs = await listExternalDirectoryClubs({
+  seasonYear: getDefaultSeasonYear(now),
+  now,
+});
 const fallbackClubs = sortDirectoryClubs(
-  listExternalDirectoryClubs({
-    seasonYear: getDefaultSeasonYear(now),
-    now,
-  }),
+  externalClubs,
   filters.sort,
   lang
 ).filter((club) => clubMatchesDirectoryFilters(club, filters, t));

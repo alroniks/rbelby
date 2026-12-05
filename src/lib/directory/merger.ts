@@ -1,5 +1,3 @@
-import externalClubsJson from '../../../rbelby/data/external-clubs.json';
-import externalEventsJson from '../../../rbelby/data/external-events.json';
 import type { Translator } from '../../i18n/utils';
 import { isBelarusNonWorkingDay } from '../belarus-calendar';
 import {
@@ -18,8 +16,11 @@ import {
 import { getEventDistances, resolveEventState } from './event-presentation';
 import { SAMPLE_EXTERNAL_CLUBS, SAMPLE_EXTERNAL_EVENTS } from './fixtures';
 import {
+  parseEmDashExternalClubs,
+  parseEmDashExternalEvents,
   parseExternalClubsArray,
   parseExternalEventsArray,
+  type EmDashEntryLike,
   type ExternalClub,
   type ExternalEvent,
 } from './schemas';
@@ -35,9 +36,6 @@ import type {
   ExternalDirectoryEvent,
   ResolvedDirectoryEventPresentation,
 } from './types';
-
-let cachedRepoClubs: ExternalClub[] | undefined;
-let cachedRepoEvents: ExternalEvent[] | undefined;
 
 function resolveIsProd(config?: DirectoryRuntimeConfig): boolean {
   if (config?.isProd !== undefined) return config.isProd;
@@ -56,40 +54,90 @@ function resolveUseFixtures(config?: DirectoryRuntimeConfig): boolean {
   return flag === '1';
 }
 
-function loadRepoExternalData(): {
-  clubs: ExternalClub[];
-  events: ExternalEvent[];
-} {
-  if (!cachedRepoClubs) {
-    cachedRepoClubs = parseExternalClubsArray(externalClubsJson);
-  }
-  if (!cachedRepoEvents) {
-    cachedRepoEvents = parseExternalEventsArray(externalEventsJson);
-  }
-  return { clubs: cachedRepoClubs, events: cachedRepoEvents };
+function isDevDeployRuntime(): boolean {
+  if (process.env?.CLOUDFLARE_ENV === 'dev') return true;
+  const metaEnv = (import.meta as { env?: Record<string, unknown> }).env;
+  return metaEnv?.CLOUDFLARE_ENV === 'dev';
 }
 
-function resolveExternalSources(config?: DirectoryRuntimeConfig): {
+async function fetchEmDashEntries(
+  collection: 'external_clubs' | 'external_events'
+): Promise<EmDashEntryLike[]> {
+  try {
+    const { getEmDashCollection } = await import('emdash');
+    const entries: EmDashEntryLike[] = [];
+    const pageSize = collection === 'external_clubs' ? 200 : 500;
+    let cursor: string | undefined;
+
+    for (;;) {
+      const result = await getEmDashCollection(collection, {
+        status: 'published',
+        locale: 'ru',
+        limit: pageSize,
+        ...(cursor ? { cursor } : {}),
+      });
+      if (result.error) {
+        console.warn(
+          `[directory] Failed to load EmDash ${collection}: ${result.error.message}`
+        );
+        return [];
+      }
+      for (const entry of result.entries) {
+        const data = (entry.data ?? {}) as unknown as Record<string, unknown>;
+        entries.push({
+          id: entry.id,
+          slug: typeof data.slug === 'string' ? data.slug : undefined,
+          data,
+        });
+      }
+      if (!result.hasMore || !result.nextCursor) break;
+      cursor = result.nextCursor;
+    }
+
+    return entries;
+  } catch (error) {
+    console.warn(
+      `[directory] EmDash unavailable for ${collection}: ${error instanceof Error ? error.message : String(error)}`
+    );
+    return [];
+  }
+}
+
+async function resolveExternalSources(
+  config?: DirectoryRuntimeConfig
+): Promise<{
   clubs: ExternalClub[];
   events: ExternalEvent[];
-} {
+}> {
   const useFixtures = resolveUseFixtures(config);
-  const repo =
-    config?.externalClubs === undefined || config?.externalEvents === undefined
-      ? useFixtures
-        ? { clubs: SAMPLE_EXTERNAL_CLUBS, events: SAMPLE_EXTERNAL_EVENTS }
-        : loadRepoExternalData()
-      : { clubs: [], events: [] };
+  const needsClubs = config?.externalClubs === undefined;
+  const needsEvents = config?.externalEvents === undefined;
+
+  let emdashClubs: ExternalClub[] = [];
+  let emdashEvents: ExternalEvent[] = [];
+
+  if ((needsClubs || needsEvents) && !useFixtures && !isDevDeployRuntime()) {
+    const [clubRows, eventRows] = await Promise.all([
+      needsClubs ? fetchEmDashEntries('external_clubs') : Promise.resolve([]),
+      needsEvents ? fetchEmDashEntries('external_events') : Promise.resolve([]),
+    ]);
+    if (needsClubs) emdashClubs = parseEmDashExternalClubs(clubRows);
+    if (needsEvents) emdashEvents = parseEmDashExternalEvents(eventRows);
+  }
 
   return {
     clubs:
       config?.externalClubs !== undefined
         ? parseExternalClubsArray(config.externalClubs)
-        : repo.clubs,
+        : useFixtures
+          ? SAMPLE_EXTERNAL_CLUBS
+          : emdashClubs,
     events:
       config?.externalEvents !== undefined
         ? parseExternalEventsArray(config.externalEvents)
-        : repo.events,
+        : useFixtures
+          ? SAMPLE_EXTERNAL_EVENTS
+          : emdashEvents,
   };
 }
 
@@ -185,7 +233,8 @@ function normalizeBrevlyEvent(ev: PublicEvent): BrevlyDirectoryEvent {
 
 function normalizeExternalEvent(
   ev: ExternalEvent,
-  clubNameByAcpCode: ReadonlyMap<string, string>
+  clubNameByAcpCode: ReadonlyMap<string, string>,
+  locale?: BrevlyLocale
 ): ExternalDirectoryEvent {
   const distancesKm = [
     ...new Set(
@@ -198,7 +247,8 @@ function normalizeExternalEvent(
     key: `event-ext-${ev.slug}`,
     slug: ev.slug,
     seasonYear: ev.seasonYear,
-    name: ev.name,
+    name: locale === 'en' && ev.nameEn ? ev.nameEn : ev.name,
+    ...(ev.nameEn ? { nameEn: ev.nameEn } : {}),
     type: ev.type,
     dateStart: ev.dateStart,
     dateEnd: ev.dateEnd ?? ev.dateStart,
@@ -210,29 +260,35 @@ function normalizeExternalEvent(
     status: ev.status,
     ...(ev.announcementUrl ? { announcementUrl: ev.announcementUrl } : {}),
     ...(ev.resultsUrl ? { resultsUrl: ev.resultsUrl } : {}),
+    ...(ev.trackUrl ? { trackUrl: ev.trackUrl } : {}),
   };
 }
 
 /** Reads the external supplement for the initial calendar without Brevly requests. */
-export function listExternalDirectoryEvents(
-  seasonYear: number
-): ExternalDirectoryEvent[] {
-  const { clubs, events } = resolveExternalSources();
+export async function listExternalDirectoryEvents(
+  seasonYear: number,
+  options?: { locale?: BrevlyLocale },
+  config?: DirectoryRuntimeConfig
+): Promise<ExternalDirectoryEvent[]> {
+  const { clubs, events } = await resolveExternalSources(config);
   const clubNames = new Map(clubs.map((club) => [club.acpCode, club.name]));
   return events
     .filter((event) => event.seasonYear === seasonYear)
-    .map((event) => normalizeExternalEvent(event, clubNames))
+    .map((event) => normalizeExternalEvent(event, clubNames, options?.locale))
     .sort(compareDirectoryEvents);
 }
 
 /** Reads external Belarusian ACP clubs for initial `/clubs` HTML without Brevly requests. */
-export function listExternalDirectoryClubs(params?: {
-  seasonYear?: number;
-  now?: Date;
-}): DirectoryClub[] {
+export async function listExternalDirectoryClubs(
+  params?: {
+    seasonYear?: number;
+    now?: Date;
+  },
+  config?: DirectoryRuntimeConfig
+): Promise<DirectoryClub[]> {
   const now = params?.now ?? new Date();
   const minskTodayIso = getMinskIsoDate(now);
-  const { clubs, events } = resolveExternalSources();
+  const { clubs, events } = await resolveExternalSources(config);
   return [
     ...buildExternalClubSummaries(
       clubs,
@@ -254,7 +310,7 @@ export async function listDirectoryClubs(
   const now = params?.now ?? new Date();
   const minskTodayIso = getMinskIsoDate(now);
   const { clubs: externalClubDefs, events: externalEventDefs } =
-    resolveExternalSources(config);
+    await resolveExternalSources(config);
   const client = createBrevlyClient(config);
 
   const listResult = await client.listClubs(
@@ -363,7 +419,7 @@ export async function listDirectoryEvents(
   const now = params?.now ?? new Date();
   const minskTodayIso = getMinskIsoDate(now);
   const { clubs: externalClubDefs, events: externalEventDefs } =
-    resolveExternalSources(config);
+    await resolveExternalSources(config);
   const client = createBrevlyClient(config);
 
   const listResult = await client.listEvents({
@@ -387,10 +443,22 @@ export async function listDirectoryEvents(
     }
   }
 
+  const hasBrevlyDuplicate = (ev: ExternalEvent): boolean =>
+    brevlyEvents.some((be) => {
+      if (!be.clubAcpCode || be.clubAcpCode !== ev.clubAcpCode) return false;
+      if (be.dateStart !== ev.dateStart) return false;
+      if (be.type === ev.type) return true;
+      const extDistances = ev.distancesKm.map((km) => Math.round(km));
+      return extDistances.some((km) => be.distancesKm.includes(km));
+    });
+
   const filteredExternal = externalEventDefs.filter((ev) => {
     if (params?.seasonYear !== undefined && ev.seasonYear !== params.seasonYear)
       return false;
     if (params?.activeOnly && !isExternalEventActive(ev, minskTodayIso)) {
+      return false;
+    }
+    if (hasBrevlyDuplicate(ev)) {
       return false;
     }
     return true;
@@ -419,7 +487,7 @@ export async function listDirectoryEvents(
   }
 
   const externalEvents = filteredExternal.map((ev) =>
-    normalizeExternalEvent(ev, clubNameByAcpCode)
+    normalizeExternalEvent(ev, clubNameByAcpCode, params?.locale)
   );
 
   return {

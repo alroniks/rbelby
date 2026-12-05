@@ -44,11 +44,12 @@ const retryHref = buildCalendarHref(calendarPath, filters);
 const now = new Date();
 const defaultSeasonYear = getDefaultSeasonYear(now);
 const seasonYear = filters.season ?? defaultSeasonYear;
+const externalEvents = await listExternalDirectoryEvents(seasonYear, {
+  locale: lang,
+});
 const externalMonthGroups = groupEventsByMonth(
   filterDirectoryEvents(
-    listExternalDirectoryEvents(seasonYear).filter(
-      (event) => event.type !== 'cycling'
-    ),
+    externalEvents.filter((event) => event.type !== 'cycling'),
     filters,
     now,
     lang,

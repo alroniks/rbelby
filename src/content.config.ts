@@ -6,14 +6,6 @@ import {
 } from 'astro:content';
 import { glob, file } from 'astro/loaders';
 import { z } from 'astro/zod';
-import {
-  externalClubEntrySchema,
-  externalEventEntrySchema,
-  parseExternalClubsFile,
-  parseExternalEventsFile,
-  type ExternalClub,
-  type ExternalEvent,
-} from './lib/directory/schemas';
 import { parseIsoDateUtc } from './lib/format';
 import {
   NOTICE_LINK_PATTERN,
@@ -601,26 +593,10 @@ export async function getLearnStaticPaths(lang: LearnLocale) {
   }));
 }
 
-const externalClubs = defineCollection({
-  loader: file('./rbelby/data/external-clubs.json', {
-    parser: parseExternalClubsFile,
-  }),
-  schema: externalClubEntrySchema,
-});
-
-const externalEvents = defineCollection({
-  loader: file('./rbelby/data/external-events.json', {
-    parser: parseExternalEventsFile,
-  }),
-  schema: externalEventEntrySchema,
-});
-
-export type { ExternalClub, ExternalEvent };
+export type { ExternalClub, ExternalEvent } from './lib/directory/schemas';
 
 export const collections = {
   authors,
-  externalClubs,
-  externalEvents,
   learn,
   siteLinks,
   siteShell,
