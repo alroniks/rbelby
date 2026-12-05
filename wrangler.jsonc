@@ -37,13 +37,13 @@
     {
       "binding": "DB",
       "database_name": "rd-store",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "5e974f16-40a6-490d-915f-188984cceaac",
     },
   ],
   "kv_namespaces": [
     {
       "binding": "KV",
-      "id": "rd-cache",
+      "id": "647348a91687457695cf76fc2e36d716",
     },
   ],
   "r2_buckets": [

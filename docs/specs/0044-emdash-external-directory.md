@@ -44,6 +44,6 @@
 
 ## 4. Drafts & Notes (Living Document)
 
-- `Depends on:` [0032](./done/0032-external-calendar-clubs-and-rpc-cache.done.md), [0043](./0043-emdash-cms-foundation.md).
+- `Depends on:` [0032](./done/0032-external-calendar-clubs-and-rpc-cache.done.md), [0043](./done/0043-emdash-cms-foundation.done.md).
 - Explicitly temporary operational bridge ("for a while"): cleanly decoupled from [0027](./0027-journal.md) (Journal) so `external_clubs` and `external_events` can be dropped later when all Belarusian ACP clubs run on Brevly.
-- Localized Site Config (`rbelby/site/` such as `Notice Bar` or `Flagships`) stays in Git for now, though future operational slots can evaluate EmDash once [0043](./0043-emdash-cms-foundation.md) is live.
+- Localized Site Config (`rbelby/site/` such as `Notice Bar` or `Flagships`) stays in Git for now, though future operational slots can evaluate EmDash once [0043](./done/0043-emdash-cms-foundation.done.md) is live.

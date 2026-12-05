@@ -42,4 +42,5 @@ jobs:
             exit 1
           fi
 
+          npx emdash migrate --wrangler-config wrangler.jsonc --expected-target-fingerprint 04427ec12d6cd779f9d3324960c5223fe1cf9115c30d837fc098ff1e81b8bda9
           npx wrangler deploy --var BREVLY_API_URL:https://brevly.app/api

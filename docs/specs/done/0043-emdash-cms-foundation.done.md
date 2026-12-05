@@ -16,7 +16,7 @@
 
 ### Governance & Constitutional Boundary (`ADR-0007`)
 
-- Author `ADR-0007` refining [ADR-0003](../adr/0003-live-data-from-brevly.md) and amending [`docs/CONSTITUTION.md`](../CONSTITUTION.md) §I.1 and §I.4:
+- Author `ADR-0007` refining [ADR-0003](../../adr/0003-live-data-from-brevly.md) and amending [`docs/CONSTITUTION.md`](../../CONSTITUTION.md) §I.1 and §I.4:
   1. `@astrojs/react`, `react`, and `react-dom` are allowed **exclusively** as peer dependencies required by EmDash's `/_emdash/admin` SPA. Writing `.tsx`/`.jsx` files or mounting React islands on public pages remains forbidden, enforced by an automated repo check script alongside `scripts/check-tokens.mjs`.
   2. Dynamic collections managed in EmDash live in Cloudflare D1 + R2, while Learn guides (`rbelby/learn/`) and localized Site Config (`rbelby/site/`) stay in Git unless explicitly migrated later.
 
@@ -35,7 +35,7 @@
 ### Authentication & RBAC
 
 - Use EmDash's passkey-first auth and built-in 5-tier RBAC (`Subscriber`, `Contributor`, `Author`, `Editor`, `Admin`).
-- Start with `Admin` / `Editor` invite links (and/or Cloudflare Access); outbound email transport for automated invite/magic-link delivery can wait until community `Contributor` onboarding in spec [0027](./0027-journal.md) unless configured up front.
+- Start with `Admin` / `Editor` invite links (and/or Cloudflare Access); outbound email transport for automated invite/magic-link delivery can wait until community `Contributor` onboarding in spec [0027](../0027-journal.md) unless configured up front.
 
 ---
 
@@ -49,10 +49,10 @@
 
 ### Phase 2: Worker, Bindings & CI/CD
 
-- [ ] Provision production Cloudflare D1, KV, and R2 resources (`rd-store`, `rd-cache`, `rd-media` for `ws-rbelby`) and configure `wrangler.jsonc` (`DB`, `KV`, `MEDIA`, `triggers.crons`, `"main": "./src/worker.ts"`, with `env.dev` opting out of EmDash, bindings, and crons).
+- [x] Provision production Cloudflare D1, KV, and R2 resources (`rd-store`, `rd-cache`, `rd-media` for `ws-rbelby`) and configure `wrangler.jsonc` (`DB`, `KV`, `MEDIA`, `triggers.crons`, `"main": "./src/worker.ts"`, with `env.dev` opting out of EmDash, bindings, and crons).
 - [x] Create `src/worker.ts` wrapping `@emdash-cms/cloudflare/worker` and configure `astro.config.mjs` (`output: 'server'`, conditional `react()` / `emdash(...)` when `CLOUDFLARE_ENV !== 'dev'`, sitemap exclusion for `/_emdash`).
 - [x] Disallow `/_emdash/` in `src/pages/robots.txt.ts`.
-- [ ] Update `.github/workflows/deploy-production.yml` to apply D1 schema/migrations safely on deploy and confirm `npm run dev` (`BREVLY_FIXTURES=1`) and `CLOUDFLARE_ENV=dev npm run build` work without remote secrets.
+- [x] Update `.github/workflows/deploy-production.yml` to apply D1 schema/migrations safely on deploy and confirm `npm run dev` (`BREVLY_FIXTURES=1`) and `CLOUDFLARE_ENV=dev npm run build` work without remote secrets.
 - [x] `npm run format`, `npm run check`, `npm run tests`, and `npm run build` pass.
 
 ---
