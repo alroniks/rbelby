@@ -1101,6 +1101,27 @@ describe('analyzeFlecheTeam, computeRiderCareerStats & parseRiderAward', () => {
     expect(mixedLive.liveRiders).toBe(2);
     expect(mixedLive.totalRiders).toBe(3);
     expect(mixedLive.pips).toEqual(['live', 'live', 'dnf']);
+
+    // Counts only explicit live statuses and keeps finished and unknown pips distinct.
+    const liveMixedAll = analyzeFlecheTeam(
+      create(PublicFlecheTeamResultSchema, {
+        teamName: 'Live Quartet',
+        distanceKm: 280,
+        status: 'live',
+        members: [
+          makeEntry({ resultId: '1', status: 'live' }),
+          makeEntry({ resultId: '2', status: 'dnf' }),
+          makeEntry({ resultId: '3', status: 'finished' }),
+          makeEntry({ resultId: '4', status: '' }),
+        ],
+      }),
+      'en'
+    );
+    expect(liveMixedAll.state).toBe('live');
+    expect(liveMixedAll.liveRiders).toBe(1);
+    expect(liveMixedAll.finishedRiders).toBe(1);
+    expect(liveMixedAll.totalRiders).toBe(4);
+    expect(liveMixedAll.pips).toEqual(['live', 'dnf', 'finished', 'unknown']);
   });
 
   it('computes rider career stats and parses award medal tiers accurately', () => {

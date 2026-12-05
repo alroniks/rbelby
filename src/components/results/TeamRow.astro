@@ -12,7 +12,6 @@ import {
   analyzeFlecheTeam,
   getInitials,
   interpolateMessage,
-  normalizeResultStatus,
 } from './results-helpers';
 
 interface Props {
@@ -145,13 +144,15 @@ const statePill =
             <span
               class:list={[
                 'h-1 w-[18px] rounded-[2px]',
-                pip === 'qualified'
+                pip === 'qualified' || pip === 'finished'
                   ? 'bg-status-success'
                   : pip === 'short' || pip === 'otl'
                     ? 'bg-status-warn'
                     : pip === 'live'
                       ? 'bg-brand-accent'
-                      : 'bg-surface-muted',
+                      : pip === 'unknown'
+                        ? 'border-border-strong bg-surface border'
+                        : 'bg-surface-muted',
               ]}
             />
           ))}
@@ -197,7 +198,8 @@ const statePill =
             : member.resultId
               ? translatePath(`/results/${member.resultId}`, locale)
               : undefined;
-          const isDnf = normalizeResultStatus(member.status) !== 'finished';
+          const rawMemberStatus = member.status?.trim().toLowerCase() ?? '';
+          const isDnf = rawMemberStatus === 'dnf' || rawMemberStatus === 'otl';
 
           return memberHref ? (
             <a

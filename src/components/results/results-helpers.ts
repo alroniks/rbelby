@@ -516,7 +516,7 @@ export function computeFlecheStats(
     if (analysis.state === 'qualified') {
       teamsFinished++;
       const finishedMembers = team.members.filter(
-        (m) => normalizeResultStatus(m.status) === 'finished'
+        (m) => parseFlecheMemberStatus(m.status) === 'finished'
       );
       if (finishedMembers.length > 0) {
         for (const m of finishedMembers) {
@@ -963,6 +963,20 @@ export const FLECHE_MIN_FINISHED_RIDERS = 3;
 
 export type FlecheTeamState = 'qualified' | 'short' | 'otl' | 'dnf' | 'live';
 
+export type FlechePipState =
+  'qualified' | 'finished' | 'short' | 'otl' | 'dnf' | 'live' | 'unknown';
+
+type RawFlecheMemberStatus = 'finished' | 'live' | 'otl' | 'dnf' | 'unknown';
+
+function parseFlecheMemberStatus(status?: string): RawFlecheMemberStatus {
+  const normalized = status?.trim().toLowerCase() ?? '';
+  if (normalized === 'finished') return 'finished';
+  if (normalized === 'live') return 'live';
+  if (normalized === 'otl') return 'otl';
+  if (normalized === 'dnf') return 'dnf';
+  return 'unknown';
+}
+
 export interface FlecheTeamAnalysis {
   state: FlecheTeamState;
   shortReason?: 'riders' | 'distance';
@@ -970,7 +984,7 @@ export interface FlecheTeamAnalysis {
   finishedRiders: number;
   liveRiders: number;
   deltaKm: number;
-  pips: FlecheTeamState[];
+  pips: FlechePipState[];
   routeChain: string[];
   arrival?: { time: string; shortDate: string; iso: string };
 }
@@ -982,7 +996,7 @@ export function analyzeFlecheTeam(
 ): FlecheTeamAnalysis {
   const totalRiders = team.members.length;
   const memberStatuses = team.members.map((m) =>
-    normalizeResultStatus(m.status)
+    parseFlecheMemberStatus(m.status)
   );
   const finishedRiders = memberStatuses.filter(
     (status) => status === 'finished'
@@ -991,6 +1005,7 @@ export function analyzeFlecheTeam(
     (status) => status === 'live'
   ).length;
   const otlRiders = memberStatuses.filter((status) => status === 'otl').length;
+  const dnfRiders = memberStatuses.filter((status) => status === 'dnf').length;
   const rawStatus = team.status?.trim().toLowerCase() ?? '';
 
   let state: FlecheTeamState;
@@ -1021,7 +1036,11 @@ export function analyzeFlecheTeam(
     team.distanceKm >= FLECHE_MIN_DISTANCE_KM
   ) {
     state = 'qualified';
-  } else if (totalRiders > 0 && finishedRiders === 0) {
+  } else if (
+    totalRiders > 0 &&
+    finishedRiders === 0 &&
+    dnfRiders + otlRiders > 0
+  ) {
     state = 'dnf';
   } else {
     state = 'short';
@@ -1029,15 +1048,14 @@ export function analyzeFlecheTeam(
       finishedRiders < FLECHE_MIN_FINISHED_RIDERS ? 'riders' : 'distance';
   }
 
-  const pips: FlecheTeamState[] = memberStatuses.map((status) => {
+  const pips: FlechePipState[] = memberStatuses.map((status) => {
     if (status === 'live') return 'live';
     if (status === 'otl') return 'otl';
     if (status === 'dnf') return 'dnf';
-    return state === 'qualified'
-      ? 'qualified'
-      : state === 'live'
-        ? 'live'
-        : 'short';
+    if (status === 'unknown') return 'unknown';
+    if (state === 'qualified') return 'qualified';
+    if (state === 'live') return 'finished';
+    return 'short';
   });
 
   // Extract the ordered control chain from whichever member carries the fullest split names,
