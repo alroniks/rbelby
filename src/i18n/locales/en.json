@@ -580,6 +580,7 @@
   "results.fleche.qualified_teams": "Qualified",
   "results.fleche.not_qualified": "Not qualified",
   "results.fleche.riders_live": "{count} on course",
+  "results.fleche.riders_live_of": "{live} of {total} on course",
   "results.fleche.stopped_at": "Stopped at {km} km",
   "results.fleche.sub_needs_three": "needs 3 riders",
   "results.fleche.time_not_recorded": "not recorded",

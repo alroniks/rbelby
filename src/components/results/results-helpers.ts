@@ -968,6 +968,7 @@ export interface FlecheTeamAnalysis {
   shortReason?: 'riders' | 'distance';
   totalRiders: number;
   finishedRiders: number;
+  liveRiders: number;
   deltaKm: number;
   pips: FlecheTeamState[];
   routeChain: string[];
@@ -1020,10 +1021,7 @@ export function analyzeFlecheTeam(
     team.distanceKm >= FLECHE_MIN_DISTANCE_KM
   ) {
     state = 'qualified';
-  } else if (
-    (totalRiders > 0 && finishedRiders === 0) ||
-    (totalRiders === 0 && team.distanceKm < FLECHE_MIN_DISTANCE_KM)
-  ) {
+  } else if (totalRiders > 0 && finishedRiders === 0) {
     state = 'dnf';
   } else {
     state = 'short';
@@ -1111,6 +1109,7 @@ export function analyzeFlecheTeam(
     ...(shortReason ? { shortReason } : {}),
     totalRiders,
     finishedRiders,
+    liveRiders,
     deltaKm: team.distanceKm - FLECHE_MIN_DISTANCE_KM,
     pips,
     routeChain: routeChain.length >= 2 ? routeChain : [],

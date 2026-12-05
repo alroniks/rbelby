@@ -9,7 +9,10 @@ import { Check, Download, Link, Send } from '@lucide/astro';
 import { useTranslations } from '../../i18n/utils';
 import { glassEventAttrs } from '../../lib/analytics';
 import type { BrevlyLocale } from '../../lib/brevly';
-import { buildResultPosterFilename } from './result-share-poster';
+import {
+  buildResultPosterCopy,
+  buildResultPosterFilename,
+} from './result-share-poster';
 
 interface Props {
   locale: BrevlyLocale;
@@ -78,11 +81,15 @@ const rawStudioKey =
   canonicalUrl.match(/\/results\/([^/?#]+)/)?.[1] ?? eventId ?? 'ride';
 const studioId = `share-studio-${rawStudioKey.replace(/[^a-zA-Z0-9_-]/g, '')}`;
 
-const metaLine = [dateText, distanceText].filter(Boolean).join(', ');
-const timeSubLine = [officialTimeLabel, marginText].filter(Boolean).join(', ');
-const footerMeta = [clubName, `${t('footer.powered_by')} Brevly`]
-  .filter(Boolean)
-  .join(', ');
+const { metaLine, timeSubLine, footerMeta } = buildResultPosterCopy({
+  statusLabel,
+  dateText,
+  distanceText,
+  officialTimeLabel,
+  marginText,
+  clubName,
+  poweredByLabel: t('footer.powered_by'),
+});
 const shortHostPath = canonicalUrl
   .replace(/^https?:\/\//i, '')
   .replace(/^www\./i, '');
@@ -154,8 +161,9 @@ const shortHostPath = canonicalUrl
       id={`${studioId}-panel-story`}
       role="tabpanel"
       aria-labelledby={`${studioId}-tab-story`}
+      tabindex={0}
       data-studio-panel="story"
-      class="on-dark bg-brand-ink-deep relative flex aspect-[9/16] w-full max-w-[220px] flex-col justify-between overflow-hidden rounded-md p-4"
+      class="on-dark bg-brand-ink-deep focus-visible:outline-brand-accent relative flex aspect-[9/16] w-full max-w-[220px] flex-col justify-between overflow-hidden rounded-md p-4 focus-visible:outline-2 focus-visible:outline-offset-2"
     >
       {coverImageUrl ? (
         <>
@@ -227,9 +235,10 @@ const shortHostPath = canonicalUrl
       id={`${studioId}-panel-post`}
       role="tabpanel"
       aria-labelledby={`${studioId}-tab-post`}
+      tabindex={-1}
       hidden
       data-studio-panel="post"
-      class="on-dark bg-brand-ink-deep relative hidden aspect-[4/5] w-full max-w-[320px] flex-col justify-between overflow-hidden rounded-md p-5"
+      class="on-dark bg-brand-ink-deep focus-visible:outline-brand-accent relative hidden aspect-[4/5] w-full max-w-[320px] flex-col justify-between overflow-hidden rounded-md p-5 focus-visible:outline-2 focus-visible:outline-offset-2"
     >
       {coverImageUrl ? (
         <>
@@ -301,9 +310,10 @@ const shortHostPath = canonicalUrl
       id={`${studioId}-panel-link`}
       role="tabpanel"
       aria-labelledby={`${studioId}-tab-link`}
+      tabindex={-1}
       hidden
       data-studio-panel="link"
-      class="border-border bg-surface-page hidden w-full flex-col gap-3 rounded-md border p-4"
+      class="border-border bg-surface-page focus-visible:outline-brand-accent hidden w-full flex-col gap-3 rounded-md border p-4 focus-visible:outline-2 focus-visible:outline-offset-2"
     >
       <div class="flex items-center justify-between gap-2">
         <span class="font-body text-brand-accent truncate text-[11px] font-bold tracking-[0.06em] uppercase">
@@ -547,6 +557,7 @@ const shortHostPath = canonicalUrl
           panels.forEach((panel) => {
             const active = panel.dataset.studioPanel === fmt;
             panel.hidden = !active;
+            panel.tabIndex = active ? 0 : -1;
             panel.classList.toggle('hidden', !active);
             panel.classList.toggle('flex', active);
           });

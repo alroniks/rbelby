@@ -580,6 +580,7 @@
   "results.fleche.qualified_teams": "У заліку",
   "results.fleche.not_qualified": "Па-за залікам",
   "results.fleche.riders_live": "На маршруце: {count}",
+  "results.fleche.riders_live_of": "На маршруце {live} з {total}",
   "results.fleche.stopped_at": "Сыход на {km} км",
   "results.fleche.sub_needs_three": "трэба 3 чал.",
   "results.fleche.time_not_recorded": "няма адзнакі",

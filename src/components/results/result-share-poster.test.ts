@@ -1,7 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
+  buildResultPosterCopy,
   buildResultPosterFilename,
   drawResultPoster,
+  resolveCoverCorsMode,
   RESULT_POSTER_DIMENSIONS,
   type ResultPosterData,
 } from './result-share-poster';
@@ -109,9 +111,6 @@ describe('result-share-poster helpers', () => {
     expect(story.textCalls.some((c) => c.text === 'FINISHED')).toBe(true);
     expect(story.textCalls.some((c) => c.text === '9:02')).toBe(true);
     expect(story.textCalls.some((c) => c.text === 'rbel.by')).toBe(true);
-    expect(
-      story.textCalls.some((c) => c.text.includes('BY-2026-200-001'))
-    ).toBe(true);
 
     const fakeCover = {
       width: 1600,
@@ -132,5 +131,59 @@ describe('result-share-poster helpers', () => {
     expect(post.mocks.drawImage).toHaveBeenCalled();
     expect(post.textCalls.some((c) => c.text === 'LIVE')).toBe(true);
     expect(post.textCalls.some((c) => c.text === '7:45')).toBe(true);
+    expect(story.textCalls.some((c) => c.text === 'Sep 12, 2026, 200 km')).toBe(
+      true
+    );
+    expect(
+      story.textCalls.some(
+        (c) => c.text === 'Eight Cycling Club, Powered by Brevly'
+      )
+    ).toBe(true);
+    expect(
+      story.textCalls.some(
+        (c) => c.text.includes('1,420 m') || c.text.includes('BY-2026-200-001')
+      )
+    ).toBe(false);
+    expect(post.textCalls.some((c) => c.text === 'Sep 12, 2026, 200 km')).toBe(
+      true
+    );
+  });
+
+  it('derives unified preview/export copy and resolves CORS mode for protocol-relative and cross-origin URLs', () => {
+    expect(
+      buildResultPosterCopy({
+        statusLabel: 'Finished',
+        dateText: 'Sep 12, 2026',
+        distanceText: '200 km',
+        officialTimeLabel: 'official time',
+        marginText: '4h 28m in hand',
+        clubName: 'Eight Cycling Club',
+        poweredByLabel: 'Powered by',
+      })
+    ).toEqual({
+      statusText: 'FINISHED',
+      metaLine: 'Sep 12, 2026, 200 km',
+      timeSubLine: 'official time, 4h 28m in hand',
+      footerMeta: 'Eight Cycling Club, Powered by Brevly',
+    });
+
+    expect(
+      resolveCoverCorsMode(
+        '//127.0.0.1:4322/cover.jpg',
+        'http://localhost:4321'
+      )
+    ).toBe('anonymous');
+    expect(
+      resolveCoverCorsMode(
+        'https://cdn.brevly.app/cover.jpg',
+        'https://rbel.by'
+      )
+    ).toBe('anonymous');
+    expect(
+      resolveCoverCorsMode('/images/cover.jpg', 'http://localhost:4321')
+    ).toBeUndefined();
+    expect(
+      resolveCoverCorsMode('data:image/png;base64,AAAA', 'https://rbel.by')
+    ).toBeUndefined();
   });
 });

@@ -51,14 +51,76 @@ export interface DrawResultPosterOptions extends DrawPosterOptions {
   coverHeight?: number;
 }
 
+export interface ResultPosterCopy {
+  statusText: string;
+  metaLine: string;
+  timeSubLine: string;
+  footerMeta: string;
+}
+
+/** Derives shared localized copy lines used by both ShareStudio live previews and Canvas exports. */
+export function buildResultPosterCopy(
+  data: Pick<
+    ResultPosterData,
+    | 'statusLabel'
+    | 'dateText'
+    | 'distanceText'
+    | 'officialTimeLabel'
+    | 'marginText'
+    | 'clubName'
+    | 'poweredByLabel'
+  >
+): ResultPosterCopy {
+  const powered = `${(data.poweredByLabel || 'Powered by').trim()} Brevly`;
+  return {
+    statusText: (data.statusLabel || '').trim().toUpperCase(),
+    metaLine: [data.dateText, data.distanceText]
+      .filter((v): v is string => Boolean(v && v.trim()))
+      .join(', '),
+    timeSubLine: [data.officialTimeLabel, data.marginText]
+      .filter((v): v is string => Boolean(v && v.trim()))
+      .join(', '),
+    footerMeta: [data.clubName, powered]
+      .filter((v): v is string => Boolean(v && v.trim()))
+      .join(', '),
+  };
+}
+
+/**
+ * Resolves the required `crossOrigin` attribute after resolving relative/protocol-relative URLs
+ * against `currentOrigin`, so cross-origin covers never load opaquely and taint the export canvas.
+ */
+export function resolveCoverCorsMode(
+  url: string,
+  currentOrigin: string = typeof window !== 'undefined' &&
+  window.location?.origin
+    ? window.location.origin
+    : 'https://rbel.by'
+): 'anonymous' | undefined {
+  try {
+    const resolved = new URL(url, currentOrigin);
+    if (
+      resolved.protocol === 'data:' ||
+      resolved.protocol === 'blob:' ||
+      resolved.origin === currentOrigin
+    ) {
+      return undefined;
+    }
+    return 'anonymous';
+  } catch {
+    return 'anonymous';
+  }
+}
+
 function loadCoverImageWithTimeout(
   url: string,
   timeoutMs: number
 ): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
     const img = new Image();
-    if (/^https?:\/\//i.test(url)) {
-      img.crossOrigin = 'anonymous';
+    const corsMode = resolveCoverCorsMode(url);
+    if (corsMode) {
+      img.crossOrigin = corsMode;
     }
     let settled = false;
     const done = (result: HTMLImageElement | null) => {
@@ -216,14 +278,10 @@ export function drawResultPoster(
   ctx.textBaseline = 'middle';
   ctx.fillText('rbel.by', width - padX, padTop + plateH / 2);
 
+  const { statusText, metaLine, timeSubLine, footerMeta } =
+    buildResultPosterCopy(data);
+
   // Bottom bar layout first so middle block centers cleanly between top and bottom
-  const footerMeta = [
-    data.clubName,
-    data.homologationNumber,
-    `${data.poweredByLabel || 'Powered by'} Brevly`,
-  ]
-    .filter((v): v is string => Boolean(v && v.trim()))
-    .join(', ');
   const riderFontSize = isStory ? 60 : 52;
   ctx.font = `900 ${riderFontSize}px ${headingFont}`;
   const riderLines = wrapCanvasText(
@@ -273,7 +331,6 @@ export function drawResultPoster(
   }
 
   // Middle block: Status pill -> Event name -> Meta -> Hero time -> Time label
-  const statusText = (data.statusLabel || '').trim().toUpperCase();
   const statusFontSize = isStory ? 36 : 32;
   ctx.font = `800 ${statusFontSize}px ${bodyFont}`;
   const pillPadX = isStory ? 36 : 30;
@@ -293,9 +350,6 @@ export function drawResultPoster(
   );
   const eventLineH = Math.round(eventFontSize * 1.02);
 
-  const metaLine = [data.dateText, data.distanceText, data.elevationText]
-    .filter((v): v is string => Boolean(v && v.trim()))
-    .join(', ');
   const metaFontSize = isStory ? 44 : 38;
   ctx.font = `600 ${metaFontSize}px ${bodyFont}`;
   const metaLines = metaLine
@@ -311,9 +365,6 @@ export function drawResultPoster(
   }
   const heroLineH = Math.round(heroFontSize * 0.96);
 
-  const timeSubLine = [data.officialTimeLabel, data.marginText]
-    .filter((v): v is string => Boolean(v && v.trim()))
-    .join(', ');
   const subFontSize = isStory ? 40 : 34;
   ctx.font = `600 ${subFontSize}px ${bodyFont}`;
   const subLines = timeSubLine
@@ -419,20 +470,41 @@ export async function renderResultPosterBlob(
   await ensureCanvasFonts(data.headingFont, data.bodyFont);
   const [icon, cover] = await Promise.all([iconPromise, coverPromise]);
 
-  const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) {
-    throw new Error('Could not acquire 2D canvas context');
+  const renderCanvasBlob = (coverSource: CanvasImageSource | null) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      return Promise.reject(new Error('Could not acquire 2D canvas context'));
+    }
+
+    drawResultPoster(ctx, data, { icon, cover: coverSource });
+
+    if (typeof ctx.getImageData === 'function') {
+      // Probe 1px before exporting so any cross-origin taint triggers the safe fallback background.
+      ctx.getImageData(0, 0, 1, 1);
+    }
+
+    return new Promise<Blob>((resolve, reject) => {
+      try {
+        canvas.toBlob((blob) => {
+          if (blob) resolve(blob);
+          else reject(new Error('Failed to export PNG poster blob'));
+        }, 'image/png');
+      } catch (err) {
+        reject(err);
+      }
+    });
+  };
+
+  if (cover) {
+    try {
+      return await renderCanvasBlob(cover);
+    } catch {
+      return renderCanvasBlob(null);
+    }
   }
 
-  drawResultPoster(ctx, data, { icon, cover });
-
-  return new Promise<Blob>((resolve, reject) => {
-    canvas.toBlob((blob) => {
-      if (blob) resolve(blob);
-      else reject(new Error('Failed to export PNG poster blob'));
-    }, 'image/png');
-  });
+  return renderCanvasBlob(null);
 }

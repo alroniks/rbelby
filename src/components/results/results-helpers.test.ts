@@ -1043,6 +1043,64 @@ describe('analyzeFlecheTeam, computeRiderCareerStats & parseRiderAward', () => {
     expect(loopNoFinishCheckIn.state).toBe('qualified');
     expect(loopNoFinishCheckIn.routeChain).toEqual(['Minsk', 'Lida', 'Minsk']);
     expect(loopNoFinishCheckIn.arrival).toBeUndefined();
+
+    // Empty-roster team below 360 km with finished status degrades consistently to Short/riders,
+    // while explicit DNF/OTL/live statuses stay preserved.
+    const emptyBelowMin = analyzeFlecheTeam(
+      create(PublicFlecheTeamResultSchema, {
+        teamName: 'Empty Roster 359',
+        distanceKm: 359,
+        status: 'finished',
+        members: [],
+      }),
+      'en'
+    );
+    expect(emptyBelowMin.state).toBe('short');
+    expect(emptyBelowMin.shortReason).toBe('riders');
+    expect(emptyBelowMin.arrival).toBeUndefined();
+
+    expect(
+      analyzeFlecheTeam(
+        create(PublicFlecheTeamResultSchema, {
+          teamName: 'Explicit DNF 359',
+          distanceKm: 359,
+          status: 'dnf',
+          members: [],
+        }),
+        'en'
+      ).state
+    ).toBe('dnf');
+
+    expect(
+      analyzeFlecheTeam(
+        create(PublicFlecheTeamResultSchema, {
+          teamName: 'Explicit OTL 359',
+          distanceKm: 359,
+          status: 'otl',
+          members: [],
+        }),
+        'en'
+      ).state
+    ).toBe('otl');
+
+    // Mixed live roster tracks liveRiders separately from totalRiders.
+    const mixedLive = analyzeFlecheTeam(
+      create(PublicFlecheTeamResultSchema, {
+        teamName: 'Mixed Live',
+        distanceKm: 280,
+        status: 'live',
+        members: [
+          makeEntry({ resultId: '1', status: 'live' }),
+          makeEntry({ resultId: '2', status: 'live' }),
+          makeEntry({ resultId: '3', status: 'dnf' }),
+        ],
+      }),
+      'en'
+    );
+    expect(mixedLive.state).toBe('live');
+    expect(mixedLive.liveRiders).toBe(2);
+    expect(mixedLive.totalRiders).toBe(3);
+    expect(mixedLive.pips).toEqual(['live', 'live', 'dnf']);
   });
 
   it('computes rider career stats and parses award medal tiers accurately', () => {

@@ -7,7 +7,7 @@
 import { ArrowRight } from '@lucide/astro';
 import { useTranslatedPath, useTranslations } from '../../i18n/utils';
 import type { BrevlyLocale, PublicFlecheTeamResult } from '../../lib/brevly';
-import { formatNumber } from '../event/event-page';
+import { formatNumber, pluralizeCount } from '../event/event-page';
 import {
   analyzeFlecheTeam,
   getInitials,
@@ -29,9 +29,23 @@ const kmUnit = t('event.unit.km');
 
 const ridersCaption =
   analysis.state === 'live'
-    ? interpolateMessage(t('results.fleche.riders_live'), {
-        count: analysis.totalRiders,
-      })
+    ? analysis.liveRiders > 0
+      ? analysis.liveRiders === analysis.totalRiders
+        ? interpolateMessage(t('results.fleche.riders_live'), {
+            count: analysis.liveRiders,
+          })
+        : interpolateMessage(t('results.fleche.riders_live_of'), {
+            live: analysis.liveRiders,
+            total: analysis.totalRiders,
+          })
+      : interpolateMessage(
+          pluralizeCount(analysis.totalRiders, locale, {
+            one: t('results.stats.riders_count_one'),
+            few: t('results.stats.riders_count_few'),
+            many: t('results.stats.riders_count_many'),
+          }),
+          { count: formatNumber(analysis.totalRiders, locale) }
+        )
     : analysis.state === 'dnf' &&
         analysis.finishedRiders === 0 &&
         team.distanceKm > 0

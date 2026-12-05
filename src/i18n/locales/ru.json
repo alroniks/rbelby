@@ -580,6 +580,7 @@
   "results.fleche.qualified_teams": "В зачёте",
   "results.fleche.not_qualified": "Вне зачёта",
   "results.fleche.riders_live": "На маршруте: {count}",
+  "results.fleche.riders_live_of": "На маршруте {live} из {total}",
   "results.fleche.stopped_at": "Сход на {km} км",
   "results.fleche.sub_needs_three": "нужно 3 чел.",
   "results.fleche.time_not_recorded": "нет отметки",
