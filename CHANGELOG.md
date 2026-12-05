@@ -1,5 +1,19 @@
 # rbelby
 
+## 0.9.0
+
+### Minor Changes
+
+- 68ff4e2: **Add calendar iCal subscribe, club stats, season switchers, and filter scroll preservation** (#220)
+
+### Patch Changes
+
+- 69f137c: **Sync design system components, control heights, and layout rhythm** (#222)
+- d9839e5: **Sync remaining desktop blocks, mobile screens, and dark mode with design** (#223)
+- 95877ca: **Remove dead code, enforce clean module layering, and deduplicate UI and client helpers** (#224)
+- c37d951: **Improve crawl access, canonical redirects, and initial directory HTML across the brevet directory** (#225)
+- bed2bd3: **Preserve legacy brevet links and expose calendar listings in initial HTML** (#226)
+
 ## 0.8.0
 
 ### Minor Changes
