@@ -16,7 +16,7 @@ import {
 } from '@buf/brevlylabs_public.bufbuild_es/brevly/public/v1/public_pb.js';
 import { BREVLY_PROD_API_URL } from '../../config';
 import { createFixtureTransport } from './fixture-transport';
-import { createCachedFetch } from './rpc-cache';
+import { createCachedFetch, getDefaultRpcCacheStorage } from './rpc-cache';
 import {
   REGION_CODE,
   type BrevlyClient,
@@ -94,11 +94,16 @@ function resolveTransport(
       }
       return globalThis.fetch(input, init);
     });
-  const cacheStorage =
-    config?.cache ??
-    (typeof globalThis.caches !== 'undefined'
+  const edgeCache =
+    typeof globalThis.caches !== 'undefined'
       ? (globalThis.caches as BrevlyRuntimeConfig['cache'])
-      : undefined);
+      : undefined;
+  const cacheStorage =
+    config?.cache !== undefined
+      ? config.cache
+      : config?.fetch
+        ? undefined
+        : getDefaultRpcCacheStorage(edgeCache);
   const runtimeFetch = createCachedFetch({
     fetch: baseFetch,
     cacheStorage,

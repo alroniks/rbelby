@@ -8383,6 +8383,36 @@
                                       "children": [
                                         {
                                           "type": "frame",
+                                          "id": "c2Bmk",
+                                          "x": 0,
+                                          "y": 0,
+                                          "name": "Non-ACP Tag",
+                                          "enabled": false,
+                                          "fill": "$surface-muted",
+                                          "cornerRadius": "$radius-button",
+                                          "stroke": "$bg-zinc-600",
+                                          "strokeWidth": 1,
+                                          "strokeAlignment": "inner",
+                                          "padding": [
+                                            3,
+                                            10
+                                          ],
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "Sib2w",
+                                              "name": "Label",
+                                              "fill": "$text-zinc-400",
+                                              "content": "NON-ACP",
+                                              "fontFamily": "$font-sans",
+                                              "fontSize": 10,
+                                              "fontWeight": "800",
+                                              "letterSpacing": 1
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "frame",
                                           "id": "zu4bW",
                                           "x": 0,
                                           "y": 0,
@@ -8556,7 +8586,7 @@
                               "fill": "$text-zinc-400",
                               "textGrowth": "fixed-width",
                               "width": "fill_container",
-                              "content": "Non-Brevly ACP rides in the national calendar carry no platform badge and have no internal rbel.by page. Announcement or protocol links open in a new tab (arrow-up-right); scheduled rides without an announcement link yet render as static rows with a warning No announcement chip.",
+                              "content": "Non-Brevly ACP rides in the national calendar carry no platform badge and have no internal rbel.by page. Club rides under 200 km stay in the schedule with a muted NON-ACP pill and Brevet meta instead of BRM; announcement or protocol links open in a new tab (arrow-up-right), and scheduled rides without a link yet show a warning No announcement chip.",
                               "lineHeight": 1.45,
                               "fontFamily": "$font-sans",
                               "fontSize": 13,
@@ -8680,7 +8710,9 @@
                               "ref": "EeBRi",
                               "name": "Row · External finished with protocol",
                               "width": "fill_container",
-                              "strokeWidth": 0,
+                              "strokeWidth": {
+                                "bottom": 1
+                              },
                               "descendants": {
                                 "v6c0L": {
                                   "content": "SUN"
@@ -8713,6 +8745,47 @@
                                 },
                                 "axjIH": {
                                   "content": "Results"
+                                },
+                                "JHPKC": {
+                                  "icon": "arrow-up-right",
+                                  "fill": "$text-zinc-400"
+                                }
+                              }
+                            },
+                            {
+                              "id": "pPLYF",
+                              "type": "ref",
+                              "ref": "EeBRi",
+                              "name": "Row · Club non-ACP brevet (< 200 km)",
+                              "width": "fill_container",
+                              "strokeWidth": 0,
+                              "descendants": {
+                                "v6c0L": {
+                                  "content": "SAT"
+                                },
+                                "U2K04": {
+                                  "content": "03"
+                                },
+                                "fZrVx": {
+                                  "content": "APR"
+                                },
+                                "aWLvQ": {
+                                  "content": "Season Opener 100"
+                                },
+                                "c2Bmk": {
+                                  "enabled": true
+                                },
+                                "y3Nhn": {
+                                  "enabled": false
+                                },
+                                "Ys9lJ": {
+                                  "content": "Siabry Randonneurs, Minsk, Brevet"
+                                },
+                                "nHcOM/b9Iyy": {
+                                  "content": "100 KM"
+                                },
+                                "axjIH": {
+                                  "content": "in 5 days"
                                 },
                                 "JHPKC": {
                                   "icon": "arrow-up-right",

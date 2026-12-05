@@ -319,24 +319,34 @@ export async function listExternalDirectoryClubs(
  * `PublicClub.code` via cached `getClub` calls and deduplicating by `acpCode` (Brevly wins).
  */
 export async function listDirectoryClubs(
-  params?: { locale?: BrevlyLocale; seasonYear?: number; now?: Date },
+  params?: {
+    locale?: BrevlyLocale;
+    seasonYear?: number | Promise<number | undefined>;
+    now?: Date;
+  },
   config?: DirectoryRuntimeConfig
 ): Promise<DirectoryResult<DirectoryClub[]>> {
   const now = params?.now ?? new Date();
   const minskTodayIso = getMinskIsoDate(now);
-  const { clubs: externalClubDefs, events: externalEventDefs } =
-    await resolveExternalSources(config);
   const client = createBrevlyClient(config);
 
-  const listResult = await client.listClubs(
-    params?.locale !== undefined ? { locale: params.locale } : undefined
-  );
+  const [
+    { clubs: externalClubDefs, events: externalEventDefs },
+    listResult,
+    resolvedSeasonYear,
+  ] = await Promise.all([
+    resolveExternalSources(config),
+    client.listClubs(
+      params?.locale !== undefined ? { locale: params.locale } : undefined
+    ),
+    Promise.resolve(params?.seasonYear),
+  ]);
 
   const externalSummaries = buildExternalClubSummaries(
     externalClubDefs,
     externalEventDefs,
     minskTodayIso,
-    params?.seasonYear
+    resolvedSeasonYear
   );
 
   if (listResult.status !== 'ok') {
@@ -433,14 +443,16 @@ export async function listDirectoryEvents(
 ): Promise<DirectoryResult<DirectoryEvent[]>> {
   const now = params?.now ?? new Date();
   const minskTodayIso = getMinskIsoDate(now);
-  const { clubs: externalClubDefs, events: externalEventDefs } =
-    await resolveExternalSources(config);
   const client = createBrevlyClient(config);
 
-  const listResult = await client.listEvents({
-    ...(params?.activeOnly ? { activeOnly: true } : {}),
-    ...(params?.locale !== undefined ? { locale: params.locale } : {}),
-  });
+  const [{ clubs: externalClubDefs, events: externalEventDefs }, listResult] =
+    await Promise.all([
+      resolveExternalSources(config),
+      client.listEvents({
+        ...(params?.activeOnly ? { activeOnly: true } : {}),
+        ...(params?.locale !== undefined ? { locale: params.locale } : {}),
+      }),
+    ]);
 
   const clubNameByAcpCode = new Map<string, string>();
   for (const club of externalClubDefs) {
