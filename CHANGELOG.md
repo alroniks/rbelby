@@ -1,5 +1,11 @@
 # rbelby
 
+## 0.10.0
+
+### Minor Changes
+
+- 5164d97: **Add scheduled site notices, live hero planned count, brand favicon set, and 2027 May workday transfer** (#231)
+
 ## 0.9.1
 
 ### Patch Changes
