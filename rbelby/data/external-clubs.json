@@ -1,5 +1,25 @@
 [
   {
+    "acpCode": "520001",
+    "name": "Siabry Randonneurs",
+    "city": "Минск"
+  },
+  {
+    "acpCode": "520002",
+    "name": "Minsk Randonneurs",
+    "city": "Минск"
+  },
+  {
+    "acpCode": "520003",
+    "name": "Endurance Cycling Club",
+    "city": "Минск"
+  },
+  {
+    "acpCode": "520005",
+    "name": "Grodno Randonneurs",
+    "city": "Гродно"
+  },
+  {
     "acpCode": "520006",
     "name": "BBB - Vitebsk Randonneurs",
     "city": "Витебск",
@@ -15,6 +35,11 @@
     "acpCode": "520011",
     "name": "Veloslonim",
     "city": "Слоним"
+  },
+  {
+    "acpCode": "520012",
+    "name": "Lida Randonneurs",
+    "city": "Лида"
   },
   {
     "acpCode": "520013",
