@@ -124,3 +124,27 @@ export function resolveCanonicalRedirect(
   }
   return null;
 }
+
+/**
+ * Resolves middleware redirects for a request, skipping trailing-slash
+ * canonicalization during build-time static prerendering.
+ */
+export function resolveMiddlewareRedirect(options: {
+  pathname: string;
+  search?: string;
+  method: string;
+  isStaticPrerender?: boolean;
+  clubSlugMap?: Record<string, string>;
+}): string | null {
+  if (options.isStaticPrerender) {
+    return resolveLegacyRedirect(options.pathname, options.clubSlugMap);
+  }
+  if (options.method === 'GET' || options.method === 'HEAD') {
+    return resolveCanonicalRedirect(
+      options.pathname,
+      options.search ?? '',
+      options.clubSlugMap
+    );
+  }
+  return resolveLegacyRedirect(options.pathname, options.clubSlugMap);
+}
