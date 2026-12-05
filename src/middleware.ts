@@ -1,14 +1,13 @@
 import { defineMiddleware } from 'astro:middleware';
-import {
-  resolveCanonicalRedirect,
-  resolveLegacyRedirect,
-} from './lib/redirects';
+import { resolveMiddlewareRedirect } from './lib/redirects';
 
 export const onRequest = defineMiddleware(async (context, next) => {
-  const target =
-    context.request.method === 'GET' || context.request.method === 'HEAD'
-      ? resolveCanonicalRedirect(context.url.pathname, context.url.search)
-      : resolveLegacyRedirect(context.url.pathname);
+  const target = resolveMiddlewareRedirect({
+    pathname: context.url.pathname,
+    search: context.url.search,
+    method: context.request.method,
+    isStaticPrerender: import.meta.env.PROD && context.isPrerendered,
+  });
   if (target) {
     return context.redirect(target, 301);
   }

@@ -5,6 +5,7 @@ import {
   CLUB_SLUG_MAP,
   resolveCanonicalRedirect,
   resolveLegacyRedirect,
+  resolveMiddlewareRedirect,
 } from './redirects';
 
 describe('resolveLegacyRedirect', () => {
@@ -257,5 +258,67 @@ describe('resolveCanonicalRedirect', () => {
     ).toBeNull();
     expect(resolveCanonicalRedirect('/nonexistent-page/')).toBeNull();
     expect(resolveCanonicalRedirect('//evil.com/')).toBeNull();
+  });
+});
+
+describe('resolveMiddlewareRedirect', () => {
+  it('skips trailing-slash canonicalization during static prerendering while preserving legacy redirects', () => {
+    for (const pathname of [
+      '/learn/',
+      '/be/learn/',
+      '/en/learn/',
+      '/be/learn/rules/',
+      '/en/learn/what-is-a-brevet/',
+    ]) {
+      expect(
+        resolveMiddlewareRedirect({
+          pathname,
+          method: 'GET',
+          isStaticPrerender: true,
+        })
+      ).toBeNull();
+      expect(
+        resolveMiddlewareRedirect({
+          pathname,
+          method: 'HEAD',
+          isStaticPrerender: true,
+        })
+      ).toBeNull();
+    }
+
+    expect(
+      resolveMiddlewareRedirect({
+        pathname: '/about/',
+        method: 'GET',
+        isStaticPrerender: true,
+      })
+    ).toBe('/learn/about');
+  });
+
+  it('normalizes trailing slashes for GET/HEAD when not statically prerendering and skips it for POST', () => {
+    expect(
+      resolveMiddlewareRedirect({
+        pathname: '/be/learn/',
+        method: 'GET',
+        isStaticPrerender: false,
+      })
+    ).toBe('/be/learn');
+
+    expect(
+      resolveMiddlewareRedirect({
+        pathname: '/be/learn/',
+        search: '?q=1',
+        method: 'GET',
+        isStaticPrerender: false,
+      })
+    ).toBe('/be/learn?q=1');
+
+    expect(
+      resolveMiddlewareRedirect({
+        pathname: '/be/learn/',
+        method: 'POST',
+        isStaticPrerender: false,
+      })
+    ).toBeNull();
   });
 });

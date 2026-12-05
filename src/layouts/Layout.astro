@@ -69,7 +69,14 @@ const resolvedRobots = resolveRobotsDirective({
 });
 const resolvedOgTitle = ogTitle ?? fullTitle;
 const resolvedOgDescription = ogDescription ?? resolvedDescription;
-const resolvedOgUrl = canonicalUrl ?? new URL(Astro.url.pathname, origin).href;
+const resolvedOgUrl =
+  canonicalUrl ??
+  new URL(
+    Astro.url.pathname.length > 1
+      ? Astro.url.pathname.replace(/\/+$/, '')
+      : Astro.url.pathname,
+    origin
+  ).href;
 const trimmedOgImage = ogImage?.trim();
 const hasCustomOgImage = Boolean(trimmedOgImage);
 const resolvedOgImage = hasCustomOgImage
