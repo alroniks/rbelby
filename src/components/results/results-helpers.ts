@@ -499,8 +499,8 @@ export function computeFlecheStats(
 
   for (const team of teams) {
     ridersCount += team.members.length;
-    const teamStatus = normalizeResultStatus(team.status);
-    if (teamStatus === 'finished') {
+    const analysis = analyzeFlecheTeam(team);
+    if (analysis.state === 'qualified') {
       teamsFinished++;
       const finishedMembers = team.members.filter(
         (m) => normalizeResultStatus(m.status) === 'finished'
@@ -512,7 +512,7 @@ export function computeFlecheStats(
       } else {
         kmRidden += team.distanceKm;
       }
-    } else if (teamStatus === 'dnf' || teamStatus === 'otl') {
+    } else {
       dnfOtl++;
     }
   }
@@ -574,8 +574,10 @@ export function filterFlecheTeams(
 ): PublicFlecheTeamResult[] {
   const query = filters.q?.trim().toLowerCase() ?? '';
   return teams.filter((team) => {
-    const status = normalizeResultStatus(team.status);
-    if (!matchesStatusFilter(status, filters.status)) {
+    const analysis = analyzeFlecheTeam(team);
+    const effectiveStatus: ResultStatus =
+      analysis.state === 'qualified' ? 'finished' : 'dnf';
+    if (!matchesStatusFilter(effectiveStatus, filters.status)) {
       return false;
     }
     if (filters.club && (team.clubName?.trim() ?? '') !== filters.club) {
@@ -925,3 +927,239 @@ export function resolveRideHistoricalImpact(params: {
 
 /** Replaces `{key}` placeholders in localized copy templates. */
 export const interpolateMessage = formatMessage;
+
+export const FLECHE_MIN_DISTANCE_KM = 360;
+export const FLECHE_MIN_FINISHED_RIDERS = 3;
+
+export type FlecheTeamState = 'qualified' | 'short' | 'dnf';
+
+export interface FlecheTeamAnalysis {
+  state: FlecheTeamState;
+  shortReason?: 'riders' | 'distance';
+  totalRiders: number;
+  finishedRiders: number;
+  deltaKm: number;
+  pips: FlecheTeamState[];
+  routeChain: string[];
+  arrival?: { time: string; shortDate: string; iso: string };
+}
+
+/** Evaluates a Flèche team against ACP rules (≥ 360 km and ≥ 3 finished riders). */
+export function analyzeFlecheTeam(
+  team: Pick<PublicFlecheTeamResult, 'distanceKm' | 'status' | 'members'>,
+  locale: BrevlyLocale = 'ru'
+): FlecheTeamAnalysis {
+  const totalRiders = team.members.length;
+  const finishedRiders = team.members.filter(
+    (m) => normalizeResultStatus(m.status) === 'finished'
+  ).length;
+  const rawStatus = team.status?.trim().toLowerCase() ?? '';
+
+  let state: FlecheTeamState;
+  let shortReason: 'riders' | 'distance' | undefined;
+
+  if (
+    rawStatus === 'dnf' ||
+    (totalRiders > 0 && finishedRiders === 0) ||
+    (finishedRiders === 0 && team.distanceKm < FLECHE_MIN_DISTANCE_KM)
+  ) {
+    state = 'dnf';
+  } else if (
+    team.distanceKm >= FLECHE_MIN_DISTANCE_KM &&
+    (totalRiders === 0 || finishedRiders >= FLECHE_MIN_FINISHED_RIDERS) &&
+    rawStatus !== 'short'
+  ) {
+    state = 'qualified';
+  } else {
+    state = 'short';
+    shortReason =
+      finishedRiders < FLECHE_MIN_FINISHED_RIDERS ? 'riders' : 'distance';
+  }
+
+  const pips: FlecheTeamState[] = team.members.map((member) => {
+    const memberDone = normalizeResultStatus(member.status) === 'finished';
+    if (!memberDone) return 'dnf';
+    return state === 'qualified' ? 'qualified' : 'short';
+  });
+
+  // Extract the control chain from whichever member carries the fullest split names.
+  let bestSplits: PublicControlSplit[] = [];
+  for (const member of team.members) {
+    const named = [...member.splits]
+      .filter((s) => Boolean(s.controlName?.trim()))
+      .sort((a, b) => a.sequence - b.sequence);
+    if (named.length > bestSplits.length) {
+      bestSplits = named;
+    }
+  }
+  const seenControls = new Set<string>();
+  const routeChain: string[] = [];
+  for (const split of bestSplits) {
+    const name = split.controlName.trim();
+    if (name && !seenControls.has(name)) {
+      seenControls.add(name);
+      routeChain.push(name);
+    }
+  }
+
+  // Determine the latest finish check-in among team members (skipping DNF teams).
+  let latestArrivalIso: string | undefined;
+  let latestArrivalMs = Number.NEGATIVE_INFINITY;
+  if (state !== 'dnf') {
+    const candidates = team.members.filter(
+      (m) => normalizeResultStatus(m.status) === 'finished'
+    );
+    const pool = candidates.length > 0 ? candidates : team.members;
+    for (const member of pool) {
+      const checkedSplits = [...member.splits]
+        .filter((s) => Boolean(s.checkedInAt?.trim()))
+        .sort((a, b) => a.sequence - b.sequence);
+      const last = checkedSplits[checkedSplits.length - 1];
+      if (!last?.checkedInAt) continue;
+      const ms = Date.parse(last.checkedInAt);
+      if (Number.isFinite(ms) && ms > latestArrivalMs) {
+        latestArrivalMs = ms;
+        latestArrivalIso = last.checkedInAt;
+      }
+    }
+  }
+
+  const arrivalParts = latestArrivalIso
+    ? formatMinskCheckInParts(latestArrivalIso, locale)
+    : undefined;
+
+  return {
+    state,
+    ...(shortReason ? { shortReason } : {}),
+    totalRiders,
+    finishedRiders,
+    deltaKm: team.distanceKm - FLECHE_MIN_DISTANCE_KM,
+    pips,
+    routeChain: routeChain.length >= 2 ? routeChain : [],
+    ...(arrivalParts && latestArrivalIso
+      ? { arrival: { ...arrivalParts, iso: latestArrivalIso } }
+      : {}),
+  };
+}
+
+export interface RiderCareerStats {
+  earliestYear?: number;
+  activeSeasonsCount: number;
+  longestRide?: {
+    distanceKm: number;
+    eventName: string;
+  };
+  srSeasons: number[];
+}
+
+/** Derives career totals, earliest year, longest finish, and earned SR years from rider data. */
+export function computeRiderCareerStats(
+  rider: Pick<PublicRegionalRider, 'rides' | 'awards'>
+): RiderCareerStats {
+  const seasons = groupRidesByAcpSeason(rider.rides);
+  const yearCandidates: number[] = [];
+
+  for (const ride of rider.rides) {
+    const match = ISO_DATE_PREFIX_RE.exec(ride.date.trim());
+    if (match) {
+      yearCandidates.push(Number(match[1]));
+    }
+  }
+
+  const srYearsSet = new Set<number>();
+  for (const group of seasons) {
+    if (computeSuperRandonneurStatus(group.rides).isSuperRandonneur) {
+      srYearsSet.add(group.season);
+    }
+  }
+
+  for (const award of rider.awards) {
+    const yearMatch = /\b(19\d{2}|20\d{2})\b/.exec(award);
+    if (yearMatch) {
+      const yr = Number(yearMatch[1]);
+      yearCandidates.push(yr);
+      if (/super\s+randonneur|\bsr\b|суперрандон/i.test(award)) {
+        srYearsSet.add(yr);
+      }
+    }
+  }
+
+  let longestRide: { distanceKm: number; eventName: string } | undefined;
+  for (const ride of rider.rides) {
+    if (ride.distanceKm <= 0) continue;
+    if (!longestRide || ride.distanceKm > longestRide.distanceKm) {
+      longestRide = {
+        distanceKm: ride.distanceKm,
+        eventName: ride.eventName,
+      };
+    }
+  }
+
+  return {
+    ...(yearCandidates.length > 0
+      ? { earliestYear: Math.min(...yearCandidates) }
+      : {}),
+    activeSeasonsCount: seasons.length,
+    ...(longestRide ? { longestRide } : {}),
+    srSeasons: [...srYearsSet].sort((a, b) => b - a),
+  };
+}
+
+export type AwardTier = 'gold' | 'silver' | 'bronze' | 'prime';
+
+export interface ParsedRiderAward {
+  title: string;
+  year?: string;
+  tier: AwardTier;
+  badgeLabel: string;
+}
+
+/** Parses a raw ACP/Brevly award label into a medal tier, compact emblem text, title, and year. */
+export function parseRiderAward(raw: string): ParsedRiderAward {
+  const trimmed = raw.trim();
+  const yearMatch = /(.*?)(?:[\s,–—-]+)?\b(19\d{2}|20\d{2})\b\s*$/.exec(
+    trimmed
+  );
+  const title = (yearMatch?.[1]?.trim() || trimmed).replace(/[,\s-]+$/, '');
+  const year = yearMatch?.[2];
+  const lower = title.toLowerCase();
+
+  let tier: AwardTier = 'silver';
+  let badgeLabel = getInitials(title);
+
+  if (/10000|10\s*000/.test(lower)) {
+    tier = 'prime';
+    badgeLabel = '10K';
+  } else if (/5000|5\s*000/.test(lower)) {
+    tier = 'gold';
+    badgeLabel = '5K';
+  } else if (/super\s+randonneur|\bsr\b|суперрандон/.test(lower)) {
+    tier = 'gold';
+    badgeLabel = 'SR';
+  } else if (/paris[-\s]?brest[-\s]?paris|\bpbp\b|пбп/.test(lower)) {
+    tier = 'gold';
+    badgeLabel = 'PBP';
+  } else if (/1200|1000|lrm/.test(lower)) {
+    tier = 'prime';
+    badgeLabel = lower.includes('1200') ? '1200' : '1K';
+  } else if (/fl[eè]che|флеш|флэш/.test(lower)) {
+    tier = 'bronze';
+    badgeLabel = 'FL';
+  } else if (/600/.test(lower)) {
+    badgeLabel = '600';
+  } else if (/400/.test(lower)) {
+    badgeLabel = '400';
+  } else if (/300/.test(lower)) {
+    badgeLabel = '300';
+  } else if (/200/.test(lower)) {
+    tier = 'bronze';
+    badgeLabel = '200';
+  }
+
+  return {
+    title: title || trimmed,
+    ...(year ? { year } : {}),
+    tier,
+    badgeLabel,
+  };
+}

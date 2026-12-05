@@ -35,6 +35,7 @@ import NoticeBar from '../../components/common/NoticeBar.astro';
 import PageHeader from '../../components/common/PageHeader.astro';
 import Pagination from '../../components/common/Pagination.astro';
 import ProseCard from '../../components/common/ProseCard.astro';
+import SearchTips from '../../components/common/SearchTips.astro';
 import SectionHeader from '../../components/common/SectionHeader.astro';
 import StatusChip, {
   type StatusChipState,
@@ -45,8 +46,11 @@ import TableOfContents from '../../components/common/TableOfContents.astro';
 import ActionCard from '../../components/event/ActionCard.astro';
 import RouteNavigation from '../../components/event/RouteNavigation.astro';
 import LearnTopicCard from '../../components/learn/LearnTopicCard.astro';
+import ResultEventLink from '../../components/results/ResultEventLink.astro';
 import ResultImpact from '../../components/results/ResultImpact.astro';
 import ResultsTableHead from '../../components/results/ResultsTableHead.astro';
+import ShareStudio from '../../components/results/ShareStudio.astro';
+import TeamRow from '../../components/results/TeamRow.astro';
 import {
   buildControlCheckInSteps,
   computeSuperRandonneurStatus,
@@ -64,6 +68,7 @@ import {
   DateWindowSchema,
   PublicClubSummarySchema,
   PublicEventSchema,
+  PublicFlecheTeamResultSchema,
   PublicResultEntrySchema,
   PublicRiderRideSchema,
   TrackSchema,
@@ -302,6 +307,57 @@ const sampleResultSteps = buildControlCheckInSteps(
   sampleResultEntry,
   sampleBrevet.tracks[0]
 );
+
+const sampleFlecheTeam = create(PublicFlecheTeamResultSchema, {
+  teamName: 'Polesie Express',
+  clubName: 'Polesie Randonneurs',
+  distanceKm: 412,
+  status: 'finished',
+  members: [
+    create(PublicResultEntrySchema, {
+      resultId: 'fl-dev-1',
+      riderId: '8100000000001',
+      riderName: 'Ivan K.',
+      status: 'finished',
+      distanceKm: 412,
+      splits: [
+        {
+          sequence: 1,
+          controlName: 'Brest',
+          distanceKm: 0,
+          checkedInAt: '2027-05-29T04:48:00Z',
+        },
+        {
+          sequence: 2,
+          controlName: 'Pinsk',
+          distanceKm: 245,
+          checkedInAt: '2027-05-29T19:00:00Z',
+        },
+        {
+          sequence: 3,
+          controlName: 'Turov',
+          distanceKm: 412,
+          checkedInAt: '2027-05-30T04:48:00Z',
+        },
+      ],
+    }),
+    create(PublicResultEntrySchema, {
+      resultId: 'fl-dev-2',
+      riderId: '8100000000002',
+      riderName: 'Darya S.',
+      status: 'finished',
+      distanceKm: 412,
+      splits: [],
+    }),
+    create(PublicResultEntrySchema, {
+      resultId: 'fl-dev-3',
+      riderName: 'Maksim D.',
+      status: 'finished',
+      distanceKm: 412,
+      splits: [],
+    }),
+  ],
+});
 
 const srEarnedStatus = computeSuperRandonneurStatus([
   create(PublicRiderRideSchema, {
@@ -758,8 +814,39 @@ const sampleTocHeadings = [
             totalDistanceKm={200}
           />
         </div>
-        <div class="border-border overflow-hidden rounded-lg border-2">
+        <div class="border-border overflow-hidden rounded-lg border-2 bg-surface">
           <ResultsTableHead mode="fleche" locale={lang} />
+          <TeamRow team={sampleFlecheTeam} locale={lang} />
+        </div>
+        <div class="grid gap-6 lg:grid-cols-3">
+          <ShareStudio
+            locale={lang}
+            eventId="4100000000001"
+            eventName="Autumn Leaves 200"
+            riderName="Ivan K."
+            clubName="Siabry Randonneurs"
+            statusLabel="Finished"
+            dateText="Apr 17, 2027"
+            distanceText="200 km"
+            elevationText="1,240 m"
+            controlsText="4 of 4"
+            elapsedLabel="10:42"
+            officialTimeLabel="official time"
+            marginText="+2h 48m"
+            homologationNumber="BY-27-0142"
+            canonicalUrl="https://rbel.by/results/6100000000001"
+            telegramHref="https://t.me/share/url?url=https%3A%2F%2Frbel.by%2Fresults%2F6100000000001"
+          />
+          <div class="flex flex-col gap-6 lg:col-span-2">
+            <ResultEventLink
+              locale={lang}
+              eventName="Autumn Leaves 200"
+              metaText="42 finishers, Hrodna Audax"
+              allResultsHref="/events/4100000000001/results"
+              eventHref="/events/4100000000001"
+            />
+            <SearchTips locale={lang} />
+          </div>
         </div>
         <BarLeaderboard
           title="Season kilometres"

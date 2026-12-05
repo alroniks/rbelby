@@ -50,7 +50,7 @@ Specs 0006–0009 are superseded by the live pages below; 0010–0016 of the old
 
 ## M2 · After the MVP — 2027
 
-**Progress:** 9/13 specs done
+**Progress:** 10/14 specs done
 
 | #                                                           | Spec                                                 | Readiness                  | Depends on             |
 | ----------------------------------------------------------- | ---------------------------------------------------- | -------------------------- | ---------------------- |
@@ -67,6 +67,7 @@ Specs 0006–0009 are superseded by the live pages below; 0010–0016 of the old
 | [0038](./done/0038-calendar-actions-and-pagination.done.md) | Calendar season switcher, iCal subscribe & Show more | Done                       | 0021, 0032, 0035       |
 | [0039](./done/0039-club-stats-and-season-switchers.done.md) | Club detail stats blocks & season switchers          | Done                       | 0023, 0026, 0037, 0038 |
 | [0040](./done/0040-design-system-sync.done.md)              | Design system sync (components, heights & rhythm)    | Done                       | 0035, 0037–0039        |
+| [0041](./done/0041-full-design-mobile-dark-sync.done.md)    | Full design sync, mobile screens & dark mode polish  | Done                       | 0040                   |
 
 ---
 

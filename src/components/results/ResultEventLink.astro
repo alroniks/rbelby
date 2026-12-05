@@ -1,0 +1,60 @@
+---
+/**
+ * ResultEventLink per design/rbelby.pen: `Block / Result / Event Link` (`mdCOu`).
+ * Compact sidebar card linking back to full event results and event details.
+ */
+import { ArrowRight } from '@lucide/astro';
+import { useTranslations } from '../../i18n/utils';
+import type { BrevlyLocale } from '../../lib/brevly';
+
+interface Props {
+  locale: BrevlyLocale;
+  eventName: string;
+  metaText?: string;
+  allResultsHref: string;
+  eventHref: string;
+  class?: string;
+}
+
+const {
+  locale,
+  eventName,
+  metaText,
+  allResultsHref,
+  eventHref,
+  class: className,
+} = Astro.props;
+const t = useTranslations(locale);
+---
+
+<section
+  class:list={[
+    'bg-surface border-border flex w-full flex-col gap-2.5 rounded-lg border-2 p-5 sm:p-6',
+    className,
+  ]}
+>
+  <p class="font-body text-text-subtle text-[11px] leading-none font-bold tracking-[1.2px] uppercase">
+    {t('results.ride.event_eyebrow')}
+  </p>
+  <h2 class="font-heading text-text text-[20px] leading-tight font-extrabold wrap-break-word">
+    {eventName}
+  </h2>
+  {metaText && (
+    <p class="font-body text-text-muted text-[13px] font-medium">{metaText}</p>
+  )}
+  <div class="flex flex-wrap items-center gap-4 pt-1">
+    <a
+      href={allResultsHref}
+      class="font-body text-brand-accent inline-flex items-center gap-1.5 rounded-[4px] text-[12px] font-semibold tracking-[1px] uppercase underline-offset-4 hover:underline"
+    >
+      <span>{t('results.ride.all_results')}</span>
+      <ArrowRight size={14} aria-hidden="true" class="shrink-0" />
+    </a>
+    <a
+      href={eventHref}
+      class="font-body text-text-muted hover:text-text inline-flex items-center gap-1.5 rounded-[4px] text-[12px] font-semibold tracking-[1px] uppercase underline-offset-4 hover:underline"
+    >
+      <span>{t('results.ride.event_details')}</span>
+    </a>
+  </div>
+</section>

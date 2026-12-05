@@ -7,11 +7,15 @@ import {
   TrackSchema,
 } from '../../lib/brevly';
 import {
+  FLECHE_MIN_DISTANCE_KM,
+  FLECHE_MIN_FINISHED_RIDERS,
   RESULTS_PAGE_SIZE,
+  analyzeFlecheTeam,
   buildControlCheckInSteps,
   buildResultsPageHref,
   computeFlecheStats,
   computeResultsStats,
+  computeRiderCareerStats,
   computeSeasonDistanceBreakdown,
   computeSuperRandonneurStatus,
   extractDistinctClubs,
@@ -29,6 +33,7 @@ import {
   paginateItems,
   parseOffsetMinutes,
   parseResultsFilters,
+  parseRiderAward,
   resolveRideHistoricalImpact,
   sortFlecheTeamsAlphabetically,
   sortResultEntriesAlphabetically,
@@ -432,20 +437,34 @@ describe('URL filters, stats, distinct clubs, and pagination', () => {
           }),
         ],
       }),
+      create(PublicFlecheTeamResultSchema, {
+        teamName: 'Night Shift',
+        clubName: 'Edelweiss',
+        distanceKm: 372,
+        status: 'finished',
+        members: [
+          makeEntry({ resultId: '5', riderName: 'A', status: 'finished' }),
+          makeEntry({ resultId: '6', riderName: 'B', status: 'finished' }),
+          makeEntry({ resultId: '7', riderName: 'C', status: 'dnf' }),
+        ],
+      }),
     ];
 
     expect(computeFlecheStats(teams)).toEqual({
-      teamsCount: 2,
-      ridersCount: 4,
+      teamsCount: 3,
+      ridersCount: 7,
       teamsFinished: 1,
       kmRidden: 1086,
-      dnfOtl: 1,
+      dnfOtl: 2,
     });
     expect(
       filterFlecheTeams(teams, { status: 'finished', q: 'alena' }).map(
         (t) => t.teamName
       )
     ).toEqual(['Babrujsk Bears']);
+    expect(
+      filterFlecheTeams(teams, { status: 'dnf_otl' }).map((t) => t.teamName)
+    ).toEqual(['Polesie Wind', 'Night Shift']);
   });
 
   it('paginates with PAGE_SIZE = 25 and builds clean URLs', () => {
@@ -780,5 +799,167 @@ describe('rider ACP seasons, distance breakdown & Super Randonneur status', () =
         eventType: 'brevet',
       })
     ).toEqual({});
+  });
+});
+
+describe('analyzeFlecheTeam, computeRiderCareerStats & parseRiderAward', () => {
+  it('evaluates Flèche team states (qualified, short by riders, short by distance, dnf) with pips, route, and arrival', () => {
+    expect(FLECHE_MIN_DISTANCE_KM).toBe(360);
+    expect(FLECHE_MIN_FINISHED_RIDERS).toBe(3);
+
+    const qualified = analyzeFlecheTeam(
+      create(PublicFlecheTeamResultSchema, {
+        teamName: 'Polesie Express',
+        distanceKm: 412,
+        status: 'finished',
+        members: [
+          makeEntry({
+            resultId: '1',
+            status: 'finished',
+            splits: [
+              {
+                sequence: 1,
+                controlName: 'Brest',
+                distanceKm: 0,
+                checkedInAt: '2027-05-29T04:48:00Z',
+              },
+              {
+                sequence: 2,
+                controlName: 'Pinsk',
+                distanceKm: 245,
+                checkedInAt: '2027-05-29T19:00:00Z',
+              },
+              {
+                sequence: 3,
+                controlName: 'Turov',
+                distanceKm: 412,
+                checkedInAt: '2027-05-30T04:48:00Z',
+              },
+            ],
+          }),
+          makeEntry({ resultId: '2', status: 'finished' }),
+          makeEntry({ resultId: '3', status: 'finished' }),
+          makeEntry({ resultId: '4', status: 'dnf' }),
+        ],
+      }),
+      'en'
+    );
+    expect(qualified.state).toBe('qualified');
+    expect(qualified.finishedRiders).toBe(3);
+    expect(qualified.totalRiders).toBe(4);
+    expect(qualified.deltaKm).toBe(52);
+    expect(qualified.pips).toEqual([
+      'qualified',
+      'qualified',
+      'qualified',
+      'dnf',
+    ]);
+    expect(qualified.routeChain).toEqual(['Brest', 'Pinsk', 'Turov']);
+    expect(qualified.arrival?.time).toBe('07:48');
+
+    const shortRiders = analyzeFlecheTeam(
+      create(PublicFlecheTeamResultSchema, {
+        teamName: 'Night Shift',
+        distanceKm: 372,
+        status: 'finished',
+        members: [
+          makeEntry({ resultId: '1', status: 'finished' }),
+          makeEntry({ resultId: '2', status: 'finished' }),
+          makeEntry({ resultId: '3', status: 'dnf' }),
+        ],
+      }),
+      'en'
+    );
+    expect(shortRiders.state).toBe('short');
+    expect(shortRiders.shortReason).toBe('riders');
+    expect(shortRiders.pips).toEqual(['short', 'short', 'dnf']);
+
+    const shortDist = analyzeFlecheTeam(
+      create(PublicFlecheTeamResultSchema, {
+        teamName: 'Short Distance',
+        distanceKm: 340,
+        status: 'finished',
+        members: [
+          makeEntry({ resultId: '1', status: 'finished' }),
+          makeEntry({ resultId: '2', status: 'finished' }),
+          makeEntry({ resultId: '3', status: 'finished' }),
+        ],
+      }),
+      'en'
+    );
+    expect(shortDist.state).toBe('short');
+    expect(shortDist.shortReason).toBe('distance');
+    expect(shortDist.deltaKm).toBe(-20);
+
+    const dnfTeam = analyzeFlecheTeam(
+      create(PublicFlecheTeamResultSchema, {
+        teamName: 'North Wind',
+        distanceKm: 240,
+        status: 'dnf',
+        members: [makeEntry({ resultId: '1', status: 'dnf' })],
+      }),
+      'en'
+    );
+    expect(dnfTeam.state).toBe('dnf');
+    expect(dnfTeam.arrival).toBeUndefined();
+  });
+
+  it('computes rider career stats and parses award medal tiers accurately', () => {
+    const career = computeRiderCareerStats({
+      awards: ['Super Randonneur 2025', 'Randonneur 5000'],
+      rides: [
+        makeRide({
+          eventName: 'Brest 200',
+          date: '2026-05-01',
+          distanceKm: 200,
+        }),
+        makeRide({
+          eventName: 'Polesie 300',
+          date: '2026-06-01',
+          distanceKm: 300,
+        }),
+        makeRide({
+          eventName: 'Neman 400',
+          date: '2026-07-01',
+          distanceKm: 400,
+        }),
+        makeRide({
+          eventName: 'Belarus 600',
+          date: '2026-08-01',
+          distanceKm: 600,
+        }),
+        makeRide({
+          eventName: 'Brest 200',
+          date: '2024-05-10',
+          distanceKm: 200,
+        }),
+      ],
+    });
+    expect(career.earliestYear).toBe(2024);
+    expect(career.activeSeasonsCount).toBe(2);
+    expect(career.longestRide).toEqual({
+      distanceKm: 600,
+      eventName: 'Belarus 600',
+    });
+    expect(career.srSeasons).toEqual([2026, 2025]);
+
+    expect(parseRiderAward('Super Randonneur 2026')).toEqual({
+      title: 'Super Randonneur',
+      year: '2026',
+      tier: 'gold',
+      badgeLabel: 'SR',
+    });
+    expect(parseRiderAward('Randonneur 10000 2025')).toEqual({
+      title: 'Randonneur 10000',
+      year: '2025',
+      tier: 'prime',
+      badgeLabel: '10K',
+    });
+    expect(parseRiderAward('Flèche Belarus 2024')).toEqual({
+      title: 'Flèche Belarus',
+      year: '2024',
+      tier: 'bronze',
+      badgeLabel: 'FL',
+    });
   });
 });

@@ -25,8 +25,8 @@ interface Props {
 const {
   items,
   class: className,
-  listClass = 'flex flex-wrap items-center justify-between gap-x-6 gap-y-4',
-  itemMinWidthClass = 'min-w-[150px]',
+  listClass = 'grid grid-cols-2 gap-x-3 gap-y-3.5 sm:flex sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-6 sm:gap-y-4',
+  itemMinWidthClass = 'min-w-0 sm:min-w-[150px]',
   dataAttributes,
 } = Astro.props;
 
@@ -41,7 +41,7 @@ const resolvedDataAttrs = Object.fromEntries(
   <section
     {...resolvedDataAttrs}
     class:list={[
-      'bg-surface border-border w-full rounded-lg border-2 px-5 py-[18px] sm:px-6',
+      'bg-surface border-border w-full rounded-lg border-2 px-4 py-4 sm:px-6 sm:py-[18px]',
       className,
     ]}
   >
@@ -49,8 +49,13 @@ const resolvedDataAttrs = Object.fromEntries(
       {items.map((item) => {
         const Icon = item.icon;
         return (
-          <div class:list={['flex items-center gap-3', itemMinWidthClass]}>
-            <div class="bg-surface-muted flex size-10 shrink-0 items-center justify-center rounded-full">
+          <div
+            class:list={[
+              'flex items-center gap-2.5 sm:gap-3',
+              itemMinWidthClass,
+            ]}
+          >
+            <div class="bg-surface-muted flex size-[34px] shrink-0 items-center justify-center rounded-full sm:size-10">
               <Icon
                 size={18}
                 aria-hidden="true"

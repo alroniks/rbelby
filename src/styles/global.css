@@ -60,11 +60,14 @@
   --color-status-info: var(--color-brand-accent);
   --color-status-info-bg: var(--color-brand-accent-tint);
 
-  /* Distance bands */
+  /* Distance bands & medal tiers */
   --color-dist-200: var(--color-brand-accent);
   --color-dist-300: var(--color-brand-ink);
   --color-dist-400: #a8841c;
   --color-tier-gold: #d4af37;
+  --color-tier-silver: #a1a1aa;
+  --color-tier-bronze: #b87333;
+  --color-tier-prime: #a78bfa;
   --color-dist-600: #7c3aed;
   --color-dist-1000: #0ea5e9;
   --color-on-dist: var(--color-rb-paper);
@@ -123,7 +126,12 @@
  * brand-ink and brand-on-ink use the design's `mode: dark` values, the other
  * brand colours are derived to keep WCAG AA text contrast.
  */
+:root {
+  color-scheme: light;
+}
+
 :root.dark {
+  color-scheme: dark;
   --color-surface-page: #12100f;
   --color-surface: #1b1816;
   --color-surface-muted: #2a2623;
@@ -157,6 +165,10 @@
   /* Distance badges with white (`on-dist`) labels — darkened for WCAG AA ≥4.5:1 */
   --color-dist-400: #8a6b10;
   --color-dist-1000: #0369a1;
+  --color-tier-gold: #e5c158;
+  --color-tier-silver: #d4d4d8;
+  --color-tier-bronze: #d98a47;
+  --color-tier-prime: #c4b5fd;
 
   /* Calendar & popover dark mode */
   --color-cal-holiday: #f87171;
@@ -215,6 +227,11 @@
 
   body {
     @apply bg-surface-page text-text font-body;
+  }
+
+  select option {
+    background-color: var(--color-surface);
+    color: var(--color-text);
   }
 
   input[type='search'],

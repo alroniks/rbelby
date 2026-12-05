@@ -252,10 +252,6 @@ if (result.kind === 'ok') {
         <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-8 px-4 sm:px-8 lg:px-12 xl:px-[120px]">
           <Banner kind="status" event={okContext.event} lang={locale} />
 
-          <KeyFacts
-            items={buildEventFacts(okContext.event, okContext.activeTrack)}
-          />
-
           <div class="flex flex-col gap-4 lg:hidden">
             {okContext.event.type === 'fest' && okContext.event.window && (
               <StartWindow window={okContext.event.window} locale={locale} />
@@ -263,6 +259,10 @@ if (result.kind === 'ok') {
 
             <ActionCard event={okContext.event} locale={locale} />
           </div>
+
+          <KeyFacts
+            items={buildEventFacts(okContext.event, okContext.activeTrack)}
+          />
 
           <div class="grid grid-cols-[minmax(0,1fr)] items-start gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
             <div class="flex min-w-0 flex-col gap-6">

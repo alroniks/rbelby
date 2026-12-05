@@ -8,16 +8,15 @@
 import { create } from '@bufbuild/protobuf';
 import {
   ArrowUpRight,
-  Award,
-  CalendarDays,
+  Calendar,
   Check,
+  ChevronDown,
   ChevronRight,
   Download,
   Flag,
   Link,
-  Mountain,
-  Route,
   Send,
+  Share2,
 } from '@lucide/astro';
 import { useTranslatedPath, useTranslations } from '../../i18n/utils';
 import Layout from '../../layouts/Layout.astro';
@@ -40,21 +39,22 @@ import { extractFoundingInfo, formatAcpCode } from '../club/format';
 import Banner from '../common/Banner.astro';
 import Breadcrumbs from '../common/Breadcrumbs.astro';
 import EmptyState from '../common/EmptyState.astro';
-import KeyFacts from '../common/KeyFacts.astro';
 import NotFoundPage from '../common/NotFoundPage.astro';
 import PageHeader from '../common/PageHeader.astro';
-import SeasonPicker from '../common/SeasonPicker.astro';
 import StatusChip from '../common/StatusChip.astro';
 import SrRosette from './SrRosette.astro';
 import { formatEventStartParts } from '../common/event-helpers';
 import { formatNumber, pluralizeCount } from '../event/event-page';
 import {
+  computeRiderCareerStats,
   computeSeasonDistanceBreakdown,
   computeSuperRandonneurStatus,
   formatElapsedMinutes,
   getInitials,
   groupRidesByAcpSeason,
   interpolateMessage,
+  parseRiderAward,
+  type AwardTier,
 } from '../results/results-helpers';
 
 interface Props {
@@ -87,18 +87,38 @@ const maxSeasonKm = seasonGroups.reduce(
   0
 );
 
-const longestRideKm =
-  rider && rider.rides.length > 0
-    ? Math.max(...rider.rides.map((r) => r.distanceKm))
-    : undefined;
+const career = rider
+  ? computeRiderCareerStats(rider)
+  : { activeSeasonsCount: 0, srSeasons: [] };
+
+const parsedAwards = rider
+  ? rider.awards.map((raw) => parseRiderAward(raw))
+  : [];
 
 const selectedBreakdown = selectedSeasonGroup
   ? computeSeasonDistanceBreakdown(selectedSeasonGroup.rides)
   : [];
-const nonEmptyBreakdown = selectedBreakdown.filter((item) => item.count > 0);
 const srStatus = selectedSeasonGroup
   ? computeSuperRandonneurStatus(selectedSeasonGroup.rides)
   : undefined;
+
+const AWARD_TIER_CLASSES: Record<AwardTier, string> = {
+  gold: 'border-tier-gold text-tier-gold',
+  silver: 'border-tier-silver text-tier-silver',
+  bronze: 'border-tier-bronze text-tier-bronze',
+  prime: 'border-tier-prime text-tier-prime',
+};
+
+const INITIAL_HISTORY_RIDES_LIMIT = 12;
+const riderTotalHistoryRides = seasonGroups.reduce(
+  (sum, group) => sum + group.rides.length,
+  0
+);
+const extraHistoryRidesCount = Math.max(
+  0,
+  riderTotalHistoryRides - INITIAL_HISTORY_RIDES_LIMIT
+);
+let historyRideOrdinal = 0;
 
 const finishesCount = rider?.completedRidesCount ?? 0;
 const finishesText = interpolateMessage(
@@ -236,130 +256,174 @@ const BAND_FILL_CLASSES: Record<string, string> = {
         set:html={profileJsonLdHtml}
       />
       <section class="bg-brand-band w-full">
-        <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-6 px-4 pt-8 pb-12 sm:px-8 lg:px-12 xl:px-[120px]">
+        <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-4 px-4 pt-5 pb-6 sm:gap-6 sm:px-8 sm:pt-8 sm:pb-12 lg:px-12 xl:px-[120px]">
           <Breadcrumbs items={breadcrumbs} />
 
-          <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-center lg:gap-8">
-            <div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-7">
+          <div class="flex flex-col justify-between gap-4 sm:gap-6 lg:flex-row lg:items-end lg:gap-8">
+            <div class="flex min-w-0 flex-1 items-center gap-3.5 sm:gap-7">
               <div
                 aria-hidden="true"
-                class="bg-surface border-border-strong flex size-[104px] shrink-0 items-center justify-center rounded-full border-2"
+                class="bg-surface border-border-strong flex size-14 shrink-0 items-center justify-center rounded-full border-2 sm:size-[104px] sm:border-4"
               >
-                <span class="heading-badge-text font-heading text-brand-ink text-[34px] leading-none font-black">
+                <span class="heading-badge-text font-heading text-brand-ink text-[20px] leading-none font-black sm:text-[34px]">
                   {getInitials(rider.displayName)}
                 </span>
               </div>
 
-              <div class="flex min-w-0 flex-1 flex-col gap-2.5">
-                <div class="flex flex-wrap items-center gap-2.5">
-                  {rider.awards.length > 0 && (
-                    <span class="bg-brand-highlight text-brand-on-highlight rounded-button font-body inline-flex items-center gap-1.5 px-3 py-1 text-[11px] leading-none font-extrabold tracking-[1px] whitespace-nowrap uppercase">
-                      <Award size={13} aria-hidden="true" class="shrink-0" />
-                      <span>{rider.awards[0]}</span>
+              <div class="flex min-w-0 flex-1 flex-col gap-1.5 sm:gap-2.5">
+                <div class="flex flex-wrap items-center gap-2">
+                  {career.srSeasons.length > 0 && (
+                    <span class="bg-brand-highlight text-brand-on-highlight font-heading inline-flex items-center rounded-sm px-2 py-0.5 text-[11px] leading-none font-black whitespace-nowrap uppercase">
+                      <span class="heading-badge-text">SR</span>
                     </span>
                   )}
 
-                  {primaryClub && primaryClubHref && (
-                    <a
-                      href={primaryClubHref}
-                      class="font-body text-text-secondary hover:text-brand-accent text-[13px] font-semibold underline-offset-4 transition-colors hover:underline"
-                    >
-                      {primaryClub.name}
-                    </a>
+                  {(primaryClub || career.earliestYear) && (
+                    <p class="font-body text-text-secondary text-[12.5px] font-semibold sm:text-[13px]">
+                      {primaryClub && primaryClubHref && (
+                        <a
+                          href={primaryClubHref}
+                          class="text-brand-accent underline-offset-4 transition-colors hover:underline"
+                        >
+                          {primaryClub.name}
+                        </a>
+                      )}
+                      {primaryClub && career.earliestYear && (
+                        <span aria-hidden="true">{', '}</span>
+                      )}
+                      {career.earliestYear && (
+                        <span class="text-text-muted">
+                          {interpolateMessage(t('rider.randonneur_since'), {
+                            year: career.earliestYear,
+                          })}
+                        </span>
+                      )}
+                    </p>
                   )}
                 </div>
 
-                <h1 class="font-heading text-text max-w-full text-[clamp(1.625rem,7vw,2.25rem)] leading-none font-black tracking-[-0.5px] uppercase wrap-break-word sm:text-[44px] lg:text-[56px]">
+                <h1 class="font-heading text-text max-w-full text-[clamp(1.5rem,6.5vw,2.25rem)] leading-[1.02] font-black tracking-[-0.5px] uppercase wrap-break-word sm:text-[44px] lg:text-[52px]">
                   {rider.displayName}
                 </h1>
-
-                <p class="font-body text-text-muted text-[13px] font-semibold">
-                  {interpolateMessage(t('rider.region_summary'), {
-                    count: finishesText,
-                  })}
-                </p>
               </div>
             </div>
 
-            {rider.globalProfileUrl && (
-              <a
-                href={rider.globalProfileUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="border-border-strong bg-surface text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-flex h-auto min-h-11 w-fit max-w-full shrink-0 items-center justify-center gap-2 border px-[18px] py-2.5 text-center text-[13px] leading-tight font-semibold tracking-[0.8px] whitespace-normal uppercase transition-colors sm:h-11 sm:py-0 sm:whitespace-nowrap"
+            <div class="flex shrink-0 flex-wrap items-center gap-2.5">
+              {selectedSeasonGroup &&
+                (seasonGroups.length > 1 ? (
+                  <label class="border-border-strong bg-surface hover:border-text focus-within:border-text rounded-button relative inline-flex h-9 cursor-pointer items-center gap-2 border pr-8 pl-3.5 transition-colors sm:h-11 sm:pr-9 sm:pl-[18px]">
+                    <Calendar
+                      size={15}
+                      aria-hidden="true"
+                      class="text-brand-accent pointer-events-none shrink-0"
+                    />
+                    <select
+                      data-rider-season-select
+                      aria-label={t('rider.season_story.picker_label')}
+                      class="font-body text-text h-full cursor-pointer appearance-none bg-transparent pt-px pb-0 text-[12px] leading-none font-semibold tracking-[0.8px] uppercase focus:outline-none sm:text-[13px]"
+                    >
+                      {seasonGroups.map((group) => {
+                        const yr = group.season;
+                        const href =
+                          yr === seasonGroups[0].season
+                            ? riderPath
+                            : `${riderPath}?season=${yr}`;
+                        return (
+                          <option
+                            value={String(yr)}
+                            selected={yr === selectedSeasonGroup.season}
+                            data-href={href}
+                          >
+                            {interpolateMessage(t('calendar.actions.season'), {
+                              year: yr,
+                            })}
+                          </option>
+                        );
+                      })}
+                    </select>
+                    <ChevronDown
+                      size={14}
+                      aria-hidden="true"
+                      class="text-text-subtle pointer-events-none absolute right-3 shrink-0 sm:right-3.5"
+                    />
+                  </label>
+                ) : (
+                  <span class="border-border-strong bg-surface text-text rounded-button font-body inline-flex h-9 items-center gap-2 border px-3.5 text-[12px] leading-none font-semibold tracking-[0.8px] whitespace-nowrap uppercase sm:h-11 sm:px-[18px] sm:text-[13px]">
+                    <Calendar
+                      size={15}
+                      aria-hidden="true"
+                      class="text-brand-accent shrink-0"
+                    />
+                    <span class="badge-text">
+                      {interpolateMessage(t('calendar.actions.season'), {
+                        year: selectedSeasonGroup.season,
+                      })}
+                    </span>
+                  </span>
+                ))}
+
+              <button
+                type="button"
+                data-copy-rider-link
+                data-copy-url={canonicalUrl}
+                data-share-target="rider"
+                data-share-rider-id={rider.id}
+                data-share-locale={locale}
+                class="border-border-strong bg-surface text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-grid h-9 max-w-full cursor-pointer grid-cols-[minmax(0,1fr)] items-center justify-items-center border px-3.5 text-center text-[12px] leading-none font-semibold tracking-[0.8px] whitespace-nowrap uppercase transition-colors sm:h-11 sm:px-[18px] sm:text-[13px]"
               >
-                <span>{t('rider.global_profile')}</span>
-                <ArrowUpRight
-                  size={15}
+                <span
+                  data-copy-state="idle"
+                  class="col-start-1 row-start-1 inline-flex max-w-full items-center justify-center gap-2"
+                >
+                  <Share2
+                    size={15}
+                    aria-hidden="true"
+                    class="text-brand-accent shrink-0"
+                  />
+                  <span class="badge-text">{t('results.actions.share')}</span>
+                </span>
+                <span
+                  data-copy-state="done"
                   aria-hidden="true"
-                  class="text-brand-accent shrink-0"
-                />
-              </a>
-            )}
+                  class="invisible col-start-1 row-start-1 inline-flex max-w-full items-center justify-center gap-2"
+                >
+                  <Check
+                    size={15}
+                    aria-hidden="true"
+                    class="text-status-success shrink-0"
+                  />
+                  <span class="badge-text">{t('results.actions.copied')}</span>
+                </span>
+              </button>
+            </div>
           </div>
         </div>
       </section>
 
-      <main class="bg-surface w-full flex-1 pt-8 pb-20 sm:pb-24">
-        <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-8 px-4 sm:px-8 lg:px-12 xl:px-[120px]">
-          <KeyFacts
-            items={[
-              {
-                icon: Flag,
-                label: t('rider.stats.finishes'),
-                value: finishesText,
-              },
-              {
-                icon: Route,
-                label: t('rider.stats.all_time_distance'),
-                value: `${formatNumber(rider.totalDistanceKm, locale)} ${t('event.unit.km')}`,
-              },
-              {
-                icon: Mountain,
-                label: t('rider.stats.longest_ride'),
-                value:
-                  longestRideKm !== undefined
-                    ? `${formatNumber(longestRideKm, locale)} ${t('event.unit.km')}`
-                    : '—',
-              },
-              {
-                icon: CalendarDays,
-                label: t('rider.stats.seasons'),
-                value: formatNumber(seasonGroups.length, locale),
-              },
-            ]}
-          />
-
+      <main class="bg-surface w-full flex-1 pt-6 pb-16 sm:pt-8 sm:pb-24">
+        <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-6 px-4 sm:gap-8 sm:px-8 lg:px-12 xl:px-[120px]">
           {selectedSeasonGroup && srStatus && (
-            <section class="bg-surface border-border flex w-full flex-col gap-6 rounded-lg border-2 p-5 sm:p-7">
-              <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-                <div class="flex flex-col gap-1.5">
-                  <h2 class="font-heading text-text text-[22px] leading-tight font-black uppercase sm:text-[24px]">
-                    {interpolateMessage(t('rider.season_story.title'), {
-                      year: selectedSeasonGroup.season,
-                    })}
-                  </h2>
-                  <p class="font-body text-text-muted text-[13px] font-medium">
-                    {interpolateMessage(t('rider.season_story.subtitle'), {
-                      prevYear: selectedSeasonGroup.season - 1,
-                      year: selectedSeasonGroup.season,
-                    })}
-                  </p>
-                </div>
-
-                <SeasonPicker
-                  lang={locale}
-                  seasons={seasonGroups.map((group) => group.season)}
-                  selectedSeason={selectedSeasonGroup.season}
-                  defaultSeason={seasonGroups[0].season}
-                  basePath={riderPath}
-                  ariaLabel={t('rider.season_story.picker_label')}
-                />
+            <section class="bg-surface border-border flex w-full flex-col gap-5 rounded-lg border-2 p-5 sm:gap-6 sm:p-7">
+              <div class="border-border flex flex-wrap items-baseline justify-between gap-3 border-b pb-4 sm:pb-[18px]">
+                <h2 class="font-heading text-text text-[18px] leading-tight font-black uppercase sm:text-[22px]">
+                  {interpolateMessage(t('rider.season_story.title'), {
+                    year: selectedSeasonGroup.season,
+                  })}
+                </h2>
+                <p class="font-body text-text-muted text-[12px] font-semibold sm:text-[13px]">
+                  {interpolateMessage(t('rider.season_story.window'), {
+                    prevYear: selectedSeasonGroup.season - 1,
+                    year: selectedSeasonGroup.season,
+                  })}
+                </p>
               </div>
 
-              <div class="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:items-center lg:gap-10">
-                <div class="flex min-w-0 flex-col gap-1.5">
-                  <p class="font-heading text-text text-[36px] leading-none font-black uppercase sm:text-[42px]">
+              <div class="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:items-center lg:gap-8">
+                <div class="flex min-w-0 flex-col gap-1">
+                  <p class="font-heading text-brand-accent text-[38px] leading-none font-black tracking-[-0.02em] uppercase sm:text-[52px]">
+                    {`${formatNumber(selectedSeasonGroup.totalKm, locale)} ${t('event.unit.km')}`}
+                  </p>
+                  <p class="font-heading text-text text-[15px] leading-tight font-extrabold uppercase sm:text-[18px]">
                     {interpolateMessage(
                       pluralizeCount(selectedSeasonGroup.count, locale, {
                         one: t('rider.stats.finishes_one'),
@@ -369,32 +433,31 @@ const BAND_FILL_CLASSES: Record<string, string> = {
                       { count: formatNumber(selectedSeasonGroup.count, locale) }
                     )}
                   </p>
-                  <p class="font-heading text-brand-accent text-[36px] leading-none font-black uppercase sm:text-[42px]">
-                    {`${formatNumber(selectedSeasonGroup.totalKm, locale)} ${t('event.unit.km')}`}
-                  </p>
                 </div>
 
-                <div class="flex min-w-0 flex-col gap-3.5">
-                  <p class="font-body text-text-subtle text-[11px] leading-none font-bold tracking-[1.2px] uppercase">
+                <div class="flex min-w-0 flex-col gap-4">
+                  <p class="font-body text-text-muted text-[11px] leading-none font-bold tracking-[0.08em] uppercase">
                     {t('rider.season_story.where_km')}
                   </p>
 
-                  <div class="bg-surface-muted flex h-4 w-full gap-0.5 overflow-hidden rounded-sm">
-                    {nonEmptyBreakdown.map((item) => (
-                      <div
-                        class:list={['h-full', BAND_FILL_CLASSES[item.band]]}
-                        style={`width: ${Math.max(item.sharePercent, 4)}%`}
-                        title={`${item.band === '1000' ? t('rider.season_story.band_1000') : `${item.band} ${t('event.unit.km')}`}: ${formatNumber(item.totalKm, locale)} ${t('event.unit.km')}`}
-                      />
-                    ))}
+                  <div class="bg-surface-muted flex h-3 w-full gap-[3px] overflow-hidden rounded-[6px]">
+                    {selectedBreakdown
+                      .filter((item) => item.count > 0)
+                      .map((item) => (
+                        <div
+                          class:list={['h-full', BAND_FILL_CLASSES[item.band]]}
+                          style={`width: ${Math.max(item.sharePercent, 4)}%`}
+                          title={`${item.band === '1000' ? t('rider.season_story.band_1000') : `${item.band} ${t('event.unit.km')}`}: ${formatNumber(item.totalKm, locale)} ${t('event.unit.km')}`}
+                        />
+                      ))}
                   </div>
 
-                  <ul class="flex flex-wrap items-start gap-y-3">
-                    {nonEmptyBreakdown.map((item, index) => (
+                  <ul class="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3 lg:flex lg:items-start lg:gap-0">
+                    {selectedBreakdown.map((item, index) => (
                       <li
                         class:list={[
-                          'flex flex-col gap-1 pr-6 last:pr-0',
-                          index > 0 && 'border-border border-l pl-6',
+                          'flex flex-col gap-1 lg:pr-6 lg:last:pr-0',
+                          index > 0 && 'lg:border-border lg:border-l lg:pl-6',
                         ]}
                       >
                         <div class="flex items-center gap-1.5">
@@ -406,19 +469,30 @@ const BAND_FILL_CLASSES: Record<string, string> = {
                             ]}
                           />
                           <span class="font-body text-text-muted text-[12px] font-semibold whitespace-nowrap">
-                            {item.band === '1000'
-                              ? `${t('rider.season_story.band_1000')} × ${item.count}`
-                              : interpolateMessage(
-                                  t('rider.season_story.band_row'),
-                                  {
-                                    band: item.band,
-                                    count: item.count,
-                                  }
-                                )}
+                            {item.count > 0
+                              ? item.band === '1000'
+                                ? `${t('rider.season_story.band_1000')} × ${item.count}`
+                                : interpolateMessage(
+                                    t('rider.season_story.band_row'),
+                                    {
+                                      band: item.band,
+                                      count: item.count,
+                                    }
+                                  )
+                              : item.band === '1000'
+                                ? t('rider.season_story.band_1000')
+                                : `${item.band} ${t('event.unit.km')}`}
                           </span>
                         </div>
-                        <span class="font-heading text-text text-[18px] leading-tight font-extrabold whitespace-nowrap">
-                          {`${formatNumber(item.totalKm, locale)} ${t('event.unit.km')}`}
+                        <span
+                          class:list={[
+                            'font-heading text-[16px] leading-tight font-extrabold whitespace-nowrap sm:text-[18px]',
+                            item.count > 0 ? 'text-text' : 'text-text-subtle',
+                          ]}
+                        >
+                          {item.count > 0
+                            ? `${formatNumber(item.totalKm, locale)} ${t('event.unit.km')}`
+                            : '—'}
                         </span>
                       </li>
                     ))}
@@ -428,10 +502,175 @@ const BAND_FILL_CLASSES: Record<string, string> = {
             </section>
           )}
 
+          <!-- Stage 2: Dark Pine All-time Career Band (`gaeEO`) -->
+          <section class="on-dark bg-brand-ink text-brand-on-ink rounded-lg px-5 py-5 sm:px-9 sm:py-7">
+            <div class="grid grid-cols-2 gap-5 lg:grid-cols-[1.15fr_1fr_0.85fr_1.05fr_1.05fr] lg:items-center lg:gap-0">
+              <div class="col-span-2 flex flex-col gap-1 border-b border-white/15 pb-4 lg:col-span-1 lg:border-b-0 lg:pr-6 lg:pb-0">
+                <h2 class="font-heading text-brand-on-ink text-[20px] leading-[1.05] font-black uppercase sm:text-[24px]">
+                  {t('rider.career.title')}
+                </h2>
+                {career.earliestYear && (
+                  <p class="font-body text-brand-highlight text-[13px] font-bold">
+                    {interpolateMessage(t('rider.career.since'), {
+                      year: career.earliestYear,
+                    })}
+                  </p>
+                )}
+                <p class="font-body text-brand-on-ink-muted text-[12px] font-medium">
+                  {interpolateMessage(t('rider.career.active_seasons'), {
+                    count: formatNumber(career.activeSeasonsCount, locale),
+                  })}
+                </p>
+              </div>
+
+              <div class="flex flex-col gap-1 lg:border-l lg:border-white/15 lg:px-6">
+                <span class="font-body text-brand-on-ink-muted text-[11px] font-bold tracking-[0.08em] uppercase">
+                  {t('rider.career.total_homologated')}
+                </span>
+                <p class="flex items-baseline gap-1.5">
+                  <span class="font-heading text-brand-on-ink text-[32px] leading-none font-black sm:text-[42px]">
+                    {formatNumber(rider.totalDistanceKm, locale)}
+                  </span>
+                  <span class="font-heading text-brand-highlight text-[16px] leading-none font-black uppercase sm:text-[20px]">
+                    {t('event.unit.km')}
+                  </span>
+                </p>
+              </div>
+
+              <div class="flex flex-col gap-1 lg:border-l lg:border-white/15 lg:px-6">
+                <span class="font-body text-brand-on-ink-muted text-[11px] font-bold tracking-[0.08em] uppercase">
+                  {t('rider.career.brevets_finished')}
+                </span>
+                <p class="font-heading text-brand-on-ink text-[32px] leading-none font-black sm:text-[42px]">
+                  {formatNumber(rider.completedRidesCount, locale)}
+                </p>
+              </div>
+
+              <div class="flex min-w-0 flex-col gap-1 lg:border-l lg:border-white/15 lg:px-6">
+                <span class="font-body text-brand-on-ink-muted text-[11px] font-bold tracking-[0.08em] uppercase">
+                  {t('rider.career.longest_ride')}
+                </span>
+                {career.longestRide ? (
+                  <>
+                    <p class="flex items-baseline gap-1.5">
+                      <span class="font-heading text-brand-on-ink text-[32px] leading-none font-black sm:text-[42px]">
+                        {formatNumber(career.longestRide.distanceKm, locale)}
+                      </span>
+                      <span class="font-heading text-brand-on-ink-muted text-[16px] leading-none font-black uppercase sm:text-[20px]">
+                        {t('event.unit.km')}
+                      </span>
+                    </p>
+                    <p class="font-body truncate text-[12px] font-medium text-white/65">
+                      {career.longestRide.eventName}
+                    </p>
+                  </>
+                ) : (
+                  <p class="font-heading text-brand-on-ink-muted text-[32px] leading-none font-black sm:text-[42px]">
+                    —
+                  </p>
+                )}
+              </div>
+
+              <div class="flex min-w-0 flex-col gap-1 lg:border-l lg:border-white/15 lg:pl-6">
+                <span class="font-body text-brand-on-ink-muted text-[11px] font-bold tracking-[0.08em] uppercase">
+                  {t('rider.career.super_randonneur')}
+                </span>
+                <div class="flex items-center gap-2.5">
+                  <span class="font-heading text-brand-highlight text-[32px] leading-none font-black sm:text-[42px]">
+                    {`${career.srSeasons.length}×`}
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    class="bg-brand-ink-deep border-brand-highlight text-brand-highlight font-heading heading-badge-text flex size-[38px] shrink-0 items-center justify-center rounded-full border-2 text-[12px] font-black"
+                  >
+                    SR
+                  </span>
+                </div>
+                <p class="font-body truncate text-[12px] font-medium text-white/65">
+                  {career.srSeasons.length > 0
+                    ? career.srSeasons.join(', ')
+                    : '—'}
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <!-- Stage 3: Full-width Awards Strip (`YCT3T`) -->
+          {parsedAwards.length > 0 && (
+            <section
+              data-rider-awards
+              class="bg-surface border-border flex w-full flex-col gap-[18px] rounded-lg border-2 p-5 sm:px-7 sm:py-[22px]"
+            >
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-baseline gap-2.5">
+                  <h2 class="font-heading text-text text-[18px] leading-tight font-black uppercase">
+                    {t('rider.awards.title')}
+                  </h2>
+                  <span class="font-body text-text-muted text-[13px] font-semibold">
+                    {interpolateMessage(t('rider.awards.earned'), {
+                      count: parsedAwards.length,
+                    })}
+                  </span>
+                </div>
+
+                {parsedAwards.length > 6 && (
+                  <button
+                    type="button"
+                    data-rider-awards-toggle
+                    data-label-all={interpolateMessage(
+                      t('rider.awards.show_all'),
+                      {
+                        count: parsedAwards.length,
+                      }
+                    )}
+                    data-label-less={t('rider.awards.show_less')}
+                    aria-expanded="false"
+                    class="bg-brand-accent-tint text-brand-accent hover:bg-brand-accent-tint-border rounded-pill font-body inline-flex h-8 cursor-pointer items-center px-3.5 text-[12px] font-bold transition-colors"
+                  >
+                    {interpolateMessage(t('rider.awards.show_all'), {
+                      count: parsedAwards.length,
+                    })}
+                  </button>
+                )}
+              </div>
+
+              <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-6">
+                {parsedAwards.map((award, idx) => (
+                  <li
+                    data-award-extra={idx >= 6 ? '1' : undefined}
+                    class:list={[
+                      'bg-surface-page border-border flex min-w-0 flex-col items-center gap-2 rounded-md border px-2.5 py-3.5 text-center',
+                      idx >= 6 && 'hidden',
+                    ]}
+                  >
+                    <span
+                      aria-hidden="true"
+                      class:list={[
+                        'bg-surface font-heading heading-badge-text flex size-11 shrink-0 items-center justify-center rounded-full border-[3px] text-[12px] font-black',
+                        AWARD_TIER_CLASSES[award.tier],
+                      ]}
+                    >
+                      {award.badgeLabel}
+                    </span>
+                    <span class="font-body text-text w-full text-[12.5px] leading-snug font-bold wrap-break-word">
+                      {award.title}
+                    </span>
+                    {award.year && (
+                      <span class="font-body text-text-muted text-[11px] font-semibold">
+                        {award.year}
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          <!-- Stage 4: Two-column Ride History (`NcvEL`, uncarded) + Right Sidebar -->
           <div class="grid grid-cols-[minmax(0,1fr)] items-start gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
-            <section class="bg-surface border-border flex min-w-0 flex-col gap-5 rounded-lg border-2 p-5 sm:p-7">
-              <div class="flex flex-col gap-1.5">
-                <h2 class="font-heading text-text text-[22px] leading-tight font-black uppercase sm:text-[24px]">
+            <section data-rider-history class="flex min-w-0 flex-col gap-6">
+              <div class="flex flex-col gap-1">
+                <h2 class="font-heading text-text text-[20px] leading-tight font-black uppercase sm:text-[24px]">
                   {t('rider.history.title')}
                 </h2>
                 <p class="font-body text-text-muted text-[13px] font-medium">
@@ -458,11 +697,25 @@ const BAND_FILL_CLASSES: Record<string, string> = {
                       }),
                       { count: formatNumber(group.count, locale) }
                     );
+                    const groupStartOrdinal = historyRideOrdinal;
+                    const groupAllHiddenInitially =
+                      groupStartOrdinal >= INITIAL_HISTORY_RIDES_LIMIT;
+
                     return (
-                      <div class="flex flex-col gap-2.5">
+                      <div
+                        data-ride-season-extra={
+                          groupAllHiddenInitially ? '1' : undefined
+                        }
+                        class:list={[
+                          'flex flex-col gap-2.5',
+                          groupAllHiddenInitially && 'hidden',
+                        ]}
+                      >
                         <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                          <h3 class="font-heading text-text text-[20px] leading-none font-black">
-                            {group.season}
+                          <h3 class="font-heading text-text text-[18px] leading-none font-black uppercase sm:text-[20px]">
+                            {interpolateMessage(t('rider.season_story.title'), {
+                              year: group.season,
+                            })}
                           </h3>
                           <span class="font-body text-text-muted text-[13px] font-semibold">
                             {interpolateMessage(
@@ -475,8 +728,11 @@ const BAND_FILL_CLASSES: Record<string, string> = {
                           </span>
                         </div>
 
-                        <div class="border-border overflow-hidden rounded-md border-2">
+                        <div class="bg-surface border-border divide-border divide-y overflow-hidden rounded-lg border-2">
                           {group.rides.map((ride) => {
+                            const isExtra =
+                              historyRideOrdinal >= INITIAL_HISTORY_RIDES_LIMIT;
+                            historyRideOrdinal++;
                             const parts = formatEventStartParts(
                               ride.date,
                               locale
@@ -497,7 +753,11 @@ const BAND_FILL_CLASSES: Record<string, string> = {
                             return (
                               <a
                                 href={rowHref}
-                                class="group bg-surface border-border hover:bg-surface-hover active:inset-shadow-pressed flex items-start gap-3.5 border-b px-4 py-4 transition-colors last:border-b-0 sm:gap-4 sm:px-5"
+                                data-ride-extra={isExtra ? '1' : undefined}
+                                class:list={[
+                                  'group bg-surface hover:bg-surface-hover active:inset-shadow-pressed items-start gap-3.5 px-4 py-4 transition-colors sm:gap-4 sm:px-5',
+                                  isExtra ? 'hidden' : 'flex',
+                                ]}
                               >
                                 <div class="flex w-11 shrink-0 flex-col items-center gap-0.5 pt-0.5 text-center">
                                   <span class="font-heading text-text text-[26px] leading-none font-black">
@@ -512,7 +772,7 @@ const BAND_FILL_CLASSES: Record<string, string> = {
 
                                 <div class="flex min-w-0 flex-1 flex-col gap-1.5">
                                   <div class="flex items-start justify-between gap-x-3 gap-y-1.5">
-                                    <span class="font-heading text-text group-hover:text-brand-accent min-w-0 flex-1 text-[16px] leading-snug font-extrabold transition-colors sm:truncate sm:text-[18px] sm:leading-tight">
+                                    <span class="font-heading text-text group-hover:text-brand-accent line-clamp-2 min-w-0 flex-1 text-[16px] leading-snug font-extrabold transition-colors sm:line-clamp-none sm:truncate sm:text-[18px] sm:leading-tight">
                                       {ride.eventName}
                                     </span>
                                     <div class="hidden shrink-0 items-center gap-1.5 sm:flex">
@@ -558,6 +818,18 @@ const BAND_FILL_CLASSES: Record<string, string> = {
                       </div>
                     );
                   })}
+
+                  {extraHistoryRidesCount > 0 && (
+                    <button
+                      type="button"
+                      data-rider-rides-more
+                      class="border-border-strong bg-surface text-text hover:border-text hover:bg-surface-hover active:inset-shadow-pressed rounded-button font-body inline-flex h-11 w-full cursor-pointer items-center justify-center border-2 px-5 text-[13px] font-bold transition-colors"
+                    >
+                      {interpolateMessage(t('rider.rides.show_more'), {
+                        count: extraHistoryRidesCount,
+                      })}
+                    </button>
+                  )}
                 </div>
               )}
             </section>
@@ -568,38 +840,6 @@ const BAND_FILL_CLASSES: Record<string, string> = {
                 seasonYear={selectedSeasonGroup?.season}
                 locale={locale}
               />
-
-              {rider.awards.length > 0 && (
-                <section class="bg-surface border-border flex w-full flex-col gap-4 rounded-lg border-2 p-5 sm:p-6">
-                  <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                    <h2 class="font-heading text-text text-[18px] leading-tight font-black uppercase">
-                      {t('rider.awards.title')}
-                    </h2>
-                    <span class="font-body text-text-muted text-[12px] font-semibold">
-                      {interpolateMessage(t('rider.awards.count'), {
-                        count: rider.awards.length,
-                      })}
-                    </span>
-                  </div>
-
-                  <ul class="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-                    {rider.awards.map((award) => (
-                      <li class="bg-surface-page flex min-w-0 flex-col items-center gap-2 rounded-md px-1.5 py-3 text-center">
-                        <span class="border-brand-accent bg-surface flex size-14 items-center justify-center rounded-full border-[3px]">
-                          <Award
-                            size={22}
-                            aria-hidden="true"
-                            class="text-brand-accent"
-                          />
-                        </span>
-                        <span class="font-body text-text w-full text-[12px] leading-snug font-bold wrap-break-word">
-                          {award}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              )}
 
               {seasonGroups.length > 0 && (
                 <section class="bg-surface border-border flex w-full flex-col gap-3.5 rounded-lg border-2 p-5 sm:p-6">
@@ -624,11 +864,20 @@ const BAND_FILL_CLASSES: Record<string, string> = {
                         }),
                         { count: formatNumber(group.count, locale) }
                       );
+                      const isActiveSeason =
+                        group.season === selectedSeasonGroup?.season;
 
                       return (
                         <li class="flex flex-col gap-1.5">
                           <div class="flex items-center justify-between gap-2">
-                            <span class="font-heading text-text text-[15px] font-extrabold">
+                            <span
+                              class:list={[
+                                'font-heading text-[15px] font-extrabold',
+                                isActiveSeason
+                                  ? 'text-brand-accent'
+                                  : 'text-text',
+                              ]}
+                            >
                               {group.season}
                             </span>
                             <span class="font-body text-text-muted text-[12px] font-semibold">
@@ -656,6 +905,22 @@ const BAND_FILL_CLASSES: Record<string, string> = {
                   showEventsCount={false}
                   subtitle={primaryClubSubtitle || undefined}
                 />
+              )}
+
+              {rider.globalProfileUrl && (
+                <a
+                  href={rider.globalProfileUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="border-border-strong bg-surface text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-flex h-11 w-full items-center justify-center gap-2 border px-[18px] text-[13px] font-semibold tracking-[0.8px] uppercase transition-colors"
+                >
+                  <span>{t('rider.global_profile')}</span>
+                  <ArrowUpRight
+                    size={15}
+                    aria-hidden="true"
+                    class="text-brand-accent shrink-0"
+                  />
+                </a>
               )}
 
               <section class="bg-surface border-border flex w-full flex-col gap-4 rounded-lg border-2 p-5 sm:p-6">
@@ -772,10 +1037,25 @@ const BAND_FILL_CLASSES: Record<string, string> = {
 )}
 
 <script>
+  import { navigate } from 'astro:transitions/client';
   import { captureCopyShare } from '../../lib/analytics';
   import { showStackedButtonFeedback } from '../../lib/button-feedback';
 
-  const bindRiderCopyButtons = () => {
+  const bindRiderPage = () => {
+    document
+      .querySelectorAll<HTMLSelectElement>('[data-rider-season-select]')
+      .forEach((select) => {
+        if (select.dataset.bound === '1') return;
+        select.dataset.bound = '1';
+        select.addEventListener('change', () => {
+          const opt = select.selectedOptions[0];
+          const href = opt?.dataset.href;
+          if (href) {
+            void navigate(href, { sourceElement: select });
+          }
+        });
+      });
+
     document
       .querySelectorAll<HTMLButtonElement>('[data-copy-rider-link]')
       .forEach((btn) => {
@@ -794,8 +1074,49 @@ const BAND_FILL_CLASSES: Record<string, string> = {
           }
         });
       });
+
+    document
+      .querySelectorAll<HTMLButtonElement>('[data-rider-awards-toggle]')
+      .forEach((btn) => {
+        if (btn.dataset.bound === '1') return;
+        btn.dataset.bound = '1';
+        btn.addEventListener('click', () => {
+          const section = btn.closest('[data-rider-awards]');
+          if (!section) return;
+          const expanded = btn.getAttribute('aria-expanded') === 'true';
+          const next = !expanded;
+          btn.setAttribute('aria-expanded', String(next));
+          btn.textContent = next
+            ? btn.dataset.labelLess || ''
+            : btn.dataset.labelAll || '';
+          section
+            .querySelectorAll<HTMLElement>('[data-award-extra]')
+            .forEach((item) => item.classList.toggle('hidden', !next));
+        });
+      });
+
+    document
+      .querySelectorAll<HTMLButtonElement>('[data-rider-rides-more]')
+      .forEach((btn) => {
+        if (btn.dataset.bound === '1') return;
+        btn.dataset.bound = '1';
+        btn.addEventListener('click', () => {
+          const section = btn.closest('[data-rider-history]');
+          if (!section) return;
+          section
+            .querySelectorAll<HTMLElement>('[data-ride-season-extra]')
+            .forEach((el) => el.classList.remove('hidden'));
+          section
+            .querySelectorAll<HTMLElement>('[data-ride-extra]')
+            .forEach((el) => {
+              el.classList.remove('hidden');
+              el.classList.add('flex');
+            });
+          btn.remove();
+        });
+      });
   };
 
-  bindRiderCopyButtons();
-  document.addEventListener('astro:page-load', bindRiderCopyButtons);
+  bindRiderPage();
+  document.addEventListener('astro:page-load', bindRiderPage);
 </script>

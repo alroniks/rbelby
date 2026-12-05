@@ -105,7 +105,7 @@ const langLinkClass = (active: boolean) =>
 >
   <nav
     aria-label={t('nav.main_label')}
-    class="mx-auto flex h-[72px] w-full max-w-[1440px] items-center justify-between px-4 sm:px-8 lg:px-12 xl:px-[120px]"
+    class="mx-auto flex h-[60px] w-full max-w-[1440px] items-center justify-between px-4 sm:px-8 lg:h-[72px] lg:px-12 xl:px-[120px]"
   >
     <a
       href={translatePath('/')}
@@ -141,7 +141,7 @@ const langLinkClass = (active: boolean) =>
       ))}
     </div>
 
-    <div class="flex items-center gap-2.5 lg:gap-5">
+    <div class="flex items-center gap-2 lg:gap-5">
       <a
         href={searchHref}
         aria-label={t('nav.search')}
@@ -150,7 +150,7 @@ const langLinkClass = (active: boolean) =>
           'rounded-pill active:inset-shadow-pressed flex size-9 items-center justify-center transition-colors',
           isSearchActive
             ? 'bg-brand-ink text-brand-on-ink'
-            : 'border-border text-text-muted hover:text-text hover:bg-surface-muted border',
+            : 'border-border-strong bg-surface text-text-muted hover:text-text hover:bg-surface-muted border lg:border-border lg:bg-transparent',
         ]}
       >
         <Search size={16} aria-hidden="true" />
@@ -237,8 +237,8 @@ const langLinkClass = (active: boolean) =>
         aria-label={t('nav.toggle_menu')}
         class="bg-surface-muted text-text hover:bg-border-strong active:bg-border-strong active:inset-shadow-pressed rounded-pill flex size-9 items-center justify-center transition-colors lg:hidden"
       >
-        <Menu size={18} aria-hidden="true" data-menu-icon="open" />
-        <X size={18} aria-hidden="true" data-menu-icon="close" class="hidden" />
+        <Menu size={16} aria-hidden="true" data-menu-icon="open" />
+        <X size={16} aria-hidden="true" data-menu-icon="close" class="hidden" />
       </button>
     </div>
 
@@ -246,7 +246,7 @@ const langLinkClass = (active: boolean) =>
       <div
         id="mobile-menu-panel"
         hidden
-        class="border-border bg-surface absolute inset-x-0 top-full z-50 border-b px-4 pt-3 pb-6 shadow-md sm:px-8 lg:hidden"
+        class="border-border bg-surface shadow-popover absolute inset-x-0 top-full z-50 border-b px-4 pt-3 pb-6 sm:px-8 lg:hidden"
       >
         <div class="flex flex-col gap-1">
           {navItems.map((item) => (
