@@ -132,6 +132,16 @@ export function isNonProductionDeployment(options: {
   );
 }
 
+/** Returns `true` for internal/admin/OAuth routes that must always send `X-Robots-Tag: noindex`. */
+export function isNoindexInternalPath(pathname: string): boolean {
+  return (
+    pathname.startsWith('/_server-islands/') ||
+    pathname === '/_emdash' ||
+    pathname.startsWith('/_emdash/') ||
+    pathname.startsWith('/.well-known/oauth-')
+  );
+}
+
 /** Resolves the `<meta name="robots">` content directive for a rendered page. */
 export function resolveRobotsDirective(options: {
   isNonProduction: boolean;

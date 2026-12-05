@@ -1,7 +1,12 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { createRouterTransport } from '@connectrpc/connect';
+import type { APIContext } from 'astro';
 import { describe, expect, it, vi } from 'vitest';
 import { Code, ConnectError, PublicService } from './brevly';
 import { buildRobotsTxt } from '../pages/robots.txt';
+import { GET as getEmDashCollectionSitemap } from '../pages/sitemap-[collection].xml';
+import { GET as getEmDashSitemap } from '../pages/sitemap.xml';
 import { renderLiveSitemap } from '../pages/sitemap-live.xml';
 import {
   buildAlternateUrls,
@@ -12,6 +17,7 @@ import {
   buildRiderProfileJsonLd,
   DEFAULT_OG_IMAGE_BY_LOCALE,
   hasIndexBlockingQueryParams,
+  isNoindexInternalPath,
   isNonProductionDeployment,
   mapSchemaEventStatus,
   OG_ALTERNATE_LOCALES,
@@ -495,5 +501,42 @@ describe('sitemap-live.xml endpoint', () => {
     const xml = await response.text();
     expect(xml).toContain('<urlset');
     expect(xml).not.toContain('<url>');
+  });
+
+  it('isolates public SEO metadata, sitemaps, and X-Robots-Tag from EmDash defaults', async () => {
+    expect(isNoindexInternalPath('/_server-islands/CalendarSchedule')).toBe(
+      true
+    );
+    expect(isNoindexInternalPath('/_emdash/admin')).toBe(true);
+    expect(isNoindexInternalPath('/_emdash/api/manifest')).toBe(true);
+    expect(isNoindexInternalPath('/.well-known/oauth-protected-resource')).toBe(
+      true
+    );
+    expect(isNoindexInternalPath('/')).toBe(false);
+    expect(isNoindexInternalPath('/calendar')).toBe(false);
+    expect(isNoindexInternalPath('/.well-known/security.txt')).toBe(false);
+
+    const sitemapRedirect = await getEmDashSitemap({
+      redirect: (path: string, status?: number) =>
+        new Response(null, {
+          status: status ?? 302,
+          headers: { Location: path },
+        }),
+    } as unknown as APIContext);
+    expect(sitemapRedirect.status).toBe(301);
+    expect(sitemapRedirect.headers.get('location')).toBe('/sitemap-index.xml');
+
+    const collectionSitemap = await getEmDashCollectionSitemap(
+      {} as unknown as APIContext
+    );
+    expect(collectionSitemap.status).toBe(404);
+    expect(collectionSitemap.headers.get('x-robots-tag')).toBe('noindex');
+
+    const layoutSource = readFileSync(
+      resolve('src/layouts/Layout.astro'),
+      'utf8'
+    );
+    expect(layoutSource).not.toContain('EmDashHead');
+    expect(layoutSource).not.toContain('getSiteSettings');
   });
 });

@@ -692,6 +692,42 @@ async function ensureSchema(
   }
 }
 
+async function ensureSettings(apiJson, baseUrl, seed) {
+  const current = (await apiJson('GET', '/settings')) ?? {};
+  const defaults = seed.settings ?? {};
+  const patch = {};
+
+  if (
+    !current.title ||
+    current.title === 'My Site' ||
+    current.title === 'Dev Site'
+  ) {
+    patch.title = defaults.title || 'Randonneurs Belarus';
+  }
+  if (!current.tagline && defaults.tagline) {
+    patch.tagline = defaults.tagline;
+  }
+  if (current.timezone !== (defaults.timezone || 'Europe/Minsk')) {
+    patch.timezone = defaults.timezone || 'Europe/Minsk';
+  }
+
+  let isProductionOrigin = false;
+  try {
+    isProductionOrigin = new URL(baseUrl).origin === 'https://rbel.by';
+  } catch {
+    isProductionOrigin = false;
+  }
+
+  if (isProductionOrigin) {
+    if (current.staging === true) patch.staging = false;
+    if (current.url !== 'https://rbel.by') patch.url = 'https://rbel.by';
+  }
+
+  if (Object.keys(patch).length > 0) {
+    await apiJson('POST', '/settings', patch);
+  }
+}
+
 async function runExport(client, exportDir) {
   await mkdir(exportDir, { recursive: true });
   const [clubsRaw, eventsRaw] = await Promise.all([
@@ -802,6 +838,7 @@ async function main() {
       discoveredClubs,
       discoveredDistances
     );
+    await ensureSettings(apiJson, args.url, seed);
   }
 
   const existingCols = await client.collections();

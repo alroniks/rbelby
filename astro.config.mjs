@@ -99,6 +99,7 @@ export default defineConfig({
       ? [
           react(),
           emdash({
+            siteUrl,
             database: d1({ binding: 'DB', session: 'auto', coalesce: true }),
             storage: r2({ binding: 'MEDIA' }),
             toolbar: false,

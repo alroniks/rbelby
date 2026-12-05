@@ -5,6 +5,13 @@
     "name": "Randonneurs Belarus",
     "description": "EmDash schema and external ACP directory seed for rbel.by"
   },
+  "settings": {
+    "title": "Randonneurs Belarus",
+    "tagline": "Бреветы и рандоннёрское движение в Беларуси",
+    "url": "https://rbel.by",
+    "staging": false,
+    "timezone": "Europe/Minsk"
+  },
   "collections": [
     {
       "slug": "posts",
