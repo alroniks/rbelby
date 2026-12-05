@@ -1,0 +1,18 @@
+{
+  "notices": [
+    {
+      "id": "2027-calendar-filling",
+      "kind": "announcement",
+      "startsAt": "2026-12-01",
+      "endsAt": "2027-01-14",
+      "text": "Clubs are adding their 2027 rides to the calendar. [See the calendar](/calendar)"
+    },
+    {
+      "id": "2027-may-workday-transfer",
+      "kind": "alert",
+      "startsAt": "2027-05-01",
+      "endsAt": "2027-05-10",
+      "text": "Belarus moved the May 10 Monday workday to Saturday, May 8. [May calendar](/calendar?month=2027-05)"
+    }
+  ]
+}

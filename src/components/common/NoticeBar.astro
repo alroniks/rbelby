@@ -1,34 +1,40 @@
 ---
 /**
  * NoticeBar per design/rbelby.pen: `Block / Common / Notice Bar` (`RCk3a`).
- * Supports dismissable site announcements (markdown with at most one link)
- * and the fixed non-dismissable preview notice.
+ * Renders scheduled site-wide announcements and alerts (markdown with at most one link).
  */
-import { FlaskConical, Megaphone, X } from '@lucide/astro';
-import { parseNoticeText, resolveSiteHref } from '../../content.config';
+import { Megaphone, TriangleAlert, X } from '@lucide/astro';
+import { resolveSiteHref } from '../../content.config';
 import {
   getLangFromUrl,
   useTranslatedPath,
   useTranslations,
 } from '../../i18n/utils';
-
-type Variant = 'site' | 'preview';
+import {
+  getNoticeStorageKey,
+  parseNoticeText,
+  type SiteNoticeKind,
+} from '../../lib/notices';
 
 interface Props {
-  variant?: Variant;
-  notice?: string;
-  storageKey?: string;
-  isGlobalSiteNotice?: boolean;
+  kind?: SiteNoticeKind;
+  notice: string;
+  noticeId?: string;
+  startsAt?: string;
+  endsAt?: string;
   dismissible?: boolean;
+  defaultHidden?: boolean;
   class?: string;
 }
 
 const {
-  variant = 'site',
+  kind = 'announcement',
   notice,
-  storageKey,
-  isGlobalSiteNotice = false,
-  dismissible = variant === 'site',
+  noticeId,
+  startsAt,
+  endsAt,
+  dismissible = true,
+  defaultHidden = false,
   class: className,
 } = Astro.props;
 
@@ -36,39 +42,46 @@ const lang = getLangFromUrl(Astro.url, Astro.originPathname);
 const t = useTranslations(lang);
 const translatePath = useTranslatedPath(lang);
 
-const text = notice ?? (variant === 'preview' ? t('notice.preview') : '');
-const parsed = parseNoticeText(text);
+const parsed = parseNoticeText(notice);
 const resolvedLink = parsed.link
   ? resolveSiteHref(parsed.link.href, translatePath)
   : undefined;
-
+const storageKey = noticeId ? getNoticeStorageKey(noticeId) : undefined;
 const ariaLabel =
-  variant === 'preview' ? t('notice.preview_label') : t('notice.site_label');
+  kind === 'alert' ? t('notice.alert_label') : t('notice.site_label');
 ---
 
-{text && (
+{notice && (
   <div
     role="region"
     aria-label={ariaLabel}
     data-notice-bar
+    data-site-notice-id={noticeId}
+    data-starts-at={startsAt}
+    data-ends-at={endsAt}
+    data-dismissible={noticeId ? (dismissible ? '1' : '0') : undefined}
     data-notice-key={storageKey}
-    data-site-notice={isGlobalSiteNotice ? 'global' : undefined}
     class:list={[
       'on-dark text-brand-on-ink w-full',
-      variant === 'preview'
+      kind === 'alert'
         ? 'bg-brand-ink-deep border-brand-on-ink/15 border-b'
         : 'bg-brand-ink',
-      isGlobalSiteNotice && '[[data-site-notice-dismissed]_&]:hidden',
+      defaultHidden && 'hidden',
       className,
     ]}
   >
     <div class="mx-auto flex min-h-9 w-full max-w-[1440px] items-center gap-2.5 px-4 py-1.5 sm:min-h-[44px] sm:gap-3 sm:px-8 sm:py-2 lg:px-12 xl:px-[120px]">
-      {variant === 'preview' ? (
-        <FlaskConical
-          size={16}
-          aria-hidden="true"
-          class="text-brand-highlight shrink-0"
-        />
+      {kind === 'alert' ? (
+        <span class="inline-flex shrink-0 items-center gap-2">
+          <TriangleAlert
+            size={16}
+            aria-hidden="true"
+            class="text-brand-highlight shrink-0"
+          />
+          <span class="bg-brand-highlight text-brand-on-highlight rounded-pill font-body inline-flex h-[18px] shrink-0 items-center px-2 text-[10px] leading-none font-extrabold tracking-[0.8px] uppercase">
+            <span class="badge-text">{t('notice.alert_badge')}</span>
+          </span>
+        </span>
       ) : (
         <Megaphone
           size={16}
@@ -124,8 +137,11 @@ const ariaLabel =
       }
     }
 
-    if (bar.dataset.siteNotice === 'global') {
-      document.documentElement.setAttribute('data-site-notice-dismissed', '');
+    if (bar.dataset.siteNoticeId) {
+      const styleEl = document.getElementById('rbel-site-notice-style');
+      if (styleEl) {
+        styleEl.textContent = '[data-site-notice-id]{display:none!important}';
+      }
     }
 
     bar.hidden = true;

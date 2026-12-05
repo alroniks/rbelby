@@ -1,0 +1,45 @@
+---
+/**
+ * Deferred secondary hero metadata (`Enetl` → `G3ZgFI`, mobile `tHceC` → `SaLcD`)
+ * showing the live planned brevet count for the active season, falling back to
+ * `fallbackLabel` when live data is unavailable or empty.
+ */
+import { useTranslations } from '../../i18n/utils';
+import type { BrevlyLocale } from '../../lib/brevly';
+import { listDirectoryEvents } from '../../lib/directory';
+import { formatMessage, selectPluralForm } from '../../lib/format';
+
+interface Props {
+  lang: BrevlyLocale;
+  fallbackLabel?: string;
+}
+
+const { lang, fallbackLabel } = Astro.props;
+const t = useTranslations(lang);
+
+const result = await listDirectoryEvents({
+  activeOnly: true,
+  locale: lang,
+  now: new Date(),
+});
+
+const plannedCount = result.data.filter((ev) => ev.type !== 'cycling').length;
+
+const label =
+  result.brevlyAvailable && plannedCount > 0
+    ? formatMessage(
+        selectPluralForm(lang, plannedCount, {
+          one: t('home.hero.planned_one'),
+          few: t('home.hero.planned_few'),
+          many: t('home.hero.planned_many'),
+        }),
+        { count: plannedCount }
+      )
+    : fallbackLabel;
+---
+
+{label && (
+  <span class="font-body text-brand-on-ink/85 inline-flex items-center text-[12px] leading-none font-bold tracking-[1px] whitespace-nowrap uppercase">
+    {label}
+  </span>
+)}

@@ -169,6 +169,7 @@ describe('resolveLegacyRedirect', () => {
     expect(resolveLegacyRedirect('/favicon-32x32.png')).toBeNull();
     expect(resolveLegacyRedirect('/favicon.svg')).toBeNull();
     expect(resolveLegacyRedirect('/rbel-icon.png')).toBeNull();
+    expect(resolveLegacyRedirect('/apple-touch-icon.png')).toBeNull();
     expect(resolveLegacyRedirect('/og-ru.png')).toBeNull();
     expect(resolveLegacyRedirect('/og-be.png')).toBeNull();
     expect(resolveLegacyRedirect('/og-en.png')).toBeNull();

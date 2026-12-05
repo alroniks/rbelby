@@ -9197,86 +9197,62 @@
                         {
                           "type": "frame",
                           "id": "G3ZgFI",
-                          "name": "Season Pill",
-                          "fill": "$highlight",
-                          "cornerRadius": "$radius-button",
-                          "gap": 14,
-                          "padding": [
-                            8,
-                            20
-                          ],
+                          "name": "Season Badges",
+                          "fill": "#00000000",
+                          "gap": 12,
+                          "justifyContent": "center",
                           "alignItems": "center",
                           "children": [
                             {
                               "type": "frame",
-                              "id": "rlR3p",
-                              "name": "Season Nudge",
-                              "padding": [
-                                "$heading-nudge",
-                                0,
-                                0,
-                                0
-                              ],
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "ODwXi",
-                                  "name": "Season",
-                                  "fill": "$on-highlight",
-                                  "content": "2027 SEASON",
-                                  "lineHeight": 1,
-                                  "fontFamily": "$font-heading",
-                                  "fontSize": 14,
-                                  "fontWeight": "800"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "NDCe7",
-                              "name": "State",
-                              "fill": "$on-highlight",
+                              "id": "Y66WC",
+                              "name": "Season Badge",
+                              "fill": "$cta-on-dark",
                               "cornerRadius": "$radius-button",
                               "padding": [
-                                4,
-                                10
+                                6,
+                                12
                               ],
                               "justifyContent": "center",
                               "alignItems": "center",
                               "children": [
                                 {
                                   "type": "text",
-                                  "id": "U4frw2",
+                                  "id": "a5s68",
                                   "name": "Label",
-                                  "fill": "$highlight",
-                                  "content": "OPEN",
+                                  "fill": "$on-cta-on-dark",
+                                  "content": "2027 SEASON OPEN",
                                   "lineHeight": 1,
                                   "fontFamily": "$font-sans",
-                                  "fontSize": 10,
+                                  "fontSize": 11,
                                   "fontWeight": "800",
                                   "letterSpacing": 1
                                 }
                               ]
                             },
                             {
-                              "type": "rectangle",
-                              "id": "RrTnu",
-                              "name": "Sep",
-                              "opacity": 0.3,
-                              "fill": "$on-highlight",
-                              "width": 1,
-                              "height": 18
-                            },
-                            {
-                              "type": "text",
-                              "id": "SgiNO",
-                              "name": "Count",
-                              "fill": "$on-highlight",
-                              "content": "41 brevets, 6 clubs",
-                              "lineHeight": 1,
-                              "fontFamily": "$font-sans",
-                              "fontSize": 14,
-                              "fontWeight": "500"
+                              "type": "frame",
+                              "id": "uriyB",
+                              "name": "Planned Count",
+                              "fill": "#00000000",
+                              "stroke": "#00000000",
+                              "strokeAlignment": "inner",
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "u9TLmu",
+                                  "name": "Label",
+                                  "fill": "#FFFFFFD9",
+                                  "content": "41 BREVETS PLANNED",
+                                  "lineHeight": 1,
+                                  "fontFamily": "$font-sans",
+                                  "fontSize": 12,
+                                  "fontWeight": "700",
+                                  "letterSpacing": 1
+                                }
+                              ]
                             }
                           ]
                         },
@@ -61005,24 +60981,62 @@
                         {
                           "type": "frame",
                           "id": "SaLcD",
-                          "name": "Season Pill",
-                          "fill": "$brand-highlight",
-                          "cornerRadius": "$radius-pill",
-                          "padding": [
-                            5,
-                            12
-                          ],
+                          "name": "Season Badges",
+                          "fill": "#00000000",
+                          "gap": 10,
+                          "justifyContent": "center",
+                          "alignItems": "center",
                           "children": [
                             {
-                              "type": "text",
-                              "id": "C45aD4",
-                              "name": "L",
-                              "fill": "$brand-on-highlight",
-                              "content": "2027 SEASON · OPEN · BREVETS IN BELARUS",
-                              "fontFamily": "$font-sans",
-                              "fontSize": 9,
-                              "fontWeight": "800",
-                              "letterSpacing": 0.7
+                              "type": "frame",
+                              "id": "tnmwn",
+                              "name": "Season Badge",
+                              "fill": "$cta-on-dark",
+                              "cornerRadius": "$radius-button",
+                              "padding": [
+                                5,
+                                11
+                              ],
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "KxSuL",
+                                  "name": "Label",
+                                  "fill": "$on-cta-on-dark",
+                                  "content": "2027 SEASON OPEN",
+                                  "lineHeight": 1,
+                                  "fontFamily": "$font-sans",
+                                  "fontSize": 10,
+                                  "fontWeight": "800",
+                                  "letterSpacing": 0.9
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "ZDNXZ",
+                              "name": "Planned Count",
+                              "fill": "#00000000",
+                              "stroke": "#00000000",
+                              "strokeAlignment": "inner",
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "Z4aiwx",
+                                  "name": "Label",
+                                  "fill": "#FFFFFFD9",
+                                  "content": "41 BREVETS PLANNED",
+                                  "lineHeight": 1,
+                                  "fontFamily": "$font-sans",
+                                  "fontSize": 11,
+                                  "fontWeight": "700",
+                                  "letterSpacing": 0.9
+                                }
+                              ]
                             }
                           ]
                         },

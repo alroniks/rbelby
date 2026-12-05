@@ -14,6 +14,14 @@ import {
   type ExternalClub,
   type ExternalEvent,
 } from './lib/directory/schemas';
+import { parseIsoDateUtc } from './lib/format';
+import {
+  NOTICE_LINK_PATTERN,
+  parseNoticeText,
+  type ParsedNotice,
+} from './lib/notices';
+
+export { parseNoticeText, type ParsedNotice };
 
 const authors = defineCollection({
   loader: file('./rbelby/data/authors.json'),
@@ -23,8 +31,6 @@ const authors = defineCollection({
     email: z.string().optional().catch(undefined),
   }),
 });
-
-const NOTICE_LINK_PATTERN = /\[([^\][]+)\]\(([^()\s]+)\)/;
 
 const siteHrefSchema = z
   .string()
@@ -92,8 +98,6 @@ const noticeSchema = z.string().superRefine((val, ctx) => {
 });
 
 const siteLinksSchema = z.strictObject({
-  previewMode: z.boolean(),
-  noticeEnabled: z.boolean(),
   signInEnabled: z.boolean().default(false),
   email: z.email(),
   chat: z.url(),
@@ -107,7 +111,6 @@ const siteLinksSchema = z.strictObject({
 });
 
 const siteShellSchema = z.strictObject({
-  notice: noticeSchema,
   mission: z.string().trim().min(1),
   rideTitle: z.string().trim().min(1),
   rideLinks: z.array(siteLinkItemSchema).min(1),
@@ -118,6 +121,54 @@ const siteShellSchema = z.strictObject({
     href: z.string().trim().min(1),
   }),
 });
+
+const isoCalendarDateSchema = z
+  .string()
+  .trim()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, 'Date must use YYYY-MM-DD format.')
+  .refine(
+    (v) => parseIsoDateUtc(v)?.toISOString().slice(0, 10) === v,
+    'Date must be a valid calendar date.'
+  );
+
+const siteNoticeItemSchema = z
+  .strictObject({
+    id: z
+      .string()
+      .trim()
+      .regex(
+        /^[a-z0-9][a-z0-9-]{1,63}$/,
+        'Notice id must be lowercase alphanumeric kebab-case (2–64 chars).'
+      ),
+    kind: z.enum(['announcement', 'alert']).default('announcement'),
+    startsAt: isoCalendarDateSchema,
+    endsAt: isoCalendarDateSchema.optional(),
+    dismissible: z.boolean().default(true),
+    text: noticeSchema.refine((v) => v.trim().length > 0, {
+      message: 'Notice text must not be empty.',
+    }),
+  })
+  .refine((item) => !item.endsAt || item.endsAt >= item.startsAt, {
+    message: 'Notice endsAt must not precede startsAt.',
+  });
+
+const siteNoticesSchema = z
+  .strictObject({
+    notices: z.array(siteNoticeItemSchema),
+  })
+  .superRefine((val, ctx) => {
+    const seen = new Set<string>();
+    val.notices.forEach((item, index) => {
+      if (seen.has(item.id)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['notices', index, 'id'],
+          message: `Duplicate notice id "${item.id}".`,
+        });
+      }
+      seen.add(item.id);
+    });
+  });
 
 const clubsWhyJoinIconSchema = z.enum([
   'users',
@@ -313,6 +364,7 @@ function defineLocalizedSiteCollection<S extends z.ZodType>(
 
 type LocalizedSiteCollection =
   | 'siteShell'
+  | 'siteNotices'
   | 'siteClubsWhyJoin'
   | 'siteClubsInNumbers'
   | 'siteHome'
@@ -343,6 +395,7 @@ const siteLinks = defineCollection({
 });
 
 const siteShell = defineLocalizedSiteCollection('shell', siteShellSchema);
+const siteNotices = defineLocalizedSiteCollection('notices', siteNoticesSchema);
 const siteClubsWhyJoin = defineLocalizedSiteCollection(
   'clubs-why-join',
   siteClubsWhyJoinSchema
@@ -371,6 +424,8 @@ const siteFlagships = defineLocalizedSiteCollection(
 
 export type SiteLinks = z.infer<typeof siteLinksSchema>;
 export type SiteShell = z.infer<typeof siteShellSchema>;
+export type SiteNotice = z.infer<typeof siteNoticeItemSchema>;
+export type SiteNotices = z.infer<typeof siteNoticesSchema>;
 export type ClubsWhyJoinIcon = z.infer<typeof clubsWhyJoinIconSchema>;
 export type SiteClubsWhyJoin = z.infer<typeof siteClubsWhyJoinSchema>;
 export type ClubsInNumbersTileIcon = z.infer<
@@ -405,6 +460,12 @@ export async function getSiteShell(
   lang: 'ru' | 'be' | 'en'
 ): Promise<SiteShell> {
   return getLocalizedSiteEntry('siteShell', 'shell', lang);
+}
+
+export async function getSiteNotices(
+  lang: 'ru' | 'be' | 'en'
+): Promise<SiteNotices> {
+  return getLocalizedSiteEntry('siteNotices', 'notices', lang);
 }
 
 export async function getSiteClubsWhyJoin(
@@ -469,33 +530,6 @@ export function resolveSiteHref(
   return {
     href: translatePath(pathname || '/') + suffix,
   };
-}
-
-export interface ParsedNotice {
-  before: string;
-  link?: { label: string; href: string };
-  after: string;
-}
-
-export function parseNoticeText(notice: string): ParsedNotice {
-  const match = NOTICE_LINK_PATTERN.exec(notice);
-  if (!match || match.index === undefined) {
-    return { before: notice, after: '' };
-  }
-  return {
-    before: notice.slice(0, match.index),
-    link: { label: match[1], href: match[2] },
-    after: notice.slice(match.index + match[0].length),
-  };
-}
-
-export function hashNoticeText(canonicalText: string): string {
-  let hash = 0x811c9dc5;
-  for (let i = 0; i < canonicalText.length; i++) {
-    hash ^= canonicalText.charCodeAt(i);
-    hash = Math.imul(hash, 0x01000193);
-  }
-  return `rbel-notice-dismissed:${(hash >>> 0).toString(16).padStart(8, '0')}`;
 }
 
 import {
@@ -589,6 +623,7 @@ export const collections = {
   learn,
   siteLinks,
   siteShell,
+  siteNotices,
   siteClubsWhyJoin,
   siteClubsInNumbers,
   siteHome,

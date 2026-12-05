@@ -117,7 +117,6 @@ export function resolveCloudflareEnv(): string | undefined {
 
 /**
  * Identifies non-production deployments (`CLOUDFLARE_ENV === 'dev'` or `dev.rbel.by` / preview hosts).
- * Never gates indexing on `links.previewMode`.
  */
 export function isNonProductionDeployment(options: {
   cloudflareEnv?: string;
