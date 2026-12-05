@@ -56,9 +56,11 @@ const {
 const t = useTranslations(locale);
 
 const posterPayload = JSON.stringify({
+  statusLabel,
   riderName,
   eventName,
   clubName,
+  coverImageUrl,
   distanceText,
   elevationText,
   controlsText,
@@ -69,9 +71,15 @@ const posterPayload = JSON.stringify({
   dateText,
   canonicalUrl,
   brandName: t('site.brand_name'),
+  poweredByLabel: t('footer.powered_by'),
 });
 
+const rawStudioKey =
+  canonicalUrl.match(/\/results\/([^/?#]+)/)?.[1] ?? eventId ?? 'ride';
+const studioId = `share-studio-${rawStudioKey.replace(/[^a-zA-Z0-9_-]/g, '')}`;
+
 const metaLine = [dateText, distanceText].filter(Boolean).join(', ');
+const timeSubLine = [officialTimeLabel, marginText].filter(Boolean).join(', ');
 const footerMeta = [clubName, `${t('footer.powered_by')} Brevly`]
   .filter(Boolean)
   .join(', ');
@@ -100,32 +108,41 @@ const shortHostPath = canonicalUrl
   <div
     role="tablist"
     aria-label={t('results.ride.share_title')}
-    class="bg-surface-muted rounded-button grid h-8 grid-cols-3 gap-1 p-1"
+    class="bg-surface-muted rounded-button grid grid-cols-3 gap-1 p-1"
   >
     <button
+      id={`${studioId}-tab-story`}
       type="button"
       role="tab"
       aria-selected="true"
+      aria-controls={`${studioId}-panel-story`}
+      tabindex={0}
       data-studio-tab="story"
-      class="bg-surface text-text rounded-button font-body inline-flex h-full cursor-pointer items-center justify-center px-2 text-[11px] leading-none font-bold tracking-[0.04em] uppercase transition-colors"
+      class="bg-surface text-text rounded-button font-body inline-flex h-8 cursor-pointer items-center justify-center px-2 text-[11px] leading-none font-bold tracking-[0.04em] uppercase transition-colors"
     >
       <span class="badge-text">{t('rideResult.share.format_story')}</span>
     </button>
     <button
+      id={`${studioId}-tab-post`}
       type="button"
       role="tab"
       aria-selected="false"
+      aria-controls={`${studioId}-panel-post`}
+      tabindex={-1}
       data-studio-tab="post"
-      class="text-text-muted hover:text-text rounded-button font-body inline-flex h-full cursor-pointer items-center justify-center px-2 text-[11px] leading-none font-bold tracking-[0.04em] uppercase transition-colors"
+      class="text-text-muted hover:text-text rounded-button font-body inline-flex h-8 cursor-pointer items-center justify-center px-2 text-[11px] leading-none font-bold tracking-[0.04em] uppercase transition-colors"
     >
       <span class="badge-text">{t('rideResult.share.format_post')}</span>
     </button>
     <button
+      id={`${studioId}-tab-link`}
       type="button"
       role="tab"
       aria-selected="false"
+      aria-controls={`${studioId}-panel-link`}
+      tabindex={-1}
       data-studio-tab="link"
-      class="text-text-muted hover:text-text rounded-button font-body inline-flex h-full cursor-pointer items-center justify-center px-2 text-[11px] leading-none font-bold tracking-[0.04em] uppercase transition-colors"
+      class="text-text-muted hover:text-text rounded-button font-body inline-flex h-8 cursor-pointer items-center justify-center px-2 text-[11px] leading-none font-bold tracking-[0.04em] uppercase transition-colors"
     >
       <span class="badge-text">{t('rideResult.share.format_link')}</span>
     </button>
@@ -134,6 +151,9 @@ const shortHostPath = canonicalUrl
   <div class="flex justify-center py-0.5">
     <!-- 9:16 Story Preview (`oTBjH`) -->
     <div
+      id={`${studioId}-panel-story`}
+      role="tabpanel"
+      aria-labelledby={`${studioId}-tab-story`}
       data-studio-panel="story"
       class="on-dark bg-brand-ink-deep relative flex aspect-[9/16] w-full max-w-[220px] flex-col justify-between overflow-hidden rounded-md p-4"
     >
@@ -185,9 +205,11 @@ const shortHostPath = canonicalUrl
         <p class="font-heading text-brand-accent-on-dark pt-1 text-[52px] leading-[0.9] font-black">
           {elapsedLabel}
         </p>
-        <p class="font-body text-brand-on-ink/75 text-[10.5px] font-semibold">
-          {officialTimeLabel}
-        </p>
+        {timeSubLine && (
+          <p class="font-body text-brand-on-ink/75 text-[10.5px] font-semibold">
+            {timeSubLine}
+          </p>
+        )}
       </div>
 
       <div class="border-brand-on-ink/20 relative flex flex-col gap-0.5 border-t pt-2.5">
@@ -202,8 +224,12 @@ const shortHostPath = canonicalUrl
 
     <!-- 4:5 Post Preview (`G7cFJi`) -->
     <div
+      id={`${studioId}-panel-post`}
+      role="tabpanel"
+      aria-labelledby={`${studioId}-tab-post`}
+      hidden
       data-studio-panel="post"
-      class="on-dark bg-brand-ink-deep relative hidden aspect-[4/5] w-full flex-col justify-between overflow-hidden rounded-md p-5"
+      class="on-dark bg-brand-ink-deep relative hidden aspect-[4/5] w-full max-w-[320px] flex-col justify-between overflow-hidden rounded-md p-5"
     >
       {coverImageUrl ? (
         <>
@@ -215,7 +241,7 @@ const shortHostPath = canonicalUrl
           />
           <div
             aria-hidden="true"
-            class="pointer-events-none absolute inset-0 bg-gradient-to-b from-brand-ink-deep/25 via-brand-ink-deep/60 to-brand-ink-deep/95"
+            class="pointer-events-none absolute inset-0 bg-gradient-to-b from-brand-ink-deep/20 via-brand-ink-deep/55 to-brand-ink-deep/95"
           />
         </>
       ) : (
@@ -226,71 +252,71 @@ const shortHostPath = canonicalUrl
       )}
 
       <div class="relative flex items-center justify-between gap-2">
-        <span class="font-body text-brand-on-ink text-[11px] font-bold tracking-[0.06em] uppercase">
+        <img
+          src="/rbel-icon.png"
+          alt="rbel.by"
+          width="34"
+          height="26"
+          class="h-[26px] w-[34px] object-contain"
+        />
+        <span class="font-body text-brand-on-ink text-[12px] font-bold">
           rbel.by
         </span>
-        {homologationNumber && (
-          <span class="bg-brand-ink/70 text-brand-accent-on-dark rounded-pill font-body px-2.5 py-0.5 text-[10px] font-bold">
-            {homologationNumber}
-          </span>
-        )}
       </div>
 
       <div class="relative flex flex-col gap-2">
-        <p class="font-heading text-brand-on-ink text-[22px] leading-none font-black uppercase wrap-break-word">
+        <span class="bg-brand-accent-on-dark text-brand-on-accent-on-dark rounded-button font-body inline-flex w-fit items-center px-2.5 py-1 text-[10px] leading-none font-extrabold tracking-[1px] uppercase">
+          <span class="badge-text">{statusLabel}</span>
+        </span>
+        <p class="font-heading text-brand-on-ink text-[26px] leading-none font-black uppercase wrap-break-word">
           {eventName}
         </p>
-        <div class="flex items-baseline gap-2.5">
-          <span class="font-heading text-brand-accent-on-dark text-[56px] leading-[0.9] font-black">
-            {elapsedLabel}
-          </span>
-          {marginText && (
-            <span class="font-body text-brand-on-ink/80 text-[12px] font-semibold">
-              {marginText}
-            </span>
-          )}
-        </div>
-        <div class="flex flex-wrap gap-3 pt-1">
-          <span class="font-heading text-brand-on-ink text-[13px] font-extrabold">
-            {distanceText}
-          </span>
-          {elevationText && (
-            <span class="font-heading text-brand-on-ink/85 text-[13px] font-extrabold">
-              {elevationText}
-            </span>
-          )}
-          {controlsText && (
-            <span class="font-heading text-brand-on-ink/85 text-[13px] font-extrabold">
-              {controlsText}
-            </span>
-          )}
-        </div>
+        {metaLine && (
+          <p class="font-body text-brand-on-ink/75 text-[12px] font-semibold">
+            {metaLine}
+          </p>
+        )}
+        <p class="font-heading text-brand-accent-on-dark pt-0.5 text-[60px] leading-[0.92] font-black">
+          {elapsedLabel}
+        </p>
+        {timeSubLine && (
+          <p class="font-body text-brand-on-ink/75 text-[11px] font-semibold">
+            {timeSubLine}
+          </p>
+        )}
       </div>
 
-      <div class="border-brand-on-ink/20 relative flex items-center justify-between gap-2 border-t pt-3">
-        <span class="font-heading text-brand-on-ink truncate text-[14px] font-black uppercase">
+      <div class="border-brand-on-ink/20 relative flex flex-col gap-1 border-t pt-3">
+        <span class="font-heading text-brand-on-ink truncate text-[15px] font-black uppercase">
           {riderName}
         </span>
-        {dateText && (
-          <span class="font-body text-brand-on-ink/70 shrink-0 text-[11px] font-semibold">
-            {dateText}
-          </span>
-        )}
+        <span class="font-body text-brand-on-ink/65 text-[10px] font-medium">
+          {footerMeta}
+        </span>
       </div>
     </div>
 
     <!-- Link Card Preview -->
     <div
+      id={`${studioId}-panel-link`}
+      role="tabpanel"
+      aria-labelledby={`${studioId}-tab-link`}
+      hidden
       data-studio-panel="link"
       class="border-border bg-surface-page hidden w-full flex-col gap-3 rounded-md border p-4"
     >
       <div class="flex items-center justify-between gap-2">
-        <span class="font-body text-brand-accent text-[11px] font-bold tracking-[0.06em] uppercase">
+        <span class="font-body text-brand-accent truncate text-[11px] font-bold tracking-[0.06em] uppercase">
           {shortHostPath}
         </span>
-        <span class="bg-brand-highlight text-brand-on-highlight rounded-pill font-body px-2 py-0.5 text-[10px] font-extrabold uppercase">
-          {elapsedLabel}
-        </span>
+        <div class="flex shrink-0 items-center gap-1.5">
+          <span class="bg-surface-muted text-text-muted rounded-pill font-body px-2 py-0.5 text-[10px] font-extrabold uppercase">
+            {statusLabel}
+          </span>
+          <span class="bg-brand-highlight text-brand-on-highlight rounded-pill font-body px-2 py-0.5 text-[10px] font-extrabold uppercase">
+            {elapsedLabel}
+          </span>
+        </div>
       </div>
       <div class="flex flex-col gap-1">
         <p class="font-heading text-text text-[18px] leading-tight font-black uppercase wrap-break-word">
@@ -305,12 +331,13 @@ const shortHostPath = canonicalUrl
     </div>
   </div>
 
-  <div class="flex flex-col gap-2.5">
+  <!-- Image mode actions (`Story` & `Post`) matching Pencil `A221a` (`UjRrG`, `YqC8L`, `hT2NI`, `u2xdQW`) -->
+  <div data-studio-actions="image" class="flex flex-col gap-2.5">
     <div class="grid grid-cols-2 gap-2.5">
       <button
         type="button"
         data-studio-instagram
-        class="bg-brand-accent hover:bg-brand-accent-hover active:inset-shadow-pressed text-brand-on-accent rounded-button font-body inline-flex h-10 min-w-0 cursor-pointer items-center justify-center gap-2 px-3 text-[12.5px] font-bold transition-colors"
+        class="border-border-strong bg-surface text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-flex h-10 min-w-0 cursor-pointer items-center justify-center gap-2 border px-3 text-[12.5px] font-semibold transition-colors"
       >
         <svg
           class="size-3.5 shrink-0"
@@ -339,7 +366,7 @@ const shortHostPath = canonicalUrl
           event_id: eventId,
           locale,
         })}
-        class="border-border-strong text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-flex h-10 min-w-0 items-center justify-center gap-2 border px-3 text-[12.5px] font-semibold transition-colors"
+        class="border-border-strong bg-surface text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-flex h-10 min-w-0 items-center justify-center gap-2 border px-3 text-[12.5px] font-semibold transition-colors"
       >
         <Send size={14} aria-hidden="true" class="shrink-0" />
         <span>{t('event.share.telegram')}</span>
@@ -350,7 +377,7 @@ const shortHostPath = canonicalUrl
       <button
         type="button"
         data-studio-download
-        class="border-border-strong text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-grid h-10 min-w-0 cursor-pointer grid-cols-[minmax(0,1fr)] items-center justify-items-center border px-3 text-[12.5px] font-semibold transition-colors"
+        class="border-border-strong bg-surface text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-grid h-10 min-w-0 cursor-pointer grid-cols-[minmax(0,1fr)] items-center justify-items-center border px-3 text-[12.5px] font-semibold transition-colors"
       >
         <span
           data-copy-state="idle"
@@ -380,7 +407,7 @@ const shortHostPath = canonicalUrl
         data-share-target="ride_result"
         data-share-event-id={eventId}
         data-share-locale={locale}
-        class="border-border-strong text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-grid h-10 min-w-0 cursor-pointer grid-cols-[minmax(0,1fr)] items-center justify-items-center border px-3 text-[12.5px] font-semibold transition-colors"
+        class="border-border-strong bg-surface text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-grid h-10 min-w-0 cursor-pointer grid-cols-[minmax(0,1fr)] items-center justify-items-center border px-3 text-[12.5px] font-semibold transition-colors"
       >
         <span
           data-copy-state="idle"
@@ -403,6 +430,55 @@ const shortHostPath = canonicalUrl
         </span>
       </button>
     </div>
+  </div>
+
+  <!-- Explicit Link Card actions so Link Card never exports a Story image -->
+  <div data-studio-actions="link" hidden class="hidden grid-cols-2 gap-2.5">
+    <a
+      href={telegramHref}
+      target="_blank"
+      rel="noopener noreferrer"
+      {...glassEventAttrs('content_shared', {
+        target: 'ride_result',
+        method: 'telegram_link',
+        event_id: eventId,
+        locale,
+      })}
+      class="border-border-strong bg-surface text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-flex h-10 min-w-0 items-center justify-center gap-2 border px-3 text-[12.5px] font-semibold transition-colors"
+    >
+      <Send size={14} aria-hidden="true" class="shrink-0" />
+      <span>{t('event.share.telegram')}</span>
+    </a>
+
+    <button
+      type="button"
+      data-copy-ride-link
+      data-copy-url={canonicalUrl}
+      data-share-target="ride_result"
+      data-share-event-id={eventId}
+      data-share-locale={locale}
+      class="border-border-strong bg-surface text-text hover:border-text hover:bg-surface-hover active:bg-surface-muted active:inset-shadow-pressed rounded-button font-body inline-grid h-10 min-w-0 cursor-pointer grid-cols-[minmax(0,1fr)] items-center justify-items-center border px-3 text-[12.5px] font-semibold transition-colors"
+    >
+      <span
+        data-copy-state="idle"
+        class="col-start-1 row-start-1 inline-flex max-w-full items-center justify-center gap-2"
+      >
+        <Link size={14} aria-hidden="true" class="shrink-0" />
+        <span>{t('event.share.copy_link')}</span>
+      </span>
+      <span
+        data-copy-state="done"
+        aria-hidden="true"
+        class="invisible col-start-1 row-start-1 inline-flex max-w-full items-center justify-center gap-2"
+      >
+        <Check
+          size={14}
+          aria-hidden="true"
+          class="text-status-success shrink-0"
+        />
+        <span>{t('event.share.copied')}</span>
+      </span>
+    </button>
   </div>
 </section>
 
@@ -435,10 +511,17 @@ const shortHostPath = canonicalUrl
         if (root.dataset.bound === '1') return;
         root.dataset.bound = '1';
 
-        const tabs =
-          root.querySelectorAll<HTMLButtonElement>('[data-studio-tab]');
+        const tabs = Array.from(
+          root.querySelectorAll<HTMLButtonElement>('[data-studio-tab]')
+        );
         const panels = root.querySelectorAll<HTMLElement>(
           '[data-studio-panel]'
+        );
+        const imageActions = root.querySelector<HTMLElement>(
+          '[data-studio-actions="image"]'
+        );
+        const linkActions = root.querySelector<HTMLElement>(
+          '[data-studio-actions="link"]'
         );
         const instaBtn = root.querySelector<HTMLButtonElement>(
           '[data-studio-instagram]'
@@ -446,29 +529,60 @@ const shortHostPath = canonicalUrl
         const downloadBtn = root.querySelector<HTMLButtonElement>(
           '[data-studio-download]'
         );
-        const copyBtn = root.querySelector<HTMLButtonElement>(
+        const copyBtns = root.querySelectorAll<HTMLButtonElement>(
           '[data-copy-ride-link]'
         );
 
-        const switchFormat = (fmt: string) => {
+        const switchFormat = (fmt: string, moveFocus = false) => {
           root.dataset.activeFormat = fmt;
           tabs.forEach((tab) => {
             const active = tab.dataset.studioTab === fmt;
             tab.setAttribute('aria-selected', String(active));
+            tab.tabIndex = active ? 0 : -1;
             tab.classList.toggle('bg-surface', active);
             tab.classList.toggle('text-text', active);
             tab.classList.toggle('text-text-muted', !active);
+            if (active && moveFocus) tab.focus();
           });
           panels.forEach((panel) => {
             const active = panel.dataset.studioPanel === fmt;
+            panel.hidden = !active;
             panel.classList.toggle('hidden', !active);
             panel.classList.toggle('flex', active);
           });
+          const isLink = fmt === 'link';
+          if (imageActions) {
+            imageActions.hidden = isLink;
+            imageActions.classList.toggle('hidden', isLink);
+            imageActions.classList.toggle('flex', !isLink);
+          }
+          if (linkActions) {
+            linkActions.hidden = !isLink;
+            linkActions.classList.toggle('hidden', !isLink);
+            linkActions.classList.toggle('grid', isLink);
+          }
         };
 
-        tabs.forEach((tab) => {
+        tabs.forEach((tab, index) => {
           tab.addEventListener('click', () => {
             if (tab.dataset.studioTab) switchFormat(tab.dataset.studioTab);
+          });
+          tab.addEventListener('keydown', (event) => {
+            let nextIndex = -1;
+            if (event.key === 'ArrowRight') {
+              nextIndex = (index + 1) % tabs.length;
+            } else if (event.key === 'ArrowLeft') {
+              nextIndex = (index - 1 + tabs.length) % tabs.length;
+            } else if (event.key === 'Home') {
+              nextIndex = 0;
+            } else if (event.key === 'End') {
+              nextIndex = tabs.length - 1;
+            }
+            if (nextIndex >= 0) {
+              event.preventDefault();
+              const targetFmt = tabs[nextIndex]?.dataset.studioTab;
+              if (targetFmt) switchFormat(targetFmt, true);
+            }
           });
         });
 
@@ -492,12 +606,16 @@ const shortHostPath = canonicalUrl
           return { blob, filename, parsed };
         };
 
-        const resolveImageFormat = (): ResultPosterFormat =>
-          root.dataset.activeFormat === 'post' ? 'post' : 'story';
+        const resolveImageFormat = (): ResultPosterFormat | null => {
+          const fmt = root.dataset.activeFormat;
+          if (fmt === 'story' || fmt === 'post') return fmt;
+          return null;
+        };
 
         if (instaBtn) {
           instaBtn.addEventListener('click', async () => {
             const fmt = resolveImageFormat();
+            if (!fmt) return;
             try {
               const { blob, filename, parsed } = await buildPosterBlob(fmt);
               if (canSharePosterFiles()) {
@@ -525,6 +643,7 @@ const shortHostPath = canonicalUrl
         if (downloadBtn) {
           downloadBtn.addEventListener('click', async () => {
             const fmt = resolveImageFormat();
+            if (!fmt) return;
             try {
               const { blob, filename } = await buildPosterBlob(fmt);
               triggerPngDownload(blob, filename);
@@ -541,7 +660,7 @@ const shortHostPath = canonicalUrl
           });
         }
 
-        if (copyBtn) {
+        copyBtns.forEach((copyBtn) => {
           copyBtn.addEventListener('click', async () => {
             const url = copyBtn.dataset.copyUrl || window.location.href;
             try {
@@ -552,7 +671,7 @@ const shortHostPath = canonicalUrl
               // Clipboard permission denied or unavailable; leave URL unchanged.
             }
           });
-        }
+        });
       });
   };
 

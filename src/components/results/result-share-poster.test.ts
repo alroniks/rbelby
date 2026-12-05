@@ -85,9 +85,10 @@ describe('result-share-poster helpers', () => {
     ).toBe('rbel-result-6100000000005-post.png');
   });
 
-  it('draws Story and Post layouts within bounds', () => {
+  it('draws Story and Post previews faithfully including status pill and optional cover photo', () => {
     const baseData: ResultPosterData = {
       format: 'story',
+      statusLabel: 'Finished',
       riderName: 'Артём Ветрогонов',
       eventName: 'Минская кругосветка 200',
       clubName: 'Eight Cycling Club',
@@ -105,16 +106,31 @@ describe('result-share-poster helpers', () => {
     const story = createMockContext();
     drawResultPoster(story.ctx, baseData);
     expect(story.mocks.fillRect).toHaveBeenCalledWith(0, 0, 1080, 1920);
+    expect(story.textCalls.some((c) => c.text === 'FINISHED')).toBe(true);
     expect(story.textCalls.some((c) => c.text === '9:02')).toBe(true);
-    expect(story.textCalls.some((c) => c.text === 'BY-2026-200-001')).toBe(
-      true
-    );
-
-    const post = createMockContext();
-    drawResultPoster(post.ctx, { ...baseData, format: 'post' });
-    expect(post.mocks.fillRect).toHaveBeenCalledWith(0, 0, 1080, 1350);
+    expect(story.textCalls.some((c) => c.text === 'rbel.by')).toBe(true);
     expect(
-      post.textCalls.some((c) => c.text === 'rbel.by/results/6100000000001')
+      story.textCalls.some((c) => c.text.includes('BY-2026-200-001'))
     ).toBe(true);
+
+    const fakeCover = {
+      width: 1600,
+      height: 900,
+    } as unknown as CanvasImageSource;
+    const post = createMockContext();
+    drawResultPoster(
+      post.ctx,
+      {
+        ...baseData,
+        format: 'post',
+        statusLabel: 'Live',
+        officialTime: '7:45',
+      },
+      { cover: fakeCover }
+    );
+    expect(post.mocks.fillRect).toHaveBeenCalledWith(0, 0, 1080, 1350);
+    expect(post.mocks.drawImage).toHaveBeenCalled();
+    expect(post.textCalls.some((c) => c.text === 'LIVE')).toBe(true);
+    expect(post.textCalls.some((c) => c.text === '7:45')).toBe(true);
   });
 });

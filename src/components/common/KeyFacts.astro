@@ -12,6 +12,7 @@ export interface KeyFactItem {
   soonLabel?: string;
   statKey?: string;
   valueClass?: string;
+  itemClass?: string;
 }
 
 interface Props {
@@ -53,6 +54,7 @@ const resolvedDataAttrs = Object.fromEntries(
             class:list={[
               'flex items-center gap-2.5 sm:gap-3',
               itemMinWidthClass,
+              item.itemClass,
             ]}
           >
             <div class="bg-surface-muted flex size-[34px] shrink-0 items-center justify-center rounded-full sm:size-10">

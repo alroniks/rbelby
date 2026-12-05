@@ -115,7 +115,8 @@ const stats = computeResultsStats(sortedEntries);
 const flecheStats = computeFlecheStats(sortedTeams);
 
 const isLiveResults = Boolean(
-  event?.status === 'live' || (!isFlecheMode && stats.live > 0)
+  event?.status === 'live' ||
+  (isFlecheMode ? flecheStats.live > 0 : stats.live > 0)
 );
 
 const distinctClubs = isFlecheMode
@@ -217,15 +218,24 @@ const statusTabs: Array<{
         label: t('results.toolbar.all_teams'),
         count: flecheStats.teamsCount,
       },
+      ...(flecheStats.live > 0 || event?.status === 'live'
+        ? [
+            {
+              id: 'live' as const,
+              label: t('results.toolbar.on_course'),
+              count: flecheStats.live,
+            },
+          ]
+        : []),
       {
         id: 'finished',
-        label: t('results.toolbar.finished'),
+        label: t('results.fleche.qualified_teams'),
         count: flecheStats.teamsFinished,
       },
       {
         id: 'dnf_otl',
-        label: t('results.toolbar.dnf_otl'),
-        count: flecheStats.dnfOtl,
+        label: t('results.fleche.not_qualified'),
+        count: flecheStats.notQualified,
       },
     ]
   : [
@@ -411,9 +421,18 @@ const headerControls = activeTrack?.controls ?? [];
                           label: t('results.stats.teams'),
                           value: `${formatNumber(flecheStats.teamsCount, locale)}, ${formatNumber(flecheStats.ridersCount, locale)} ${pluralizeCount(flecheStats.ridersCount, locale, { one: t('event.facts.rider_one'), few: t('event.facts.rider_few'), many: t('event.facts.rider_many') })}`,
                         },
+                        ...(flecheStats.live > 0 || event.status === 'live'
+                          ? [
+                              {
+                                icon: Radio,
+                                label: t('results.stats.on_course'),
+                                value: formatNumber(flecheStats.live, locale),
+                              },
+                            ]
+                          : []),
                         {
                           icon: Flag,
-                          label: t('results.stats.teams_finished'),
+                          label: t('results.fleche.qualified_teams'),
                           value: formatNumber(
                             flecheStats.teamsFinished,
                             locale
@@ -426,8 +445,8 @@ const headerControls = activeTrack?.controls ?? [];
                         },
                         {
                           icon: CircleMinus,
-                          label: t('results.stats.dnf'),
-                          value: formatNumber(flecheStats.dnfOtl, locale),
+                          label: t('results.fleche.not_qualified'),
+                          value: formatNumber(flecheStats.notQualified, locale),
                         },
                       ]
                     : [
@@ -884,9 +903,7 @@ const headerControls = activeTrack?.controls ?? [];
                               <span>
                                 {entry.homologationNumber
                                   ? entry.homologationNumber
-                                  : entryStatus === 'live'
-                                    ? t('results.table.on_course')
-                                    : t('results.mobile.ride_card')}
+                                  : t('results.mobile.ride_card')}
                               </span>
                               <ChevronRight
                                 size={14}

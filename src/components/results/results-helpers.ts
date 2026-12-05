@@ -45,9 +45,14 @@ export interface ResultsStats {
 export interface FlecheStats {
   teamsCount: number;
   ridersCount: number;
+  live: number;
   teamsFinished: number;
-  kmRidden: number;
+  short: number;
+  otl: number;
+  dnf: number;
   dnfOtl: number;
+  notQualified: number;
+  kmRidden: number;
 }
 
 export interface ControlCheckInStep {
@@ -493,13 +498,21 @@ export function computeFlecheStats(
   teams: readonly PublicFlecheTeamResult[]
 ): FlecheStats {
   let ridersCount = 0;
+  let live = 0;
   let teamsFinished = 0;
+  let short = 0;
+  let otl = 0;
+  let dnf = 0;
   let kmRidden = 0;
-  let dnfOtl = 0;
 
   for (const team of teams) {
     ridersCount += team.members.length;
     const analysis = analyzeFlecheTeam(team);
+    if (analysis.state === 'live') {
+      live++;
+      continue;
+    }
+
     if (analysis.state === 'qualified') {
       teamsFinished++;
       const finishedMembers = team.members.filter(
@@ -512,17 +525,26 @@ export function computeFlecheStats(
       } else {
         kmRidden += team.distanceKm;
       }
+    } else if (analysis.state === 'short') {
+      short++;
+    } else if (analysis.state === 'otl') {
+      otl++;
     } else {
-      dnfOtl++;
+      dnf++;
     }
   }
 
   return {
     teamsCount: teams.length,
     ridersCount,
+    live,
     teamsFinished,
+    short,
+    otl,
+    dnf,
+    dnfOtl: dnf + otl,
+    notQualified: short + otl + dnf,
     kmRidden,
-    dnfOtl,
   };
 }
 
@@ -575,9 +597,17 @@ export function filterFlecheTeams(
   const query = filters.q?.trim().toLowerCase() ?? '';
   return teams.filter((team) => {
     const analysis = analyzeFlecheTeam(team);
-    const effectiveStatus: ResultStatus =
-      analysis.state === 'qualified' ? 'finished' : 'dnf';
-    if (!matchesStatusFilter(effectiveStatus, filters.status)) {
+    const matchesStatus =
+      filters.status === 'all'
+        ? true
+        : filters.status === 'live'
+          ? analysis.state === 'live'
+          : filters.status === 'finished'
+            ? analysis.state === 'qualified'
+            : analysis.state === 'short' ||
+              analysis.state === 'otl' ||
+              analysis.state === 'dnf';
+    if (!matchesStatus) {
       return false;
     }
     if (filters.club && (team.clubName?.trim() ?? '') !== filters.club) {
@@ -931,7 +961,7 @@ export const interpolateMessage = formatMessage;
 export const FLECHE_MIN_DISTANCE_KM = 360;
 export const FLECHE_MIN_FINISHED_RIDERS = 3;
 
-export type FlecheTeamState = 'qualified' | 'short' | 'dnf';
+export type FlecheTeamState = 'qualified' | 'short' | 'otl' | 'dnf' | 'live';
 
 export interface FlecheTeamAnalysis {
   state: FlecheTeamState;
@@ -944,82 +974,130 @@ export interface FlecheTeamAnalysis {
   arrival?: { time: string; shortDate: string; iso: string };
 }
 
-/** Evaluates a Flèche team against ACP rules (≥ 360 km and ≥ 3 finished riders). */
+/** Evaluates a Flèche team against ACP rules (≥ 360 km and ≥ 3 finished riders) while preserving API states. */
 export function analyzeFlecheTeam(
   team: Pick<PublicFlecheTeamResult, 'distanceKm' | 'status' | 'members'>,
   locale: BrevlyLocale = 'ru'
 ): FlecheTeamAnalysis {
   const totalRiders = team.members.length;
-  const finishedRiders = team.members.filter(
-    (m) => normalizeResultStatus(m.status) === 'finished'
+  const memberStatuses = team.members.map((m) =>
+    normalizeResultStatus(m.status)
+  );
+  const finishedRiders = memberStatuses.filter(
+    (status) => status === 'finished'
   ).length;
+  const liveRiders = memberStatuses.filter(
+    (status) => status === 'live'
+  ).length;
+  const otlRiders = memberStatuses.filter((status) => status === 'otl').length;
   const rawStatus = team.status?.trim().toLowerCase() ?? '';
 
   let state: FlecheTeamState;
   let shortReason: 'riders' | 'distance' | undefined;
 
   if (
-    rawStatus === 'dnf' ||
-    (totalRiders > 0 && finishedRiders === 0) ||
-    (finishedRiders === 0 && team.distanceKm < FLECHE_MIN_DISTANCE_KM)
+    rawStatus === 'live' ||
+    (rawStatus === '' && liveRiders > 0 && finishedRiders === 0)
   ) {
-    state = 'dnf';
+    state = 'live';
   } else if (
-    team.distanceKm >= FLECHE_MIN_DISTANCE_KM &&
-    (totalRiders === 0 || finishedRiders >= FLECHE_MIN_FINISHED_RIDERS) &&
-    rawStatus !== 'short'
+    rawStatus === 'otl' ||
+    (rawStatus !== 'dnf' &&
+      totalRiders > 0 &&
+      finishedRiders === 0 &&
+      otlRiders > 0)
+  ) {
+    state = 'otl';
+  } else if (rawStatus === 'dnf') {
+    state = 'dnf';
+  } else if (rawStatus === 'short') {
+    state = 'short';
+    shortReason =
+      finishedRiders < FLECHE_MIN_FINISHED_RIDERS ? 'riders' : 'distance';
+  } else if (
+    totalRiders > 0 &&
+    finishedRiders >= FLECHE_MIN_FINISHED_RIDERS &&
+    team.distanceKm >= FLECHE_MIN_DISTANCE_KM
   ) {
     state = 'qualified';
+  } else if (
+    (totalRiders > 0 && finishedRiders === 0) ||
+    (totalRiders === 0 && team.distanceKm < FLECHE_MIN_DISTANCE_KM)
+  ) {
+    state = 'dnf';
   } else {
     state = 'short';
     shortReason =
       finishedRiders < FLECHE_MIN_FINISHED_RIDERS ? 'riders' : 'distance';
   }
 
-  const pips: FlecheTeamState[] = team.members.map((member) => {
-    const memberDone = normalizeResultStatus(member.status) === 'finished';
-    if (!memberDone) return 'dnf';
-    return state === 'qualified' ? 'qualified' : 'short';
+  const pips: FlecheTeamState[] = memberStatuses.map((status) => {
+    if (status === 'live') return 'live';
+    if (status === 'otl') return 'otl';
+    if (status === 'dnf') return 'dnf';
+    return state === 'qualified'
+      ? 'qualified'
+      : state === 'live'
+        ? 'live'
+        : 'short';
   });
 
-  // Extract the control chain from whichever member carries the fullest split names.
+  // Extract the ordered control chain from whichever member carries the fullest split names,
+  // collapsing only adjacent duplicates so loop routes (A -> B -> A) remain intact.
   let bestSplits: PublicControlSplit[] = [];
-  for (const member of team.members) {
+  let bestIsFinished = false;
+  for (let i = 0; i < team.members.length; i++) {
+    const member = team.members[i];
+    const isFinishedMember = memberStatuses[i] === 'finished';
     const named = [...member.splits]
       .filter((s) => Boolean(s.controlName?.trim()))
       .sort((a, b) => a.sequence - b.sequence);
-    if (named.length > bestSplits.length) {
+    if (
+      named.length > bestSplits.length ||
+      (named.length === bestSplits.length &&
+        isFinishedMember &&
+        !bestIsFinished)
+    ) {
       bestSplits = named;
+      bestIsFinished = isFinishedMember;
     }
   }
-  const seenControls = new Set<string>();
   const routeChain: string[] = [];
   for (const split of bestSplits) {
     const name = split.controlName.trim();
-    if (name && !seenControls.has(name)) {
-      seenControls.add(name);
+    if (name && routeChain[routeChain.length - 1] !== name) {
       routeChain.push(name);
     }
   }
 
-  // Determine the latest finish check-in among team members (skipping DNF teams).
+  // Only treat the terminal split as an arrival when it reaches the expected finish distance
+  // for a non-DNF, non-live finished/OTL team member.
   let latestArrivalIso: string | undefined;
   let latestArrivalMs = Number.NEGATIVE_INFINITY;
-  if (state !== 'dnf') {
-    const candidates = team.members.filter(
-      (m) => normalizeResultStatus(m.status) === 'finished'
-    );
-    const pool = candidates.length > 0 ? candidates : team.members;
-    for (const member of pool) {
-      const checkedSplits = [...member.splits]
-        .filter((s) => Boolean(s.checkedInAt?.trim()))
-        .sort((a, b) => a.sequence - b.sequence);
-      const last = checkedSplits[checkedSplits.length - 1];
-      if (!last?.checkedInAt) continue;
-      const ms = Date.parse(last.checkedInAt);
+  if (state !== 'dnf' && state !== 'live') {
+    for (let i = 0; i < team.members.length; i++) {
+      const status = memberStatuses[i];
+      if (status !== 'finished' && status !== 'otl') continue;
+      const member = team.members[i];
+      const allSplits = [...member.splits].sort(
+        (a, b) => a.sequence - b.sequence
+      );
+      if (allSplits.length === 0) continue;
+      const finalSplit = allSplits[allSplits.length - 1];
+      const checkedAt = finalSplit?.checkedInAt?.trim();
+      const expectedFinishKm = Math.max(member.distanceKm, team.distanceKm);
+      if (
+        !checkedAt ||
+        expectedFinishKm <= 0 ||
+        finalSplit.distanceKm < expectedFinishKm ||
+        (allSplits.length < 2 && finalSplit.distanceKm <= 0)
+      ) {
+        continue;
+      }
+      const ms = Date.parse(checkedAt);
       if (Number.isFinite(ms) && ms > latestArrivalMs) {
         latestArrivalMs = ms;
-        latestArrivalIso = last.checkedInAt;
+        latestArrivalIso = checkedAt;
       }
     }
   }

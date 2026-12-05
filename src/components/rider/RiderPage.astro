@@ -103,10 +103,10 @@ const srStatus = selectedSeasonGroup
   : undefined;
 
 const AWARD_TIER_CLASSES: Record<AwardTier, string> = {
-  gold: 'border-tier-gold text-tier-gold',
-  silver: 'border-tier-silver text-tier-silver',
-  bronze: 'border-tier-bronze text-tier-bronze',
-  prime: 'border-tier-prime text-tier-prime',
+  gold: 'border-tier-gold text-text',
+  silver: 'border-tier-silver text-text',
+  bronze: 'border-tier-bronze text-text',
+  prime: 'border-tier-prime text-text',
 };
 
 const INITIAL_HISTORY_RIDES_LIMIT = 12;
@@ -205,6 +205,7 @@ const profileJsonLdHtml = rider
 const breadcrumbs = rider
   ? primaryClub
     ? [
+        { label: t('nav.clubs'), href: '/clubs' },
         { label: primaryClub.name, href: `/clubs/${primaryClub.id}` },
         { label: rider.displayName },
       ]

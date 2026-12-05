@@ -122,6 +122,19 @@ function loadFixtureStore(): FixtureStore {
           entry,
         });
       }
+      for (const team of parsed.flecheTeams) {
+        for (const member of team.members) {
+          if (member.resultId && !rideResults.has(member.resultId)) {
+            rideResults.set(member.resultId, {
+              ...fromJson(PublicRideResultSchema, {
+                id: member.resultId,
+              }),
+              event: ev,
+              entry: member,
+            });
+          }
+        }
+      }
     }
   }
 

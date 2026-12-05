@@ -453,9 +453,14 @@ describe('URL filters, stats, distinct clubs, and pagination', () => {
     expect(computeFlecheStats(teams)).toEqual({
       teamsCount: 3,
       ridersCount: 7,
+      live: 0,
       teamsFinished: 1,
+      short: 1,
+      otl: 0,
+      dnf: 1,
+      dnfOtl: 1,
+      notQualified: 2,
       kmRidden: 1086,
-      dnfOtl: 2,
     });
     expect(
       filterFlecheTeams(teams, { status: 'finished', q: 'alena' }).map(
@@ -902,6 +907,142 @@ describe('analyzeFlecheTeam, computeRiderCareerStats & parseRiderAward', () => {
     );
     expect(dnfTeam.state).toBe('dnf');
     expect(dnfTeam.arrival).toBeUndefined();
+
+    // Preserves API 'otl' even when 3+ finishers and >= 360 km exist.
+    const otlTeam = analyzeFlecheTeam(
+      create(PublicFlecheTeamResultSchema, {
+        teamName: 'Late Owls',
+        distanceKm: 365,
+        status: 'otl',
+        members: [
+          makeEntry({ resultId: '1', status: 'finished' }),
+          makeEntry({ resultId: '2', status: 'finished' }),
+          makeEntry({ resultId: '3', status: 'finished' }),
+        ],
+      }),
+      'en'
+    );
+    expect(otlTeam.state).toBe('otl');
+
+    // Never qualifies a team with an empty member roster.
+    const emptyTeam = analyzeFlecheTeam(
+      create(PublicFlecheTeamResultSchema, {
+        teamName: 'Ghost Squad',
+        distanceKm: 360,
+        status: 'finished',
+        members: [],
+      }),
+      'en'
+    );
+    expect(emptyTeam.state).toBe('short');
+    expect(emptyTeam.shortReason).toBe('riders');
+
+    // Preserves live teams in stats & filters without counting them as notQualified/DNF.
+    const liveTeam = create(PublicFlecheTeamResultSchema, {
+      teamName: 'Live Arrow',
+      distanceKm: 210,
+      status: 'live',
+      members: [
+        makeEntry({
+          resultId: '1',
+          distanceKm: 210,
+          status: 'live',
+          splits: [
+            {
+              sequence: 1,
+              controlName: 'Minsk',
+              distanceKm: 0,
+              checkedInAt: '2027-05-29T05:00:00Z',
+            },
+            {
+              sequence: 2,
+              controlName: 'Brest',
+              distanceKm: 210,
+              checkedInAt: '2027-05-29T18:00:00Z',
+            },
+            {
+              sequence: 3,
+              controlName: 'Minsk',
+              distanceKm: 372,
+            },
+          ],
+        }),
+      ],
+    });
+    const liveAnalysis = analyzeFlecheTeam(liveTeam, 'en');
+    expect(liveAnalysis.state).toBe('live');
+    expect(liveAnalysis.routeChain).toEqual(['Minsk', 'Brest', 'Minsk']);
+    expect(liveAnalysis.arrival).toBeUndefined();
+    expect(
+      computeFlecheStats([
+        liveTeam,
+        ...[
+          create(PublicFlecheTeamResultSchema, {
+            teamName: 'Late Owls',
+            distanceKm: 365,
+            status: 'otl',
+            members: [],
+          }),
+        ],
+      ])
+    ).toMatchObject({
+      teamsCount: 2,
+      live: 1,
+      otl: 1,
+      dnfOtl: 1,
+      notQualified: 1,
+    });
+    expect(
+      filterFlecheTeams([liveTeam], { status: 'live' }).map((t) => t.teamName)
+    ).toEqual(['Live Arrow']);
+    expect(filterFlecheTeams([liveTeam], { status: 'dnf_otl' })).toEqual([]);
+
+    // Loop route preserves repeated end node A -> B -> A while collapsing adjacent B -> B,
+    // and intermediate split must not be shown as Finish arrival.
+    const loopNoFinishCheckIn = analyzeFlecheTeam(
+      create(PublicFlecheTeamResultSchema, {
+        teamName: 'Loop Team',
+        distanceKm: 372,
+        status: 'finished',
+        members: [
+          makeEntry({
+            resultId: '1',
+            distanceKm: 372,
+            status: 'finished',
+            splits: [
+              {
+                sequence: 1,
+                controlName: 'Minsk',
+                distanceKm: 0,
+                checkedInAt: '2027-05-29T05:00:00Z',
+              },
+              {
+                sequence: 2,
+                controlName: 'Lida',
+                distanceKm: 210,
+                checkedInAt: '2027-05-29T18:10:00Z',
+              },
+              {
+                sequence: 3,
+                controlName: 'Lida',
+                distanceKm: 210,
+              },
+              {
+                sequence: 4,
+                controlName: 'Minsk',
+                distanceKm: 372,
+              },
+            ],
+          }),
+          makeEntry({ resultId: '2', distanceKm: 372, status: 'finished' }),
+          makeEntry({ resultId: '3', distanceKm: 372, status: 'finished' }),
+        ],
+      }),
+      'en'
+    );
+    expect(loopNoFinishCheckIn.state).toBe('qualified');
+    expect(loopNoFinishCheckIn.routeChain).toEqual(['Minsk', 'Lida', 'Minsk']);
+    expect(loopNoFinishCheckIn.arrival).toBeUndefined();
   });
 
   it('computes rider career stats and parses award medal tiers accurately', () => {

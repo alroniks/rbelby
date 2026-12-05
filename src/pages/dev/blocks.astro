@@ -56,6 +56,7 @@ import {
   computeSuperRandonneurStatus,
 } from '../../components/results/results-helpers';
 import SrRosette from '../../components/rider/SrRosette.astro';
+import PrivateRiderState from '../../components/rider/PrivateRiderState.astro';
 import {
   getSiteClubsInNumbers,
   getSiteLinks,
@@ -926,7 +927,7 @@ const sampleTocHeadings = [
 
       <section class="flex flex-col gap-4">
         <h2 class="font-heading text-text text-[20px] font-extrabold uppercase">
-          Empty State
+          Empty State & Private Rider State
         </h2>
         <EmptyState
           title="No brevets published yet"
@@ -937,6 +938,12 @@ const sampleTocHeadings = [
           secondaryLabel="See the 2026 season"
           secondaryHref="/calendar"
         />
+        <div class="border-border overflow-hidden rounded-lg border">
+          <PrivateRiderState
+            lang={lang}
+            resultsHref="/events/4100000000001/results"
+          />
+        </div>
       </section>
 
       <section class="flex flex-col gap-4">

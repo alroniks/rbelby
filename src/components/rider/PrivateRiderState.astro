@@ -2,6 +2,9 @@
 /**
  * PrivateRiderState per design/rbelby.pen: `Edge: Rider · private profile` (`WNHbA`).
  * Wraps `<EmptyState>` inside the sand section band (`bg-brand-band`).
+ * Note: Live `/riders/[id]` routing will render this once `brevly.public.v1`
+ * exposes a distinct privacy status on `GetRegionalRider` (currently unknown
+ * and private IDs both return `not_found`). Showcased in `/dev/blocks`.
  */
 import { ArrowLeft, Calendar, Lock } from '@lucide/astro';
 import { useTranslatedPath, useTranslations } from '../../i18n/utils';

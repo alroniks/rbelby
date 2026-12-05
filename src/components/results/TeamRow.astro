@@ -28,15 +28,25 @@ const analysis = analyzeFlecheTeam(team, locale);
 const kmUnit = t('event.unit.km');
 
 const ridersCaption =
-  analysis.state === 'short' && analysis.shortReason === 'riders'
-    ? interpolateMessage(t('results.fleche.riders_short'), {
-        finished: analysis.finishedRiders,
-        total: analysis.totalRiders,
+  analysis.state === 'live'
+    ? interpolateMessage(t('results.fleche.riders_live'), {
+        count: analysis.totalRiders,
       })
-    : interpolateMessage(t('results.fleche.riders_finished'), {
-        finished: analysis.finishedRiders,
-        total: analysis.totalRiders,
-      });
+    : analysis.state === 'dnf' &&
+        analysis.finishedRiders === 0 &&
+        team.distanceKm > 0
+      ? interpolateMessage(t('results.fleche.stopped_at'), {
+          km: formatNumber(team.distanceKm, locale),
+        })
+      : analysis.state === 'short' && analysis.shortReason === 'riders'
+        ? interpolateMessage(t('results.fleche.riders_short'), {
+            finished: analysis.finishedRiders,
+            total: analysis.totalRiders,
+          })
+        : interpolateMessage(t('results.fleche.riders_finished'), {
+            finished: analysis.finishedRiders,
+            total: analysis.totalRiders,
+          });
 
 const signedDeltaLabel = `${analysis.deltaKm > 0 ? '+' : ''}${formatNumber(analysis.deltaKm, locale)} ${kmUnit}`;
 
@@ -55,21 +65,37 @@ const statePill =
           pillClass: 'bg-status-warn-bg text-status-warn',
           subLabel:
             analysis.shortReason === 'riders'
-              ? interpolateMessage(t('results.fleche.sub_only_riders'), {
-                  count: analysis.finishedRiders,
-                })
+              ? analysis.totalRiders > 0
+                ? interpolateMessage(t('results.fleche.sub_only_riders'), {
+                    count: analysis.finishedRiders,
+                  })
+                : t('results.fleche.sub_needs_three')
               : t('results.fleche.sub_below_min'),
         }
-      : {
-          label: t('results.fleche.state_dnf'),
-          pillClass: 'bg-surface-muted text-text-muted',
-          subLabel:
-            analysis.deltaKm < 0
-              ? t('results.fleche.sub_below_min')
-              : interpolateMessage(t('results.fleche.sub_only_riders'), {
-                  count: analysis.finishedRiders,
-                }),
-        };
+      : analysis.state === 'otl'
+        ? {
+            label: t('status.otl'),
+            pillClass: 'bg-status-warn-bg text-status-warn',
+            subLabel: t('results.table.outside_limit'),
+          }
+        : analysis.state === 'live'
+          ? {
+              label: t('status.live'),
+              pillClass: 'bg-brand-highlight text-brand-on-highlight',
+              subLabel: t('results.table.on_course'),
+            }
+          : {
+              label: t('results.fleche.state_dnf'),
+              pillClass: 'bg-surface-muted text-text-muted',
+              subLabel:
+                analysis.deltaKm < 0
+                  ? t('results.fleche.sub_below_min')
+                  : analysis.totalRiders > 0
+                    ? interpolateMessage(t('results.fleche.sub_only_riders'), {
+                        count: analysis.finishedRiders,
+                      })
+                    : t('results.fleche.did_not_arrive'),
+            };
 ---
 
 <article class="flex flex-col gap-3.5 px-4 py-4 sm:px-5 lg:grid lg:grid-cols-[280px_minmax(0,1fr)_140px_120px_150px] lg:items-center lg:gap-4 lg:px-6 lg:py-4">
@@ -85,7 +111,8 @@ const statePill =
         </p>
       )}
 
-      {analysis.totalRiders > 0 && (
+      {(analysis.totalRiders > 0 ||
+        (analysis.state === 'dnf' && team.distanceKm > 0)) && (
         <p
           class:list={[
             'font-body text-[12px]',
@@ -106,9 +133,11 @@ const statePill =
                 'h-1 w-[18px] rounded-[2px]',
                 pip === 'qualified'
                   ? 'bg-status-success'
-                  : pip === 'short'
+                  : pip === 'short' || pip === 'otl'
                     ? 'bg-status-warn'
-                    : 'bg-surface-muted',
+                    : pip === 'live'
+                      ? 'bg-brand-accent'
+                      : 'bg-surface-muted',
               ]}
             />
           ))}
@@ -226,8 +255,12 @@ const statePill =
           <span class="font-heading text-text-subtle text-[14px] leading-tight font-bold">
             —
           </span>
-          <span class="font-body text-text-subtle text-[11px] font-medium">
-            {t('results.fleche.did_not_arrive')}
+          <span class="font-body text-text-subtle text-[11px] font-medium whitespace-nowrap">
+            {analysis.state === 'dnf'
+              ? t('results.fleche.did_not_arrive')
+              : analysis.state === 'live'
+                ? t('results.table.on_course')
+                : t('results.fleche.time_not_recorded')}
           </span>
         </>
       )}
