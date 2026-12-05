@@ -1,0 +1,15 @@
+name: Idea or improvement
+description: Suggest a practical improvement for riders or visitors on rbel.by
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would this help riders or visitors do?
+      description: Describe the need or friction you noticed while using rbel.by.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: How might it work?
+      description: Optional thoughts on how this could look or behave.

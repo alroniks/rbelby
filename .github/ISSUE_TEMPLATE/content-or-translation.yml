@@ -1,0 +1,31 @@
+name: Translation, guide, or calendar update
+description: Fix a typo, improve RU/BE/EN translations, edit a Learn guide, or update a non-Brevly club/event link
+labels: ['content']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Clubs using **Brevly** manage their own live events, routes, and results on `brevly.app`. Guides, RU/BE/EN translations, and Belarusian ACP club/event links organized outside Brevly are maintained in this repository.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Translation (RU / BE / EN)
+        - Learn guide
+        - Calendar or club link (outside Brevly)
+        - Other website text
+    validations:
+      required: true
+  - type: input
+    id: page
+    attributes:
+      label: Page URL or file path
+      placeholder: https://rbel.by/be/learn/what-is-a-brevet
+  - type: textarea
+    id: details
+    attributes:
+      label: Suggested change or update
+      description: Share the wording fix, translation note, or updated club/event link.
+    validations:
+      required: true

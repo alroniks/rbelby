@@ -8,6 +8,9 @@ on:
 
 concurrency: ${{ github.workflow }}-${{ github.ref }}
 
+permissions:
+  contents: read
+
 jobs:
   release:
     name: Release
@@ -71,7 +74,8 @@ jobs:
 
   deploy:
     name: Deploy Production
-    permissions: {}
+    permissions:
+      contents: read
     needs: release
     if: needs.release.outputs.released == 'true'
     uses: ./.github/workflows/deploy-production.yml
