@@ -7,7 +7,7 @@
 import { ArrowRight, ArrowUpRight } from '@lucide/astro';
 import { useTranslatedPath, useTranslations } from '../../i18n/utils';
 import type { BrevlyLocale } from '../../lib/brevly';
-import { listDirectoryEvents } from '../../lib/directory';
+import { isFestOpenNow, listDirectoryEvents } from '../../lib/directory';
 import Button from '../Button.astro';
 import Banner from '../common/Banner.astro';
 import EmptyState from '../common/EmptyState.astro';
@@ -38,6 +38,9 @@ const festEvents = events.filter((ev) => ev.type === 'fest');
 
 const visibleNonFestEvents = nonFestEvents.slice(0, 6);
 const visibleFestEvents = festEvents.slice(0, 3);
+const hasOpenFestNow = visibleFestEvents.some((fest) =>
+  isFestOpenNow(fest, now)
+);
 
 const calendarBase = translatePath('/calendar');
 const deepLinks = [
@@ -146,7 +149,9 @@ const viewAllLabel =
                 {t('home.fests.title')}
               </h3>
               <span class="font-body text-brand-accent text-[11px] leading-none font-bold tracking-[1.2px] whitespace-nowrap uppercase">
-                {t('home.fests.eyebrow')}
+                {hasOpenFestNow
+                  ? t('home.fests.eyebrow')
+                  : t('home.fests.eyebrow_upcoming')}
               </span>
             </div>
 

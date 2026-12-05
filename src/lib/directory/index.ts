@@ -30,6 +30,7 @@ export type {
 
 export {
   filterDirectoryEvents,
+  isFestOpenNow,
   listDirectoryClubs,
   listDirectoryEvents,
   listExternalDirectoryClubs,

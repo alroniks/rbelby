@@ -509,9 +509,23 @@ function resolveResultsSubLabel(t: Translator): string {
   return translated === 'calendar.row.results' ? 'Results' : translated;
 }
 
+/** Returns whether a fest window is currently active and backed by a Brevly page or announcement link. */
+export function isFestOpenNow(fest: DirectoryEvent, now: Date): boolean {
+  const minskTodayIso = getMinskIsoDate(now);
+  const dateEnd = fest.dateEnd || fest.dateStart;
+  if (
+    !fest.dateStart ||
+    minskTodayIso < fest.dateStart ||
+    minskTodayIso > dateEnd
+  ) {
+    return false;
+  }
+  return fest.source === 'brevly' || Boolean(fest.announcementUrl);
+}
+
 /**
  * Resolves row/tile status pill, sublabel, link behavior, and href across Brevly and external events.
- * External active/upcoming rides intentionally omit any `StatusChip` (`status: undefined`).
+ * Scheduled active/upcoming external rides show `no_announcement` until an organizer link exists.
  */
 export function resolveDirectoryEventPresentation(
   ev: DirectoryEvent,
@@ -567,9 +581,15 @@ export function resolveDirectoryEventPresentation(
         )
       : t('calendar.row.happening_now');
 
-  return {
-    subLabel,
-    actionKind: ev.announcementUrl ? 'external' : 'none',
-    ...(ev.announcementUrl ? { href: ev.announcementUrl } : {}),
-  };
+  return ev.announcementUrl
+    ? {
+        subLabel,
+        actionKind: 'external',
+        href: ev.announcementUrl,
+      }
+    : {
+        status: 'no_announcement',
+        subLabel,
+        actionKind: 'none',
+      };
 }

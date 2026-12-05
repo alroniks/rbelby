@@ -1,9 +1,9 @@
 ---
 /**
  * Shared FestTile per design/rbelby.pen: `Block / Event / Fest Tile` (`E4CPth`)
- * and `Item · Fest tile · external state` (`hnnzt`).
+ * and `Item · Fest tile · external states` (`hnnzt`).
  * Decision 04: fests show their date window.
- * External active fests omit `StatusChip` and carry no `EXTERNAL` badge.
+ * Unlinked active/upcoming external fests render a warning `No announcement` status pill and stay static without a link.
  */
 import { useTranslatedPath, useTranslations } from '../../i18n/utils';
 import type { BrevlyLocale, PublicEvent } from '../../lib/brevly';

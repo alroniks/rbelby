@@ -12,6 +12,7 @@ import { useTranslatedPath, useTranslations } from '../../i18n/utils';
 import { getRegion, type BrevlyLocale } from '../../lib/brevly';
 import {
   filterDirectoryEvents,
+  isFestOpenNow,
   listDirectoryEvents,
   resolveDirectoryEventPresentation,
 } from '../../lib/directory';
@@ -143,6 +144,9 @@ const sidebarFests = showSidebarFests
       );
     })
   : [];
+const hasOpenSidebarFestNow = sidebarFests.some((fest) =>
+  isFestOpenNow(fest, now)
+);
 
 const renderedEventKeys = [
   ...visibleMonthGroups.flatMap((group) => [
@@ -299,6 +303,7 @@ const itemListJsonLd = itemListPayload
           filters={filters}
           calendarPath={calendarPath}
           lang={lang}
+          now={now}
         />
 
         <CalendarFinder
@@ -351,7 +356,9 @@ const itemListJsonLd = itemListPayload
                   {t('calendar.fest.sidebar_title')}
                 </h3>
                 <span class="font-body text-brand-accent text-[11px] leading-none font-bold tracking-[1.2px] whitespace-nowrap uppercase">
-                  {t('calendar.fest.sidebar_eyebrow')}
+                  {hasOpenSidebarFestNow
+                    ? t('calendar.fest.sidebar_eyebrow')
+                    : t('calendar.fest.sidebar_eyebrow_upcoming')}
                 </span>
               </div>
 
@@ -400,6 +407,7 @@ const itemListJsonLd = itemListPayload
           filters={filters}
           calendarPath={calendarPath}
           lang={lang}
+          now={now}
         />
 
         <CalendarFinder
@@ -524,7 +532,9 @@ const itemListJsonLd = itemListPayload
                     {t('calendar.fest.sidebar_title')}
                   </h3>
                   <span class="font-body text-brand-accent text-[11px] leading-none font-bold tracking-[1.2px] whitespace-nowrap uppercase">
-                    {t('calendar.fest.sidebar_eyebrow')}
+                    {hasOpenSidebarFestNow
+                      ? t('calendar.fest.sidebar_eyebrow')
+                      : t('calendar.fest.sidebar_eyebrow_upcoming')}
                   </span>
                 </div>
 

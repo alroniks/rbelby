@@ -577,7 +577,8 @@ describe('groupEventsByMonth', () => {
         junCyclingSoloNoUrl,
         junCyclingWithUrl,
       ],
-      'en'
+      'en',
+      new Date('2027-04-01T10:00:00Z')
     );
 
     const apr = overview.find((m) => m.monthKey === '2027-04')!;
@@ -617,16 +618,29 @@ describe('groupEventsByMonth', () => {
     expect(jun12Cycling).toBeDefined();
     expect(jun12Cycling?.target).toBeUndefined();
     expect(jun12Cycling?.externalUrl).toBeUndefined();
+    expect(jun12Cycling?.noAnnouncement).toBe(true);
     expect(jun13.kind).toBe('brevet');
     expect(jun13.isRangeEnd).toBe(true);
     expect(jun19.kind).toBe('cycling');
     expect(jun19.items[0].kind).toBe('cycling');
     expect(jun19.items[0].target).toBeUndefined();
     expect(jun19.items[0].externalUrl).toBeUndefined();
+    expect(jun19.items[0].noAnnouncement).toBe(true);
     expect(jun20.kind).toBe('cycling');
     expect(jun20.items[0].kind).toBe('cycling');
     expect(jun20.items[0].target).toBeUndefined();
     expect(jun20.items[0].externalUrl).toBe('https://example.com/gran-fondo');
+    expect(jun20.items[0].noAnnouncement).toBeUndefined();
+
+    const laterOverview = buildYearOverviewData(
+      2027,
+      [junCyclingSoloNoUrl],
+      'en',
+      new Date('2027-07-01T10:00:00Z')
+    );
+    const laterJun = laterOverview.find((m) => m.monthKey === '2027-06')!;
+    const laterJun19 = laterJun.days.find((d) => d.isoDate === '2027-06-19')!;
+    expect(laterJun19.items[0].noAnnouncement).toBeUndefined();
   });
 });
 

@@ -93,6 +93,7 @@ const statuses: StatusChipState[] = [
   'registered',
   'cancelled',
   'postponed',
+  'no_announcement',
   'live',
   'finished',
   'otl',
@@ -520,7 +521,7 @@ const sampleTocHeadings = [
 
         <div class="flex flex-col gap-4">
           <h2 class="font-heading text-text text-[20px] font-extrabold uppercase">
-            Status Chip (9 states)
+            Status Chip (10 states)
           </h2>
           <div class="bg-surface border-border flex flex-wrap items-center gap-3 rounded-md border p-6">
             {statuses.map((status) => (

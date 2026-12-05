@@ -5,6 +5,7 @@ import { PublicService } from '../brevly';
 import { useTranslations } from '../../i18n/utils';
 import {
   filterDirectoryEvents,
+  isFestOpenNow,
   listDirectoryClubs,
   listDirectoryEvents,
   listExternalDirectoryClubs,
@@ -14,6 +15,7 @@ import {
   parseExternalEventsArray,
   parseExternalEventsFile,
   resolveDirectoryEventPresentation,
+  type DirectoryEvent,
   type ExternalClub,
   type ExternalEvent,
 } from './index';
@@ -760,10 +762,46 @@ describe('Directory events — 5-step priority state, filtering & cold outage', 
       'en',
       t
     );
-    expect(upcomingStatic.status).toBeUndefined();
+    expect(upcomingStatic.status).toBe('no_announcement');
     expect(upcomingStatic.actionKind).toBe('none');
     expect(upcomingStatic.href).toBeUndefined();
     expect(upcomingStatic.subLabel).toBe('in 19 days');
+  });
+
+  it('detects whether a fest window is open now with an active link or Brevly page', () => {
+    const now = new Date('2027-06-15T10:00:00Z');
+    const externalOpenLinked: DirectoryEvent = {
+      source: 'external',
+      key: 'event-ext-open-fest',
+      slug: 'open-fest',
+      seasonYear: 2027,
+      name: 'Open Linked Fest',
+      type: 'fest',
+      dateStart: '2027-06-01',
+      dateEnd: '2027-06-30',
+      distancesKm: [200],
+      clubName: 'MCC',
+      clubAcpCode: '520003',
+      status: 'scheduled',
+      announcementUrl: 'https://example.com/fest',
+    };
+    const externalNoLink: DirectoryEvent = {
+      ...externalOpenLinked,
+      key: 'event-ext-unlinked-fest',
+      slug: 'unlinked-fest',
+      announcementUrl: undefined,
+    };
+    const externalFutureLinked: DirectoryEvent = {
+      ...externalOpenLinked,
+      key: 'event-ext-future-fest',
+      slug: 'future-fest',
+      dateStart: '2027-07-01',
+      dateEnd: '2027-07-31',
+    };
+
+    expect(isFestOpenNow(externalOpenLinked, now)).toBe(true);
+    expect(isFestOpenNow(externalNoLink, now)).toBe(false);
+    expect(isFestOpenNow(externalFutureLinked, now)).toBe(false);
   });
 
   it('filters in memory across Brevly and external events and limits ?open=1 to Brevly open rides', async () => {

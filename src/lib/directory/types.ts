@@ -6,6 +6,7 @@ export type StatusChipState =
   | 'registered'
   | 'cancelled'
   | 'postponed'
+  | 'no_announcement'
   | 'live'
   | 'finished'
   | 'otl'
