@@ -54,6 +54,10 @@
   ],
   "env": {
     "dev": {
+      "main": "@astrojs/cloudflare/entrypoints/server",
+      "triggers": {
+        "crons": [],
+      },
       "routes": [
         {
           "pattern": "dev.rbel.by",
@@ -64,25 +68,6 @@
         "CLOUDFLARE_ENV": "dev",
         "BREVLY_API_URL": "https://dev.brevly.app/api",
       },
-      "d1_databases": [
-        {
-          "binding": "DB",
-          "database_name": "rd-store-dev",
-          "database_id": "00000000-0000-0000-0000-000000000000",
-        },
-      ],
-      "kv_namespaces": [
-        {
-          "binding": "KV",
-          "id": "rd-cache-dev",
-        },
-      ],
-      "r2_buckets": [
-        {
-          "binding": "MEDIA",
-          "bucket_name": "rd-media-dev",
-        },
-      ],
     },
   },
 }

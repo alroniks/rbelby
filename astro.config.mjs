@@ -45,10 +45,10 @@ function stripDevFixturesPlugin() {
   };
 }
 
-const siteUrl =
-  process.env.CLOUDFLARE_ENV === 'dev'
-    ? 'https://dev.rbel.by'
-    : 'https://rbel.by';
+const isDevDeploy = process.env.CLOUDFLARE_ENV === 'dev';
+const enableEmDash = !isDevDeploy;
+
+const siteUrl = isDevDeploy ? 'https://dev.rbel.by' : 'https://rbel.by';
 
 /** @param {string} rawUrl */
 const stripTrailingSlash = (rawUrl) => {
@@ -62,16 +62,22 @@ const stripTrailingSlash = (rawUrl) => {
 export default defineConfig({
   site: siteUrl,
   output: 'server',
-  adapter: cloudflare({
-    imageService: 'compile',
-    sessionKVBindingName: 'KV',
-  }),
+  adapter: cloudflare(
+    enableEmDash
+      ? { imageService: 'compile', sessionKVBindingName: 'KV' }
+      : { imageService: 'compile' }
+  ),
+  ...(enableEmDash ? {} : { session: false }),
   integrations: [
-    react(),
-    emdash({
-      database: d1({ binding: 'DB', session: 'auto', coalesce: true }),
-      storage: r2({ binding: 'MEDIA' }),
-    }),
+    ...(enableEmDash
+      ? [
+          react(),
+          emdash({
+            database: d1({ binding: 'DB', session: 'auto', coalesce: true }),
+            storage: r2({ binding: 'MEDIA' }),
+          }),
+        ]
+      : []),
     sitemap({
       customPages: [
         `${siteUrl}/`,
