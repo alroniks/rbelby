@@ -19,6 +19,8 @@ const CANONICAL_SLASHLESS_ROUTE =
 const eventArchiveUrls = new Map(Object.entries(legacyEventRedirects));
 
 const LEARN_SLUG_REDIRECTS = new Set(['about', 'rules', 'faq']);
+const HOME_SLUG_REDIRECTS = new Set(['/login', '/settings', '/bookmarks']);
+const PRODUCTION_HOST_PATTERN = /^(?:[a-z0-9-]+\.)*rbel\.by$/i;
 
 /**
  * Resolves a legacy M0 pathname to its permanent (301) redirect target, or
@@ -38,6 +40,10 @@ export function resolveLegacyRedirect(
 
   const normalized =
     pathname.length > 1 ? pathname.replace(/\/+$/, '') || '/' : pathname;
+
+  if (normalized === '/sitemap.xml') {
+    return '/sitemap-index.xml';
+  }
 
   const localeMatch = LOCALE_PREFIX.exec(normalized);
   const prefix = localeMatch ? `/${localeMatch[1]}` : '';
@@ -102,7 +108,41 @@ export function resolveLegacyRedirect(
     return BREVLY_URLS.terms;
   }
 
+  if (HOME_SLUG_REDIRECTS.has(subpath)) {
+    return prefix || '/';
+  }
+
+  if (subpath === '/stats') {
+    return `${prefix}/clubs`;
+  }
+
+  if (subpath === '/volunteer') {
+    return `${prefix}/learn/about`;
+  }
+
   return null;
+}
+
+/**
+ * Identifies unmapped retired M0 dated event URLs (`/events/<year>/<slug>`)
+ * so the worker can serve `410 Gone` instead of `404 Not Found`.
+ */
+export function isRetiredLegacyPath(pathname: string): boolean {
+  if (!pathname.startsWith('/') || STATIC_OR_INTERNAL_PREFIX.test(pathname)) {
+    return false;
+  }
+
+  const normalized =
+    pathname.length > 1 ? pathname.replace(/\/+$/, '') || '/' : pathname;
+  const localeMatch = LOCALE_PREFIX.exec(normalized);
+  const subpath = localeMatch ? localeMatch[2] || '/' : normalized;
+
+  if (!subpath.startsWith('/events/')) {
+    return false;
+  }
+
+  const rest = subpath.slice('/events/'.length);
+  return LEGACY_DATED_EVENT_SUBPATH.test(rest) && !eventArchiveUrls.has(rest);
 }
 
 /**
@@ -127,24 +167,45 @@ export function resolveCanonicalRedirect(
 
 /**
  * Resolves middleware redirects for a request, skipping trailing-slash
- * canonicalization during build-time static prerendering.
+ * canonicalization during build-time static prerendering and upgrading plain HTTP
+ * production requests to HTTPS in a single hop.
  */
 export function resolveMiddlewareRedirect(options: {
   pathname: string;
   search?: string;
   method: string;
   isStaticPrerender?: boolean;
+  protocol?: string;
+  hostname?: string;
+  forwardedProto?: string | null;
   clubSlugMap?: Record<string, string>;
 }): string | null {
   if (options.isStaticPrerender) {
     return resolveLegacyRedirect(options.pathname, options.clubSlugMap);
   }
-  if (options.method === 'GET' || options.method === 'HEAD') {
-    return resolveCanonicalRedirect(
-      options.pathname,
-      options.search ?? '',
-      options.clubSlugMap
-    );
+
+  const isReadMethod = options.method === 'GET' || options.method === 'HEAD';
+  const search = options.search ?? '';
+  const candidate = isReadMethod
+    ? resolveCanonicalRedirect(options.pathname, search, options.clubSlugMap)
+    : resolveLegacyRedirect(options.pathname, options.clubSlugMap);
+
+  const effectiveProto =
+    options.forwardedProto?.split(',')[0]?.trim().toLowerCase() ||
+    options.protocol?.replace(/:$/, '').toLowerCase();
+  const isHttpProduction =
+    isReadMethod &&
+    effectiveProto === 'http' &&
+    Boolean(options.hostname && PRODUCTION_HOST_PATTERN.test(options.hostname));
+
+  if (!isHttpProduction) {
+    return candidate;
   }
-  return resolveLegacyRedirect(options.pathname, options.clubSlugMap);
+
+  if (candidate?.startsWith('https://')) {
+    return candidate;
+  }
+
+  const targetPath = candidate ?? `${options.pathname}${search}`;
+  return `https://${options.hostname}${targetPath}`;
 }

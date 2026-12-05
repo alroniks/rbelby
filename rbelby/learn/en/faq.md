@@ -1,10 +1,21 @@
 ---
 title: FAQ
-description: Questions new riders ask most. Can't find yours? Ask in the riders' Telegram chat.
+seoTitle: Brevet FAQ — registration, fees, and brevet cards
+description: Common questions before your first brevet in Belarus — registration fees, brevet cards, ACP homologation, bike choice, and control check-ins.
 summary: The questions new riders ask most.
 order: 4
 icon: life-buoy
 ---
+
+## Registration & fees
+
+### How much does brevet registration cost?
+
+The fee depends on the club and ride format. Free entry or a small organizer fee covers route prep and the finish protocol; ACP homologation and a commemorative medal are optional add-ons paid during registration. Every event page lists the exact fee up front.
+
+### How does a brevet card work?
+
+At traditional starts, organizers issue a paper brevet card where control times and stamps are recorded. On Brevly-powered rides, control check-ins are typically done digitally right from the event page and your finish history is saved in your rider profile.
 
 ## Bike & gear
 
