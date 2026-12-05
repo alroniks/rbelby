@@ -76,7 +76,6 @@ export {
   getRegionShowcase,
   getRegionalRider,
   getRideResult,
-  isBrevlyPreviewMode,
   listClubs,
   listEventResults,
   listEventStartlist,

@@ -996,4 +996,27 @@ describe('buildCalendarItemListJsonLd', () => {
       })
     ).toEqual({});
   });
+
+  it('applies 2027 Belarusian May workday transfer to YearOverview cells', () => {
+    const overview = buildYearOverviewData(2027, [], 'ru');
+    const may = overview.find((m) => m.monthKey === '2027-05')!;
+    const may8 = may.days.find((d) => d.isoDate === '2027-05-08')!;
+    const may9 = may.days.find((d) => d.isoDate === '2027-05-09')!;
+    const may10 = may.days.find((d) => d.isoDate === '2027-05-10')!;
+    const may11 = may.days.find((d) => d.isoDate === '2027-05-11')!;
+
+    expect(may8.isWeekend).toBe(false);
+    expect(may8.isSaturday).toBe(false);
+    expect(may8.kind).toBe('weekday');
+    expect(may8.workdayTransfer?.role).toBe('workday');
+
+    expect(may9.kind).toBe('holiday');
+
+    expect(may10.isWeekend).toBe(true);
+    expect(may10.isSaturday).toBe(false);
+    expect(may10.kind).toBe('weekend');
+    expect(may10.workdayTransfer?.role).toBe('rest_day');
+
+    expect(may11.kind).toBe('holiday');
+  });
 });

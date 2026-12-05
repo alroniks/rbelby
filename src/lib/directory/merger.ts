@@ -1,6 +1,7 @@
 import externalClubsJson from '../../../rbelby/data/external-clubs.json';
 import externalEventsJson from '../../../rbelby/data/external-events.json';
 import type { Translator } from '../../i18n/utils';
+import { isBelarusNonWorkingDay } from '../belarus-calendar';
 import {
   createBrevlyClient,
   type BrevlyLocale,
@@ -428,28 +429,26 @@ export async function listDirectoryEvents(
   };
 }
 
-function isUtcWeekendDay(utcDay: number): boolean {
-  return utcDay === 0 || utcDay === 6;
-}
-
 function isDirectoryWeekendEvent(ev: DirectoryEvent): boolean {
   if (!ev.dateStart) return false;
   const start = parseIsoDateUtc(ev.dateStart);
   if (!start) return false;
   if (ev.type !== 'fest') {
-    return isUtcWeekendDay(start.getUTCDay());
+    return isBelarusNonWorkingDay(ev.dateStart);
   }
   const end = ev.dateEnd ? parseIsoDateUtc(ev.dateEnd) : start;
   if (!end || end.getTime() < start.getTime()) {
-    return isUtcWeekendDay(start.getUTCDay());
+    return isBelarusNonWorkingDay(ev.dateStart);
   }
   const spanDays = Math.min(
-    7,
+    14,
     Math.round((end.getTime() - start.getTime()) / MS_PER_DAY) + 1
   );
-  const startDay = start.getUTCDay();
   for (let i = 0; i < spanDays; i++) {
-    if (isUtcWeekendDay((startDay + i) % 7)) return true;
+    const dayIso = new Date(start.getTime() + i * MS_PER_DAY)
+      .toISOString()
+      .slice(0, 10);
+    if (isBelarusNonWorkingDay(dayIso)) return true;
   }
   return false;
 }

@@ -62,26 +62,6 @@ function resolveEnvValue(
   return undefined;
 }
 
-/**
- * Returns `true` when the layout should show the preview-environment banner:
- * explicit CMS `previewMode`, dev fixture transport enabled, or non-prod API URL.
- */
-export function isBrevlyPreviewMode(
-  previewModeFlag: boolean,
-  config?: BrevlyRuntimeConfig
-): boolean {
-  if (previewModeFlag) {
-    return true;
-  }
-  if (resolveEnvValue(config?.brevlyFixtures, 'BREVLY_FIXTURES') === '1') {
-    return true;
-  }
-  const rawApiUrl = resolveEnvValue(config?.apiUrl, 'BREVLY_API_URL');
-  const apiUrl =
-    rawApiUrl !== undefined ? rawApiUrl.trim() : BREVLY_PROD_API_URL;
-  return apiUrl !== BREVLY_PROD_API_URL;
-}
-
 function resolveTransport(
   config: BrevlyRuntimeConfig | undefined,
   isProd: boolean

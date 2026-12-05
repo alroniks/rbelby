@@ -1026,4 +1026,64 @@ describe('Directory sample fixtures & production guard', () => {
       [...clubs.map((club) => club.acpCode)].sort()
     );
   });
+
+  it('respects Belarusian workday transfers and public holidays in weekends=1 filter', async () => {
+    const now = new Date('2027-04-05T10:00:00Z');
+    const t = useTranslations('en');
+    const transport = buildTestTransport({
+      clubs: [
+        { id: '2100000000001', name: 'ECC', code: '520001', eventsCount: 1 },
+      ],
+      events: [
+        {
+          id: '4100000000021',
+          name: 'May 8 Workday Brevet',
+          type: 'brevet',
+          status: 'scheduled',
+          dateStart: '2027-05-08',
+          distanceKm: 200,
+          clubId: '2100000000001',
+          clubName: 'ECC',
+          clubCode: '520001',
+        },
+        {
+          id: '4100000000022',
+          name: 'Radunitsa Holiday Brevet',
+          type: 'brevet',
+          status: 'scheduled',
+          dateStart: '2027-05-11',
+          distanceKm: 200,
+          clubId: '2100000000001',
+          clubName: 'ECC',
+          clubCode: '520001',
+        },
+      ],
+    });
+    const externalClubs: ExternalClub[] = [
+      { acpCode: '520011', name: 'Slonim Randonneurs' },
+    ];
+    const externalEvents: ExternalEvent[] = [
+      {
+        slug: '2027-zhirovichskij',
+        seasonYear: 2027,
+        clubAcpCode: '520011',
+        name: 'Жировичский',
+        type: 'brevet',
+        dateStart: '2027-05-10',
+        distancesKm: [200],
+        status: 'scheduled',
+      },
+    ];
+
+    const all = await listDirectoryEvents(
+      { locale: 'en', now },
+      { isProd: true, transport, externalClubs, externalEvents }
+    );
+
+    expect(
+      filterDirectoryEvents(all.data, { weekends: true }, now, 'en', t).map(
+        (e) => e.name
+      )
+    ).toEqual(['Жировичский', 'Radunitsa Holiday Brevet']);
+  });
 });

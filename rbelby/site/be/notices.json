@@ -1,0 +1,18 @@
+{
+  "notices": [
+    {
+      "id": "2027-calendar-filling",
+      "kind": "announcement",
+      "startsAt": "2026-12-01",
+      "endsAt": "2027-01-14",
+      "text": "Клубы дадаюць заезды сезона 2027 у каляндар. [Глядзець каляндар](/calendar)"
+    },
+    {
+      "id": "2027-may-workday-transfer",
+      "kind": "alert",
+      "startsAt": "2027-05-01",
+      "endsAt": "2027-05-10",
+      "text": "Працоўны дзень перанесены з панядзелка 10 мая на суботу 8 мая. [Каляндар мая](/calendar?month=2027-05)"
+    }
+  ]
+}

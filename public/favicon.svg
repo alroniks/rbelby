@@ -1,22 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <!-- Background: Primary Blue -->
-  <circle cx="16" cy="16" r="16" fill="#054EA4" />
-
-  <!-- Content Group -->
-  <g transform="translate(0, 2)">
-    <!-- Drop Handlebars: White -->
-    <g fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-      <!-- Stem -->
-      <line x1="16" y1="4" x2="16" y2="9" />
-      <!-- Top bar -->
-      <line x1="9" y1="9" x2="23" y2="9" />
-      <!-- Left Drop -->
-      <path d="M 9 9 A 5 5 0 0 0 4 14 A 4 4 0 0 0 8 18" />
-      <!-- Right Drop -->
-      <path d="M 23 9 A 5 5 0 0 1 28 14 A 4 4 0 0 1 24 18" />
-    </g>
-
-    <!-- Letters RB: Secondary Yellow -->
-    <text x="16.5" y="27" font-family="system-ui, -apple-system, Impact, sans-serif" font-weight="900" font-size="11" fill="#FFD100" text-anchor="middle" letter-spacing="1">RB</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
+  <rect width="300" height="300" rx="54" fill="#1A7A4C" />
+  <g fill="#FFFFFF" fill-rule="evenodd">
+    <path
+      transform="translate(35 78) scale(1.44)"
+      d="M0 0h46l14 14v24l-7 9 9 9v30l-14 14h-48z m18 16v24h21l4-4v-16l-4-4z m0 40v28h23l4-4v-20l-4-4z"
+    />
+    <path
+      transform="translate(131.28 78) scale(1.44)"
+      d="M0 78h12l12-42h-12z"
+    />
+    <path
+      transform="translate(172.84 78) scale(1.44)"
+      d="M0 0h46l14 14v28l-10 11 14 47h-19l-12-42h-15v42h-18z m18 16v26h21l4-4v-18l-4-4z"
+    />
   </g>
 </svg>

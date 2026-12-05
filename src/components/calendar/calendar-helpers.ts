@@ -1,4 +1,12 @@
 import type { UiKey } from '../../i18n/utils';
+import {
+  getBelarusPublicHolidays,
+  getBelarusRadunitsaIsoDate,
+  getBelarusWorkdayTransfer,
+  isBelarusWeekendDay,
+  type BelarusHoliday,
+  type ResolvedBelarusWorkdayTransfer,
+} from '../../lib/belarus-calendar';
 import type { BrevlyLocale, PublicEvent } from '../../lib/brevly';
 import { getEventAcpSeasonYear } from '../../lib/directory/event-presentation';
 import type {
@@ -47,6 +55,8 @@ export {
   formatFestWindow,
   formatMessage,
   formatShortDayMonth,
+  getBelarusPublicHolidays,
+  getBelarusRadunitsaIsoDate,
   getDefaultSeasonYear,
   getEventAcpSeasonYear,
   getEventDistances,
@@ -64,6 +74,8 @@ export {
   type EventTypeFilter,
   type ResolvedEventState,
 };
+
+export type OverviewHoliday = BelarusHoliday;
 
 export interface MonthGroup<
   T extends PublicEvent | DirectoryEvent = DirectoryEvent,
@@ -85,11 +97,6 @@ export type OverviewDayKind =
 
 export type OverviewOverlapDotKind = 'accent' | 'lime' | 'cycling';
 
-export interface OverviewHoliday {
-  isoDate: string;
-  labelKey: UiKey;
-}
-
 export interface YearOverviewDayItem {
   kind: 'brevet' | 'fleche' | 'window' | 'fest_date' | 'cycling' | 'holiday';
   title: string;
@@ -110,6 +117,10 @@ export interface YearOverviewDayCell {
   isoDate: string;
   isSaturday: boolean;
   isWeekend: boolean;
+  workdayTransfer?: {
+    role: ResolvedBelarusWorkdayTransfer['role'];
+    counterpartShortDate: string;
+  };
   kind: OverviewDayKind;
   inSpan: boolean;
   isRangeStart: boolean;
@@ -136,53 +147,6 @@ function countDaysInclusive(startIso: string, endIso: string): number {
   const end = parseIsoDateUtc(endIso);
   if (!start || !end || end.getTime() < start.getTime()) return 1;
   return Math.round((end.getTime() - start.getTime()) / MS_PER_DAY) + 1;
-}
-
-/** Computes Gregorian Radunitsa (`Orthodox Easter + 9 days`) for years 1900–2099. */
-export function getBelarusRadunitsaIsoDate(year: number): string {
-  const a = year % 4;
-  const b = year % 7;
-  const c = year % 19;
-  const d = (19 * c + 15) % 30;
-  const e = (2 * a + 4 * b - d + 34) % 7;
-  const julianMonth = Math.floor((d + e + 114) / 31);
-  const julianDay = ((d + e + 114) % 31) + 1;
-  // Convert Julian calendar date to Gregorian (+13 days) and add 9 days for Radunitsa.
-  const radunitsaUtc = new Date(
-    Date.UTC(year, julianMonth - 1, julianDay + 22)
-  );
-  return radunitsaUtc.toISOString().slice(0, 10);
-}
-
-/** Returns official Belarusian public holidays for a given calendar year. */
-export function getBelarusPublicHolidays(year: number): OverviewHoliday[] {
-  return [
-    { isoDate: `${year}-01-01`, labelKey: 'calendar.holiday.new_year' },
-    { isoDate: `${year}-01-02`, labelKey: 'calendar.holiday.new_year_2' },
-    {
-      isoDate: `${year}-01-07`,
-      labelKey: 'calendar.holiday.orthodox_christmas',
-    },
-    { isoDate: `${year}-03-08`, labelKey: 'calendar.holiday.womens_day' },
-    {
-      isoDate: getBelarusRadunitsaIsoDate(year),
-      labelKey: 'calendar.holiday.radunitsa',
-    },
-    { isoDate: `${year}-05-01`, labelKey: 'calendar.holiday.labour_day' },
-    { isoDate: `${year}-05-09`, labelKey: 'calendar.holiday.victory_day' },
-    {
-      isoDate: `${year}-07-03`,
-      labelKey: 'calendar.holiday.independence_day',
-    },
-    {
-      isoDate: `${year}-11-07`,
-      labelKey: 'calendar.holiday.october_revolution',
-    },
-    {
-      isoDate: `${year}-12-25`,
-      labelKey: 'calendar.holiday.catholic_christmas',
-    },
-  ];
 }
 
 export function parseCalendarFilters(
@@ -478,8 +442,9 @@ export function buildYearOverviewData(
     for (let day = 1; day <= daysInMonth; day++) {
       const isoDate = `${monthKey}-${String(day).padStart(2, '0')}`;
       const colIndex = (leadingBlanks + day - 1) % 7;
-      const isSaturday = colIndex === 5;
-      const isWeekend = colIndex === 5 || colIndex === 6;
+      const transfer = getBelarusWorkdayTransfer(isoDate);
+      const isWeekend = isBelarusWeekendDay(isoDate);
+      const isSaturday = colIndex === 5 && isWeekend;
 
       const dayLayers = monthLayers.filter(
         (layer) => isoDate >= layer.startIso && isoDate <= layer.endIso
@@ -589,6 +554,17 @@ export function buildYearOverviewData(
         isoDate,
         isSaturday,
         isWeekend,
+        ...(transfer
+          ? {
+              workdayTransfer: {
+                role: transfer.role,
+                counterpartShortDate: formatShortDayMonth(
+                  transfer.counterpartIsoDate,
+                  lang
+                ),
+              },
+            }
+          : {}),
         kind,
         inSpan: Boolean(spanningLayer),
         isRangeStart,

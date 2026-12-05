@@ -364,14 +364,25 @@ const legendItems = [
                             : 'text-text-muted font-normal';
 
               const hasPopover = cell.items.length > 0;
+              const transferTooltip = cell.workdayTransfer
+                ? formatMessage(
+                    t(
+                      cell.workdayTransfer.role === 'workday'
+                        ? 'calendar.overview.transfer_workday'
+                        : 'calendar.overview.transfer_rest_day'
+                    ),
+                    { date: cell.workdayTransfer.counterpartShortDate }
+                  )
+                : undefined;
+              const itemTitles = cell.items.map((item) =>
+                item.titleKey ? t(item.titleKey) : item.title
+              );
+              const tooltipParts = [
+                ...itemTitles,
+                ...(transferTooltip ? [transferTooltip] : []),
+              ];
               const tooltip =
-                cell.titles.length > 0
-                  ? cell.items
-                      .map((item) =>
-                        item.titleKey ? t(item.titleKey) : item.title
-                      )
-                      .join(', ')
-                  : undefined;
+                tooltipParts.length > 0 ? tooltipParts.join(', ') : undefined;
 
               return hasPopover ? (
                 <button
@@ -398,6 +409,7 @@ const legendItems = [
                 </button>
               ) : (
                 <span
+                  title={tooltip}
                   class:list={[
                     'font-body flex h-9 items-center justify-center text-[12px] leading-none sm:h-5 sm:text-[10px]',
                     radiusClass,

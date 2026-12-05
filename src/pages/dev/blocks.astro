@@ -58,7 +58,7 @@ import PrivateRiderState from '../../components/rider/PrivateRiderState.astro';
 import {
   getSiteClubsInNumbers,
   getSiteLinks,
-  getSiteShell,
+  getSiteNotices,
 } from '../../content.config';
 import { getLangFromUrl, useTranslatedPath } from '../../i18n/utils';
 import Layout from '../../layouts/Layout.astro';
@@ -76,9 +76,9 @@ import type { DirectoryClub, DirectoryEvent } from '../../lib/directory/types';
 
 const lang = getLangFromUrl(Astro.url, Astro.originPathname);
 const translatePath = useTranslatedPath(lang);
-const [links, shell, clubsInNumbers] = await Promise.all([
+const [links, siteNotices, clubsInNumbers] = await Promise.all([
   getSiteLinks(),
-  getSiteShell(lang),
+  getSiteNotices(lang),
   getSiteClubsInNumbers(lang),
 ]);
 
@@ -445,11 +445,23 @@ const sampleTocHeadings = [
     <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-16 px-4 sm:px-8 lg:px-12 xl:px-[120px]">
       <section class="flex flex-col gap-4">
         <h2 class="font-heading text-text text-[20px] font-extrabold uppercase">
-          Notice Bar & Preview Notice
+          Notice Bar
         </h2>
         <div class="border-border overflow-hidden rounded-lg border">
-          <NoticeBar variant="preview" dismissible={false} />
-          <NoticeBar variant="site" notice={shell.notice} />
+          <NoticeBar
+            kind="announcement"
+            notice={
+              siteNotices.notices[0]?.text ??
+              'Clubs are adding their 2027 rides to the calendar. [See the calendar](/calendar)'
+            }
+          />
+          <NoticeBar
+            kind="alert"
+            notice={
+              siteNotices.notices[1]?.text ??
+              'Belarus moved the May 10 Monday workday to Saturday, May 8. [May calendar](/calendar?month=2027-05)'
+            }
+          />
         </div>
       </section>
 
