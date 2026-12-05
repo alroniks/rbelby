@@ -64,7 +64,7 @@ export interface ExternalEvent {
   id: string;
   slug: string | null;
   status: string;
-  club_acp_code:
+  club_acp_code?:
     | "520001"
     | "520002"
     | "520003"
@@ -81,10 +81,12 @@ export interface ExternalEvent {
     | "520014"
     | "520015"
     | "520016";
+  organizer?: string;
   name: string;
   name_en?: string;
   season_year: number;
   type: "brevet" | "fleche" | "fest" | "cycling";
+  acp_sanctioned?: boolean;
   event_status: "scheduled" | "cancelled" | "postponed";
   date_start: string;
   date_end?: string;

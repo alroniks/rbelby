@@ -25,6 +25,7 @@ import {
   type ExternalEvent,
 } from './schemas';
 import type {
+  BrevlyDirectoryClub,
   BrevlyDirectoryEvent,
   CalendarFilters,
   DirectoryClub,
@@ -212,6 +213,7 @@ function normalizeBrevlyEvent(ev: PublicEvent): BrevlyDirectoryEvent {
     ev.type === 'fest' || ev.type === 'fleche' || ev.type === 'brevet'
       ? ev.type
       : 'brevet';
+  const distancesKm = getEventDistances(ev);
   const dateStart = ev.window?.dateStart ?? '';
   const dateEnd = ev.window?.dateEnd || dateStart;
   const clubName = ev.clubInfo?.name ?? (ev.club || undefined);
@@ -222,9 +224,10 @@ function normalizeBrevlyEvent(ev: PublicEvent): BrevlyDirectoryEvent {
     id: ev.id,
     name: ev.name,
     type,
+    acpSanctioned: type === 'fleche' || distancesKm.some((km) => km >= 200),
     dateStart,
     dateEnd,
-    distancesKm: getEventDistances(ev),
+    distancesKm,
     ...(clubName ? { clubName } : {}),
     ...(clubAcpCode ? { clubAcpCode } : {}),
     event: ev,
@@ -241,6 +244,16 @@ function normalizeExternalEvent(
       ev.distancesKm.map((km) => Math.round(km)).filter((km) => km > 0)
     ),
   ].sort((a, b) => a - b);
+  const acpSanctioned =
+    ev.type === 'cycling'
+      ? false
+      : (ev.acpSanctioned ??
+        (ev.type === 'fleche' || distancesKm.some((km) => km >= 200)));
+  const clubName =
+    ev.organizer ??
+    (ev.clubAcpCode
+      ? (clubNameByAcpCode.get(ev.clubAcpCode) ?? `ACP ${ev.clubAcpCode}`)
+      : undefined);
 
   return {
     source: 'external',
@@ -250,13 +263,15 @@ function normalizeExternalEvent(
     name: locale === 'en' && ev.nameEn ? ev.nameEn : ev.name,
     ...(ev.nameEn ? { nameEn: ev.nameEn } : {}),
     type: ev.type,
+    acpSanctioned,
     dateStart: ev.dateStart,
     dateEnd: ev.dateEnd ?? ev.dateStart,
     distancesKm,
     ...(ev.startPlace ? { startPlace: ev.startPlace } : {}),
     ...(ev.elevationM !== undefined ? { elevationM: ev.elevationM } : {}),
-    clubName: clubNameByAcpCode.get(ev.clubAcpCode) ?? `ACP ${ev.clubAcpCode}`,
-    clubAcpCode: ev.clubAcpCode,
+    ...(clubName ? { clubName } : {}),
+    ...(ev.clubAcpCode ? { clubAcpCode: ev.clubAcpCode } : {}),
+    ...(ev.organizer ? { organizer: ev.organizer } : {}),
     status: ev.status,
     ...(ev.announcementUrl ? { announcementUrl: ev.announcementUrl } : {}),
     ...(ev.resultsUrl ? { resultsUrl: ev.resultsUrl } : {}),
@@ -363,17 +378,16 @@ export async function listDirectoryClubs(
 
   const hydratedBrevlyClubs: DirectoryClub[] = hydrations
     .filter(({ detailResult }) => detailResult.status === 'ok')
-    .map(({ summary, detailResult }) => {
+    .map(({ summary, detailResult }): BrevlyDirectoryClub | null => {
       const acpCode =
         detailResult.status === 'ok'
           ? detailResult.data.club.code?.trim() || undefined
           : undefined;
-      const matchedExternal = acpCode
-        ? externalClubByAcpCode.get(acpCode)
-        : undefined;
+      if (!acpCode) return null;
+      const matchedExternal = externalClubByAcpCode.get(acpCode);
       return {
         source: 'brevly',
-        ...(acpCode ? { acpCode } : {}),
+        acpCode,
         name: summary.name,
         ...(matchedExternal?.city ? { city: matchedExternal.city } : {}),
         eventsCount: summary.eventsCount,
@@ -382,7 +396,8 @@ export async function listDirectoryClubs(
           : {}),
         club: summary,
       };
-    });
+    })
+    .filter((club): club is BrevlyDirectoryClub => club !== null);
 
   const brevlyCodes = new Set(
     hydratedBrevlyClubs
@@ -434,7 +449,9 @@ export async function listDirectoryEvents(
 
   const brevlyAvailable = listResult.status === 'ok';
   const brevlyEvents = brevlyAvailable
-    ? listResult.data.map(normalizeBrevlyEvent)
+    ? listResult.data
+        .filter((ev) => Boolean(ev.clubInfo?.code?.trim()))
+        .map(normalizeBrevlyEvent)
     : [];
 
   for (const ev of brevlyEvents) {
@@ -443,14 +460,16 @@ export async function listDirectoryEvents(
     }
   }
 
-  const hasBrevlyDuplicate = (ev: ExternalEvent): boolean =>
-    brevlyEvents.some((be) => {
+  const hasBrevlyDuplicate = (ev: ExternalEvent): boolean => {
+    if (!ev.clubAcpCode) return false;
+    return brevlyEvents.some((be) => {
       if (!be.clubAcpCode || be.clubAcpCode !== ev.clubAcpCode) return false;
       if (be.dateStart !== ev.dateStart) return false;
       if (be.type === ev.type) return true;
       const extDistances = ev.distancesKm.map((km) => Math.round(km));
       return extDistances.some((km) => be.distancesKm.includes(km));
     });
+  };
 
   const filteredExternal = externalEventDefs.filter((ev) => {
     if (params?.seasonYear !== undefined && ev.seasonYear !== params.seasonYear)

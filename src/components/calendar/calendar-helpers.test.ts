@@ -500,6 +500,21 @@ describe('groupEventsByMonth', () => {
       dateEnd: '2027-04-25',
       distancesKm: [300],
     });
+    const nonAcp100: ExternalDirectoryEvent = {
+      source: 'external',
+      key: 'event-ext-vkatka-100',
+      slug: 'vkatka-100',
+      seasonYear: 2027,
+      name: 'Vkatka 100',
+      type: 'brevet',
+      acpSanctioned: false,
+      dateStart: '2027-04-03',
+      dateEnd: '2027-04-03',
+      distancesKm: [100],
+      clubName: 'Siabry Randonneurs',
+      clubAcpCode: '520002',
+      status: 'scheduled',
+    };
     const brevet600 = makeEvent({
       id: 'b-600',
       name: 'Polesie 600',
@@ -569,6 +584,7 @@ describe('groupEventsByMonth', () => {
     const overview = buildYearOverviewData(
       2027,
       [
+        nonAcp100,
         overnight300,
         brevet600,
         mayWindowFest,
@@ -582,6 +598,10 @@ describe('groupEventsByMonth', () => {
     );
 
     const apr = overview.find((m) => m.monthKey === '2027-04')!;
+    const apr3 = apr.days.find((d) => d.isoDate === '2027-04-03')!;
+    expect(apr3.kind).toBe('brevet');
+    expect(apr3.items[0].kind).toBe('brevet');
+    expect(apr3.items[0].nonAcp).toBe(true);
     const apr24 = apr.days.find((d) => d.isoDate === '2027-04-24')!;
     expect(apr24.kind).toBe('brevet');
     expect(apr24.inSpan).toBe(false);

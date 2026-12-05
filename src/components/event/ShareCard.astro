@@ -7,6 +7,7 @@
 import { Check, Download, Link, Send } from '@lucide/astro';
 import { getLangFromUrl, useTranslations } from '../../i18n/utils';
 import type { BrevlyLocale, PublicEvent } from '../../lib/brevly';
+import { isEventAcpSanctioned } from '../../lib/directory/event-presentation';
 import { glassEventAttrs } from '../../lib/analytics';
 import InstagramIcon from '../common/InstagramIcon.astro';
 import {
@@ -26,6 +27,7 @@ const lang = getLangFromUrl(Astro.url, Astro.originPathname);
 const t = useTranslations(lang);
 
 const isFest = event.type === 'fest';
+const isAcpSanctioned = isEventAcpSanctioned(event);
 const dateText = event.window
   ? formatEventWindow(event.window, locale, isFest, true)
   : undefined;
@@ -37,7 +39,9 @@ const typeBadge =
     ? t('event.cover.type_fleche')
     : isFest
       ? t('event.cover.type_fest')
-      : `${t('event.cover.type_brevet')}, ${t('event.cover.acp_certified')}`;
+      : isAcpSanctioned
+        ? `${t('event.cover.type_brevet')}, ${t('event.cover.acp_certified')}`
+        : `${t('clubs.event.type.brevet')}, ${t('event.row.non_acp')}`;
 const metaParts = [distancesText, clubName, 'rbel.by'].filter(Boolean);
 
 const telegramShareHref = `https://t.me/share/url?url=${encodeURIComponent(canonicalUrl)}&text=${encodeURIComponent(event.name)}`;

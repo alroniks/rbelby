@@ -17,6 +17,7 @@ import {
   getEventDistances,
   getEventStartPlace,
   getEventTypeTag,
+  isNonAcpBrevet,
   resolveAcpTimeLimitHours,
   resolveEventCoverImage,
   toDirectoryEvent,
@@ -54,7 +55,10 @@ const distanceLabel =
       ? `360+ ${kmUpper}`
       : `${primaryDistance} ${kmUpper}`
     : undefined;
-const typeTag = getEventTypeTag(dirEvent, t).toUpperCase();
+const nonAcp = isNonAcpBrevet(dirEvent);
+const typeTag = (
+  nonAcp ? t('event.row.non_acp') : getEventTypeTag(dirEvent, t)
+).toUpperCase();
 const coverSrc = resolveEventCoverImage(dirEvent);
 const dateText = formatEventCardDate(dirEvent, lang);
 const presentation = resolveDirectoryEventPresentation(dirEvent, now, lang, t);
@@ -131,7 +135,14 @@ const elementProps: Record<string, unknown> = isInteractive
         <span />
       )}
 
-      <span class="bg-brand-accent text-brand-on-accent rounded-button inline-flex h-6 items-center px-3 text-[13px] leading-none font-extrabold whitespace-nowrap uppercase">
+      <span
+        class:list={[
+          'rounded-button inline-flex h-6 items-center px-3 text-[13px] leading-none font-extrabold whitespace-nowrap uppercase',
+          nonAcp
+            ? 'bg-brand-ink/85 text-brand-on-ink'
+            : 'bg-brand-accent text-brand-on-accent',
+        ]}
+      >
         <span class="heading-badge-text">{typeTag}</span>
       </span>
     </div>

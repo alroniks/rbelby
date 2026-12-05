@@ -6,6 +6,8 @@ import {
   getEventDistances,
   getEventStartPlace,
   getEventTypeTag,
+  isEventAcpSanctioned,
+  isNonAcpBrevet,
   resolveEventState,
   toDirectoryEvent,
 } from '../../lib/directory/event-presentation';
@@ -31,6 +33,8 @@ export {
   getEventDistances,
   getEventStartPlace,
   getEventTypeTag,
+  isEventAcpSanctioned,
+  isNonAcpBrevet,
   parseIsoDateUtc,
   resolveEventState,
   selectPluralForm,
@@ -117,6 +121,9 @@ export function resolveAcpTimeLimitHours(
 ): number | undefined {
   const dirEvent = toDirectoryEvent(event);
   if (dirEvent.type === 'fleche') return 24;
+  if (!isEventAcpSanctioned(dirEvent) && dirEvent.source === 'external') {
+    return undefined;
+  }
   if (dirEvent.source === 'brevly') {
     const controls = dirEvent.event.tracks[0]?.controls ?? [];
     const last = controls[controls.length - 1];
@@ -258,7 +265,9 @@ export function buildEventRowMeta(
         ? 'home.event.type.fest'
         : dirEvent.type === 'cycling'
           ? 'home.event.type.cycling'
-          : 'home.event.type.brevet';
+          : isEventAcpSanctioned(dirEvent)
+            ? 'home.event.type.brevet'
+            : 'home.event.type.non_acp_brevet';
   const middle =
     dirEvent.type === 'fleche' ? t('home.event.fleche_teams') : startPlace;
 

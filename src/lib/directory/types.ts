@@ -81,6 +81,7 @@ export interface BrevlyDirectoryEvent {
   id: string;
   name: string;
   type: 'brevet' | 'fleche' | 'fest' | 'cycling';
+  acpSanctioned?: boolean;
   dateStart: string;
   dateEnd: string;
   distancesKm: number[];
@@ -97,13 +98,15 @@ export interface ExternalDirectoryEvent {
   name: string;
   nameEn?: string;
   type: 'brevet' | 'fleche' | 'fest' | 'cycling';
+  acpSanctioned?: boolean;
   dateStart: string;
   dateEnd: string;
   distancesKm: number[];
   startPlace?: string;
   elevationM?: number;
-  clubName: string;
-  clubAcpCode: string;
+  clubName?: string;
+  clubAcpCode?: string;
+  organizer?: string;
   status: 'scheduled' | 'cancelled' | 'postponed';
   announcementUrl?: string;
   resultsUrl?: string;

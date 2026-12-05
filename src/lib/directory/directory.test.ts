@@ -224,6 +224,43 @@ describe('Directory schemas & EmDash parsers', () => {
         slug: '2027-bad',
         data: { club_acp_code: '520002', name: 'Bad Date' },
       },
+      {
+        id: 'ev-2',
+        slug: '2027-vkatka-100',
+        data: {
+          club_acp_code: '520001',
+          name: 'Вкатка 100',
+          season_year: 2027,
+          type: 'brevet',
+          acp_sanctioned: 0,
+          date_start: '2027-04-10',
+          distances_km: ['100'],
+        },
+      },
+      {
+        id: 'ev-3',
+        slug: '2027-naliboki',
+        data: {
+          organizer: 'ARF',
+          name: 'Налибоки',
+          name_en: 'Naliboki',
+          season_year: 2027,
+          type: 'cycling',
+          date_start: '2027-06-12',
+          distances_km: ['200'],
+        },
+      },
+      {
+        id: 'ev-bad-no-club',
+        slug: 'bad-brevet-without-club',
+        data: {
+          name: 'Broken Brevet',
+          season_year: 2027,
+          type: 'brevet',
+          date_start: '2027-05-01',
+          distances_km: ['200'],
+        },
+      },
     ]);
     expect(events).toEqual([
       {
@@ -237,6 +274,28 @@ describe('Directory schemas & EmDash parsers', () => {
         distancesKm: [200, 300],
         status: 'scheduled',
         trackUrl: 'https://nakarte.me/#m=10/53.9/27.5',
+      },
+      {
+        slug: '2027-vkatka-100',
+        seasonYear: 2027,
+        clubAcpCode: '520001',
+        name: 'Вкатка 100',
+        type: 'brevet',
+        acpSanctioned: false,
+        dateStart: '2027-04-10',
+        distancesKm: [100],
+        status: 'scheduled',
+      },
+      {
+        slug: '2027-naliboki',
+        seasonYear: 2027,
+        organizer: 'ARF',
+        name: 'Налибоки',
+        nameEn: 'Naliboki',
+        type: 'cycling',
+        dateStart: '2027-06-12',
+        distancesKm: [200],
+        status: 'scheduled',
       },
     ]);
   });
@@ -1266,5 +1325,84 @@ describe('Directory sample fixtures & production guard', () => {
         (e) => e.name
       )
     ).toEqual(['Жировичский', 'Radunitsa Holiday Brevet']);
+  });
+
+  it('includes all events of ACP-coded Brevly clubs (including <200 km non-ACP brevets) and excludes uncoded clubs', async () => {
+    const now = new Date('2027-04-01T10:00:00Z');
+    const transport = buildTestTransport({
+      clubs: [
+        { id: '2100000000001', name: 'ECC', code: '520001', eventsCount: 2 },
+        { id: '2100000000090', name: 'ARF Cycling', eventsCount: 1 },
+      ],
+      events: [
+        {
+          id: '4100000000031',
+          name: 'ECC Spring 100',
+          type: 'brevet',
+          status: 'scheduled',
+          dateStart: '2027-04-03',
+          distanceKm: 100,
+          clubId: '2100000000001',
+          clubName: 'ECC',
+          clubCode: '520001',
+        },
+        {
+          id: '4100000000032',
+          name: 'ECC Brest 200',
+          type: 'brevet',
+          status: 'scheduled',
+          dateStart: '2027-04-17',
+          distanceKm: 200,
+          clubId: '2100000000001',
+          clubName: 'ECC',
+          clubCode: '520001',
+        },
+        {
+          id: '4100000000091',
+          name: 'ARF Uncoded Gravel',
+          type: 'brevet',
+          status: 'scheduled',
+          dateStart: '2027-06-12',
+          distanceKm: 120,
+          clubId: '2100000000090',
+          clubName: 'ARF Cycling',
+        },
+      ],
+    });
+    const externalEvents: ExternalEvent[] = [
+      {
+        slug: '2027-arf-naliboki',
+        seasonYear: 2027,
+        organizer: 'ARF',
+        name: 'Налибоки',
+        nameEn: 'Naliboki Cycling Marathon',
+        type: 'cycling',
+        dateStart: '2027-06-12',
+        distancesKm: [200],
+        status: 'scheduled',
+      },
+    ];
+
+    const clubsResult = await listDirectoryClubs(
+      { locale: 'en', now },
+      { isProd: true, transport, externalClubs: [], externalEvents }
+    );
+    expect(clubsResult.data.map((club) => club.name)).toEqual(['ECC']);
+
+    const eventsResult = await listDirectoryEvents(
+      { locale: 'en', now },
+      { isProd: true, transport, externalClubs: [], externalEvents }
+    );
+    expect(eventsResult.data.map((ev) => ev.name)).toEqual([
+      'ECC Spring 100',
+      'ECC Brest 200',
+      'Naliboki Cycling Marathon',
+    ]);
+    expect(eventsResult.data[0].type).toBe('brevet');
+    expect(eventsResult.data[0].acpSanctioned).toBe(false);
+    expect(eventsResult.data[1].acpSanctioned).toBe(true);
+    expect(eventsResult.data[2].type).toBe('cycling');
+    expect(eventsResult.data[2].clubName).toBe('ARF');
+    expect(eventsResult.data[2].acpSanctioned).toBe(false);
   });
 });

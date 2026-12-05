@@ -36,12 +36,18 @@ export const externalEventSchema = z
       message: 'slug must contain lowercase ASCII letters, digits, or hyphens.',
     }),
     seasonYear: z.number().int().min(2000).max(2100),
-    clubAcpCode: z.string().trim().regex(ACP_CODE_RE, {
-      message: 'clubAcpCode must be a 6-digit ACP club number.',
-    }),
+    clubAcpCode: z
+      .string()
+      .trim()
+      .regex(ACP_CODE_RE, {
+        message: 'clubAcpCode must be a 6-digit ACP club number.',
+      })
+      .optional(),
+    organizer: z.string().trim().min(1).optional(),
     name: z.string().trim().min(1),
     nameEn: z.string().trim().min(1).optional(),
     type: z.enum(['brevet', 'fleche', 'fest', 'cycling']),
+    acpSanctioned: z.boolean().optional(),
     dateStart: isoDateSchema,
     dateEnd: isoDateSchema.optional(),
     distancesKm: z.array(z.number().nonnegative()).min(1),
@@ -60,6 +66,13 @@ export const externalEventSchema = z
         code: 'custom',
         message: 'dateEnd must not precede dateStart.',
         path: ['dateEnd'],
+      });
+    }
+    if (val.type !== 'cycling' && !val.clubAcpCode) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'clubAcpCode is required for brevet, fleche, and fest events.',
+        path: ['clubAcpCode'],
       });
     }
   });
@@ -204,16 +217,21 @@ export function parseEmDashExternalEvents(
       optionalTrimmedString(entry.slug) ??
       optionalTrimmedString(entry.id);
 
+    const rawClubCode = data.club_acp_code ?? data.clubAcpCode;
+    const clubAcpCode =
+      rawClubCode === undefined || rawClubCode === null || rawClubCode === ''
+        ? undefined
+        : (optionalTrimmedString(rawClubCode) ?? rawClubCode);
+
     const raw = {
       slug,
       seasonYear: optionalInt(data.season_year ?? data.seasonYear),
-      clubAcpCode:
-        optionalTrimmedString(data.club_acp_code ?? data.clubAcpCode) ??
-        data.club_acp_code ??
-        data.clubAcpCode,
+      clubAcpCode,
+      organizer: optionalTrimmedString(data.organizer),
       name: optionalTrimmedString(data.name) ?? data.name,
       nameEn: optionalTrimmedString(data.name_en ?? data.nameEn),
       type: optionalTrimmedString(data.type) ?? data.type,
+      acpSanctioned: optionalBoolean(data.acp_sanctioned ?? data.acpSanctioned),
       dateStart:
         optionalTrimmedString(data.date_start ?? data.dateStart) ??
         data.date_start ??

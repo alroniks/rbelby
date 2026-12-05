@@ -170,7 +170,7 @@
           "slug": "club_acp_code",
           "label": "Club ACP Code",
           "type": "select",
-          "required": true,
+          "required": false,
           "indexed": true,
           "translatable": false,
           "validation": {
@@ -193,6 +193,13 @@
               "520016"
             ]
           }
+        },
+        {
+          "slug": "organizer",
+          "label": "External Organizer (for non-club cycling events)",
+          "type": "string",
+          "searchable": true,
+          "translatable": false
         },
         {
           "slug": "name",
@@ -232,6 +239,14 @@
           "validation": {
             "options": ["brevet", "fleche", "fest", "cycling"]
           }
+        },
+        {
+          "slug": "acp_sanctioned",
+          "label": "ACP Homologated",
+          "type": "boolean",
+          "defaultValue": true,
+          "indexed": true,
+          "translatable": false
         },
         {
           "slug": "event_status",

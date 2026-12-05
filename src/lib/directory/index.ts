@@ -34,3 +34,5 @@ export {
   listExternalDirectoryEvents,
   resolveDirectoryEventPresentation,
 } from './merger';
+
+export { isEventAcpSanctioned, isNonAcpBrevet } from './event-presentation';

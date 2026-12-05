@@ -117,6 +117,7 @@ export function toDirectoryEvent(
     event.type === 'fest' || event.type === 'fleche' || event.type === 'brevet'
       ? event.type
       : 'brevet';
+  const distancesKm = getEventDistances(event);
   const dateStart = event.window?.dateStart ?? '';
   const dateEnd = event.window?.dateEnd || dateStart;
   const clubName = event.clubInfo?.name || event.club || undefined;
@@ -127,14 +128,35 @@ export function toDirectoryEvent(
     id: event.id,
     name: event.name,
     type,
+    acpSanctioned: type === 'fleche' || distancesKm.some((km) => km >= 200),
     dateStart,
     dateEnd,
-    distancesKm: getEventDistances(event),
+    distancesKm,
     ...(clubName ? { clubName } : {}),
     ...(clubAcpCode ? { clubAcpCode } : {}),
     event,
   };
   return result;
+}
+
+/** Returns whether an event is homologated by Audax Club Parisien (BRM 200+, Flèche, or 200+ Fest). */
+export function isEventAcpSanctioned(
+  event: PublicEvent | DirectoryEvent
+): boolean {
+  if (isDirectoryEvent(event)) {
+    if (event.type === 'cycling') return false;
+    if (event.acpSanctioned !== undefined) return event.acpSanctioned;
+    return event.type === 'fleche' || event.distancesKm.some((km) => km >= 200);
+  }
+  if (event.type === 'cycling') return false;
+  const distances = getEventDistances(event);
+  return event.type === 'fleche' || distances.some((km) => km >= 200);
+}
+
+/** Returns true for club-held rides (`brevet`/`fest`/`fleche`) that run outside ACP homologation (e.g. 100 km). */
+export function isNonAcpBrevet(event: PublicEvent | DirectoryEvent): boolean {
+  const dirEvent = toDirectoryEvent(event);
+  return dirEvent.type !== 'cycling' && !isEventAcpSanctioned(dirEvent);
 }
 
 /** Extracts the start place from an external event or the first 0 km control, stripping `(старт)` / `(start)`. */
@@ -156,7 +178,7 @@ export function getEventStartPlace(
   return cleaned;
 }
 
-/** Returns the localized calendar type tag (`BRM`, `Flèche`, `Fest`, or `Cycling`). */
+/** Returns the localized calendar type tag (`BRM`, `Brevet`, `Flèche`, `Fest`, or `Cycling event`). */
 export function getEventTypeTag(
   event: PublicEvent | DirectoryEvent,
   t: Translator
@@ -168,7 +190,9 @@ export function getEventTypeTag(
         ? 'calendar.row.type_fest'
         : event.type === 'cycling'
           ? 'calendar.row.type_cycling'
-          : 'calendar.row.type_brm';
+          : isEventAcpSanctioned(event)
+            ? 'calendar.row.type_brm'
+            : 'calendar.row.type_brevet';
   return t(typeKey);
 }
 

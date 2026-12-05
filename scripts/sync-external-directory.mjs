@@ -211,19 +211,24 @@ export function parseDistancesAndType(rawKm) {
     return {
       type: 'fleche',
       distancesKm: numbers.length > 0 ? numbers : [360],
+      acpSanctioned: true,
     };
   }
   if (/фест|fest/i.test(text)) {
+    const distancesKm = numbers.length > 0 ? numbers : [200];
+    const maxDistance = distancesKm[distancesKm.length - 1];
     return {
       type: 'fest',
-      distancesKm: numbers.length > 0 ? numbers : [200],
+      distancesKm,
+      acpSanctioned: maxDistance >= 200,
     };
   }
   if (numbers.length === 0) return null;
   const maxDistance = numbers[numbers.length - 1];
   return {
-    type: maxDistance < 200 ? 'cycling' : 'brevet',
+    type: 'brevet',
     distancesKm: numbers,
+    acpSanctioned: maxDistance >= 200,
   };
 }
 
@@ -231,7 +236,7 @@ export function buildEventSlug(event, usedSlugs) {
   const baseTitle =
     cyrillicToLatinSlug(event.name_en || event.name) ||
     cyrillicToLatinSlug(event.start_place || '') ||
-    `club-${event.club_acp_code}`;
+    (event.club_acp_code ? `club-${event.club_acp_code}` : 'cycling-event');
   const mmdd = event.date_start.slice(5).replace('-', '');
   const distTag = event.distances_km.join('-');
   const base = `${event.season_year}-${baseTitle}-${distTag}-${mmdd}`
@@ -304,6 +309,7 @@ export function parseSheetRows(rows) {
       ...(rawNameEn ? { name_en: rawNameEn } : {}),
       season_year: parsedDate.seasonYear,
       type: distanceAndType.type,
+      acp_sanctioned: distanceAndType.acpSanctioned,
       event_status: eventStatus,
       date_start: parsedDate.dateStart,
       distances_km: distanceAndType.distancesKm.map(String),
@@ -329,6 +335,17 @@ function sortedStringArray(value) {
   return Array.isArray(value) ? [...new Set(value.map(String))].sort() : [];
 }
 
+function toNullableBool(value) {
+  if (value === undefined || value === null) return null;
+  if (value === 0 || value === '0' || value === 'false' || value === false) {
+    return false;
+  }
+  if (value === 1 || value === '1' || value === 'true' || value === true) {
+    return true;
+  }
+  return Boolean(value);
+}
+
 function stableFieldEqual(a, b) {
   if (Array.isArray(a) || Array.isArray(b)) {
     const left = sortedStringArray(a);
@@ -336,6 +353,9 @@ function stableFieldEqual(a, b) {
     return (
       left.length === right.length && left.every((val, i) => val === right[i])
     );
+  }
+  if (typeof a === 'boolean' || typeof b === 'boolean') {
+    return toNullableBool(a) === toNullableBool(b);
   }
   return (a ?? null) === (b ?? null);
 }
@@ -350,11 +370,27 @@ export function mergeEventWithExisting(
   const existingTrack = cleanOptionalText(existingData.track_url);
   const existingDateEnd = cleanOptionalText(existingData.date_end);
   const existingNameEn = cleanOptionalText(existingData.name_en);
+  const existingOrganizer = cleanOptionalText(existingData.organizer);
+  const existingClubCode = cleanOptionalText(existingData.club_acp_code);
   const existingStatus = cleanOptionalText(existingData.event_status);
   const existingElevation =
     typeof existingData.elevation_m === 'number'
       ? existingData.elevation_m
       : undefined;
+  const existingSanctioned = toNullableBool(existingData.acp_sanctioned);
+  const incomingSanctioned =
+    toNullableBool(incoming.acp_sanctioned) ??
+    (incoming.type === 'fleche' ||
+      (Array.isArray(incoming.distances_km) &&
+        incoming.distances_km.some((d) => Number(d) >= 200)));
+
+  const acpSanctioned = overwrite
+    ? incomingSanctioned
+    : existingData.type === 'cycling' && incoming.type === 'brevet'
+      ? incomingSanctioned
+      : incomingSanctioned === false
+        ? false
+        : (existingSanctioned ?? incomingSanctioned);
 
   const eventStatus =
     !overwrite &&
@@ -364,13 +400,17 @@ export function mergeEventWithExisting(
       : incoming.event_status;
 
   const merged = {
-    club_acp_code: incoming.club_acp_code,
+    club_acp_code: incoming.club_acp_code ?? existingClubCode ?? null,
+    organizer: overwrite
+      ? (incoming.organizer ?? null)
+      : (incoming.organizer ?? existingOrganizer ?? null),
     name: incoming.name,
     name_en: overwrite
       ? (incoming.name_en ?? null)
       : (incoming.name_en ?? existingNameEn ?? null),
     season_year: incoming.season_year,
     type: incoming.type,
+    acp_sanctioned: acpSanctioned,
     event_status: eventStatus,
     date_start: incoming.date_start,
     date_end: existingDateEnd ?? null,
@@ -393,13 +433,6 @@ export function mergeEventWithExisting(
     (key) => !stableFieldEqual(merged[key], existingData[key])
   );
   return { data: merged, changed };
-}
-
-function toNullableBool(value) {
-  if (value === undefined || value === null) return null;
-  if (value === 0 || value === '0' || value === false) return false;
-  if (value === 1 || value === '1' || value === true) return true;
-  return Boolean(value);
 }
 
 export function mergeClubWithExisting(
@@ -670,21 +703,30 @@ async function ensureSchema(
             sortOrder: index,
           }
         );
-      } else if (
-        mergedValidation?.options &&
-        Array.isArray(existing.validation?.options)
-      ) {
-        const union = [
-          ...new Set([
-            ...existing.validation.options,
-            ...mergedValidation.options,
-          ]),
-        ];
-        if (union.length > existing.validation.options.length) {
+      } else {
+        const fieldPatch = {};
+        if (
+          mergedValidation?.options &&
+          Array.isArray(existing.validation?.options)
+        ) {
+          const union = [
+            ...new Set([
+              ...existing.validation.options,
+              ...mergedValidation.options,
+            ]),
+          ];
+          if (union.length > existing.validation.options.length) {
+            fieldPatch.validation = { ...existing.validation, options: union };
+          }
+        }
+        if (Boolean(existing.required) !== Boolean(field.required)) {
+          fieldPatch.required = Boolean(field.required);
+        }
+        if (Object.keys(fieldPatch).length > 0) {
           await apiJson(
             'PUT',
             `/schema/collections/${encodeURIComponent(col.slug)}/fields/${encodeURIComponent(field.slug)}`,
-            { validation: { ...existing.validation, options: union } }
+            fieldPatch
           );
         }
       }
@@ -755,27 +797,38 @@ async function runExport(client, exportDir) {
 
   const events = eventsRaw
     .filter((entry) => entry.status === 'published')
-    .map((entry) => ({
-      slug: entry.slug ?? entry.id,
-      seasonYear: Number(entry.data.season_year),
-      clubAcpCode: entry.data.club_acp_code,
-      name: entry.data.name,
-      ...(entry.data.name_en ? { nameEn: entry.data.name_en } : {}),
-      type: entry.data.type,
-      dateStart: entry.data.date_start,
-      ...(entry.data.date_end ? { dateEnd: entry.data.date_end } : {}),
-      distancesKm: sortedStringArray(entry.data.distances_km).map(Number),
-      ...(entry.data.start_place ? { startPlace: entry.data.start_place } : {}),
-      ...(typeof entry.data.elevation_m === 'number'
-        ? { elevationM: entry.data.elevation_m }
-        : {}),
-      status: entry.data.event_status ?? 'scheduled',
-      ...(entry.data.announcement_url
-        ? { announcementUrl: entry.data.announcement_url }
-        : {}),
-      ...(entry.data.results_url ? { resultsUrl: entry.data.results_url } : {}),
-      ...(entry.data.track_url ? { trackUrl: entry.data.track_url } : {}),
-    }))
+    .map((entry) => {
+      const acpSanctioned = toNullableBool(entry.data.acp_sanctioned);
+      return {
+        slug: entry.slug ?? entry.id,
+        seasonYear: Number(entry.data.season_year),
+        ...(entry.data.club_acp_code
+          ? { clubAcpCode: entry.data.club_acp_code }
+          : {}),
+        ...(entry.data.organizer ? { organizer: entry.data.organizer } : {}),
+        name: entry.data.name,
+        ...(entry.data.name_en ? { nameEn: entry.data.name_en } : {}),
+        type: entry.data.type,
+        ...(acpSanctioned !== null ? { acpSanctioned } : {}),
+        dateStart: entry.data.date_start,
+        ...(entry.data.date_end ? { dateEnd: entry.data.date_end } : {}),
+        distancesKm: sortedStringArray(entry.data.distances_km).map(Number),
+        ...(entry.data.start_place
+          ? { startPlace: entry.data.start_place }
+          : {}),
+        ...(typeof entry.data.elevation_m === 'number'
+          ? { elevationM: entry.data.elevation_m }
+          : {}),
+        status: entry.data.event_status ?? 'scheduled',
+        ...(entry.data.announcement_url
+          ? { announcementUrl: entry.data.announcement_url }
+          : {}),
+        ...(entry.data.results_url
+          ? { resultsUrl: entry.data.results_url }
+          : {}),
+        ...(entry.data.track_url ? { trackUrl: entry.data.track_url } : {}),
+      };
+    })
     .sort((a, b) => a.dateStart.localeCompare(b.dateStart));
 
   await Promise.all([
@@ -824,7 +877,7 @@ async function main() {
 
   const sheetEvents = parseSheetRows(parseCsvText(csvText));
   const discoveredClubs = [
-    ...new Set(sheetEvents.map((ev) => ev.club_acp_code)),
+    ...new Set(sheetEvents.map((ev) => ev.club_acp_code).filter(Boolean)),
   ];
   const discoveredDistances = [
     ...new Set(sheetEvents.flatMap((ev) => ev.distances_km)),
@@ -923,7 +976,9 @@ async function main() {
   }
 
   for (const sheetEvent of sheetEvents) {
-    const clubEntry = clubByCode.get(sheetEvent.club_acp_code);
+    const clubEntry = sheetEvent.club_acp_code
+      ? clubByCode.get(sheetEvent.club_acp_code)
+      : undefined;
     const syncEnabled =
       clubEntry?.data?.sync_events === undefined
         ? true
@@ -937,9 +992,11 @@ async function main() {
 
     const existing =
       eventBySlug.get(sheetEvent.slug) ??
-      eventByFallbackKey.get(
-        `${sheetEvent.club_acp_code}|${sheetEvent.date_start}|${sheetEvent.name}`
-      );
+      (sheetEvent.club_acp_code
+        ? eventByFallbackKey.get(
+            `${sheetEvent.club_acp_code}|${sheetEvent.date_start}|${sheetEvent.name}`
+          )
+        : undefined);
     const { data, changed } = mergeEventWithExisting(
       sheetEvent,
       existing?.data ?? {},

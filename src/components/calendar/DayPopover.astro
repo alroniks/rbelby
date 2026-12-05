@@ -16,6 +16,7 @@ export interface RenderedPopoverItem {
   meta: string;
   distanceLabel?: string;
   distanceBand?: DistanceBand;
+  nonAcpLabel?: string;
   statusBadgeLabel?: string;
   href?: string;
   external?: boolean;
@@ -94,7 +95,7 @@ const KIND_TYPE_PILL_MAP: Record<RenderedPopoverItem['kind'], string> = {
       type="button"
       data-popover-close
       aria-label={t('calendar.popover.close')}
-      class="text-text-muted hover:bg-surface-muted hover:text-text flex size-6 shrink-0 items-center justify-center rounded-[6px] transition-colors"
+      class="text-text-muted hover:bg-surface-muted hover:text-text flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-[6px] transition-colors"
     >
       <X size={14} aria-hidden="true" />
     </button>
@@ -151,6 +152,11 @@ const KIND_TYPE_PILL_MAP: Record<RenderedPopoverItem['kind'], string> = {
                       ]}
                     >
                       {item.distanceLabel}
+                    </span>
+                  )}
+                  {item.nonAcpLabel && (
+                    <span class="bg-surface-muted text-text-muted border-border-strong font-body inline-flex h-[18px] items-center rounded-[4px] border px-1.5 pt-px pb-0 text-[9.5px] leading-none font-bold tracking-[0.6px] uppercase">
+                      {item.nonAcpLabel}
                     </span>
                   )}
                   {item.statusBadgeLabel && (
@@ -221,7 +227,7 @@ const KIND_TYPE_PILL_MAP: Record<RenderedPopoverItem['kind'], string> = {
       />
     </span>
     <span
-      class="bg-dist-200 bg-dist-300 bg-dist-400 bg-dist-600 bg-dist-1000 text-brand-on-accent text-brand-on-ink text-on-dist bg-brand-ink text-brand-ink bg-cal-fest bg-cal-fest-tint bg-cal-holiday bg-cal-holiday-bg text-cal-holiday bg-cal-cycling bg-cal-cycling-bg text-cal-cycling border-brand-accent-tint-border bg-status-warn-bg text-status-warn"
+      class="bg-dist-200 bg-dist-300 bg-dist-400 bg-dist-600 bg-dist-1000 text-brand-on-accent text-brand-on-ink text-on-dist bg-brand-ink text-brand-ink bg-cal-fest bg-cal-fest-tint bg-cal-holiday bg-cal-holiday-bg text-cal-holiday bg-cal-cycling bg-cal-cycling-bg text-cal-cycling bg-surface-muted text-text-muted border-border-strong border-brand-accent-tint-border bg-status-warn-bg text-status-warn"
       aria-hidden="true"
     />
   </template>

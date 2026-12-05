@@ -46,18 +46,21 @@ describe('Google Sheet external directory sync helpers', () => {
     );
     expect(events[2].event_status).toBe('cancelled');
 
-    // < 200 km ride classified as cycling
-    expect(events[3].type).toBe('cycling');
+    // < 200 km club ride classified as non-ACP brevet
+    expect(events[3].type).toBe('brevet');
+    expect(events[3].acp_sanctioned).toBe(false);
     expect(events[3].distances_km).toEqual(['100']);
 
     // Fleche & nakarte.me pasted into Омологации column routed to track_url
     expect(events[4].type).toBe('fleche');
+    expect(events[4].acp_sanctioned).toBe(true);
     expect(events[4].distances_km).toEqual(['360']);
     expect(events[4].results_url).toBeUndefined();
     expect(events[4].track_url).toBe('https://nakarte.me/#m=7/53.5/27.5');
 
     // Fest parsed from "Фест Б200"
     expect(events[5].type).toBe('fest');
+    expect(events[5].acp_sanctioned).toBe(true);
     expect(events[5].distances_km).toEqual(['200']);
   });
 
@@ -77,6 +80,12 @@ describe('Google Sheet external directory sync helpers', () => {
     expect(parseDistancesAndType('200/300')).toEqual({
       type: 'brevet',
       distancesKm: [200, 300],
+      acpSanctioned: true,
+    });
+    expect(parseDistancesAndType('100')).toEqual({
+      type: 'brevet',
+      distancesKm: [100],
+      acpSanctioned: false,
     });
 
     const used = new Set();
@@ -98,16 +107,19 @@ describe('Google Sheet external directory sync helpers', () => {
       name: 'Spring 200',
       season_year: 2027,
       type: 'brevet',
+      acp_sanctioned: true,
       event_status: 'scheduled',
       date_start: '2027-04-17',
       distances_km: ['200'],
     };
     const existing = {
       club_acp_code: '520001',
+      organizer: null,
       name: 'Spring 200',
       name_en: null,
       season_year: 2027,
       type: 'brevet',
+      acp_sanctioned: 1,
       event_status: 'postponed',
       date_start: '2027-04-17',
       date_end: '2027-04-18',
@@ -123,6 +135,7 @@ describe('Google Sheet external directory sync helpers', () => {
       overwrite: false,
     });
     expect(preserved.changed).toBe(false);
+    expect(preserved.data.acp_sanctioned).toBe(true);
     expect(preserved.data.event_status).toBe('postponed');
     expect(preserved.data.announcement_url).toBe(
       'https://rbel.by/posts/spring-200'
@@ -130,6 +143,32 @@ describe('Google Sheet external directory sync helpers', () => {
     expect(preserved.data.results_url).toBe('https://example.org/results.pdf');
     expect(preserved.data.date_end).toBe('2027-04-18');
     expect(preserved.data.elevation_m).toBe(1200);
+
+    const legacyShortRide = mergeEventWithExisting(
+      {
+        club_acp_code: '520001',
+        name: 'Лунiнец 100',
+        season_year: 2027,
+        type: 'brevet',
+        acp_sanctioned: false,
+        event_status: 'scheduled',
+        date_start: '2027-03-20',
+        distances_km: ['100'],
+      },
+      {
+        club_acp_code: '520001',
+        name: 'Лунiнец 100',
+        season_year: 2027,
+        type: 'cycling',
+        acp_sanctioned: 1,
+        event_status: 'scheduled',
+        date_start: '2027-03-20',
+        distances_km: ['100'],
+      }
+    );
+    expect(legacyShortRide.changed).toBe(true);
+    expect(legacyShortRide.data.type).toBe('brevet');
+    expect(legacyShortRide.data.acp_sanctioned).toBe(false);
 
     const overwritten = mergeEventWithExisting(incoming, existing, {
       overwrite: true,
