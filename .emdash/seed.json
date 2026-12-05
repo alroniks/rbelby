@@ -338,6 +338,13 @@
           "label": "Route / Track URL",
           "type": "url",
           "translatable": false
+        },
+        {
+          "slug": "source_key",
+          "label": "Sheet Sync Key",
+          "type": "string",
+          "indexed": true,
+          "translatable": false
         }
       ]
     }

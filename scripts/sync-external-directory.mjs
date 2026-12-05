@@ -232,14 +232,87 @@ export function parseDistancesAndType(rawKm) {
   };
 }
 
+function compareText(a, b) {
+  const left = String(a ?? '');
+  const right = String(b ?? '');
+  if (left < right) return -1;
+  if (left > right) return 1;
+  return 0;
+}
+
+function parseIsoCalendarDate(raw) {
+  if (typeof raw !== 'string') return null;
+  const match = raw.trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!match) return null;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const ms = Date.UTC(year, month - 1, day);
+  const probe = new Date(ms);
+  if (
+    probe.getUTCFullYear() !== year ||
+    probe.getUTCMonth() !== month - 1 ||
+    probe.getUTCDate() !== day
+  ) {
+    return null;
+  }
+  return ms;
+}
+
+function formatUtcIsoDate(ms) {
+  return new Date(ms).toISOString().slice(0, 10);
+}
+
+export function buildEventIdentityBase(event) {
+  const seasonYear = Number(event?.season_year ?? 0);
+  const clubCode = String(event?.club_acp_code ?? '').trim();
+  const type = String(event?.type ?? 'brevet').trim();
+  const distTag = sortedNumericStrings(event?.distances_km).join(',');
+  const nameKey =
+    cyrillicToLatinSlug(event?.name || '') ||
+    cyrillicToLatinSlug(event?.name_en || '') ||
+    cyrillicToLatinSlug(event?.start_place || '');
+  return `${seasonYear}|${clubCode}|${type}|${distTag}|${nameKey}`;
+}
+
+function compareSheetEventsDeterministically(a, b) {
+  return (
+    Number(a.season_year) - Number(b.season_year) ||
+    compareText(a.club_acp_code, b.club_acp_code) ||
+    compareText(a.type, b.type) ||
+    compareText(
+      sortedNumericStrings(a.distances_km).join(','),
+      sortedNumericStrings(b.distances_km).join(',')
+    ) ||
+    compareText(cyrillicToLatinSlug(a.name), cyrillicToLatinSlug(b.name)) ||
+    compareText(a.date_start, b.date_start) ||
+    compareText(a.start_place, b.start_place) ||
+    compareText(a.name_en, b.name_en) ||
+    compareText(a.announcement_url, b.announcement_url) ||
+    compareText(a.track_url, b.track_url) ||
+    compareText(a.results_url, b.results_url) ||
+    compareText(a.event_status, b.event_status)
+  );
+}
+
 export function buildEventSlug(event, usedSlugs) {
-  const baseTitle =
+  const ownerTag = cyrillicToLatinSlug(
+    event.club_acp_code || event.organizer || ''
+  );
+  const prefix = `${event.season_year}-${ownerTag ? `${ownerTag}-` : ''}`;
+  const mmdd = String(event.date_start ?? '')
+    .slice(5)
+    .replace('-', '');
+  const distTag = sortedNumericStrings(event.distances_km).join('-');
+  const suffix = `${distTag ? `-${distTag}` : ''}${mmdd ? `-${mmdd}` : ''}`;
+  const rawTitle =
     cyrillicToLatinSlug(event.name_en || event.name) ||
     cyrillicToLatinSlug(event.start_place || '') ||
-    (event.club_acp_code ? `club-${event.club_acp_code}` : 'cycling-event');
-  const mmdd = event.date_start.slice(5).replace('-', '');
-  const distTag = event.distances_km.join('-');
-  const base = `${event.season_year}-${baseTitle}-${distTag}-${mmdd}`
+    'cycling-event';
+  const maxTitleLen = Math.max(8, 72 - prefix.length - suffix.length);
+  const trimmedTitle =
+    rawTitle.slice(0, maxTitleLen).replace(/-+$/g, '') || 'ride';
+  const base = `${prefix}${trimmedTitle}${suffix}`
     .replace(/-+/g, '-')
     .slice(0, 72)
     .replace(/-$/g, '');
@@ -247,8 +320,8 @@ export function buildEventSlug(event, usedSlugs) {
   let candidate = base;
   let counter = 2;
   while (usedSlugs.has(candidate)) {
-    const suffix = `-${counter}`;
-    candidate = `${base.slice(0, 72 - suffix.length)}${suffix}`;
+    const disambig = `-${counter}`;
+    candidate = `${base.slice(0, 72 - disambig.length).replace(/-+$/g, '')}${disambig}`;
     counter++;
   }
   usedSlugs.add(candidate);
@@ -258,7 +331,6 @@ export function buildEventSlug(event, usedSlugs) {
 /** Converts parsed CSV matrix rows into normalized EmDash `external_events` records. */
 export function parseSheetRows(rows) {
   const events = [];
-  const usedSlugs = new Set();
 
   for (const row of rows) {
     const parsedDate = parseSheetDate(row[2]);
@@ -318,8 +390,18 @@ export function parseSheetRows(rows) {
       ...(resultsUrl ? { results_url: resultsUrl } : {}),
       ...(trackUrl ? { track_url: trackUrl } : {}),
     };
-    record.slug = buildEventSlug(record, usedSlugs);
     events.push(record);
+  }
+
+  const usedSlugs = new Set();
+  const baseCounts = new Map();
+  const canonical = [...events].sort(compareSheetEventsDeterministically);
+  for (const record of canonical) {
+    const baseKey = buildEventIdentityBase(record);
+    const ordinal = (baseCounts.get(baseKey) ?? 0) + 1;
+    baseCounts.set(baseKey, ordinal);
+    record.source_key = `${baseKey}#${ordinal}`;
+    record.slug = buildEventSlug(record, usedSlugs);
   }
 
   return events;
@@ -331,8 +413,18 @@ function cleanOptionalText(value) {
   return trimmed.length > 0 ? trimmed : undefined;
 }
 
-function sortedStringArray(value) {
-  return Array.isArray(value) ? [...new Set(value.map(String))].sort() : [];
+function sortedNumericStrings(value) {
+  if (!Array.isArray(value)) return [];
+  return [
+    ...new Set(
+      value
+        .map((item) => String(item ?? '').trim())
+        .filter((item) => {
+          const n = Number(item);
+          return item.length > 0 && Number.isFinite(n) && n > 0;
+        })
+    ),
+  ].sort((a, b) => Number(a) - Number(b) || compareText(a, b));
 }
 
 function toNullableBool(value) {
@@ -348,8 +440,8 @@ function toNullableBool(value) {
 
 function stableFieldEqual(a, b) {
   if (Array.isArray(a) || Array.isArray(b)) {
-    const left = sortedStringArray(a);
-    const right = sortedStringArray(b);
+    const left = sortedNumericStrings(a);
+    const right = sortedNumericStrings(b);
     return (
       left.length === right.length && left.every((val, i) => val === right[i])
     );
@@ -368,11 +460,13 @@ export function mergeEventWithExisting(
   const existingAnnouncement = cleanOptionalText(existingData.announcement_url);
   const existingResults = cleanOptionalText(existingData.results_url);
   const existingTrack = cleanOptionalText(existingData.track_url);
+  const existingDateStart = cleanOptionalText(existingData.date_start);
   const existingDateEnd = cleanOptionalText(existingData.date_end);
   const existingNameEn = cleanOptionalText(existingData.name_en);
   const existingOrganizer = cleanOptionalText(existingData.organizer);
   const existingClubCode = cleanOptionalText(existingData.club_acp_code);
   const existingStatus = cleanOptionalText(existingData.event_status);
+  const existingSourceKey = cleanOptionalText(existingData.source_key);
   const existingElevation =
     typeof existingData.elevation_m === 'number'
       ? existingData.elevation_m
@@ -399,6 +493,28 @@ export function mergeEventWithExisting(
       ? existingStatus
       : incoming.event_status;
 
+  let mergedDateEnd = existingDateEnd;
+  if (
+    mergedDateEnd &&
+    existingDateStart &&
+    incoming.date_start &&
+    incoming.date_start !== existingDateStart
+  ) {
+    const oldStartMs = parseIsoCalendarDate(existingDateStart);
+    const newStartMs = parseIsoCalendarDate(incoming.date_start);
+    const oldEndMs = parseIsoCalendarDate(mergedDateEnd);
+    if (oldStartMs !== null && newStartMs !== null && oldEndMs !== null) {
+      mergedDateEnd = formatUtcIsoDate(oldEndMs + (newStartMs - oldStartMs));
+    }
+  }
+  if (
+    mergedDateEnd &&
+    incoming.date_start &&
+    mergedDateEnd < incoming.date_start
+  ) {
+    mergedDateEnd = undefined;
+  }
+
   const merged = {
     club_acp_code: incoming.club_acp_code ?? existingClubCode ?? null,
     organizer: overwrite
@@ -413,7 +529,7 @@ export function mergeEventWithExisting(
     acp_sanctioned: acpSanctioned,
     event_status: eventStatus,
     date_start: incoming.date_start,
-    date_end: existingDateEnd ?? null,
+    date_end: mergedDateEnd ?? null,
     distances_km: incoming.distances_km,
     start_place: incoming.start_place ?? null,
     elevation_m: existingElevation ?? null,
@@ -426,6 +542,8 @@ export function mergeEventWithExisting(
     track_url: overwrite
       ? (incoming.track_url ?? null)
       : (incoming.track_url ?? existingTrack ?? null),
+    source_key:
+      cleanOptionalText(incoming.source_key) ?? existingSourceKey ?? null,
   };
 
   const keys = Object.keys(merged);
@@ -812,7 +930,7 @@ async function runExport(client, exportDir) {
         ...(acpSanctioned !== null ? { acpSanctioned } : {}),
         dateStart: entry.data.date_start,
         ...(entry.data.date_end ? { dateEnd: entry.data.date_end } : {}),
-        distancesKm: sortedStringArray(entry.data.distances_km).map(Number),
+        distancesKm: sortedNumericStrings(entry.data.distances_km).map(Number),
         ...(entry.data.start_place
           ? { startPlace: entry.data.start_place }
           : {}),
@@ -847,6 +965,102 @@ async function runExport(client, exportDir) {
   console.log(
     `Exported ${clubs.length} clubs and ${events.length} events to ${exportDir}`
   );
+}
+
+function getEntryIdentityKey(entry) {
+  return entry.id ?? entry.slug ?? entry;
+}
+
+export function reconcileSheetEvents(sheetEvents, existingEvents) {
+  const eligibleExisting = existingEvents
+    .filter((entry) => {
+      const data = entry?.data ?? {};
+      return (
+        data.type !== 'cycling' &&
+        Boolean(cleanOptionalText(data.club_acp_code))
+      );
+    })
+    .sort(
+      (a, b) =>
+        compareText(
+          cleanOptionalText(a.data?.date_start),
+          cleanOptionalText(b.data?.date_start)
+        ) ||
+        compareText(a.slug, b.slug) ||
+        compareText(a.id, b.id)
+    );
+
+  const orderedSheet = [...sheetEvents].sort(
+    compareSheetEventsDeterministically
+  );
+  const matchedByEvent = new Map();
+  const claimedIds = new Set();
+
+  function runPass(predicate) {
+    for (const sheetEv of orderedSheet) {
+      if (matchedByEvent.has(sheetEv)) continue;
+      const sheetClub = cleanOptionalText(sheetEv.club_acp_code);
+      if (!sheetClub) continue;
+      const match = eligibleExisting.find((entry) => {
+        const key = getEntryIdentityKey(entry);
+        if (claimedIds.has(key)) return false;
+        const entryClub = cleanOptionalText(entry.data?.club_acp_code);
+        if (entryClub !== sheetClub) return false;
+        return predicate(sheetEv, entry);
+      });
+      if (match) {
+        claimedIds.add(getEntryIdentityKey(match));
+        matchedByEvent.set(sheetEv, match);
+      }
+    }
+  }
+
+  runPass((sheetEv, entry) => {
+    const data = entry.data ?? {};
+    const entryDate = cleanOptionalText(data.date_start);
+    const sheetBase = buildEventIdentityBase(sheetEv);
+    const entryBase = buildEventIdentityBase(data);
+    if (entryDate === sheetEv.date_start && entryBase === sheetBase) {
+      return true;
+    }
+    if (sheetEv.slug && entry.slug === sheetEv.slug) {
+      return true;
+    }
+    const sheetNameSlug = cyrillicToLatinSlug(sheetEv.name);
+    const entryNameSlug = cyrillicToLatinSlug(data.name || '');
+    return (
+      entryDate === sheetEv.date_start &&
+      Boolean(sheetNameSlug) &&
+      entryNameSlug === sheetNameSlug
+    );
+  });
+
+  runPass((sheetEv, entry) => {
+    const sheetSourceKey = cleanOptionalText(sheetEv.source_key);
+    if (!sheetSourceKey) return false;
+    return cleanOptionalText(entry.data?.source_key) === sheetSourceKey;
+  });
+
+  runPass((sheetEv, entry) => {
+    const data = entry.data ?? {};
+    if (Number(data.season_year) !== Number(sheetEv.season_year)) {
+      return false;
+    }
+    const sheetAnnouncement = cleanOptionalText(sheetEv.announcement_url);
+    const sheetResults = cleanOptionalText(sheetEv.results_url);
+    return Boolean(
+      (sheetAnnouncement &&
+        cleanOptionalText(data.announcement_url) === sheetAnnouncement) ||
+      (sheetResults && cleanOptionalText(data.results_url) === sheetResults)
+    );
+  });
+
+  runPass(
+    (sheetEv, entry) =>
+      buildEventIdentityBase(entry.data) === buildEventIdentityBase(sheetEv)
+  );
+
+  return matchedByEvent;
 }
 
 async function main() {
@@ -963,18 +1177,7 @@ async function main() {
     }
   }
 
-  const eventBySlug = new Map();
-  const eventByFallbackKey = new Map();
-  for (const entry of existingEvents) {
-    if (entry.slug) eventBySlug.set(entry.slug, entry);
-    const code = String(entry.data?.club_acp_code ?? '').trim();
-    const dateStart = String(entry.data?.date_start ?? '').trim();
-    const name = String(entry.data?.name ?? '').trim();
-    if (code && dateStart && name) {
-      eventByFallbackKey.set(`${code}|${dateStart}|${name}`, entry);
-    }
-  }
-
+  const enabledSheetEvents = [];
   for (const sheetEvent of sheetEvents) {
     const clubEntry = sheetEvent.club_acp_code
       ? clubByCode.get(sheetEvent.club_acp_code)
@@ -989,14 +1192,19 @@ async function main() {
       summary.eventsSkippedDisabledClub++;
       continue;
     }
+    enabledSheetEvents.push(sheetEvent);
+  }
 
-    const existing =
-      eventBySlug.get(sheetEvent.slug) ??
-      (sheetEvent.club_acp_code
-        ? eventByFallbackKey.get(
-            `${sheetEvent.club_acp_code}|${sheetEvent.date_start}|${sheetEvent.name}`
-          )
-        : undefined);
+  const matchedByEvent = reconcileSheetEvents(
+    enabledSheetEvents,
+    existingEvents
+  );
+
+  for (const sheetEvent of enabledSheetEvents) {
+    const clubEntry = sheetEvent.club_acp_code
+      ? clubByCode.get(sheetEvent.club_acp_code)
+      : undefined;
+    const existing = matchedByEvent.get(sheetEvent);
     const { data, changed } = mergeEventWithExisting(
       sheetEvent,
       existing?.data ?? {},

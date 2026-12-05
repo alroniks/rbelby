@@ -8,6 +8,7 @@ import {
   parseDistancesAndType,
   parseSheetDate,
   parseSheetRows,
+  reconcileSheetEvents,
 } from './sync-external-directory.mjs';
 
 describe('Google Sheet external directory sync helpers', () => {
@@ -97,8 +98,194 @@ describe('Google Sheet external directory sync helpers', () => {
       date_start: '2027-04-17',
       distances_km: ['200'],
     };
-    expect(buildEventSlug(base, used)).toBe('2027-spring-brevet-200-0417');
-    expect(buildEventSlug(base, used)).toBe('2027-spring-brevet-200-0417-2');
+    expect(buildEventSlug(base, used)).toBe(
+      '2027-520001-spring-brevet-200-0417'
+    );
+    expect(buildEventSlug(base, used)).toBe(
+      '2027-520001-spring-brevet-200-0417-2'
+    );
+  });
+
+  it('produces club-scoped, row-order-independent slugs and source_keys without swapping clubs', () => {
+    const header =
+      'День,Месяц,Дата,КМ,Клуб,Город,Инициатор,е-адрес,Наименование,Анонс,Омологации,Трек,Комментарий,,,,';
+    const vitebskRow =
+      'Сб,04,17.04.2027,200,BY520006,Витебск,,,Весенний экспресс,https://example.org/vitebsk,,,,,,,Spring Express';
+    const polotskRow =
+      'Сб,04,17.04.2027,200,BY520010,Новополоцк,,,Весенний экспресс,https://example.org/polotsk,,,,,,,Spring Express';
+    const siabryMorningRow =
+      'Сб,04,17.04.2027,200,BY520001,Минск,,,Открытие,,,,,,,,Season Opener';
+    const siabryEveningRow =
+      'Сб,04,17.04.2027,200,BY520001,Раков,,,Открытие,,,,,,,,Season Opener';
+
+    const forward = parseSheetRows(
+      parseCsvText(
+        [
+          header,
+          vitebskRow,
+          polotskRow,
+          siabryMorningRow,
+          siabryEveningRow,
+        ].join('\n')
+      )
+    );
+    const reversed = parseSheetRows(
+      parseCsvText(
+        [
+          header,
+          siabryEveningRow,
+          siabryMorningRow,
+          polotskRow,
+          vitebskRow,
+        ].join('\n')
+      )
+    );
+
+    const byClubAndPlace = (list) =>
+      Object.fromEntries(
+        list.map((ev) => [
+          `${ev.club_acp_code}:${ev.start_place}`,
+          { slug: ev.slug, source_key: ev.source_key },
+        ])
+      );
+
+    expect(forward.find((ev) => ev.club_acp_code === '520006')?.slug).toBe(
+      '2027-520006-spring-express-200-0417'
+    );
+    expect(forward.find((ev) => ev.club_acp_code === '520010')?.slug).toBe(
+      '2027-520010-spring-express-200-0417'
+    );
+    expect(byClubAndPlace(reversed)).toEqual(byClubAndPlace(forward));
+
+    const existingEntries = [
+      {
+        id: 'evt-vitebsk',
+        slug: '2027-520006-spring-express-200-0417',
+        data: {
+          club_acp_code: '520006',
+          name: 'Весенний экспресс',
+          season_year: 2027,
+          type: 'brevet',
+          distances_km: ['200'],
+          date_start: '2027-04-17',
+          announcement_url: 'https://example.org/manual-vitebsk',
+        },
+      },
+      {
+        id: 'evt-polotsk',
+        slug: '2027-520010-spring-express-200-0417',
+        data: {
+          club_acp_code: '520010',
+          name: 'Весенний экспресс',
+          season_year: 2027,
+          type: 'brevet',
+          distances_km: ['200'],
+          date_start: '2027-04-17',
+          announcement_url: 'https://example.org/manual-polotsk',
+        },
+      },
+    ];
+
+    const matched = reconcileSheetEvents(reversed, existingEntries);
+    const vitebskEvent = reversed.find((ev) => ev.club_acp_code === '520006');
+    const polotskEvent = reversed.find((ev) => ev.club_acp_code === '520010');
+    expect(matched.get(vitebskEvent)?.id).toBe('evt-vitebsk');
+    expect(matched.get(polotskEvent)?.id).toBe('evt-polotsk');
+  });
+
+  it('reconciles rescheduled rides in place by source_key and legacy base identity', () => {
+    const header =
+      'День,Месяц,Дата,КМ,Клуб,Город,Инициатор,е-адрес,Наименование,Анонс,Омологации,Трек,Комментарий,,,,';
+    // Previously April 10 ride got rescheduled to June 10, while May 10 stay-put ride stays on May 10.
+    const sheetEvents = parseSheetRows(
+      parseCsvText(
+        [
+          header,
+          'Сб,05,10.05.2027,200,BY520001,Минск,,,Весенний,,,,,,,,Spring 200',
+          'Чт,06,10.06.2027,200,BY520001,Минск,,,Весенний,,,,,,,,Spring 200',
+          'Сб,07,24.07.2027,200,BY520015,Гомель,,,Полесье,,,,,,,,Polesie 200',
+        ].join('\n')
+      )
+    );
+
+    const existingEntries = [
+      {
+        id: 'evt-siabry-1-rescheduled',
+        slug: '2027-520001-spring-200-200-0410',
+        data: {
+          club_acp_code: '520001',
+          name: 'Весенний',
+          season_year: 2027,
+          type: 'brevet',
+          distances_km: ['200'],
+          date_start: '2027-04-10',
+          date_end: '2027-04-11',
+          source_key: '2027|520001|brevet|200|vesennij#1',
+          announcement_url: 'https://rbel.by/posts/spring-1',
+        },
+      },
+      {
+        id: 'evt-siabry-2-unchanged',
+        slug: '2027-520001-spring-200-200-0510',
+        data: {
+          club_acp_code: '520001',
+          name: 'Весенний',
+          season_year: 2027,
+          type: 'brevet',
+          distances_km: ['200'],
+          date_start: '2027-05-10',
+          source_key: '2027|520001|brevet|200|vesennij#2',
+          announcement_url: 'https://rbel.by/posts/spring-2',
+        },
+      },
+      {
+        id: 'evt-gomel-legacy',
+        slug: '2027-polesie-200-200-0710',
+        data: {
+          club_acp_code: '520015',
+          name: 'Полесье',
+          season_year: 2027,
+          type: 'brevet',
+          distances_km: ['200'],
+          date_start: '2027-07-10',
+          results_url: 'https://vk.com/legacy-polesie',
+        },
+      },
+      {
+        id: 'evt-external-cycling',
+        slug: '2027-arf-naliboki',
+        data: {
+          club_acp_code: '520015',
+          type: 'cycling',
+          name: 'Полесье',
+          season_year: 2027,
+          distances_km: ['200'],
+          date_start: '2027-07-24',
+        },
+      },
+    ];
+
+    const matched = reconcileSheetEvents(sheetEvents, existingEntries);
+    const mayEvent = sheetEvents.find((ev) => ev.date_start === '2027-05-10');
+    const juneEvent = sheetEvents.find((ev) => ev.date_start === '2027-06-10');
+    const gomelEvent = sheetEvents.find((ev) => ev.club_acp_code === '520015');
+
+    expect(matched.get(mayEvent)?.id).toBe('evt-siabry-2-unchanged');
+    expect(matched.get(juneEvent)?.id).toBe('evt-siabry-1-rescheduled');
+    expect(matched.get(gomelEvent)?.id).toBe('evt-gomel-legacy');
+
+    const rescheduledMerge = mergeEventWithExisting(
+      juneEvent,
+      matched.get(juneEvent).data,
+      { overwrite: false }
+    );
+    expect(rescheduledMerge.changed).toBe(true);
+    expect(rescheduledMerge.data.date_start).toBe('2027-06-10');
+    expect(rescheduledMerge.data.date_end).toBe('2027-06-11');
+    expect(rescheduledMerge.data.announcement_url).toBe(
+      'https://rbel.by/posts/spring-1'
+    );
+    expect(rescheduledMerge.data.source_key).toBe(juneEvent.source_key);
   });
 
   it('performs non-destructive merges unless overwrite is enabled', () => {
@@ -111,6 +298,7 @@ describe('Google Sheet external directory sync helpers', () => {
       event_status: 'scheduled',
       date_start: '2027-04-17',
       distances_km: ['200'],
+      source_key: '2027|520001|brevet|200|spring-200#1',
     };
     const existing = {
       club_acp_code: '520001',
@@ -129,6 +317,7 @@ describe('Google Sheet external directory sync helpers', () => {
       announcement_url: 'https://rbel.by/posts/spring-200',
       results_url: 'https://example.org/results.pdf',
       track_url: null,
+      source_key: '2027|520001|brevet|200|spring-200#1',
     };
 
     const preserved = mergeEventWithExisting(incoming, existing, {

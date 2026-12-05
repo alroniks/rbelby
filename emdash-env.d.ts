@@ -111,6 +111,7 @@ export interface ExternalEvent {
   announcement_url?: string;
   results_url?: string;
   track_url?: string;
+  source_key?: string;
   createdAt: Date;
   updatedAt: Date;
   publishedAt: Date | null;
