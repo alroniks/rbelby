@@ -1,12 +1,11 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "ws-rbelby",
-  "main": "@astrojs/cloudflare/entrypoints/server",
+  "main": "./src/worker.ts",
   "compatibility_date": "2026-11-30",
   "compatibility_flags": [
     "nodejs_compat",
     "nodejs_compat_populate_process_env",
-    "global_fetch_strictly_public",
   ],
   "assets": {
     "binding": "ASSETS",
@@ -31,6 +30,28 @@
   "vars": {
     "BREVLY_API_URL": "https://brevly.app/api",
   },
+  "triggers": {
+    "crons": ["* * * * *"],
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "rd-store",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+    },
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "KV",
+      "id": "rd-cache",
+    },
+  ],
+  "r2_buckets": [
+    {
+      "binding": "MEDIA",
+      "bucket_name": "rd-media",
+    },
+  ],
   "env": {
     "dev": {
       "routes": [
@@ -43,6 +64,25 @@
         "CLOUDFLARE_ENV": "dev",
         "BREVLY_API_URL": "https://dev.brevly.app/api",
       },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "rd-store-dev",
+          "database_id": "00000000-0000-0000-0000-000000000000",
+        },
+      ],
+      "kv_namespaces": [
+        {
+          "binding": "KV",
+          "id": "rd-cache-dev",
+        },
+      ],
+      "r2_buckets": [
+        {
+          "binding": "MEDIA",
+          "bucket_name": "rd-media-dev",
+        },
+      ],
     },
   },
 }

@@ -59,11 +59,12 @@ proposed → active → superseded
 
 ## Index
 
-| ID                                                            | Title                                                                                                 | Status     |
-| ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ---------- |
-| [0001](./0001-changelog-generation.md)                        | Use Changesets for Changelog Generation                                                               | active     |
-| [0002](./0002-client-side-filtering.md)                       | Client-Side Filtering, State Management, and History                                                  | superseded |
-| [0003](./0003-live-data-from-brevly.md)                       | Event, club, result and rider data come live from Brevly; editorial content stays markdown            | active     |
-| [0004](./0004-flat-per-locale-site-config.md)                 | Store site config as flat per-locale JSON files under rbelby/site/                                    | active     |
-| [0005](./0005-external-directory-supplement-and-rpc-cache.md) | Supplement live Brevly directory with external ACP clubs/events and cache GET RPCs at the Worker edge | active     |
-| [0006](./0006-curated-regional-season-stats.md)               | Allow curated regional season statistics in site config while Brevly lacks full national coverage     | active     |
+| ID                                                            | Title                                                                                                                     | Status     |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| [0001](./0001-changelog-generation.md)                        | Use Changesets for Changelog Generation                                                                                   | active     |
+| [0002](./0002-client-side-filtering.md)                       | Client-Side Filtering, State Management, and History                                                                      | superseded |
+| [0003](./0003-live-data-from-brevly.md)                       | Event, club, result and rider data come live from Brevly; editorial content stays markdown                                | active     |
+| [0004](./0004-flat-per-locale-site-config.md)                 | Store site config as flat per-locale JSON files under rbelby/site/                                                        | active     |
+| [0005](./0005-external-directory-supplement-and-rpc-cache.md) | Supplement live Brevly directory with external ACP clubs/events and cache GET RPCs at the Worker edge                     | active     |
+| [0006](./0006-curated-regional-season-stats.md)               | Allow curated regional season statistics in site config while Brevly lacks full national coverage                         | active     |
+| [0007](./0007-emdash-cms-editorial-persistence.md)            | Adopt EmDash CMS on Cloudflare D1 and R2 for dynamic editorial and operational content while keeping public UI 100% Astro | active     |

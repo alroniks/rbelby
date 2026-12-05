@@ -22,6 +22,7 @@ export function buildRobotsTxt(options: {
   return [
     'User-agent: *',
     'Allow: /',
+    'Disallow: /_emdash/',
     'Disallow: /dev/',
     'Disallow: /be/dev/',
     'Disallow: /en/dev/',

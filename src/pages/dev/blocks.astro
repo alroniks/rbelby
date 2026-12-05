@@ -74,6 +74,8 @@ import {
 } from '../../lib/brevly';
 import type { DirectoryClub, DirectoryEvent } from '../../lib/directory/types';
 
+export const prerender = true;
+
 const lang = getLangFromUrl(Astro.url, Astro.originPathname);
 const translatePath = useTranslatedPath(lang);
 const [links, shell, clubsInNumbers] = await Promise.all([

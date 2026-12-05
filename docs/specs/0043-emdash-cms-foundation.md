@@ -22,13 +22,13 @@
 
 ### Astro & Worker Runtime (`astro.config.mjs`, `src/worker.ts`)
 
-- Configure `output: 'server'` in `astro.config.mjs` (preserving `export const prerender = true` on `/learn/*`), add `react()` and `emdash({ database: d1({ binding: 'DB', session: 'auto', coalesce: true }), storage: r2({ binding: 'MEDIA' }) })`, and omit `sandboxRunner` / Dynamic Worker Loader bindings unless sandboxed plugins are needed.
-- Point `wrangler.jsonc` `"main"` to `./src/worker.ts` wrapping `@emdash-cms/cloudflare/worker` (`handler`, `createScheduledHandler`, `PluginBridge`).
+- Configure `output: 'server'` and `@astrojs/cloudflare` (`imageService: 'compile'`, `sessionKVBindingName: 'KV'`) in `astro.config.mjs` (preserving `export const prerender = true` on `/learn/*` and `/dev/blocks`), add `react()` and `emdash({ database: d1({ binding: 'DB', session: 'auto', coalesce: true }), storage: r2({ binding: 'MEDIA' }) })`, and omit `sandboxRunner` / Dynamic Worker Loader bindings unless sandboxed plugins are needed.
+- Point `wrangler.jsonc` `"main"` to `./src/worker.ts` wrapping `@emdash-cms/cloudflare/worker` (`EmDashWorker`, `EmDashRoom`, `EmDashRoomSite`, `PluginBridge`).
 - Verify compatibility of `emdash@1.7+` with `astro@^7.4`, `@astrojs/cloudflare@^14.4`, and `wrangler.jsonc`'s `global_fetch_strictly_public` compatibility flag.
 
 ### Cloudflare Bindings, SEO Exclusions & CI/CD
 
-- Provision separate D1 databases and R2 buckets (`DB` and `MEDIA` bindings) for production (`ws-rbelby` / `rbel.by`) and preview (`ws-rbelby-dev` / `dev.rbel.by`) in `wrangler.jsonc`, plus `triggers.crons` for scheduled publishing and maintenance.
+- Provision separate D1 (`DB`: `rd-store` / `rd-store-dev`), KV (`KV`: `rd-cache` / `rd-cache-dev`), and R2 (`MEDIA`: `rd-media` / `rd-media-dev`) resources for production (`ws-rbelby` / `rbel.by`) and preview (`ws-rbelby-dev` / `dev.rbel.by`) in `wrangler.jsonc`, plus `triggers.crons` for scheduled publishing and maintenance.
 - Disallow `/_emdash/` in `src/pages/robots.txt.ts` and exclude `/_emdash` from sitemap generation in `astro.config.mjs`.
 - Update `.github/workflows/deploy-preview.yml` and `.github/workflows/deploy-production.yml` to apply D1 schema/migrations safely on deploy, and ensure `npm run dev` (`BREVLY_FIXTURES=1`) works cleanly with local Wrangler D1/R2 state.
 
@@ -43,17 +43,17 @@
 
 ### Phase 1: Spike & Governance
 
-- [ ] Author `docs/adr/0007-emdash-cms-editorial-persistence.md` and update `docs/CONSTITUTION.md` + `AGENTS.md` to permit `@astrojs/react` strictly for `/_emdash/admin`.
-- [ ] Add a repo guard script (wired into `npm run check`) that rejects `.tsx`/`.jsx` files and React imports in `src/` outside EmDash integration config.
-- [ ] Run an isolated compatibility spike installing `emdash`, `@emdash-cms/cloudflare`, `@astrojs/react`, `react`, and `react-dom` against `astro@^7.4` and `@astrojs/cloudflare@^14.4`; verify `npm run build`, local Wrangler D1/R2, `/_emdash/admin`, and `Contributor` visibility/RBAC behavior.
+- [x] Author `docs/adr/0007-emdash-cms-editorial-persistence.md` and update `docs/CONSTITUTION.md` + `AGENTS.md` to permit `@astrojs/react` strictly for `/_emdash/admin`.
+- [x] Add a repo guard script (wired into `npm run check`) that rejects `.tsx`/`.jsx` files and React imports in `src/` outside EmDash integration config.
+- [x] Run an isolated compatibility spike installing `emdash`, `@emdash-cms/cloudflare`, `@astrojs/react`, `react`, and `react-dom` against `astro@^7.4` and `@astrojs/cloudflare@^14.4`; verify `npm run build`, local Wrangler D1/R2, `/_emdash/admin`, and `Contributor` visibility/RBAC behavior.
 
 ### Phase 2: Worker, Bindings & CI/CD
 
-- [ ] Provision Cloudflare D1 databases and R2 buckets for `prod` (`ws-rbelby`) and `dev` (`ws-rbelby-dev`) and configure `wrangler.jsonc` (`DB`, `MEDIA`, `triggers.crons`, `"main": "./src/worker.ts"`).
-- [ ] Create `src/worker.ts` wrapping `@emdash-cms/cloudflare/worker` and configure `astro.config.mjs` (`output: 'server'`, `react()`, `emdash(...)`, sitemap exclusion for `/_emdash`).
-- [ ] Disallow `/_emdash/` in `src/pages/robots.txt.ts`.
+- [ ] Provision Cloudflare D1, KV, and R2 resources (`rd-store`, `rd-cache`, `rd-media` for `ws-rbelby` and `rd-store-dev`, `rd-cache-dev`, `rd-media-dev` for `ws-rbelby-dev`) and configure `wrangler.jsonc` (`DB`, `KV`, `MEDIA`, `triggers.crons`, `"main": "./src/worker.ts"`).
+- [x] Create `src/worker.ts` wrapping `@emdash-cms/cloudflare/worker` and configure `astro.config.mjs` (`output: 'server'`, `react()`, `emdash(...)`, sitemap exclusion for `/_emdash`).
+- [x] Disallow `/_emdash/` in `src/pages/robots.txt.ts`.
 - [ ] Update `.github/workflows/deploy-preview.yml` and `.github/workflows/deploy-production.yml` to apply D1 schema/migrations safely on deploy and confirm `npm run dev` (`BREVLY_FIXTURES=1`) works without remote secrets.
-- [ ] `npm run format`, `npm run check`, `npm run tests`, and `npm run build` pass.
+- [x] `npm run format`, `npm run check`, `npm run tests`, and `npm run build` pass.
 
 ---
 
@@ -61,7 +61,7 @@
 
 - Scheduled for the next improvement wave after launching `rbel.by` in its current state and completing active Brevly work.
 - Open grilling topics before building (`/grill-me`):
-  1. D1 and R2 resource naming conventions (`ws-rbelby-*`).
+  1. D1, KV, and R2 resource naming conventions (`rd-store`, `rd-cache`, `rd-media` and `*-dev`; Worker stays `ws-rbelby` / `ws-rbelby-dev`).
   2. Initial authentication setup for admins/editors (Passkeys + manual invite links vs Google/GitHub OAuth vs Cloudflare Access).
   3. Outbound email provider timing (deferred to `0027` vs configured in `0043`).
   4. Keeping `EmDashRoom` live co-editing Durable Objects disabled initially unless collaborative editing is needed.

@@ -160,8 +160,16 @@ describe('resolveLegacyRedirect', () => {
     });
   });
 
-  it('ignores static assets, Astro internal endpoints, and non-root paths', () => {
+  it('ignores static assets, Astro/EmDash internal endpoints, and non-root paths', () => {
     expect(resolveLegacyRedirect('/_astro/app.js')).toBeNull();
+    expect(resolveLegacyRedirect('/_emdash')).toBeNull();
+    expect(resolveLegacyRedirect('/_emdash/')).toBeNull();
+    expect(resolveLegacyRedirect('/_emdash/admin')).toBeNull();
+    expect(resolveLegacyRedirect('/_emdash/api/mcp')).toBeNull();
+    expect(
+      resolveLegacyRedirect('/.well-known/oauth-protected-resource')
+    ).toBeNull();
+    expect(resolveCanonicalRedirect('/_emdash/admin/')).toBeNull();
     expect(resolveLegacyRedirect('/_server-islands/NextStarts')).toBeNull();
     expect(resolveLegacyRedirect('/_image?href=/foo.png')).toBeNull();
     expect(resolveLegacyRedirect('/images/hero.jpg')).toBeNull();
