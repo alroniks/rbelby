@@ -915,7 +915,7 @@ describe('Directory events — 5-step priority state, filtering & cold outage', 
 
     const all = await listDirectoryEvents(
       { locale: 'en', now },
-      { isProd: true, transport }
+      { isProd: true, transport, externalClubs: [], externalEvents: [] }
     );
 
     expect(
