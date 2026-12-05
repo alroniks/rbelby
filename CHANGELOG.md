@@ -1,5 +1,16 @@
 # rbelby
 
+## 0.11.0
+
+### Minor Changes
+
+- 477c822: **Add Search Console redirect, status, and snippet optimizations** (#237)
+
+### Patch Changes
+
+- 5551916: **Bootstrap EmDash CMS foundation on Cloudflare D1, KV, and R2** (#233)
+- 54fe2e9: **Show warning badge on unlinked external events and fests** (#239)
+
 ## 0.10.1
 
 ### Patch Changes
