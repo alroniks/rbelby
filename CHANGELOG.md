@@ -1,5 +1,12 @@
 # rbelby
 
+## 0.10.1
+
+### Patch Changes
+
+- 13efd5a: **Fix prerendered Learn pages emitting self-redirect HTML stubs** (#234)
+- c2ff415: **Import full 2027 Belarusian ACP calendar and clubs into external directory** (#235)
+
 ## 0.10.0
 
 ### Minor Changes
