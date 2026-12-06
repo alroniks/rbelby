@@ -38,7 +38,7 @@ import {
   buildAlternateUrls,
   buildCollectionPageJsonLd,
   buildSportsEventSummaryJsonLd,
-  hasIndexBlockingQueryParams,
+  resolveQueryRobotsDirective,
   serializeJsonLd,
 } from '../../lib/seo';
 import Breadcrumbs from '../common/Breadcrumbs.astro';
@@ -178,15 +178,12 @@ const alternateUrls = event
 
 const eventPath = event ? translatePath(`/events/${event.id}`, locale) : '';
 const eventUrl = event ? new URL(eventPath, origin).href : '';
-const robotsDirective = hasIndexBlockingQueryParams(Astro.url.searchParams, [
+const robotsDirective = resolveQueryRobotsDirective(Astro.url.searchParams, [
   'track',
   'status',
   'club',
   'q',
-  'page',
-])
-  ? 'noindex, nofollow'
-  : undefined;
+]);
 
 const clubName = event ? event.clubInfo?.name || event.club : undefined;
 const dateSummary =

@@ -79,7 +79,6 @@ export const FACET_FILTER_QUERY_KEYS = [
   'track',
   'status',
   'club',
-  'page',
 ] as const;
 
 export const PUBLIC_ISLAND_CACHE_CONTROL =
@@ -94,6 +93,20 @@ export function hasIndexBlockingQueryParams(
   keys: readonly string[]
 ): boolean {
   return keys.some((key) => searchParams.has(key));
+}
+
+/** Resolves the query-driven robots directive (`noindex, nofollow` for facets/search, `noindex, follow` for pure pagination). */
+export function resolveQueryRobotsDirective(
+  searchParams: URLSearchParams,
+  filterKeys: readonly string[] = FACET_FILTER_QUERY_KEYS
+): string | undefined {
+  if (hasIndexBlockingQueryParams(searchParams, filterKeys)) {
+    return 'noindex, nofollow';
+  }
+  if (searchParams.has('page')) {
+    return 'noindex, follow';
+  }
+  return undefined;
 }
 
 /** Returns `true` when the request carries a CMS/session/auth cookie that must bypass public edge HTML caching. */

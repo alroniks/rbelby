@@ -29,6 +29,7 @@ import {
   PUBLIC_ISLAND_CACHE_CONTROL,
   resolveDefaultOgImageUrl,
   resolvePublicEdgeCacheControl,
+  resolveQueryRobotsDirective,
   resolveRobotsDirective,
   serializeInlineJson,
   serializeJsonLd,
@@ -375,21 +376,43 @@ describe('robots.txt endpoint', () => {
       [
         'User-agent: *',
         'Allow: /',
+        'Allow: /_server-islands/',
         'Disallow: /_emdash/',
-        'Disallow: /_server-islands/',
         'Disallow: /dev/',
         'Disallow: /be/dev/',
         'Disallow: /en/dev/',
         'Disallow: /search',
         'Disallow: /be/search',
         'Disallow: /en/search',
-        ...FACET_FILTER_QUERY_KEYS.map((key) => `Disallow: /*?*${key}=`),
+        ...FACET_FILTER_QUERY_KEYS.flatMap((key) => [
+          `Disallow: /*?${key}=`,
+          `Disallow: /*&${key}=`,
+        ]),
         '',
         'Sitemap: https://rbel.by/sitemap-index.xml',
         'Sitemap: https://rbel.by/sitemap-live.xml',
         '',
       ].join('\n')
     );
+
+    expect(FACET_FILTER_QUERY_KEYS).not.toContain('page');
+    expect(
+      resolveQueryRobotsDirective(new URLSearchParams(''))
+    ).toBeUndefined();
+    expect(resolveQueryRobotsDirective(new URLSearchParams('page=2'))).toBe(
+      'noindex, follow'
+    );
+    expect(
+      resolveQueryRobotsDirective(new URLSearchParams('distance=200'))
+    ).toBe('noindex, nofollow');
+    expect(
+      resolveQueryRobotsDirective(new URLSearchParams('track=200&page=2'), [
+        'track',
+        'status',
+        'club',
+        'q',
+      ])
+    ).toBe('noindex, nofollow');
 
     const response = await getRobotsTxt({
       site: new URL('https://rbel.by'),

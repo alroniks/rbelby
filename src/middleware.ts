@@ -4,12 +4,11 @@ import {
   resolveMiddlewareRedirect,
 } from './lib/redirects';
 import {
-  FACET_FILTER_QUERY_KEYS,
-  hasIndexBlockingQueryParams,
   isEdgeCacheLookupEligible,
   isEdgeCacheStoreEligible,
   isNoindexInternalPath,
   resolvePublicEdgeCacheControl,
+  resolveQueryRobotsDirective,
 } from './lib/seo';
 
 interface WorkersCacheStorage {
@@ -72,11 +71,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
       ? currentRobots !== 'noindex'
         ? 'noindex'
         : undefined
-      : hasIndexBlockingQueryParams(
-            context.url.searchParams,
-            FACET_FILTER_QUERY_KEYS
-          ) && !currentRobots
-        ? 'noindex, nofollow'
+      : !currentRobots
+        ? resolveQueryRobotsDirective(context.url.searchParams)
         : undefined;
 
   const edgeCacheControl = resolvePublicEdgeCacheControl({
