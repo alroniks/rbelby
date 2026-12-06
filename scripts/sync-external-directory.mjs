@@ -971,6 +971,33 @@ function getEntryIdentityKey(entry) {
   return entry.id ?? entry.slug ?? entry;
 }
 
+function countByKey(items, keyFn) {
+  const counts = new Map();
+  for (const item of items) {
+    const key = keyFn(item);
+    if (!key) continue;
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  return counts;
+}
+
+function getSameDateNameKey(data) {
+  const club = cleanOptionalText(data?.club_acp_code);
+  const dateStart = cleanOptionalText(data?.date_start);
+  const type = cleanOptionalText(data?.type);
+  const nameSlug = cyrillicToLatinSlug(data?.name || '');
+  if (!club || !dateStart || !type || !nameSlug) return undefined;
+  return `${club}|${dateStart}|${type}|${nameSlug}`;
+}
+
+function getScopedUrlKey(data, field) {
+  const club = cleanOptionalText(data?.club_acp_code);
+  const seasonYear = Number(data?.season_year);
+  const url = cleanOptionalText(data?.[field]);
+  if (!club || !Number.isFinite(seasonYear) || !url) return undefined;
+  return `${club}|${seasonYear}|${url}`;
+}
+
 export function reconcileSheetEvents(sheetEvents, existingEvents) {
   const eligibleExisting = existingEvents
     .filter((entry) => {
@@ -996,6 +1023,23 @@ export function reconcileSheetEvents(sheetEvents, existingEvents) {
   const matchedByEvent = new Map();
   const claimedIds = new Set();
 
+  const sheetSameDateNameCounts = countByKey(orderedSheet, getSameDateNameKey);
+  const existingSameDateNameCounts = countByKey(eligibleExisting, (entry) =>
+    getSameDateNameKey(entry?.data)
+  );
+  const sheetAnnouncementCounts = countByKey(orderedSheet, (ev) =>
+    getScopedUrlKey(ev, 'announcement_url')
+  );
+  const existingAnnouncementCounts = countByKey(eligibleExisting, (entry) =>
+    getScopedUrlKey(entry?.data, 'announcement_url')
+  );
+  const sheetResultsCounts = countByKey(orderedSheet, (ev) =>
+    getScopedUrlKey(ev, 'results_url')
+  );
+  const existingResultsCounts = countByKey(eligibleExisting, (entry) =>
+    getScopedUrlKey(entry?.data, 'results_url')
+  );
+
   function runPass(predicate) {
     for (const sheetEv of orderedSheet) {
       if (matchedByEvent.has(sheetEv)) continue;
@@ -1015,50 +1059,73 @@ export function reconcileSheetEvents(sheetEvents, existingEvents) {
     }
   }
 
+  // Pass 1: exact same-date ride identity or exact slug.
   runPass((sheetEv, entry) => {
     const data = entry.data ?? {};
     const entryDate = cleanOptionalText(data.date_start);
-    const sheetBase = buildEventIdentityBase(sheetEv);
-    const entryBase = buildEventIdentityBase(data);
-    if (entryDate === sheetEv.date_start && entryBase === sheetBase) {
-      return true;
-    }
-    if (sheetEv.slug && entry.slug === sheetEv.slug) {
-      return true;
-    }
-    const sheetNameSlug = cyrillicToLatinSlug(sheetEv.name);
-    const entryNameSlug = cyrillicToLatinSlug(data.name || '');
-    return (
+    if (
       entryDate === sheetEv.date_start &&
-      Boolean(sheetNameSlug) &&
-      entryNameSlug === sheetNameSlug
-    );
+      buildEventIdentityBase(data) === buildEventIdentityBase(sheetEv)
+    ) {
+      return true;
+    }
+    return Boolean(sheetEv.slug) && entry.slug === sheetEv.slug;
   });
 
+  // Pass 2: persistent source_key across date/title edits.
   runPass((sheetEv, entry) => {
     const sheetSourceKey = cleanOptionalText(sheetEv.source_key);
     if (!sheetSourceKey) return false;
     return cleanOptionalText(entry.data?.source_key) === sheetSourceKey;
   });
 
+  // Pass 3: date-agnostic ride identity (season, club, type, distances, normalized name).
+  runPass(
+    (sheetEv, entry) =>
+      buildEventIdentityBase(entry.data) === buildEventIdentityBase(sheetEv)
+  );
+
+  // Pass 4: unambiguous same-date + same-type + same normalized name (e.g. distance edited in place).
+  runPass((sheetEv, entry) => {
+    const sheetKey = getSameDateNameKey(sheetEv);
+    const entryKey = getSameDateNameKey(entry.data);
+    return Boolean(
+      sheetKey &&
+      entryKey === sheetKey &&
+      sheetSameDateNameCounts.get(sheetKey) === 1 &&
+      existingSameDateNameCounts.get(entryKey) === 1
+    );
+  });
+
+  // Pass 5: unambiguous ride-specific URL fallback with matching season, type, and distances.
   runPass((sheetEv, entry) => {
     const data = entry.data ?? {};
     if (Number(data.season_year) !== Number(sheetEv.season_year)) {
       return false;
     }
-    const sheetAnnouncement = cleanOptionalText(sheetEv.announcement_url);
-    const sheetResults = cleanOptionalText(sheetEv.results_url);
+    if (cleanOptionalText(data.type) !== cleanOptionalText(sheetEv.type)) {
+      return false;
+    }
+    if (!stableFieldEqual(data.distances_km, sheetEv.distances_km)) {
+      return false;
+    }
+    const resKey = getScopedUrlKey(sheetEv, 'results_url');
+    if (
+      resKey &&
+      getScopedUrlKey(data, 'results_url') === resKey &&
+      sheetResultsCounts.get(resKey) === 1 &&
+      existingResultsCounts.get(resKey) === 1
+    ) {
+      return true;
+    }
+    const annKey = getScopedUrlKey(sheetEv, 'announcement_url');
     return Boolean(
-      (sheetAnnouncement &&
-        cleanOptionalText(data.announcement_url) === sheetAnnouncement) ||
-      (sheetResults && cleanOptionalText(data.results_url) === sheetResults)
+      annKey &&
+      getScopedUrlKey(data, 'announcement_url') === annKey &&
+      sheetAnnouncementCounts.get(annKey) === 1 &&
+      existingAnnouncementCounts.get(annKey) === 1
     );
   });
-
-  runPass(
-    (sheetEv, entry) =>
-      buildEventIdentityBase(entry.data) === buildEventIdentityBase(sheetEv)
-  );
 
   return matchedByEvent;
 }

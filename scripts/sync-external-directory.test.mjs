@@ -288,6 +288,116 @@ describe('Google Sheet external directory sync helpers', () => {
     expect(rescheduledMerge.data.source_key).toBe(juneEvent.source_key);
   });
 
+  it('prefers ride identity over shared announcement URLs and requires unambiguous ride-level URL matches', () => {
+    const header =
+      'День,Месяц,Дата,КМ,Клуб,Город,Инициатор,е-адрес,Наименование,Анонс,Омологации,Трек,Комментарий,,,,';
+    const sharedExisting = [
+      {
+        id: 'evt-versta-600',
+        slug: '2027-poezdka-po-oblasti',
+        data: {
+          club_acp_code: '520010',
+          name: 'Поездка по области',
+          season_year: 2027,
+          type: 'brevet',
+          distances_km: ['600'],
+          date_start: '2027-06-19',
+          announcement_url: 'http://versta.by/brevets.html',
+          track_url: 'https://nakarte.me/#600',
+        },
+      },
+      {
+        id: 'evt-versta-200',
+        slug: '2027-osvejskij',
+        data: {
+          club_acp_code: '520010',
+          name: 'Освейский',
+          season_year: 2027,
+          type: 'brevet',
+          distances_km: ['200'],
+          date_start: '2027-07-31',
+          announcement_url: 'http://versta.by/brevets.html',
+          track_url: 'https://nakarte.me/#200',
+        },
+      },
+    ];
+
+    // 1. Both rides move by 1 day without source_key while sharing versta.by URL:
+    // strong ride identity matches each ride to its own record (no 200 <-> 600 cross-match).
+    const movedSheet = parseSheetRows(
+      parseCsvText(
+        [
+          header,
+          'Вс,06,20.06.2027,600,BY520010,Новополоцк,,,Поездка по области,http://versta.by/brevets.html,,,,,,,',
+          'Вс,08,01.08.2027,200,BY520010,Новополоцк,,,Освейский,http://versta.by/brevets.html,,,,,,,',
+        ].join('\n')
+      )
+    );
+    const movedMatches = reconcileSheetEvents(movedSheet, sharedExisting);
+    const moved600 = movedSheet.find((ev) => ev.distances_km.includes('600'));
+    const moved200 = movedSheet.find((ev) => ev.distances_km.includes('200'));
+    expect(movedMatches.get(moved600)?.id).toBe('evt-versta-600');
+    expect(movedMatches.get(moved200)?.id).toBe('evt-versta-200');
+
+    // 2. When shared-URL rides are both moved and renamed, neither falsely claims via the shared URL.
+    const renamedMovedSheet = parseSheetRows(
+      parseCsvText(
+        [
+          header,
+          'Вс,06,20.06.2027,600,BY520010,Новополоцк,,,Новый маршрут 600,http://versta.by/brevets.html,,,,,,,',
+          'Вс,08,01.08.2027,200,BY520010,Новополоцк,,,Новый маршрут 200,http://versta.by/brevets.html,,,,,,,',
+        ].join('\n')
+      )
+    );
+    const renamedMovedMatches = reconcileSheetEvents(
+      renamedMovedSheet,
+      sharedExisting
+    );
+    expect(renamedMovedMatches.size).toBe(0);
+
+    // 3. A unique ride-specific URL matches when rescheduled & renamed only if type and distances also match.
+    const uniqueExisting = [
+      {
+        id: 'evt-unique-200',
+        slug: '2027-poehali-200',
+        data: {
+          club_acp_code: '520001',
+          name: 'Старое название',
+          season_year: 2027,
+          type: 'brevet',
+          distances_km: ['200'],
+          date_start: '2027-04-10',
+          announcement_url: 'https://poehali.net/event/1111/',
+        },
+      },
+    ];
+    const matchingDistSheet = parseSheetRows(
+      parseCsvText(
+        [
+          header,
+          'Сб,04,17.04.2027,200,BY520001,Минск,,,Новое название,https://poehali.net/event/1111/,,,,,,,',
+        ].join('\n')
+      )
+    );
+    expect(
+      reconcileSheetEvents(matchingDistSheet, uniqueExisting).get(
+        matchingDistSheet[0]
+      )?.id
+    ).toBe('evt-unique-200');
+
+    const mismatchedDistSheet = parseSheetRows(
+      parseCsvText(
+        [
+          header,
+          'Сб,04,17.04.2027,600,BY520001,Минск,,,Новое название,https://poehali.net/event/1111/,,,,,,,',
+        ].join('\n')
+      )
+    );
+    expect(reconcileSheetEvents(mismatchedDistSheet, uniqueExisting).size).toBe(
+      0
+    );
+  });
+
   it('performs non-destructive merges unless overwrite is enabled', () => {
     const incoming = {
       club_acp_code: '520001',
