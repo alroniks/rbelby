@@ -6,9 +6,11 @@ import {
   type PublicEvent,
 } from '../brevly';
 import {
+  CITY_ALIAS_GROUPS,
   INTL_LOCALE,
   MS_PER_DAY,
   distanceBandToRange,
+  foldSearchText,
   getMinskIsoDate,
   getMinskTodayUtcMs,
   parseIsoDateUtc,
@@ -427,6 +429,468 @@ export async function listDirectoryClubs(
   };
 }
 
+const GENERIC_RIDE_TITLE_TOKENS = new Set([
+  'brevet',
+  'бревет',
+  'брэвет',
+  'brm',
+  'lrm',
+  'acp',
+  'audax',
+  'fest',
+  'фест',
+  'фэст',
+  'fleche',
+  'флеш',
+  'флэш',
+  'km',
+  'км',
+  'k',
+  'copy',
+  'external',
+  'brevly',
+]);
+
+const GENERIC_PLACE_TOKENS = new Set([
+  'старт',
+  'start',
+  'финиш',
+  'finish',
+  'команд',
+  'команды',
+  'кп',
+  'cp',
+]);
+
+function toRideDistanceBucket(km: number): string | undefined {
+  const rounded = Math.round(km);
+  if (!Number.isFinite(rounded) || rounded <= 0) return undefined;
+  if (rounded >= 1550) return `lrm-${Math.floor((rounded + 50) / 200) * 200}`;
+  if (rounded >= 1350) return 'lrm-1400';
+  if (rounded >= 1195) return 'lrm-1200';
+  if (rounded >= 995) return 'brm-1000';
+  if (rounded >= 595) return 'brm-600';
+  if (rounded >= 395) return 'brm-400';
+  if (rounded >= 295) return 'brm-300';
+  if (rounded >= 195) return 'brm-200';
+  return `sub-${rounded}`;
+}
+
+function areDistanceBucketsCompatible(a: string, b: string): boolean {
+  if (a === b) return true;
+  if (a.startsWith('sub-') && b.startsWith('sub-')) {
+    return Math.abs(Number(a.slice(4)) - Number(b.slice(4))) <= 9;
+  }
+  return false;
+}
+
+function extractRideTitleTokens(raw?: string): string[] {
+  if (!raw) return [];
+  const words = foldSearchText(raw).match(/[\p{L}\p{N}]+/gu) ?? [];
+  return words.filter(
+    (word) =>
+      word.length >= 2 &&
+      !/^\d+$/.test(word) &&
+      !/^[bб]\d+$/.test(word) &&
+      !GENERIC_RIDE_TITLE_TOKENS.has(word)
+  );
+}
+
+function doRideTitlesMatch(
+  brevlyTitles: readonly (string | undefined)[],
+  externalTitles: readonly (string | undefined)[]
+): boolean {
+  const bSets = brevlyTitles
+    .map((title) => new Set(extractRideTitleTokens(title)))
+    .filter((set) => set.size > 0);
+  const eSets = externalTitles
+    .map((title) => new Set(extractRideTitleTokens(title)))
+    .filter((set) => set.size > 0);
+  if (bSets.length === 0 || eSets.length === 0) return false;
+
+  for (const bSet of bSets) {
+    for (const eSet of eSets) {
+      const shared = [...bSet].filter((token) => eSet.has(token));
+      if (
+        shared.some((token) => token.length >= 3) &&
+        shared.length / Math.min(bSet.size, eSet.size) >= 0.6
+      ) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+function normalizePlaceKey(raw?: string): string | undefined {
+  if (!raw) return undefined;
+  const cleaned = foldSearchText(raw).replace(/\(.*?\)/g, ' ');
+  const tokens = (cleaned.match(/[\p{L}\p{N}]+/gu) ?? []).filter(
+    (token) => token.length >= 2 && !GENERIC_PLACE_TOKENS.has(token)
+  );
+  if (tokens.length === 0) return undefined;
+
+  for (const token of tokens) {
+    for (const [cityKey, aliases] of CITY_ALIAS_GROUPS) {
+      if (aliases.some((alias) => foldSearchText(alias) === token)) {
+        return `city:${cityKey}`;
+      }
+    }
+  }
+  return tokens[0];
+}
+
+function doStartPlacesMatch(
+  brevlyPlaces: readonly (string | undefined)[],
+  externalPlace?: string
+): boolean {
+  const extKey = normalizePlaceKey(externalPlace);
+  if (!extKey) return false;
+  return brevlyPlaces.some((place) => normalizePlaceKey(place) === extKey);
+}
+
+interface BrevlyRideSlot {
+  key: string;
+  bucket: string;
+  titles: string[];
+  startPlaces: string[];
+}
+
+interface SlotAssignment {
+  slotKeys: string[];
+  totalScore: number;
+}
+
+function findBestSlotAssignment(
+  ext: ExternalEvent,
+  requiredBuckets: readonly string[],
+  availableSlots: readonly BrevlyRideSlot[]
+): SlotAssignment | undefined {
+  if (requiredBuckets.length === 0) return undefined;
+
+  const candidatesPerBucket = requiredBuckets.map((reqBucket) =>
+    availableSlots
+      .filter((slot) => areDistanceBucketsCompatible(slot.bucket, reqBucket))
+      .map((slot) => ({
+        slot,
+        score:
+          (doRideTitlesMatch(slot.titles, [ext.name, ext.nameEn]) ? 4 : 0) +
+          (doStartPlacesMatch(slot.startPlaces, ext.startPlace) ? 2 : 0),
+      }))
+      .sort((a, b) => b.score - a.score || a.slot.key.localeCompare(b.slot.key))
+  );
+
+  if (candidatesPerBucket.some((list) => list.length === 0)) {
+    return undefined;
+  }
+
+  let best: SlotAssignment | undefined;
+  const usedKeys = new Set<string>();
+  const chosenKeys: string[] = [];
+
+  function search(idx: number, scoreSum: number): void {
+    if (idx === candidatesPerBucket.length) {
+      if (!best || scoreSum > best.totalScore) {
+        best = { slotKeys: [...chosenKeys], totalScore: scoreSum };
+      }
+      return;
+    }
+    for (const candidate of candidatesPerBucket[idx]) {
+      if (usedKeys.has(candidate.slot.key)) continue;
+      usedKeys.add(candidate.slot.key);
+      chosenKeys.push(candidate.slot.key);
+      search(idx + 1, scoreSum + candidate.score);
+      chosenKeys.pop();
+      usedKeys.delete(candidate.slot.key);
+    }
+  }
+
+  search(0, 0);
+  return best;
+}
+
+function collectSuppressedExternalSlugs(
+  brevlyEvents: readonly BrevlyDirectoryEvent[],
+  externalEvents: readonly ExternalEvent[]
+): Set<string> {
+  const suppressed = new Set<string>();
+  const brevlyGroups = new Map<string, BrevlyDirectoryEvent[]>();
+  const externalGroups = new Map<string, ExternalEvent[]>();
+
+  for (const be of brevlyEvents) {
+    if (!be.clubAcpCode || !be.dateStart || be.type === 'cycling') continue;
+    const key = `${be.clubAcpCode}|${be.dateStart}|${be.type}`;
+    const list = brevlyGroups.get(key);
+    if (list) list.push(be);
+    else brevlyGroups.set(key, [be]);
+  }
+
+  for (const ev of externalEvents) {
+    if (!ev.clubAcpCode || ev.type === 'cycling') continue;
+    const key = `${ev.clubAcpCode}|${ev.dateStart}|${ev.type}`;
+    const list = externalGroups.get(key);
+    if (list) list.push(ev);
+    else externalGroups.set(key, [ev]);
+  }
+
+  for (const [key, groupBrevly] of brevlyGroups) {
+    const groupExternal = externalGroups.get(key);
+    if (!groupExternal || groupExternal.length === 0) continue;
+
+    const groupType = groupBrevly[0].type;
+
+    if (groupType === 'fleche') {
+      const bItems = groupBrevly.map((be) => ({
+        be,
+        titles: [be.name, ...be.event.tracks.map((t) => t.name)],
+        startPlaces: be.event.tracks.map((t) =>
+          t.controls[0]?.distanceKm === 0 ? t.controls[0]?.name : undefined
+        ),
+      }));
+      const claimedBrevly = new Set<string>();
+      const claimedExternal = new Set<string>();
+
+      const scoredPairs = bItems
+        .flatMap((bItem) =>
+          groupExternal.map((ext) => ({
+            bId: bItem.be.id,
+            extSlug: ext.slug,
+            score:
+              (doRideTitlesMatch(bItem.titles, [ext.name, ext.nameEn])
+                ? 4
+                : 0) +
+              (doStartPlacesMatch(bItem.startPlaces, ext.startPlace) ? 2 : 0),
+          }))
+        )
+        .filter((pair) => pair.score > 0)
+        .sort(
+          (a, b) =>
+            b.score - a.score ||
+            a.bId.localeCompare(b.bId) ||
+            a.extSlug.localeCompare(b.extSlug)
+        );
+
+      for (const pair of scoredPairs) {
+        if (claimedBrevly.has(pair.bId) || claimedExternal.has(pair.extSlug)) {
+          continue;
+        }
+        claimedBrevly.add(pair.bId);
+        claimedExternal.add(pair.extSlug);
+        suppressed.add(pair.extSlug);
+      }
+
+      const remainingBrevlyCount = bItems.length - claimedBrevly.size;
+      const remainingExternal = groupExternal.filter(
+        (ext) => !claimedExternal.has(ext.slug)
+      );
+      if (remainingBrevlyCount >= remainingExternal.length) {
+        for (const ext of remainingExternal) {
+          suppressed.add(ext.slug);
+        }
+      }
+      continue;
+    }
+
+    // Group type is 'brevet' or 'fest'.
+    const claimedExternal = new Set<string>();
+    const zeroTrackBrevly: BrevlyDirectoryEvent[] = [];
+    const trackedBrevly: BrevlyDirectoryEvent[] = [];
+
+    for (const be of groupBrevly) {
+      const hasBucket = be.event.tracks.some(
+        (track) => toRideDistanceBucket(track.distanceKm) !== undefined
+      );
+      if (hasBucket) trackedBrevly.push(be);
+      else zeroTrackBrevly.push(be);
+    }
+
+    // Pass 0: zero-track Brevly events can only suppress an external ride with matching title.
+    if (zeroTrackBrevly.length > 0) {
+      const claimedZeroBrevly = new Set<string>();
+      const zeroPairs = zeroTrackBrevly
+        .flatMap((be) =>
+          groupExternal
+            .filter((ext) =>
+              doRideTitlesMatch([be.name], [ext.name, ext.nameEn])
+            )
+            .map((ext) => ({
+              bId: be.id,
+              extSlug: ext.slug,
+              score: 4,
+            }))
+        )
+        .sort(
+          (a, b) =>
+            b.score - a.score ||
+            a.bId.localeCompare(b.bId) ||
+            a.extSlug.localeCompare(b.extSlug)
+        );
+
+      for (const pair of zeroPairs) {
+        if (
+          claimedZeroBrevly.has(pair.bId) ||
+          claimedExternal.has(pair.extSlug)
+        ) {
+          continue;
+        }
+        claimedZeroBrevly.add(pair.bId);
+        claimedExternal.add(pair.extSlug);
+        suppressed.add(pair.extSlug);
+      }
+    }
+
+    // Build deduplicated (be.id, distanceBucket) slots so multiple variant tracks of the same
+    // distance on one Brevly event cannot spill over to suppress a second unrelated club ride.
+    const slotMap = new Map<
+      string,
+      {
+        key: string;
+        bucket: string;
+        titles: Set<string>;
+        startPlaces: Set<string>;
+      }
+    >();
+    for (const be of trackedBrevly) {
+      for (const track of be.event.tracks) {
+        const bucket = toRideDistanceBucket(track.distanceKm);
+        if (!bucket) continue;
+        const slotKey = `${be.id}|${bucket}`;
+        let entry = slotMap.get(slotKey);
+        if (!entry) {
+          entry = {
+            key: slotKey,
+            bucket,
+            titles: new Set<string>([be.name]),
+            startPlaces: new Set<string>(),
+          };
+          slotMap.set(slotKey, entry);
+        }
+        if (track.name) entry.titles.add(track.name);
+        if (track.controls[0]?.distanceKm === 0 && track.controls[0]?.name) {
+          entry.startPlaces.add(track.controls[0].name);
+        }
+      }
+    }
+
+    const unclaimedSlots = new Map<string, BrevlyRideSlot>(
+      [...slotMap.values()].map((entry) => [
+        entry.key,
+        {
+          key: entry.key,
+          bucket: entry.bucket,
+          titles: [...entry.titles],
+          startPlaces: [...entry.startPlaces],
+        },
+      ])
+    );
+
+    const extCandidates = groupExternal
+      .filter((ext) => !claimedExternal.has(ext.slug))
+      .map((ext) => ({
+        ext,
+        requiredBuckets: [
+          ...new Set(
+            ext.distancesKm
+              .map(toRideDistanceBucket)
+              .filter((bucket): bucket is string => Boolean(bucket))
+          ),
+        ],
+      }))
+      .filter((item) => item.requiredBuckets.length > 0);
+
+    // Pass 1: match by positive title/place affinity across required distance buckets.
+    const affinityRanked = extCandidates
+      .map((item) => ({
+        item,
+        assignment: findBestSlotAssignment(item.ext, item.requiredBuckets, [
+          ...unclaimedSlots.values(),
+        ]),
+      }))
+      .filter(
+        (
+          entry
+        ): entry is {
+          item: (typeof extCandidates)[number];
+          assignment: SlotAssignment;
+        } => Boolean(entry.assignment && entry.assignment.totalScore > 0)
+      )
+      .sort(
+        (a, b) =>
+          b.assignment.totalScore - a.assignment.totalScore ||
+          a.item.ext.slug.localeCompare(b.item.ext.slug)
+      );
+
+    for (const { item } of affinityRanked) {
+      if (claimedExternal.has(item.ext.slug)) continue;
+      const freshAssignment = findBestSlotAssignment(
+        item.ext,
+        item.requiredBuckets,
+        [...unclaimedSlots.values()]
+      );
+      if (!freshAssignment || freshAssignment.totalScore <= 0) continue;
+      for (const slotKey of freshAssignment.slotKeys) {
+        unclaimedSlots.delete(slotKey);
+      }
+      claimedExternal.add(item.ext.slug);
+      suppressed.add(item.ext.slug);
+    }
+
+    // Pass 2: unambiguous bucket-count fallback when remaining slots outnumber or match
+    // all remaining satisfiable external candidates for every required bucket.
+    let satisfiable = extCandidates
+      .filter(
+        (item) =>
+          !claimedExternal.has(item.ext.slug) &&
+          findBestSlotAssignment(item.ext, item.requiredBuckets, [
+            ...unclaimedSlots.values(),
+          ]) !== undefined
+      )
+      .sort((a, b) => a.ext.slug.localeCompare(b.ext.slug));
+
+    for (const item of [...satisfiable]) {
+      if (claimedExternal.has(item.ext.slug)) continue;
+      const currentSlots = [...unclaimedSlots.values()];
+      const isUnambiguous = item.requiredBuckets.every((reqBucket) => {
+        const compatibleSlots = currentSlots.filter((slot) =>
+          areDistanceBucketsCompatible(slot.bucket, reqBucket)
+        );
+        const competingExternals = satisfiable.filter(
+          (other) =>
+            !claimedExternal.has(other.ext.slug) &&
+            other.requiredBuckets.some((otherBucket) =>
+              compatibleSlots.some((slot) =>
+                areDistanceBucketsCompatible(slot.bucket, otherBucket)
+              )
+            )
+        );
+        return compatibleSlots.length >= competingExternals.length;
+      });
+      if (!isUnambiguous) continue;
+
+      const assignment = findBestSlotAssignment(
+        item.ext,
+        item.requiredBuckets,
+        currentSlots
+      );
+      if (!assignment) continue;
+      for (const slotKey of assignment.slotKeys) {
+        unclaimedSlots.delete(slotKey);
+      }
+      claimedExternal.add(item.ext.slug);
+      suppressed.add(item.ext.slug);
+      satisfiable = satisfiable.filter(
+        (other) =>
+          !claimedExternal.has(other.ext.slug) &&
+          findBestSlotAssignment(other.ext, other.requiredBuckets, [
+            ...unclaimedSlots.values(),
+          ]) !== undefined
+      );
+    }
+  }
+
+  return suppressed;
+}
+
 /**
  * Lists merged Brevly + external events sorted chronologically by `dateStart`.
  * Uses one region-wide `listEvents` RPC so `/calendar` filters execute in memory.
@@ -472,16 +936,12 @@ export async function listDirectoryEvents(
     }
   }
 
-  const hasBrevlyDuplicate = (ev: ExternalEvent): boolean => {
-    if (!ev.clubAcpCode) return false;
-    return brevlyEvents.some((be) => {
-      if (!be.clubAcpCode || be.clubAcpCode !== ev.clubAcpCode) return false;
-      if (be.dateStart !== ev.dateStart) return false;
-      if (be.type === ev.type) return true;
-      const extDistances = ev.distancesKm.map((km) => Math.round(km));
-      return extDistances.some((km) => be.distancesKm.includes(km));
-    });
-  };
+  // Disambiguate against the full external list before season/activeOnly filtering so
+  // completed/cancelled same-day rides still prevent false suppression of active siblings.
+  const suppressedExternalSlugs = collectSuppressedExternalSlugs(
+    brevlyEvents,
+    externalEventDefs
+  );
 
   const filteredExternal = externalEventDefs.filter((ev) => {
     if (params?.seasonYear !== undefined && ev.seasonYear !== params.seasonYear)
@@ -489,7 +949,7 @@ export async function listDirectoryEvents(
     if (params?.activeOnly && !isExternalEventActive(ev, minskTodayIso)) {
       return false;
     }
-    if (hasBrevlyDuplicate(ev)) {
+    if (suppressedExternalSlugs.has(ev.slug)) {
       return false;
     }
     return true;
