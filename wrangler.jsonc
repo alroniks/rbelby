@@ -31,7 +31,7 @@
     "BREVLY_API_URL": "https://brevly.app/api",
   },
   "triggers": {
-    "crons": ["* * * * *"],
+    "crons": [],
   },
   "d1_databases": [
     {

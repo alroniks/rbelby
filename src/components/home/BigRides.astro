@@ -8,6 +8,7 @@ import { ArrowLeft, ArrowRight } from '@lucide/astro';
 import { useTranslations } from '../../i18n/utils';
 import { getRegion, type BrevlyLocale } from '../../lib/brevly';
 import { listDirectoryEvents } from '../../lib/directory';
+import { PUBLIC_ISLAND_CACHE_CONTROL } from '../../lib/seo';
 import { getDefaultSeasonYear } from '../calendar/calendar-helpers';
 import EventCard from '../common/EventCard.astro';
 import SectionHeader from '../common/SectionHeader.astro';
@@ -25,6 +26,10 @@ const [eventsResult, regionResult] = await Promise.all([
   listDirectoryEvents({ locale: lang, now }),
   getRegion({ locale: lang }),
 ]);
+Astro.response.headers.set(
+  'Cache-Control',
+  eventsResult.brevlyAvailable ? PUBLIC_ISLAND_CACHE_CONTROL : 'no-store'
+);
 
 const seasonYear =
   regionResult.status === 'ok' && regionResult.data.seasonYear > 0

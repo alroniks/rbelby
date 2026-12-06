@@ -222,6 +222,8 @@ const openHref = buildCalendarHref(calendarPath, {
         return (
           <a
             href={chipHref}
+            rel="nofollow"
+            data-astro-prefetch="false"
             data-filter-control={`distance:${band}`}
             aria-label={formatMessage(t('calendar.finder.distance_km_label'), {
               km: label,
@@ -243,6 +245,8 @@ const openHref = buildCalendarHref(calendarPath, {
 
       <a
         href={weekendsHref}
+        rel="nofollow"
+        data-astro-prefetch="false"
         data-filter-control="weekends"
         aria-current={filters.weekends ? 'true' : undefined}
         class:list={[
@@ -265,6 +269,8 @@ const openHref = buildCalendarHref(calendarPath, {
 
       <a
         href={openHref}
+        rel="nofollow"
+        data-astro-prefetch="false"
         data-filter-control="open"
         aria-current={filters.open ? 'true' : undefined}
         class:list={[
@@ -295,6 +301,8 @@ const openHref = buildCalendarHref(calendarPath, {
           {activeFilters && (
             <a
               href={buildCalendarHref(calendarPath, { season: filters.season })}
+              rel="nofollow"
+              data-astro-prefetch="false"
               data-filter-control="reset"
               class="font-body text-brand-accent rounded-[4px] px-1 text-[13px] font-semibold underline-offset-4 hover:underline"
             >

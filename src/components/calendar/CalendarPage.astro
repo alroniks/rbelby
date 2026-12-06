@@ -84,7 +84,7 @@ const robotsDirective = hasIndexBlockingQueryParams(Astro.url.searchParams, [
   'big',
   'all',
 ])
-  ? 'noindex, follow'
+  ? 'noindex, nofollow'
   : undefined;
 const collectionJsonLdHtml = serializeJsonLd(
   buildCollectionPageJsonLd({

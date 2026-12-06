@@ -30,6 +30,8 @@ jobs:
         run: npm ci
 
       - name: Build Site
+        env:
+          ASTRO_KEY: ${{ secrets.ASTRO_KEY }}
         run: npm run build
 
       - name: Deploy Cloudflare Worker

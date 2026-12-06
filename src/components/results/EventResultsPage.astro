@@ -185,7 +185,7 @@ const robotsDirective = hasIndexBlockingQueryParams(Astro.url.searchParams, [
   'q',
   'page',
 ])
-  ? 'noindex, follow'
+  ? 'noindex, nofollow'
   : undefined;
 
 const clubName = event ? event.clubInfo?.name || event.club : undefined;

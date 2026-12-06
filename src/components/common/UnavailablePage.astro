@@ -28,6 +28,7 @@ const {
 
 const lang = explicitLang ?? getLangFromUrl(Astro.url, Astro.originPathname);
 const t = useTranslations(lang);
+Astro.response.headers.set('Cache-Control', 'no-store');
 ---
 
 <Layout title={title} description={description} noindex>

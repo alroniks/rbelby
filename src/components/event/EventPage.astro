@@ -178,7 +178,7 @@ if (result.kind === 'ok') {
   const robotsDirective = hasIndexBlockingQueryParams(Astro.url.searchParams, [
     'track',
   ])
-    ? 'noindex, follow'
+    ? 'noindex, nofollow'
     : undefined;
 
   const typeLabel =
