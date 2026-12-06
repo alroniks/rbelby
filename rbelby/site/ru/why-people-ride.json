@@ -21,40 +21,40 @@
   ],
   "proof": {
     "eyebrow": "Сезон 2026 в цифрах",
-    "heroValue": "412 350",
+    "heroValue": "176 500",
     "heroUnit": "КМ",
-    "heroContext": "Проехали вместе по дорогам Беларуси в 2026 году — больше 10 оборотов вокруг Земли, с омологацией Audax Club Parisien.",
+    "heroContext": "Проехали вместе по дорогам Беларуси в 2026 году — больше 4 оборотов вокруг Земли, с омологацией Audax Club Parisien.",
     "tiles": [
       {
-        "value": "1 148",
+        "value": "612",
         "label": "Омологированных финишей",
         "icon": "award"
       },
       {
-        "value": "386",
+        "value": "206",
         "label": "Активных рандоннёров",
         "icon": "users"
       },
       {
-        "value": "38",
+        "value": "83",
         "label": "Бреветов и фестов",
         "icon": "route"
       },
       {
-        "value": "6",
+        "value": "11",
         "label": "Клубов ACP в Беларуси",
         "icon": "shield"
       }
     ],
     "spread": {
       "bands": [
-        { "band": "200", "label": "200 км", "count": 612 },
-        { "band": "300", "label": "300 км", "count": 268 },
-        { "band": "400", "label": "400 км", "count": 142 },
-        { "band": "600", "label": "600 км", "count": 94 },
-        { "band": "1000+", "label": "1000+ км", "count": 32 }
+        { "band": "200", "label": "200 км", "count": 403 },
+        { "band": "300", "label": "300 км", "count": 101 },
+        { "band": "400", "label": "400 км", "count": 45 },
+        { "band": "600", "label": "600 км", "count": 41 },
+        { "band": "1000+", "label": "1000+ км", "count": 22 }
       ],
-      "summary": "1 148 финишей, 42 Суперрандоннёра"
+      "summary": "612 финишей, 29 Суперрандоннёров"
     }
   }
 }
