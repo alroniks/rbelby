@@ -19,6 +19,7 @@ import {
   formatEventStartParts,
   getEventDistances,
   getEventElevationLabel,
+  isNonAcpBrevet,
   toDirectoryEvent,
   type EventRowVariant,
 } from './event-helpers';
@@ -73,6 +74,7 @@ const detailText = includeDetails
 const presentation = resolveDirectoryEventPresentation(dirEvent, now, lang, t, {
   variant,
 });
+const nonAcp = isNonAcpBrevet(dirEvent);
 const statusLabel = presentation.status
   ? t(`status.${presentation.status}` as const)
   : undefined;
@@ -130,8 +132,13 @@ const elementProps: Record<string, unknown> = isInteractive
         {dirEvent.name}
       </HeadingTag>
 
-      {(pbpQualifier || (presentation.status && statusLabel)) && (
+      {(nonAcp || pbpQualifier || (presentation.status && statusLabel)) && (
         <div class="flex shrink-0 items-center gap-1.5">
+          {nonAcp && (
+            <span class="bg-surface-muted text-text-muted border-border-strong rounded-button font-body inline-flex h-[22px] items-center border px-2.5 text-[10px] leading-none font-extrabold tracking-[1px] whitespace-nowrap uppercase">
+              <span class="badge-text">{t('event.row.non_acp')}</span>
+            </span>
+          )}
           {pbpQualifier && (
             <span class="bg-brand-highlight text-brand-on-highlight rounded-button font-body inline-flex h-[22px] items-center px-2.5 text-[10px] leading-none font-extrabold tracking-[1px] whitespace-nowrap uppercase">
               <span class="badge-text">{t('event.row.pbp_qualifier')}</span>

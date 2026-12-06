@@ -13,7 +13,7 @@ Thank you for helping improve **[rbel.by](https://rbel.by)**! Contributions from
 
 Because `rbel.by` works alongside **[Brevly](https://brevly.app)**, content comes from two places:
 
-- **Open an issue or pull request here** for website bugs, search or calendar display issues, guide and translation improvements, and updates to Belarusian ACP clubs or rides organized outside Brevly (`rbelby/data/external-clubs.json` and `rbelby/data/external-events.json`).
+- **Open an issue or pull request here** for website bugs, search or calendar display issues, guide and translation improvements, and updates or corrections for Belarusian ACP clubs or rides organized outside Brevly (editors manage `external_clubs` and `external_events` directly in EmDash).
 - **Managed live on [Brevly](https://brevly.app):** Clubs that organize their rides on Brevly maintain their own dates, routes, registration windows, and official results there, and `rbel.by` shows them automatically. If you have a question about event registration or a specific ride protocol, contact the organizing club (or email [info@rbel.by](mailto:info@rbel.by) if you are unsure who to reach).
 
 ## Translations & Editorial Content (`RU` / `BE` / `EN`)

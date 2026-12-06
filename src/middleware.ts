@@ -3,6 +3,7 @@ import {
   isRetiredLegacyPath,
   resolveMiddlewareRedirect,
 } from './lib/redirects';
+import { isNoindexInternalPath } from './lib/seo';
 
 export const onRequest = defineMiddleware(async (context, next) => {
   const isStaticPrerender = import.meta.env.PROD && context.isPrerendered;
@@ -31,7 +32,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
     });
   }
   if (
-    context.url.pathname.startsWith('/_server-islands/') &&
+    isNoindexInternalPath(context.url.pathname) &&
     response.headers.get('X-Robots-Tag') !== 'noindex'
   ) {
     const headers = new Headers(response.headers);

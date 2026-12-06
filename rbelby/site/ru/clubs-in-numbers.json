@@ -1,33 +1,36 @@
 {
   "statsYear": 2026,
-  "ridersCount": "683",
-  "citiesCountFallback": 6,
+  "ridersCount": "206",
+  "citiesCountFallback": 9,
   "kilometres": {
     "title": "Километры за сезон 2026",
-    "subtitle": "По завершённым бреветам и фестам: 235 000 км вместе по дорогам Беларуси.",
+    "subtitle": "По завершённым бреветам и фестам: 176 500 км вместе по дорогам Беларуси.",
     "clubs": [
-      { "name": "Minsk Cycling Club", "km": 96000, "kmLabel": "96K км" },
-      { "name": "Siabry Randonneurs", "km": 61000, "kmLabel": "61K км" },
-      { "name": "Gomel Brevet Club", "km": 28000, "kmLabel": "28K км" },
-      { "name": "Hrodna Audax", "km": 22000, "kmLabel": "22K км" },
-      { "name": "Brest Randonneurs", "km": 19000, "kmLabel": "19K км" },
-      { "name": "Viciebsk Riders", "km": 9000, "kmLabel": "9K км" }
+      { "name": "Siabry Randonneurs", "km": 78100, "kmLabel": "78,1K км" },
+      { "name": "Versta", "km": 26100, "kmLabel": "26,1K км" },
+      { "name": "BBB - Vitebsk Randonneurs", "km": 21000, "kmLabel": "21K км" },
+      { "name": "Veloslonim", "km": 14400, "kmLabel": "14,4K км" },
+      { "name": "VeloGomel Randonneurs", "km": 12600, "kmLabel": "12,6K км" },
+      { "name": "ZaVeloBrest", "km": 10600, "kmLabel": "10,6K км" },
+      { "name": "Lida Randonneurs", "km": 5100, "kmLabel": "5,1K км" },
+      { "name": "VELO-GORKI", "km": 4500, "kmLabel": "4,5K км" },
+      { "name": "Minsk Randonneurs", "km": 4100, "kmLabel": "4,1K км" }
     ]
   },
   "tiles": [
     {
       "icon": "user-plus",
-      "value": "54",
-      "label": "новых участников вступили в клубы за сезон"
+      "value": "148",
+      "label": "рандоннёров проехали сезон в составе клубов"
     },
     {
       "icon": "sparkles",
-      "value": "81",
-      "label": "финиш на первом в жизни бревете"
+      "value": "52",
+      "label": "рандоннёра проехали 1000+ км за сезон"
     },
     {
       "icon": "award",
-      "value": "37",
+      "value": "29",
       "label": "Суперрандоннёров в 2026 году"
     }
   ]

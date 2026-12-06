@@ -65,6 +65,9 @@ export {
   BREVLY_RPC_CACHE_NAME,
   buildRpcCacheKeyUrl,
   createCachedFetch,
+  createInMemoryRpcCacheStorage,
+  createTieredRpcCacheStorage,
+  getDefaultRpcCacheStorage,
   resolveRpcCachePolicy,
 } from './rpc-cache';
 

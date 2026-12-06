@@ -1,33 +1,36 @@
 {
   "statsYear": 2026,
-  "ridersCount": "683",
-  "citiesCountFallback": 6,
+  "ridersCount": "206",
+  "citiesCountFallback": 9,
   "kilometres": {
     "title": "Kilometres ridden in 2026",
-    "subtitle": "From finished brevets and fests. 235,000 km together across Belarus.",
+    "subtitle": "From finished brevets and fests. 176,500 km together across Belarus.",
     "clubs": [
-      { "name": "Minsk Cycling Club", "km": 96000, "kmLabel": "96K km" },
-      { "name": "Siabry Randonneurs", "km": 61000, "kmLabel": "61K km" },
-      { "name": "Gomel Brevet Club", "km": 28000, "kmLabel": "28K km" },
-      { "name": "Hrodna Audax", "km": 22000, "kmLabel": "22K km" },
-      { "name": "Brest Randonneurs", "km": 19000, "kmLabel": "19K km" },
-      { "name": "Viciebsk Riders", "km": 9000, "kmLabel": "9K km" }
+      { "name": "Siabry Randonneurs", "km": 78100, "kmLabel": "78.1K km" },
+      { "name": "Versta", "km": 26100, "kmLabel": "26.1K km" },
+      { "name": "BBB - Vitebsk Randonneurs", "km": 21000, "kmLabel": "21K km" },
+      { "name": "Veloslonim", "km": 14400, "kmLabel": "14.4K km" },
+      { "name": "VeloGomel Randonneurs", "km": 12600, "kmLabel": "12.6K km" },
+      { "name": "ZaVeloBrest", "km": 10600, "kmLabel": "10.6K km" },
+      { "name": "Lida Randonneurs", "km": 5100, "kmLabel": "5.1K km" },
+      { "name": "VELO-GORKI", "km": 4500, "kmLabel": "4.5K km" },
+      { "name": "Minsk Randonneurs", "km": 4100, "kmLabel": "4.1K km" }
     ]
   },
   "tiles": [
     {
       "icon": "user-plus",
-      "value": "54",
-      "label": "new riders joined a club this season"
+      "value": "148",
+      "label": "riders finished the season with an ACP club"
     },
     {
       "icon": "sparkles",
-      "value": "81",
-      "label": "first brevet finishes"
+      "value": "52",
+      "label": "riders rode 1,000+ km during the season"
     },
     {
       "icon": "award",
-      "value": "37",
+      "value": "29",
       "label": "Super Randonneurs in 2026"
     }
   ]

@@ -16,6 +16,7 @@ A structured log of design system unifications and consistency updates made in `
   5. **`Block / Clubs / In Numbers` (`avo44` → `bZWud` instance of `SVtdZ`):** Updated `ClubsInNumbers.astro` `<BarLeaderboard>` to `showAvatars={true}` (`32×32` club-initials avatars) and `barHeight="sm"` (`8px` bars).
   6. **`Block / Common / On This Page` (`xcNlH`) Share Button Height:** Updated `Telegram` and `Copy link` buttons in `TableOfContents.astro` from `h-[38px]` to `h-9` (`36px`).
   7. **`Pages · Mobile` (`uk4H5`, `390 px` touch viewports) & Dark Mode Polish:** Applied Section 6 mobile responsive rules across Chrome, Home, Calendar, Event, Results, Ride Result, Rider, Clubs, Club, Learn, and Search; added `:root` / `:root.dark` `color-scheme` + `<select option>` styling and `--color-tier-*` medal tokens.
+- **Synced in Spec [`0044`](./specs/done/0044-emdash-external-directory.done.md):** Added optional `Non-ACP Tag` badge inside `Block / Event / Row` (`EeBRi` → `anuD7`) and added `Row · Club non-ACP brevet (< 200 km)` to `Item · Event row · external states` (`FdELV` → `c75kYs`).
 - **Intentionally deferred:**
   - **Section 5 — Journal & Article Alignment (`dQ6xn`, `qR1T5`, `qKIKx`, `sGJwv`, `u8v82`, `lQ7Vk`, `nLPYV`):** Deferred until Journal spec `0027` is implemented.
 

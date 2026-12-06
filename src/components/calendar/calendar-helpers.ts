@@ -39,6 +39,7 @@ import {
   getEventElevationLabel,
   getEventStartPlace,
   getEventTypeTag,
+  isNonAcpBrevet,
   resolveEventState,
   resolveFestProgress,
   selectPluralForm,
@@ -105,6 +106,7 @@ export interface YearOverviewDayItem {
   clubName?: string;
   dateRange?: string;
   distanceKm?: number;
+  nonAcp?: boolean;
   target?: YearOverviewDayTarget;
   externalUrl?: string;
   noAnnouncement?: boolean;
@@ -544,6 +546,7 @@ export function buildYearOverviewData(
               }
             : {}),
           ...(primaryDist !== undefined ? { distanceKm: primaryDist } : {}),
+          ...(isNonAcpBrevet(ev) ? { nonAcp: true } : {}),
           ...(target ? { target } : {}),
           ...(externalUrl ? { externalUrl } : {}),
           ...(noAnnouncement ? { noAnnouncement: true } : {}),

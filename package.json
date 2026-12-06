@@ -10,6 +10,7 @@
     "format": "prettier --write .",
     "check": "prettier --check . && node scripts/check-tokens.mjs && node scripts/check-no-react-ui.mjs && astro check",
     "tests": "vitest run",
+    "sync:external": "node scripts/sync-external-directory.mjs",
     "version": "changeset version && prettier --write CHANGELOG.md package.json"
   },
   "dependencies": {

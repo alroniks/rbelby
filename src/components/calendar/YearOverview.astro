@@ -157,6 +157,7 @@ for (const month of months) {
         ...(distanceLabel && distanceBand
           ? { distanceLabel, distanceBand }
           : {}),
+        ...(item.nonAcp ? { nonAcpLabel: t('event.row.non_acp') } : {}),
         ...(item.noAnnouncement
           ? { statusBadgeLabel: t('status.no_announcement') }
           : {}),
@@ -271,7 +272,7 @@ const legendItems = [
         type="button"
         data-overview-prev
         aria-label={t('calendar.overview.prev_month')}
-        class="bg-surface-muted text-text hover:bg-surface-hover flex size-8 shrink-0 items-center justify-center rounded-full transition-colors disabled:opacity-35"
+        class="bg-surface-muted text-text hover:bg-surface-hover flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors disabled:cursor-default disabled:opacity-35"
       >
         <ChevronLeft size={16} aria-hidden="true" />
       </button>
@@ -285,7 +286,7 @@ const legendItems = [
         type="button"
         data-overview-next
         aria-label={t('calendar.overview.next_month')}
-        class="bg-surface-muted text-text hover:bg-surface-hover flex size-8 shrink-0 items-center justify-center rounded-full transition-colors disabled:opacity-35"
+        class="bg-surface-muted text-text hover:bg-surface-hover flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors disabled:cursor-default disabled:opacity-35"
       >
         <ChevronRight size={16} aria-hidden="true" />
       </button>
@@ -396,7 +397,7 @@ const legendItems = [
                   aria-expanded="false"
                   title={tooltip}
                   class:list={[
-                    'font-body relative flex h-9 items-center justify-center text-[12px] leading-none transition-colors hover:opacity-85 aria-expanded:z-10 aria-expanded:ring-[1.5px] aria-expanded:ring-cal-selected-ring sm:h-5 sm:text-[10px]',
+                    'font-body relative flex h-9 cursor-pointer items-center justify-center text-[12px] leading-none transition-all hover:z-10 hover:ring-[1.5px] hover:ring-cal-selected-ring hover:brightness-95 aria-expanded:z-10 aria-expanded:ring-[1.5px] aria-expanded:ring-cal-selected-ring sm:h-5 sm:text-[10px] dark:hover:brightness-110',
                     radiusClass,
                     styleClass,
                   ]}
@@ -416,7 +417,7 @@ const legendItems = [
                 <span
                   title={tooltip}
                   class:list={[
-                    'font-body flex h-9 items-center justify-center text-[12px] leading-none sm:h-5 sm:text-[10px]',
+                    'font-body flex h-9 cursor-default select-none items-center justify-center text-[12px] leading-none sm:h-5 sm:text-[10px]',
                     radiusClass,
                     styleClass,
                   ]}
@@ -442,7 +443,7 @@ const legendItems = [
         aria-label={month.shortLabel}
         aria-current={idx === initialMonthIndex ? 'true' : undefined}
         class:list={[
-          'h-1.5 rounded-full transition-all',
+          'h-1.5 cursor-pointer rounded-full transition-all',
           idx === initialMonthIndex
             ? 'bg-brand-accent w-4'
             : 'bg-border-strong w-1.5',
@@ -471,6 +472,7 @@ const legendItems = [
     meta: string;
     distanceLabel?: string;
     distanceBand?: '200' | '300' | '400' | '600' | '1000';
+    nonAcpLabel?: string;
     statusBadgeLabel?: string;
     href?: string;
     external?: boolean;
@@ -768,6 +770,14 @@ const legendItems = [
               distPill.className = `font-body inline-flex h-[18px] items-center rounded-[4px] px-1.5 pt-px pb-0 text-[9.5px] leading-none font-bold ${DIST_MAP[item.distanceBand]}`;
               distPill.textContent = item.distanceLabel;
               badges.appendChild(distPill);
+            }
+
+            if (item.nonAcpLabel) {
+              const nonAcpPill = document.createElement('span');
+              nonAcpPill.className =
+                'bg-surface-muted text-text-muted border-border-strong font-body inline-flex h-[18px] items-center rounded-[4px] border px-1.5 pt-px pb-0 text-[9.5px] leading-none font-bold tracking-[0.6px] uppercase';
+              nonAcpPill.textContent = item.nonAcpLabel;
+              badges.appendChild(nonAcpPill);
             }
 
             if (item.statusBadgeLabel) {

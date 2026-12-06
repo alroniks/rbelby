@@ -21,40 +21,40 @@
   ],
   "proof": {
     "eyebrow": "The 2026 season in numbers",
-    "heroValue": "412,350",
+    "heroValue": "176,500",
     "heroUnit": "KM",
-    "heroContext": "Ridden together across Belarus in 2026 — more than 10 times around the Earth, all homologated by Audax Club Parisien.",
+    "heroContext": "Ridden together across Belarus in 2026 — more than 4 times around the Earth, all homologated by Audax Club Parisien.",
     "tiles": [
       {
-        "value": "1,148",
+        "value": "612",
         "label": "Homologated finishes",
         "icon": "award"
       },
       {
-        "value": "386",
+        "value": "206",
         "label": "Active randonneurs",
         "icon": "users"
       },
       {
-        "value": "38",
+        "value": "83",
         "label": "Brevets & fests",
         "icon": "route"
       },
       {
-        "value": "6",
+        "value": "11",
         "label": "ACP clubs in Belarus",
         "icon": "shield"
       }
     ],
     "spread": {
       "bands": [
-        { "band": "200", "label": "200 km", "count": 612 },
-        { "band": "300", "label": "300 km", "count": 268 },
-        { "band": "400", "label": "400 km", "count": 142 },
-        { "band": "600", "label": "600 km", "count": 94 },
-        { "band": "1000+", "label": "1000+ km", "count": 32 }
+        { "band": "200", "label": "200 km", "count": 403 },
+        { "band": "300", "label": "300 km", "count": 101 },
+        { "band": "400", "label": "400 km", "count": 45 },
+        { "band": "600", "label": "600 km", "count": 41 },
+        { "band": "1000+", "label": "1000+ km", "count": 22 }
       ],
-      "summary": "1,148 finishes, 42 Super Randonneurs"
+      "summary": "612 finishes, 29 Super Randonneurs"
     }
   }
 }

@@ -18,6 +18,9 @@ import {
   getEventDistances,
   getEventElevationLabel,
   getEventStartPlace,
+  getEventTypeTag,
+  isEventAcpSanctioned,
+  isNonAcpBrevet,
   resolveAcpTimeLimitHours,
   resolveEventCoverImage,
   resolveEventState,
@@ -27,6 +30,7 @@ import {
 
 const messages: Record<string, string> = {
   'calendar.row.type_brm': 'BRM',
+  'calendar.row.type_brevet': 'Brevet',
   'calendar.row.type_fleche': 'Flèche',
   'calendar.row.type_fest': 'Fest',
   'calendar.row.elevation': '{m} m ↑',
@@ -45,6 +49,7 @@ const messages: Record<string, string> = {
   'clubs.event.window': 'window {start} – {end}',
   'clubs.event.registered': '{count} registered',
   'home.event.type.brevet': 'BRM',
+  'home.event.type.non_acp_brevet': 'Brevet',
   'home.event.type.fleche': 'Flèche',
   'home.event.type.fest': 'Fest',
   'home.event.fleche_teams': 'teams of 3–5',
@@ -589,5 +594,37 @@ describe('DirectoryEvent adapter helpers', () => {
         makeEvent({ type: 'fleche', tracks: [{ distanceKm: 360 }] })
       )
     ).toBe(24);
+  });
+
+  it('distinguishes <200 km non-ACP club brevets from homologated BRMs', () => {
+    const nonAcpClubRide: ExternalDirectoryEvent = {
+      source: 'external',
+      key: 'event-ext-vkatka-100',
+      slug: 'vkatka-100',
+      seasonYear: 2027,
+      name: 'Вкатка 100',
+      type: 'brevet',
+      acpSanctioned: false,
+      dateStart: '2027-04-03',
+      dateEnd: '2027-04-03',
+      distancesKm: [100],
+      startPlace: 'Minsk',
+      clubName: 'Siabry Randonneurs',
+      clubAcpCode: '520002',
+      status: 'scheduled',
+    };
+
+    expect(isEventAcpSanctioned(externalRide)).toBe(true);
+    expect(isNonAcpBrevet(externalRide)).toBe(false);
+    expect(isEventAcpSanctioned(nonAcpClubRide)).toBe(false);
+    expect(isNonAcpBrevet(nonAcpClubRide)).toBe(true);
+    expect(getEventTypeTag(nonAcpClubRide, t)).toBe('Brevet');
+    expect(
+      buildEventRowMeta(nonAcpClubRide, { lang: 'en', t, variant: 'calendar' })
+    ).toEqual(['Siabry Randonneurs', 'Minsk', 'Brevet']);
+    expect(
+      buildEventRowMeta(nonAcpClubRide, { lang: 'en', t, variant: 'home' })
+    ).toEqual(['Siabry Randonneurs', 'Minsk', 'Brevet']);
+    expect(resolveAcpTimeLimitHours(nonAcpClubRide)).toBeUndefined();
   });
 });

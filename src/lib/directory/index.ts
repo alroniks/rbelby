@@ -1,18 +1,15 @@
 export {
   ACP_CODE_RE,
   EVENT_SLUG_RE,
-  externalClubEntrySchema,
   externalClubSchema,
-  externalEventEntrySchema,
   externalEventSchema,
+  parseEmDashExternalClubs,
+  parseEmDashExternalEvents,
   parseExternalClubsArray,
-  parseExternalClubsFile,
   parseExternalEventsArray,
-  parseExternalEventsFile,
+  type EmDashEntryLike,
   type ExternalClub,
-  type ExternalClubEntry,
   type ExternalEvent,
-  type ExternalEventEntry,
 } from './schemas';
 
 export type {
@@ -37,3 +34,5 @@ export {
   listExternalDirectoryEvents,
   resolveDirectoryEventPresentation,
 } from './merger';
+
+export { isEventAcpSanctioned, isNonAcpBrevet } from './event-presentation';

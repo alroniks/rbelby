@@ -8,6 +8,8 @@ import {
   PublicService,
   REGION_CODE,
   createBrevlyClient,
+  createInMemoryRpcCacheStorage,
+  createTieredRpcCacheStorage,
   getClub,
   getEvent,
   getRegion,
@@ -1243,8 +1245,17 @@ describe('Brevly client — Worker RPC cache & stale-if-error', () => {
     const first = await client.listClubs({ locale: 'ru' });
     expect(first.status).toBe('ok');
 
-    // Past 15m fresh window, within 24h stale window.
+    // Within 1h club directory fresh window: 20m still serves fresh cache without upstream call.
     clockMs += 20 * 60_000;
+    mode = '503';
+    const stillFresh = await client.listClubs({ locale: 'ru' });
+    expect(stillFresh.status).toBe('ok');
+    if (stillFresh.status === 'ok') {
+      expect(stillFresh.data[0].name).toBe('Initial Club');
+    }
+
+    // Past 1h fresh window (65m total), within 24h stale window.
+    clockMs += 45 * 60_000;
     for (const errMode of ['503', '429', 'throw'] as const) {
       mode = errMode;
       const stale = await client.listClubs({ locale: 'ru' });
@@ -1335,5 +1346,102 @@ describe('Brevly client — Worker RPC cache & stale-if-error', () => {
     );
     const bucket = cache.buckets.get(BREVLY_RPC_CACHE_NAME)!;
     expect(bucket.entries.size).toBe(0);
+  });
+
+  it('caches GetRegion/ListClubs/GetClub for 1h and tiers bounded in-memory L1 over L2 storage', async () => {
+    vi.stubEnv('BREVLY_FIXTURES', '');
+    let clockMs = 1_700_000_000_000;
+    const l1 = createInMemoryRpcCacheStorage(2);
+    const l2 = new MemoryCacheStorage();
+    const tiered = createTieredRpcCacheStorage(l1, l2);
+    const calls: string[] = [];
+
+    const mockFetch: typeof globalThis.fetch = async (input) => {
+      const url = typeof input === 'string' ? input : input.toString();
+      calls.push(url);
+      if (url.includes('/GetRegion')) {
+        return new Response(
+          JSON.stringify({
+            region: {
+              code: 'by',
+              name: 'Belarus',
+              seasonYear: 2027,
+              clubsCount: 4,
+              upcomingEventsCount: 10,
+              activeEventsCount: 10,
+              publicUrl: 'https://brevly.app/by',
+            },
+          }),
+          { status: 200, headers: { 'content-type': 'application/json' } }
+        );
+      }
+      if (url.includes('/GetClub')) {
+        return new Response(
+          JSON.stringify({
+            club: {
+              id: '2100000000001',
+              name: 'Eight Cycling Club',
+              code: '520001',
+              regionCode: 'by',
+              createdAt: '2021-01-15T00:00:00Z',
+              publicUrl: 'https://brevly.app/by/clubs/2100000000001',
+            },
+            upcomingEvents: [],
+            pastEvents: [],
+          }),
+          { status: 200, headers: { 'content-type': 'application/json' } }
+        );
+      }
+      return new Response(
+        JSON.stringify({
+          clubs: [
+            {
+              id: '2100000000001',
+              name: 'Eight Cycling Club',
+              regionCode: 'by',
+              eventsCount: 3,
+              publicUrl: 'https://brevly.app/by/clubs/2100000000001',
+            },
+          ],
+        }),
+        { status: 200, headers: { 'content-type': 'application/json' } }
+      );
+    };
+
+    const client = createBrevlyClient({
+      isProd: true,
+      apiUrl: 'https://brevly.app/api',
+      fetch: mockFetch,
+      cache: tiered,
+      now: () => clockMs,
+    });
+
+    expect((await client.getRegion({ locale: 'ru' })).status).toBe('ok');
+    expect((await client.listClubs({ locale: 'ru' })).status).toBe('ok');
+    expect(
+      (await client.getClub({ id: '2100000000001', locale: 'ru' })).status
+    ).toBe('ok');
+    expect(calls).toHaveLength(3);
+
+    // After 45 minutes all 3 directory RPCs are still within their 1h TTL.
+    clockMs += 45 * 60_000;
+    expect((await client.getRegion({ locale: 'ru' })).status).toBe('ok');
+    expect((await client.listClubs({ locale: 'ru' })).status).toBe('ok');
+    expect(
+      (await client.getClub({ id: '2100000000001', locale: 'ru' })).status
+    ).toBe('ok');
+    expect(calls).toHaveLength(3);
+
+    // Fresh L1 over populated L2 hits L2 and backfills L1 without calling upstream fetch.
+    const coldL1Client = createBrevlyClient({
+      isProd: true,
+      apiUrl: 'https://brevly.app/api',
+      fetch: mockFetch,
+      cache: createTieredRpcCacheStorage(createInMemoryRpcCacheStorage(2), l2),
+      now: () => clockMs,
+    });
+    expect((await coldL1Client.getRegion({ locale: 'ru' })).status).toBe('ok');
+    expect((await coldL1Client.listClubs({ locale: 'ru' })).status).toBe('ok');
+    expect(calls).toHaveLength(3);
   });
 });

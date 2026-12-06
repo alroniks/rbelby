@@ -1,8 +1,8 @@
-import type { RpcCacheStorage } from './types';
+import type { RpcCache, RpcCacheStorage } from './types';
 
 export const BREVLY_RPC_CACHE_NAME = 'brevly-rpc-v1' as const;
 
-const BREVLY_CACHE_ORIGIN = 'https://brevly-rpc-cache.rbel.by';
+const BREVLY_CACHE_ORIGIN = 'https://rbel.by/__brevly_rpc_cache';
 const CACHED_AT_HEADER = 'x-brevly-cached-at';
 const PUBLIC_SERVICE_RPC_RE =
   /\/brevly\.public\.v1\.PublicService\/([A-Za-z0-9]+)$/;
@@ -12,6 +12,12 @@ export interface RpcCachePolicy {
   staleMs: number;
   staleSeconds: number;
 }
+
+const CLUB_DIRECTORY_RPC_POLICY: RpcCachePolicy = {
+  freshMs: 3_600_000, // 1 hour
+  staleMs: 86_400_000, // 24 hours
+  staleSeconds: 86_400,
+};
 
 const LIST_RPC_POLICY: RpcCachePolicy = {
   freshMs: 900_000, // 15 minutes
@@ -26,17 +32,133 @@ const DETAIL_RPC_POLICY: RpcCachePolicy = {
 };
 
 const RPC_CACHE_POLICIES: Record<string, RpcCachePolicy> = {
-  GetRegion: LIST_RPC_POLICY,
-  ListClubs: LIST_RPC_POLICY,
+  GetRegion: CLUB_DIRECTORY_RPC_POLICY,
+  ListClubs: CLUB_DIRECTORY_RPC_POLICY,
+  GetClub: CLUB_DIRECTORY_RPC_POLICY,
   ListEvents: LIST_RPC_POLICY,
   GetEvent: DETAIL_RPC_POLICY,
-  GetClub: DETAIL_RPC_POLICY,
   ListEventStartlist: DETAIL_RPC_POLICY,
   ListEventResults: DETAIL_RPC_POLICY,
   GetRideResult: DETAIL_RPC_POLICY,
   GetRegionalRider: DETAIL_RPC_POLICY,
   GetRegionShowcase: DETAIL_RPC_POLICY,
 };
+
+interface BufferedCachedResponse {
+  status: number;
+  statusText: string;
+  headers: Array<[string, string]>;
+  body: Uint8Array;
+}
+
+/** Creates a bounded isolate-local in-memory `RpcCacheStorage` with FIFO eviction. */
+export function createInMemoryRpcCacheStorage(
+  maxEntries = 256
+): RpcCacheStorage {
+  const buckets = new Map<string, Map<string, BufferedCachedResponse>>();
+
+  const getBucket = (
+    cacheName: string
+  ): Map<string, BufferedCachedResponse> => {
+    let bucket = buckets.get(cacheName);
+    if (!bucket) {
+      bucket = new Map();
+      buckets.set(cacheName, bucket);
+    }
+    return bucket;
+  };
+
+  return {
+    async open(cacheName: string): Promise<RpcCache> {
+      const bucket = getBucket(cacheName);
+      return {
+        async match(request: Request): Promise<Response | undefined> {
+          const entry = bucket.get(request.url);
+          if (!entry) return undefined;
+          return new Response(new Uint8Array(entry.body), {
+            status: entry.status,
+            statusText: entry.statusText,
+            headers: new Headers(entry.headers),
+          });
+        },
+        async put(request: Request, response: Response): Promise<void> {
+          const body = new Uint8Array(await response.arrayBuffer());
+          const headers = Array.from(response.headers.entries());
+          if (!bucket.has(request.url) && bucket.size >= maxEntries) {
+            const oldestKey = bucket.keys().next().value;
+            if (oldestKey !== undefined) {
+              bucket.delete(oldestKey);
+            }
+          }
+          bucket.set(request.url, {
+            status: response.status,
+            statusText: response.statusText,
+            headers,
+            body,
+          });
+        },
+        async delete(request: Request): Promise<boolean> {
+          return bucket.delete(request.url);
+        },
+      };
+    },
+  };
+}
+
+/** Chains a fast primary `RpcCacheStorage` (L1) in front of an optional secondary cache (L2). */
+export function createTieredRpcCacheStorage(
+  primary: RpcCacheStorage,
+  secondary?: RpcCacheStorage
+): RpcCacheStorage {
+  if (!secondary) return primary;
+
+  return {
+    async open(cacheName: string): Promise<RpcCache> {
+      const [primaryCache, secondaryCache] = await Promise.all([
+        primary.open(cacheName),
+        secondary.open(cacheName).catch(() => undefined),
+      ]);
+
+      return {
+        async match(request: Request): Promise<Response | undefined> {
+          const primaryHit = await primaryCache.match(request);
+          if (primaryHit) return primaryHit;
+          if (!secondaryCache) return undefined;
+
+          const secondaryHit = await secondaryCache.match(request);
+          if (!secondaryHit) return undefined;
+
+          await primaryCache.put(request, secondaryHit.clone()).catch(() => {});
+          return secondaryHit;
+        },
+        async put(request: Request, response: Response): Promise<void> {
+          await primaryCache.put(request, response.clone());
+          if (secondaryCache) {
+            await secondaryCache.put(request, response).catch(() => {});
+          }
+        },
+        async delete(request: Request): Promise<boolean> {
+          const [primaryDeleted, secondaryDeleted] = await Promise.all([
+            primaryCache.delete(request),
+            secondaryCache
+              ? secondaryCache.delete(request).catch(() => false)
+              : Promise.resolve(false),
+          ]);
+          return primaryDeleted || secondaryDeleted;
+        },
+      };
+    },
+  };
+}
+
+const defaultMemoryCacheStorage = createInMemoryRpcCacheStorage();
+
+/** Returns the default L1+L2 cache storage for runtime Brevly RPC calls. */
+export function getDefaultRpcCacheStorage(
+  edgeCache?: RpcCacheStorage
+): RpcCacheStorage {
+  return createTieredRpcCacheStorage(defaultMemoryCacheStorage, edgeCache);
+}
 
 /** Returns the cache freshness/stale policy for a `brevly.public.v1.PublicService` RPC URL, if cacheable. */
 export function resolveRpcCachePolicy(url: URL): RpcCachePolicy | undefined {

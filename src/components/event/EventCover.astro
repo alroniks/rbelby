@@ -11,6 +11,7 @@ import {
   useTranslations,
 } from '../../i18n/utils';
 import type { BrevlyLocale, PublicEvent } from '../../lib/brevly';
+import { isEventAcpSanctioned } from '../../lib/directory/event-presentation';
 import Breadcrumbs from '../common/Breadcrumbs.astro';
 import {
   formatCalendarDate,
@@ -31,6 +32,7 @@ const translatePath = useTranslatedPath(lang);
 
 const isFest = event.type === 'fest';
 const isFleche = event.type === 'fleche';
+const isAcpSanctioned = isEventAcpSanctioned(event);
 const distancesText = formatDistancesSummary(event.tracks);
 
 const typeBadge = isFleche
@@ -40,8 +42,10 @@ const typeBadge = isFleche
       ? `${t('event.cover.type_fest')} ${distancesText}`
       : t('event.cover.type_fest')
     : distancesText
-      ? `${t('event.cover.type_brevet')} ${distancesText}`
-      : t('event.cover.type_brevet');
+      ? `${isAcpSanctioned ? t('event.cover.type_brevet') : t('clubs.event.type.brevet')} ${distancesText}`
+      : isAcpSanctioned
+        ? t('event.cover.type_brevet')
+        : t('clubs.event.type.brevet');
 
 const clubName = event.clubInfo?.name || event.club;
 const clubCode = formatClubCode(event.clubInfo?.code, event.regionCode);
@@ -136,9 +140,15 @@ if (event.status === 'live') {
           </span>
         )}
 
-        <span class="bg-brand-accent-on-dark text-brand-on-accent-on-dark rounded-button font-body inline-flex h-[26px] items-center px-3 text-[11px] leading-none font-extrabold tracking-[1px] whitespace-nowrap uppercase">
-          <span class="badge-text">{t('event.cover.acp_certified')}</span>
-        </span>
+        {isAcpSanctioned ? (
+          <span class="bg-brand-accent-on-dark text-brand-on-accent-on-dark rounded-button font-body inline-flex h-[26px] items-center px-3 text-[11px] leading-none font-extrabold tracking-[1px] whitespace-nowrap uppercase">
+            <span class="badge-text">{t('event.cover.acp_certified')}</span>
+          </span>
+        ) : (
+          <span class="bg-brand-on-ink/15 text-brand-on-ink/85 rounded-button font-body inline-flex h-[26px] items-center px-3 text-[11px] leading-none font-extrabold tracking-[1px] whitespace-nowrap uppercase">
+            <span class="badge-text">{t('event.row.non_acp')}</span>
+          </span>
+        )}
 
         <span class="bg-brand-on-ink/15 border-brand-on-ink/40 text-brand-on-ink rounded-button inline-flex min-h-[26px] max-w-full items-center border px-3 py-1 text-[13px] leading-snug font-extrabold whitespace-normal uppercase sm:h-[26px] sm:py-0 sm:leading-none sm:whitespace-nowrap">
           <span class="heading-badge-text">{typeBadge}</span>

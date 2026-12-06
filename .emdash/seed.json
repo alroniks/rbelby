@@ -1,0 +1,539 @@
+{
+  "version": "1",
+  "defaultLocale": "ru",
+  "meta": {
+    "name": "Randonneurs Belarus",
+    "description": "EmDash schema and external ACP directory seed for rbel.by"
+  },
+  "settings": {
+    "title": "Randonneurs Belarus",
+    "tagline": "Бреветы и рандоннёрское движение в Беларуси",
+    "url": "https://rbel.by",
+    "staging": false,
+    "timezone": "Europe/Minsk"
+  },
+  "collections": [
+    {
+      "slug": "posts",
+      "label": "Posts",
+      "labelSingular": "Post",
+      "supports": ["drafts", "revisions", "search"],
+      "fields": [
+        {
+          "slug": "title",
+          "label": "Title",
+          "type": "string",
+          "required": true,
+          "searchable": true
+        },
+        {
+          "slug": "featured_image",
+          "label": "Featured Image",
+          "type": "image"
+        },
+        {
+          "slug": "content",
+          "label": "Content",
+          "type": "portableText",
+          "searchable": true
+        },
+        {
+          "slug": "excerpt",
+          "label": "Excerpt",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "slug": "pages",
+      "label": "Pages",
+      "labelSingular": "Page",
+      "supports": ["drafts", "revisions", "search"],
+      "fields": [
+        {
+          "slug": "title",
+          "label": "Title",
+          "type": "string",
+          "required": true,
+          "searchable": true
+        },
+        {
+          "slug": "content",
+          "label": "Content",
+          "type": "portableText",
+          "searchable": true
+        }
+      ]
+    },
+    {
+      "slug": "external_clubs",
+      "label": "External Clubs",
+      "labelSingular": "External Club",
+      "description": "Belarusian ACP clubs not yet managed in Brevly",
+      "routable": false,
+      "supports": ["drafts", "revisions", "search"],
+      "titleField": "name",
+      "admin": {
+        "listColumns": ["acp_code", "city", "sync_events"]
+      },
+      "fields": [
+        {
+          "slug": "acp_code",
+          "label": "ACP Code",
+          "type": "string",
+          "required": true,
+          "unique": true,
+          "searchable": true,
+          "indexed": true,
+          "translatable": false,
+          "validation": {
+            "pattern": "^\\d{6}$",
+            "minLength": 6,
+            "maxLength": 6
+          }
+        },
+        {
+          "slug": "name",
+          "label": "Club Name",
+          "type": "string",
+          "required": true,
+          "searchable": true,
+          "translatable": false
+        },
+        {
+          "slug": "city",
+          "label": "City",
+          "type": "string",
+          "searchable": true,
+          "translatable": false
+        },
+        {
+          "slug": "external_url",
+          "label": "External Website URL",
+          "type": "url",
+          "translatable": false
+        },
+        {
+          "slug": "riders_count",
+          "label": "Active Riders",
+          "type": "integer",
+          "translatable": false,
+          "validation": {
+            "min": 0
+          }
+        },
+        {
+          "slug": "season_km",
+          "label": "Season Distance (km)",
+          "type": "integer",
+          "translatable": false,
+          "validation": {
+            "min": 0
+          }
+        },
+        {
+          "slug": "sync_events",
+          "label": "Sync Events from Sheet",
+          "type": "boolean",
+          "defaultValue": true,
+          "indexed": true,
+          "translatable": false
+        }
+      ]
+    },
+    {
+      "slug": "external_events",
+      "label": "External Events",
+      "labelSingular": "External Event",
+      "description": "Non-Brevly Belarusian ACP calendar rides",
+      "routable": false,
+      "supports": ["drafts", "revisions", "search"],
+      "titleField": "name",
+      "admin": {
+        "listColumns": ["date_start", "club_acp_code", "type", "event_status"]
+      },
+      "fields": [
+        {
+          "slug": "club",
+          "label": "Club",
+          "type": "reference",
+          "required": false,
+          "translatable": false,
+          "validation": {
+            "targetCollection": "external_clubs",
+            "relation": "external_club_events",
+            "relationSide": "child",
+            "multiple": false
+          }
+        },
+        {
+          "slug": "club_acp_code",
+          "label": "Club ACP Code",
+          "type": "select",
+          "required": false,
+          "indexed": true,
+          "translatable": false,
+          "validation": {
+            "options": [
+              "520001",
+              "520002",
+              "520003",
+              "520004",
+              "520005",
+              "520006",
+              "520007",
+              "520008",
+              "520009",
+              "520010",
+              "520011",
+              "520012",
+              "520013",
+              "520014",
+              "520015",
+              "520016"
+            ]
+          }
+        },
+        {
+          "slug": "organizer",
+          "label": "External Organizer (for non-club cycling events)",
+          "type": "string",
+          "searchable": true,
+          "translatable": false
+        },
+        {
+          "slug": "name",
+          "label": "Event Name (RU)",
+          "type": "string",
+          "required": true,
+          "searchable": true,
+          "translatable": false
+        },
+        {
+          "slug": "name_en",
+          "label": "Event Name (EN)",
+          "type": "string",
+          "searchable": true,
+          "translatable": false
+        },
+        {
+          "slug": "season_year",
+          "label": "Season Year",
+          "type": "integer",
+          "required": true,
+          "indexed": true,
+          "translatable": false,
+          "validation": {
+            "min": 2000,
+            "max": 2100
+          }
+        },
+        {
+          "slug": "type",
+          "label": "Event Type",
+          "type": "select",
+          "required": true,
+          "indexed": true,
+          "translatable": false,
+          "defaultValue": "brevet",
+          "validation": {
+            "options": ["brevet", "fleche", "fest", "cycling"]
+          }
+        },
+        {
+          "slug": "acp_sanctioned",
+          "label": "ACP Homologated",
+          "type": "boolean",
+          "defaultValue": true,
+          "indexed": true,
+          "translatable": false
+        },
+        {
+          "slug": "event_status",
+          "label": "Event Status",
+          "type": "select",
+          "required": true,
+          "indexed": true,
+          "translatable": false,
+          "defaultValue": "scheduled",
+          "validation": {
+            "options": ["scheduled", "cancelled", "postponed"]
+          }
+        },
+        {
+          "slug": "date_start",
+          "label": "Start Date (YYYY-MM-DD)",
+          "type": "string",
+          "required": true,
+          "indexed": true,
+          "translatable": false,
+          "validation": {
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          }
+        },
+        {
+          "slug": "date_end",
+          "label": "End Date (YYYY-MM-DD)",
+          "type": "string",
+          "translatable": false,
+          "validation": {
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          }
+        },
+        {
+          "slug": "distances_km",
+          "label": "Distances (km)",
+          "type": "multiSelect",
+          "required": true,
+          "translatable": false,
+          "validation": {
+            "options": [
+              "50",
+              "100",
+              "120",
+              "150",
+              "200",
+              "250",
+              "300",
+              "360",
+              "400",
+              "600",
+              "1000",
+              "1200",
+              "1400",
+              "1600"
+            ]
+          }
+        },
+        {
+          "slug": "start_place",
+          "label": "Start Place",
+          "type": "string",
+          "searchable": true,
+          "translatable": false
+        },
+        {
+          "slug": "elevation_m",
+          "label": "Elevation (m)",
+          "type": "integer",
+          "translatable": false,
+          "validation": {
+            "min": 0
+          }
+        },
+        {
+          "slug": "announcement_url",
+          "label": "Announcement URL",
+          "type": "url",
+          "translatable": false
+        },
+        {
+          "slug": "results_url",
+          "label": "Protocol / Results URL",
+          "type": "url",
+          "translatable": false
+        },
+        {
+          "slug": "track_url",
+          "label": "Route / Track URL",
+          "type": "url",
+          "translatable": false
+        },
+        {
+          "slug": "source_key",
+          "label": "Sheet Sync Key",
+          "type": "string",
+          "indexed": true,
+          "translatable": false
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "slug": "external_club_events",
+      "parentCollection": "external_clubs",
+      "childCollection": "external_events",
+      "parentLabel": "Club",
+      "parentLabelSingular": "Club",
+      "childLabel": "Events",
+      "childLabelSingular": "Event",
+      "maxParentsPerChild": 1
+    }
+  ],
+  "taxonomies": [
+    {
+      "name": "category",
+      "label": "Categories",
+      "labelSingular": "Category",
+      "hierarchical": true,
+      "collections": ["posts"]
+    },
+    {
+      "name": "tag",
+      "label": "Tags",
+      "labelSingular": "Tag",
+      "hierarchical": false,
+      "collections": ["posts"]
+    }
+  ],
+  "content": {
+    "external_clubs": [
+      {
+        "id": "club:520001",
+        "slug": "club-520001",
+        "status": "published",
+        "locale": "ru",
+        "data": {
+          "acp_code": "520001",
+          "name": "Siabry Randonneurs",
+          "city": "Минск",
+          "riders_count": 92,
+          "season_km": 78100,
+          "sync_events": true
+        }
+      },
+      {
+        "id": "club:520002",
+        "slug": "club-520002",
+        "status": "published",
+        "locale": "ru",
+        "data": {
+          "acp_code": "520002",
+          "name": "Minsk Randonneurs",
+          "city": "Минск",
+          "riders_count": 17,
+          "season_km": 4100,
+          "sync_events": true
+        }
+      },
+      {
+        "id": "club:520003",
+        "slug": "club-520003",
+        "status": "published",
+        "locale": "ru",
+        "data": {
+          "acp_code": "520003",
+          "name": "Endurance Cycling Club",
+          "city": "Минск",
+          "sync_events": true
+        }
+      },
+      {
+        "id": "club:520005",
+        "slug": "club-520005",
+        "status": "published",
+        "locale": "ru",
+        "data": {
+          "acp_code": "520005",
+          "name": "Grodno Randonneurs",
+          "city": "Гродно",
+          "sync_events": true
+        }
+      },
+      {
+        "id": "club:520006",
+        "slug": "club-520006",
+        "status": "published",
+        "locale": "ru",
+        "data": {
+          "acp_code": "520006",
+          "name": "BBB - Vitebsk Randonneurs",
+          "city": "Витебск",
+          "external_url": "https://vk.com/clubvvv974",
+          "riders_count": 38,
+          "season_km": 21000,
+          "sync_events": true
+        }
+      },
+      {
+        "id": "club:520010",
+        "slug": "club-520010",
+        "status": "published",
+        "locale": "ru",
+        "data": {
+          "acp_code": "520010",
+          "name": "Versta",
+          "city": "Новополоцк",
+          "external_url": "http://versta.by/brevets.html",
+          "riders_count": 30,
+          "season_km": 26100,
+          "sync_events": true
+        }
+      },
+      {
+        "id": "club:520011",
+        "slug": "club-520011",
+        "status": "published",
+        "locale": "ru",
+        "data": {
+          "acp_code": "520011",
+          "name": "Veloslonim",
+          "city": "Слоним",
+          "riders_count": 72,
+          "season_km": 14400,
+          "sync_events": true
+        }
+      },
+      {
+        "id": "club:520012",
+        "slug": "club-520012",
+        "status": "published",
+        "locale": "ru",
+        "data": {
+          "acp_code": "520012",
+          "name": "Lida Randonneurs",
+          "city": "Лида",
+          "riders_count": 10,
+          "season_km": 5100,
+          "sync_events": true
+        }
+      },
+      {
+        "id": "club:520013",
+        "slug": "club-520013",
+        "status": "published",
+        "locale": "ru",
+        "data": {
+          "acp_code": "520013",
+          "name": "VELO-GORKI",
+          "city": "Горкі",
+          "external_url": "https://vk.com/velogorki",
+          "riders_count": 5,
+          "season_km": 4500,
+          "sync_events": true
+        }
+      },
+      {
+        "id": "club:520015",
+        "slug": "club-520015",
+        "status": "published",
+        "locale": "ru",
+        "data": {
+          "acp_code": "520015",
+          "name": "VeloGomel Randonneurs",
+          "city": "Гомель",
+          "external_url": "https://vk.com/acp520015",
+          "riders_count": 18,
+          "season_km": 12600,
+          "sync_events": true
+        }
+      },
+      {
+        "id": "club:520016",
+        "slug": "club-520016",
+        "status": "published",
+        "locale": "ru",
+        "data": {
+          "acp_code": "520016",
+          "name": "ZaVeloBrest",
+          "city": "Брест",
+          "external_url": "https://vk.com/za_vela_brest",
+          "riders_count": 22,
+          "season_km": 10600,
+          "sync_events": true
+        }
+      }
+    ]
+  }
+}

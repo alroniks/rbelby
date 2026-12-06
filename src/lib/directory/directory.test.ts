@@ -1,5 +1,5 @@
 import { Code, ConnectError, createRouterTransport } from '@connectrpc/connect';
-import externalClubs from '../../../rbelby/data/external-clubs.json';
+import seedData from '../../../.emdash/seed.json';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PublicService } from '../brevly';
 import { useTranslations } from '../../i18n/utils';
@@ -10,10 +10,10 @@ import {
   listDirectoryEvents,
   listExternalDirectoryClubs,
   listExternalDirectoryEvents,
+  parseEmDashExternalClubs,
+  parseEmDashExternalEvents,
   parseExternalClubsArray,
-  parseExternalClubsFile,
   parseExternalEventsArray,
-  parseExternalEventsFile,
   resolveDirectoryEventPresentation,
   type DirectoryEvent,
   type ExternalClub,
@@ -35,7 +35,12 @@ function buildTestTransport(options?: {
     status: string;
     dateStart: string;
     dateEnd?: string;
-    distanceKm: number;
+    distanceKm?: number;
+    tracks?: Array<{
+      name?: string;
+      distanceKm: number;
+      startPlace?: string;
+    }>;
     clubId: string;
     clubName: string;
     clubCode?: string;
@@ -114,14 +119,23 @@ function buildTestTransport(options?: {
               dateStart: ev.dateStart,
               dateEnd: ev.dateEnd ?? ev.dateStart,
             },
-            tracks: [
-              {
-                id: `trk-${ev.id}`,
-                name: ev.name,
-                distanceKm: ev.distanceKm,
-                controls: [],
-              },
-            ],
+            tracks: ev.tracks
+              ? ev.tracks.map((track, index) => ({
+                  id: `trk-${ev.id}-${index}`,
+                  name: track.name ?? ev.name,
+                  distanceKm: track.distanceKm,
+                  controls: track.startPlace
+                    ? [{ name: track.startPlace, distanceKm: 0 }]
+                    : [],
+                }))
+              : [
+                  {
+                    id: `trk-${ev.id}`,
+                    name: ev.name,
+                    distanceKm: ev.distanceKm ?? 200,
+                    controls: [],
+                  },
+                ],
             club: ev.clubName,
             clubInfo: {
               id: ev.clubId,
@@ -146,29 +160,58 @@ function buildTestTransport(options?: {
   });
 }
 
-describe('Directory schemas & JSON parsers', () => {
-  it('validates external clubs and events and attaches file loader IDs', () => {
-    const clubs = parseExternalClubsFile(
-      JSON.stringify([
-        {
-          acpCode: '520002',
+describe('Directory schemas & EmDash parsers', () => {
+  it('validates external clubs and events and parses EmDash entries', () => {
+    const seededClubs = parseEmDashExternalClubs(
+      seedData.content.external_clubs
+    );
+    expect(seededClubs.length).toBe(11);
+    expect(seededClubs[0]).toEqual({
+      acpCode: '520001',
+      name: 'Siabry Randonneurs',
+      city: 'Минск',
+      ridersCount: 92,
+      seasonKm: 78100,
+      syncEvents: true,
+    });
+    expect(
+      seededClubs.reduce((sum, club) => sum + (club.seasonKm ?? 0), 0)
+    ).toBe(176500);
+    for (const code of ['520003', '520005']) {
+      const inactive = seededClubs.find((club) => club.acpCode === code);
+      expect(inactive?.ridersCount).toBeUndefined();
+      expect(inactive?.seasonKm).toBeUndefined();
+    }
+
+    const coercedClubs = parseEmDashExternalClubs([
+      {
+        id: 'club-1',
+        slug: 'club-520002',
+        data: {
+          acp_code: '520002',
           name: 'Siabry Randonneurs',
           city: 'Minsk',
-          ridersCount: 128,
-          seasonKm: 61000,
-          externalUrl: 'https://forum.poehali.net/',
+          riders_count: '128',
+          season_km: 61000,
+          external_url: 'https://forum.poehali.net/',
+          sync_events: 0,
         },
-      ])
-    );
-    expect(clubs).toEqual([
+      },
       {
-        id: '520002',
+        id: 'club-bad',
+        slug: 'club-invalid',
+        data: { acp_code: 'invalid', name: 'Broken' },
+      },
+    ]);
+    expect(coercedClubs).toEqual([
+      {
         acpCode: '520002',
         name: 'Siabry Randonneurs',
         city: 'Minsk',
         ridersCount: 128,
         seasonKm: 61000,
         externalUrl: 'https://forum.poehali.net/',
+        syncEvents: false,
       },
     ]);
 
@@ -183,21 +226,102 @@ describe('Directory schemas & JSON parsers', () => {
       ])
     ).toThrow();
 
-    const events = parseExternalEventsFile(
-      JSON.stringify([
-        {
-          slug: '2027-spring-200',
-          seasonYear: 2027,
-          clubAcpCode: '520002',
+    const events = parseEmDashExternalEvents([
+      {
+        id: 'ev-1',
+        slug: '2027-spring-200',
+        data: {
+          club_acp_code: '520002',
           name: 'Весенний 200',
+          name_en: 'Spring 200',
+          season_year: '2027',
           type: 'brevet',
-          dateStart: '2027-04-17',
-          distancesKm: [200],
+          date_start: '2027-04-17',
+          date_end: '',
+          distances_km: ['200', '300'],
+          announcement_url: null,
+          track_url: 'https://nakarte.me/#m=10/53.9/27.5',
         },
-      ])
-    );
-    expect(events[0].id).toBe('2027-spring-200');
-    expect(events[0].status).toBe('scheduled');
+      },
+      {
+        id: 'ev-invalid',
+        slug: '2027-bad',
+        data: { club_acp_code: '520002', name: 'Bad Date' },
+      },
+      {
+        id: 'ev-2',
+        slug: '2027-vkatka-100',
+        data: {
+          club_acp_code: '520001',
+          name: 'Вкатка 100',
+          season_year: 2027,
+          type: 'brevet',
+          acp_sanctioned: 0,
+          date_start: '2027-04-10',
+          distances_km: ['100'],
+        },
+      },
+      {
+        id: 'ev-3',
+        slug: '2027-naliboki',
+        data: {
+          organizer: 'ARF',
+          name: 'Налибоки',
+          name_en: 'Naliboki',
+          season_year: 2027,
+          type: 'cycling',
+          date_start: '2027-06-12',
+          distances_km: ['200'],
+        },
+      },
+      {
+        id: 'ev-bad-no-club',
+        slug: 'bad-brevet-without-club',
+        data: {
+          name: 'Broken Brevet',
+          season_year: 2027,
+          type: 'brevet',
+          date_start: '2027-05-01',
+          distances_km: ['200'],
+        },
+      },
+    ]);
+    expect(events).toEqual([
+      {
+        slug: '2027-spring-200',
+        seasonYear: 2027,
+        clubAcpCode: '520002',
+        name: 'Весенний 200',
+        nameEn: 'Spring 200',
+        type: 'brevet',
+        dateStart: '2027-04-17',
+        distancesKm: [200, 300],
+        status: 'scheduled',
+        trackUrl: 'https://nakarte.me/#m=10/53.9/27.5',
+      },
+      {
+        slug: '2027-vkatka-100',
+        seasonYear: 2027,
+        clubAcpCode: '520001',
+        name: 'Вкатка 100',
+        type: 'brevet',
+        acpSanctioned: false,
+        dateStart: '2027-04-10',
+        distancesKm: [100],
+        status: 'scheduled',
+      },
+      {
+        slug: '2027-naliboki',
+        seasonYear: 2027,
+        organizer: 'ARF',
+        name: 'Налибоки',
+        nameEn: 'Naliboki',
+        type: 'cycling',
+        dateStart: '2027-06-12',
+        distancesKm: [200],
+        status: 'scheduled',
+      },
+    ]);
   });
 
   it('rejects duplicate acpCodes, duplicate slugs, invalid calendar dates, reversed windows, and non-http URLs', () => {
@@ -1002,9 +1126,7 @@ describe('Directory sample fixtures & production guard', () => {
       { isProd: true, brevlyFixtures: '1', apiUrl: '' }
     );
     expect(prodClubs.brevlyAvailable).toBe(false);
-    expect(
-      prodClubs.data.map((club) => `${club.acpCode}:${club.source}`)
-    ).toEqual(externalClubs.map((club) => `${club.acpCode}:external`).sort());
+    expect(prodClubs.data).toEqual([]);
   });
 
   it('propagates external ridersCount/seasonKm and backfills city onto ACP-matched Brevly clubs without copying stats', async () => {
@@ -1050,19 +1172,507 @@ describe('Directory sample fixtures & production guard', () => {
     expect(externalClub?.seasonKm).toBe(61000);
   });
 
-  it('reads sorted external clubs and events synchronously without Brevly RPC calls', () => {
-    const clubs = listExternalDirectoryClubs({
-      seasonYear: 2027,
-      now: new Date('2027-01-01T00:00:00Z'),
-    });
-    const events = listExternalDirectoryEvents(2027);
+  it('reads sorted external clubs and events asynchronously without Brevly RPC calls and resolves nameEn on English locale', async () => {
+    const clubs = await listExternalDirectoryClubs(
+      {
+        seasonYear: 2027,
+        now: new Date('2027-01-01T00:00:00Z'),
+      },
+      { isProd: false, brevlyFixtures: '1', apiUrl: '' }
+    );
+    const eventsRu = await listExternalDirectoryEvents(
+      2027,
+      { locale: 'ru' },
+      {
+        isProd: true,
+        apiUrl: '',
+        externalClubs: [{ acpCode: '520002', name: 'Siabry Randonneurs' }],
+        externalEvents: [
+          {
+            slug: '2027-spring-200',
+            seasonYear: 2027,
+            clubAcpCode: '520002',
+            name: 'Весенний экспресс',
+            nameEn: 'Spring Express',
+            type: 'brevet',
+            dateStart: '2027-04-17',
+            distancesKm: [200],
+            status: 'scheduled',
+          },
+        ],
+      }
+    );
+    const eventsEn = await listExternalDirectoryEvents(
+      2027,
+      { locale: 'en' },
+      {
+        isProd: true,
+        apiUrl: '',
+        externalClubs: [{ acpCode: '520002', name: 'Siabry Randonneurs' }],
+        externalEvents: [
+          {
+            slug: '2027-spring-200',
+            seasonYear: 2027,
+            clubAcpCode: '520002',
+            name: 'Весенний экспресс',
+            nameEn: 'Spring Express',
+            type: 'brevet',
+            dateStart: '2027-04-17',
+            distancesKm: [200],
+            status: 'scheduled',
+          },
+        ],
+      }
+    );
     expect(clubs.length).toBeGreaterThan(0);
-    expect(events.length).toBeGreaterThan(0);
+    expect(eventsRu[0].name).toBe('Весенний экспресс');
+    expect(eventsEn[0].name).toBe('Spring Express');
     expect(clubs.every((club) => club.source === 'external')).toBe(true);
-    expect(events.every((event) => event.source === 'external')).toBe(true);
+    expect(eventsEn.every((event) => event.source === 'external')).toBe(true);
     expect(clubs.map((club) => club.acpCode)).toEqual(
       [...clubs.map((club) => club.acpCode)].sort()
     );
+  });
+
+  it('suppresses duplicate external events when Brevly already hosts the same club, date, and distance', async () => {
+    const transport = buildTestTransport({
+      clubs: [
+        { id: '2100000000001', name: 'Siabry', code: '520001', eventsCount: 1 },
+      ],
+      events: [
+        {
+          id: '4100000000099',
+          name: 'Spring 200 (Brevly)',
+          type: 'brevet',
+          status: 'scheduled',
+          dateStart: '2027-04-17',
+          distanceKm: 200,
+          clubId: '2100000000001',
+          clubName: 'Siabry',
+          clubCode: '520001',
+        },
+      ],
+    });
+    const externalClubs: ExternalClub[] = [
+      { acpCode: '520001', name: 'Siabry' },
+      { acpCode: '520002', name: 'Minsk' },
+    ];
+    const externalEvents: ExternalEvent[] = [
+      {
+        slug: '2027-siabry-dup',
+        seasonYear: 2027,
+        clubAcpCode: '520001',
+        name: 'Spring 200 (External Copy)',
+        type: 'brevet',
+        dateStart: '2027-04-17',
+        distancesKm: [200],
+        status: 'scheduled',
+      },
+      {
+        slug: '2027-minsk-same-day',
+        seasonYear: 2027,
+        clubAcpCode: '520002',
+        name: 'Minsk 200',
+        type: 'brevet',
+        dateStart: '2027-04-17',
+        distancesKm: [200],
+        status: 'scheduled',
+      },
+    ];
+
+    const merged = await listDirectoryEvents(
+      { locale: 'en', now: new Date('2027-04-01T00:00:00Z') },
+      { isProd: true, transport, externalClubs, externalEvents }
+    );
+
+    expect(merged.data.map((ev) => ev.name)).toEqual([
+      'Minsk 200',
+      'Spring 200 (Brevly)',
+    ]);
+  });
+
+  it('keeps distinct same-club same-date brevets when only another distance is in Brevly', async () => {
+    const transport = buildTestTransport({
+      clubs: [
+        { id: '2100000000001', name: 'Siabry', code: '520001', eventsCount: 1 },
+      ],
+      events: [
+        {
+          id: '4100000000101',
+          name: 'По Полесью',
+          type: 'brevet',
+          status: 'scheduled',
+          dateStart: '2027-06-26',
+          distanceKm: 600,
+          clubId: '2100000000001',
+          clubName: 'Siabry',
+          clubCode: '520001',
+        },
+      ],
+    });
+    const externalClubs: ExternalClub[] = [
+      { acpCode: '520001', name: 'Siabry' },
+    ];
+    const externalEvents: ExternalEvent[] = [
+      {
+        slug: '2027-520001-po-polesyu-600-0626',
+        seasonYear: 2027,
+        clubAcpCode: '520001',
+        name: 'По Полесью',
+        type: 'brevet',
+        dateStart: '2027-06-26',
+        distancesKm: [600],
+        startPlace: 'Лунинец',
+        status: 'scheduled',
+      },
+      {
+        slug: '2027-520001-pekalinskij-200-0626',
+        seasonYear: 2027,
+        clubAcpCode: '520001',
+        name: 'Пекалинский',
+        type: 'brevet',
+        dateStart: '2027-06-26',
+        distancesKm: [200],
+        startPlace: 'Минск',
+        status: 'scheduled',
+      },
+    ];
+
+    const merged = await listDirectoryEvents(
+      { locale: 'ru', now: new Date('2027-06-01T00:00:00Z') },
+      { isProd: true, transport, externalClubs, externalEvents }
+    );
+
+    expect(merged.data.map((ev) => `${ev.source}:${ev.name}`)).toEqual([
+      'external:Пекалинский',
+      'brevly:По Полесью',
+    ]);
+  });
+
+  it('disambiguates same-club same-date same-distance brevets without false suppression', async () => {
+    const externalClubs: ExternalClub[] = [
+      { acpCode: '520001', name: 'Siabry' },
+    ];
+    const twoSameDayExternal: ExternalEvent[] = [
+      {
+        slug: '2027-520001-smilovichskij-200-0417',
+        seasonYear: 2027,
+        clubAcpCode: '520001',
+        name: 'Смиловичский',
+        nameEn: 'Smilovichi 200',
+        type: 'brevet',
+        dateStart: '2027-04-17',
+        distancesKm: [200],
+        startPlace: 'Минск',
+        status: 'scheduled',
+      },
+      {
+        slug: '2027-520001-cherez-pripyat-200-0417',
+        seasonYear: 2027,
+        clubAcpCode: '520001',
+        name: 'Через Припять к фонтану Любви',
+        type: 'brevet',
+        dateStart: '2027-04-17',
+        distancesKm: [200],
+        startPlace: 'Лунинец',
+        status: 'scheduled',
+      },
+    ];
+
+    // 1. One Brevly event with two 200 km variant tracks matching one ride suppresses only that ride.
+    const variantTransport = buildTestTransport({
+      clubs: [
+        { id: '2100000000001', name: 'Siabry', code: '520001', eventsCount: 1 },
+      ],
+      events: [
+        {
+          id: '4100000000102',
+          name: 'Смиловичский 200',
+          type: 'brevet',
+          status: 'scheduled',
+          dateStart: '2027-04-17',
+          clubId: '2100000000001',
+          clubName: 'Siabry',
+          clubCode: '520001',
+          tracks: [
+            {
+              name: 'Смиловичский основной',
+              distanceKm: 200,
+              startPlace: 'Минск (старт)',
+            },
+            {
+              name: 'Смиловичский резервный',
+              distanceKm: 203,
+              startPlace: 'Минск (старт)',
+            },
+          ],
+        },
+      ],
+    });
+    const matchedOne = await listDirectoryEvents(
+      { locale: 'ru', now: new Date('2027-04-01T00:00:00Z') },
+      {
+        isProd: true,
+        transport: variantTransport,
+        externalClubs,
+        externalEvents: twoSameDayExternal,
+      }
+    );
+    expect(matchedOne.data.map((ev) => `${ev.source}:${ev.name}`)).toEqual([
+      'brevly:Смиловичский 200',
+      'external:Через Припять к фонтану Любви',
+    ]);
+
+    // 2. Start-place match (Minsk alias) also disambiguates when titles differ.
+    const placeTransport = buildTestTransport({
+      clubs: [
+        { id: '2100000000001', name: 'Siabry', code: '520001', eventsCount: 1 },
+      ],
+      events: [
+        {
+          id: '4100000000103',
+          name: 'Весенний выезд 200',
+          type: 'brevet',
+          status: 'scheduled',
+          dateStart: '2027-04-17',
+          clubId: '2100000000001',
+          clubName: 'Siabry',
+          clubCode: '520001',
+          tracks: [{ distanceKm: 200, startPlace: 'Minsk (Start)' }],
+        },
+      ],
+    });
+    const matchedByPlace = await listDirectoryEvents(
+      { locale: 'en', now: new Date('2027-04-01T00:00:00Z') },
+      {
+        isProd: true,
+        transport: placeTransport,
+        externalClubs,
+        externalEvents: twoSameDayExternal,
+      }
+    );
+    expect(matchedByPlace.data.map((ev) => `${ev.source}:${ev.name}`)).toEqual([
+      'brevly:Весенний выезд 200',
+      'external:Через Припять к фонтану Любви',
+    ]);
+
+    // 3. One generic Brevly 200 km ride with zero title/place match leaves both external rides intact.
+    const ambiguousTransport = buildTestTransport({
+      clubs: [
+        { id: '2100000000001', name: 'Siabry', code: '520001', eventsCount: 1 },
+      ],
+      events: [
+        {
+          id: '4100000000104',
+          name: 'Клубная двухсотка',
+          type: 'brevet',
+          status: 'scheduled',
+          dateStart: '2027-04-17',
+          distanceKm: 200,
+          clubId: '2100000000001',
+          clubName: 'Siabry',
+          clubCode: '520001',
+        },
+      ],
+    });
+    const ambiguous = await listDirectoryEvents(
+      { locale: 'ru', now: new Date('2027-04-01T00:00:00Z') },
+      {
+        isProd: true,
+        transport: ambiguousTransport,
+        externalClubs,
+        externalEvents: twoSameDayExternal,
+      }
+    );
+    expect(ambiguous.data.map((ev) => `${ev.source}:${ev.name}`)).toEqual([
+      'brevly:Клубная двухсотка',
+      'external:Смиловичский',
+      'external:Через Припять к фонтану Любви',
+    ]);
+
+    // 4. Two Brevly 200 km events suppress both external 200 km rides even without title/place match.
+    const pairedTransport = buildTestTransport({
+      clubs: [
+        { id: '2100000000001', name: 'Siabry', code: '520001', eventsCount: 2 },
+      ],
+      events: [
+        {
+          id: '4100000000105',
+          name: 'Первый старт 200',
+          type: 'brevet',
+          status: 'scheduled',
+          dateStart: '2027-04-17',
+          distanceKm: 200,
+          clubId: '2100000000001',
+          clubName: 'Siabry',
+          clubCode: '520001',
+        },
+        {
+          id: '4100000000106',
+          name: 'Второй старт 200',
+          type: 'brevet',
+          status: 'scheduled',
+          dateStart: '2027-04-17',
+          distanceKm: 200,
+          clubId: '2100000000001',
+          clubName: 'Siabry',
+          clubCode: '520001',
+        },
+      ],
+    });
+    const bothSuppressed = await listDirectoryEvents(
+      { locale: 'ru', now: new Date('2027-04-01T00:00:00Z') },
+      {
+        isProd: true,
+        transport: pairedTransport,
+        externalClubs,
+        externalEvents: twoSameDayExternal,
+      }
+    );
+    expect(bothSuppressed.data.map((ev) => `${ev.source}:${ev.name}`)).toEqual([
+      'brevly:Второй старт 200',
+      'brevly:Первый старт 200',
+    ]);
+
+    // 5. With activeOnly: true, a cancelled sibling on the same day still guards against wrong suppression.
+    const activeOnlyWithCancelledSibling: ExternalEvent[] = [
+      { ...twoSameDayExternal[0], status: 'cancelled' },
+      twoSameDayExternal[1],
+    ];
+    const activeOnlyResult = await listDirectoryEvents(
+      {
+        locale: 'ru',
+        activeOnly: true,
+        now: new Date('2027-04-01T00:00:00Z'),
+      },
+      {
+        isProd: true,
+        transport: variantTransport,
+        externalClubs,
+        externalEvents: activeOnlyWithCancelledSibling,
+      }
+    );
+    expect(
+      activeOnlyResult.data.map((ev) => `${ev.source}:${ev.name}`)
+    ).toEqual([
+      'brevly:Смиловичский 200',
+      'external:Через Припять к фонтану Любви',
+    ]);
+  });
+
+  it('matches multi-track GPX variance and fleches while isolating event types', async () => {
+    const transport = buildTestTransport({
+      clubs: [
+        { id: '2100000000001', name: 'Siabry', code: '520001', eventsCount: 2 },
+      ],
+      events: [
+        {
+          id: '4100000000110',
+          name: 'Весенний двойной 200 / 300',
+          type: 'brevet',
+          status: 'scheduled',
+          dateStart: '2027-05-08',
+          clubId: '2100000000001',
+          clubName: 'Siabry',
+          clubCode: '520001',
+          tracks: [
+            { name: 'Кольцо 200', distanceKm: 203 },
+            { name: 'Кольцо 300', distanceKm: 304 },
+          ],
+        },
+        {
+          id: '4100000000111',
+          name: 'Весенний флеш',
+          type: 'fleche',
+          status: 'scheduled',
+          dateStart: '2027-05-29',
+          clubId: '2100000000001',
+          clubName: 'Siabry',
+          clubCode: '520001',
+          tracks: [{ name: 'Команда Минск', distanceKm: 385 }],
+        },
+      ],
+    });
+    const externalClubs: ExternalClub[] = [
+      { acpCode: '520001', name: 'Siabry' },
+    ];
+    const externalEvents: ExternalEvent[] = [
+      {
+        slug: '2027-520001-ext-200-0508',
+        seasonYear: 2027,
+        clubAcpCode: '520001',
+        name: 'Бревет 200',
+        type: 'brevet',
+        dateStart: '2027-05-08',
+        distancesKm: [200],
+        status: 'scheduled',
+      },
+      {
+        slug: '2027-520001-ext-300-0508',
+        seasonYear: 2027,
+        clubAcpCode: '520001',
+        name: 'Бревет 300',
+        type: 'brevet',
+        dateStart: '2027-05-08',
+        distancesKm: [300],
+        status: 'scheduled',
+      },
+      {
+        slug: '2027-520001-ext-400-0508',
+        seasonYear: 2027,
+        clubAcpCode: '520001',
+        name: 'Дальний 400',
+        type: 'brevet',
+        dateStart: '2027-05-08',
+        distancesKm: [400],
+        status: 'scheduled',
+      },
+      {
+        slug: '2027-520001-ext-fest-200-0508',
+        seasonYear: 2027,
+        clubAcpCode: '520001',
+        name: 'Майский фест 200',
+        type: 'fest',
+        dateStart: '2027-05-08',
+        distancesKm: [200],
+        status: 'scheduled',
+      },
+      {
+        slug: '2027-520001-ext-fleche-0529',
+        seasonYear: 2027,
+        clubAcpCode: '520001',
+        name: 'Флеш',
+        type: 'fleche',
+        dateStart: '2027-05-29',
+        distancesKm: [360],
+        status: 'scheduled',
+      },
+      {
+        slug: '2027-520001-ext-brevet-0529',
+        seasonYear: 2027,
+        clubAcpCode: '520001',
+        name: 'Ошмянская петля',
+        type: 'brevet',
+        dateStart: '2027-05-29',
+        distancesKm: [400],
+        status: 'scheduled',
+      },
+    ];
+
+    const merged = await listDirectoryEvents(
+      { locale: 'ru', now: new Date('2027-05-01T00:00:00Z') },
+      { isProd: true, transport, externalClubs, externalEvents }
+    );
+
+    expect(
+      merged.data.map((ev) => `${ev.source}:${ev.type}:${ev.name}`)
+    ).toEqual([
+      'brevly:brevet:Весенний двойной 200 / 300',
+      'external:brevet:Дальний 400',
+      'external:fest:Майский фест 200',
+      'brevly:fleche:Весенний флеш',
+      'external:brevet:Ошмянская петля',
+    ]);
   });
 
   it('respects Belarusian workday transfers and public holidays in weekends=1 filter', async () => {
@@ -1123,5 +1733,84 @@ describe('Directory sample fixtures & production guard', () => {
         (e) => e.name
       )
     ).toEqual(['Жировичский', 'Radunitsa Holiday Brevet']);
+  });
+
+  it('includes all events of ACP-coded Brevly clubs (including <200 km non-ACP brevets) and excludes uncoded clubs', async () => {
+    const now = new Date('2027-04-01T10:00:00Z');
+    const transport = buildTestTransport({
+      clubs: [
+        { id: '2100000000001', name: 'ECC', code: '520001', eventsCount: 2 },
+        { id: '2100000000090', name: 'ARF Cycling', eventsCount: 1 },
+      ],
+      events: [
+        {
+          id: '4100000000031',
+          name: 'ECC Spring 100',
+          type: 'brevet',
+          status: 'scheduled',
+          dateStart: '2027-04-03',
+          distanceKm: 100,
+          clubId: '2100000000001',
+          clubName: 'ECC',
+          clubCode: '520001',
+        },
+        {
+          id: '4100000000032',
+          name: 'ECC Brest 200',
+          type: 'brevet',
+          status: 'scheduled',
+          dateStart: '2027-04-17',
+          distanceKm: 200,
+          clubId: '2100000000001',
+          clubName: 'ECC',
+          clubCode: '520001',
+        },
+        {
+          id: '4100000000091',
+          name: 'ARF Uncoded Gravel',
+          type: 'brevet',
+          status: 'scheduled',
+          dateStart: '2027-06-12',
+          distanceKm: 120,
+          clubId: '2100000000090',
+          clubName: 'ARF Cycling',
+        },
+      ],
+    });
+    const externalEvents: ExternalEvent[] = [
+      {
+        slug: '2027-arf-naliboki',
+        seasonYear: 2027,
+        organizer: 'ARF',
+        name: 'Налибоки',
+        nameEn: 'Naliboki Cycling Marathon',
+        type: 'cycling',
+        dateStart: '2027-06-12',
+        distancesKm: [200],
+        status: 'scheduled',
+      },
+    ];
+
+    const clubsResult = await listDirectoryClubs(
+      { locale: 'en', now },
+      { isProd: true, transport, externalClubs: [], externalEvents }
+    );
+    expect(clubsResult.data.map((club) => club.name)).toEqual(['ECC']);
+
+    const eventsResult = await listDirectoryEvents(
+      { locale: 'en', now },
+      { isProd: true, transport, externalClubs: [], externalEvents }
+    );
+    expect(eventsResult.data.map((ev) => ev.name)).toEqual([
+      'ECC Spring 100',
+      'ECC Brest 200',
+      'Naliboki Cycling Marathon',
+    ]);
+    expect(eventsResult.data[0].type).toBe('brevet');
+    expect(eventsResult.data[0].acpSanctioned).toBe(false);
+    expect(eventsResult.data[1].acpSanctioned).toBe(true);
+    expect(eventsResult.data[2].type).toBe('cycling');
+    expect(eventsResult.data[2].clubName).toBe('ARF');
+    expect(eventsResult.data[2].acpSanctioned).toBe(false);
   });
 });

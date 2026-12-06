@@ -1,9 +1,9 @@
 ---
 /**
  * Server island loading merged Belarusian ACP clubs via `listDirectoryClubs` and
- * rendering the full `/clubs` screen in `Pm4EK` order: `PageHeader` (with live
- * `Events` + `Cities` and curated `Riders`) -> Notice / Toolbar / Club Cards /
- * EmptyState -> `Why Join` -> `Numbers & CTA` (`ClubsInNumbers` + `CtaBand`).
+ * rendering the dynamic top section (`PageHeader` with live `Events` + `Cities` and
+ * curated `Riders` -> Notice / Toolbar / Club Cards / EmptyState).
+ * Static lower sections (`Why Join`, `ClubsInNumbers`, `CtaBand`) stay in `ClubsDirectoryPage`.
  * Explicit props are required because `Astro.url` resolves to `/_server-islands/...`
  * inside deferred islands.
  */
@@ -12,27 +12,18 @@ import {
   Calendar,
   ChevronDown,
   Flag,
-  Plus,
   Search,
 } from '@lucide/astro';
-import { BREVLY_URLS } from '../../config';
-import {
-  getSiteClubsInNumbers,
-  getSiteClubsWhyJoin,
-} from '../../content.config';
 import { useTranslatedPath, useTranslations } from '../../i18n/utils';
 import { getRegion, type BrevlyLocale } from '../../lib/brevly';
 import { listDirectoryClubs } from '../../lib/directory';
 import Button from '../Button.astro';
 import { getDefaultSeasonYear } from '../calendar/calendar-helpers';
 import Banner from '../common/Banner.astro';
-import CtaBand from '../common/CtaBand.astro';
 import EmptyState from '../common/EmptyState.astro';
 import FilterToolbar from '../common/FilterToolbar.astro';
 import PageHeader from '../common/PageHeader.astro';
 import ClubCard from './ClubCard.astro';
-import ClubsInNumbers from './ClubsInNumbers.astro';
-import ClubsWhyJoin from './ClubsWhyJoin.astro';
 import {
   CLUB_SORT_OPTIONS,
   INTL_LOCALE,
@@ -53,28 +44,43 @@ interface Props {
   filters: ClubsDirectoryFilters;
   clubsPath: string;
   retryHref: string;
+  ridersCount: string;
+  citiesCountFallback: number;
+  statsYear: number;
 }
 
-const { lang, filters, clubsPath, retryHref } = Astro.props;
+const {
+  lang,
+  filters,
+  clubsPath,
+  retryHref,
+  ridersCount,
+  citiesCountFallback,
+  statsYear,
+} = Astro.props;
 
 const t = useTranslations(lang);
 const translatePath = useTranslatedPath(lang);
 const pageTitle = t('clubs.title');
 const now = new Date();
-const [regionResult, whyJoin, inNumbers] = await Promise.all([
-  getRegion({ locale: lang }),
-  getSiteClubsWhyJoin(lang),
-  getSiteClubsInNumbers(lang),
-]);
-const seasonYear =
+const defaultSeasonYear = getDefaultSeasonYear(now);
+const seasonYearPromise = getRegion({ locale: lang }).then((regionResult) =>
   regionResult.status === 'ok' && regionResult.data.seasonYear > 0
     ? regionResult.data.seasonYear
-    : getDefaultSeasonYear(now);
-const result = await listDirectoryClubs({ locale: lang, seasonYear, now });
-const headerStats = computeClubsHeaderStats(
-  result.data,
-  inNumbers.citiesCountFallback
+    : defaultSeasonYear
 );
+const result = await listDirectoryClubs({
+  locale: lang,
+  seasonYear: seasonYearPromise,
+  now,
+});
+Astro.response.headers.set(
+  'Cache-Control',
+  result.brevlyAvailable
+    ? 'private, max-age=300, stale-while-revalidate=3600'
+    : 'no-store'
+);
+const headerStats = computeClubsHeaderStats(result.data, citiesCountFallback);
 const cityChips = extractCityChipOptions(result.data, t);
 const sortedClubs = sortDirectoryClubs(result.data, filters.sort, lang);
 const matchedKeys = new Set(
@@ -102,7 +108,7 @@ const sortLabels: Record<ClubsDirectorySort, string> = {
   <div slot="actions" class="flex flex-wrap items-center gap-4 sm:gap-6">
     <div class="flex flex-col items-start gap-0.5 lg:items-end">
       <span class="font-heading text-text text-[20px] leading-none font-black sm:text-[30px]">
-        {inNumbers.ridersCount}
+        {ridersCount}
       </span>
       <span class="font-body text-text-subtle text-[10px] leading-none font-bold tracking-[1px] uppercase">
         {t('clubs.header.riders')}
@@ -127,245 +133,225 @@ const sortLabels: Record<ClubsDirectorySort, string> = {
   </div>
 </PageHeader>
 
-<main class="bg-surface flex w-full flex-1 flex-col">
-  <section
-    class="bg-surface w-full"
-    data-clubs-directory
-    data-clubs-path={clubsPath}
-    data-locale={INTL_LOCALE[lang]}
-  >
-    <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-6 px-4 pt-6 pb-16 sm:gap-8 sm:px-8 sm:pt-10 sm:pb-20 lg:px-12 xl:px-[120px]">
-      {!result.brevlyAvailable && (
-        <Banner
-          kind="notice"
-          title={t('data_notice.title')}
-          body={t('data_notice.body')}
-          retryLabel={t('data_notice.retry')}
-          retryHref={retryHref}
+<section
+  class="bg-surface w-full"
+  data-clubs-directory
+  data-clubs-path={clubsPath}
+  data-locale={INTL_LOCALE[lang]}
+>
+  <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-6 px-4 pt-6 pb-16 sm:gap-8 sm:px-8 sm:pt-10 sm:pb-20 lg:px-12 xl:px-[120px]">
+    {!result.brevlyAvailable && (
+      <Banner
+        kind="notice"
+        title={t('data_notice.title')}
+        body={t('data_notice.body')}
+        retryLabel={t('data_notice.retry')}
+        retryHref={retryHref}
+        lang={lang}
+      />
+    )}
+
+    {result.data.length === 0 ? (
+      result.brevlyAvailable && (
+        <EmptyState
+          icon={Flag}
+          title={t('clubs.directory.empty.title')}
+          description={t('clubs.directory.empty.description')}
           lang={lang}
-        />
-      )}
+        >
+          <Button
+            slot="actions"
+            variant="primary"
+            href={translatePath('/calendar')}
+            icon={Calendar}
+            iconPosition="start"
+          >
+            {t('clubs.directory.empty.see_events')}
+          </Button>
+        </EmptyState>
+      )
+    ) : (
+      <>
+        <FilterToolbar
+          as="form"
+          method="get"
+          action={clubsPath}
+          ariaLabel={t('clubs.toolbar.label')}
+          dataAttributes={{ 'data-clubs-toolbar': '' }}
+        >
+          <input
+            type="hidden"
+            name="city"
+            value={filters.city ?? ''}
+            data-clubs-city-input
+          />
 
-      {result.data.length === 0 ? (
-        result.brevlyAvailable && (
-          <EmptyState
-            icon={Flag}
-            title={t('clubs.directory.empty.title')}
-            description={t('clubs.directory.empty.description')}
-            lang={lang}
-          >
-            <Button
-              slot="actions"
-              variant="primary"
-              href={translatePath('/calendar')}
-              icon={Calendar}
-              iconPosition="start"
-            >
-              {t('clubs.directory.empty.see_events')}
-            </Button>
-          </EmptyState>
-        )
-      ) : (
-        <>
-          <FilterToolbar
-            as="form"
-            method="get"
-            action={clubsPath}
-            ariaLabel={t('clubs.toolbar.label')}
-            dataAttributes={{ 'data-clubs-toolbar': '' }}
-          >
-            <input
-              type="hidden"
-              name="city"
-              value={filters.city ?? ''}
-              data-clubs-city-input
+          <label class="border-border-strong bg-surface focus-within:border-text rounded-button flex h-11 w-full items-center gap-2 border px-4 transition-colors sm:w-[280px]">
+            <Search
+              size={15}
+              aria-hidden="true"
+              class="text-text-subtle shrink-0"
             />
+            <input
+              type="search"
+              name="q"
+              value={filters.q ?? ''}
+              placeholder={t('clubs.toolbar.search_placeholder')}
+              aria-label={t('clubs.toolbar.search_label')}
+              data-clubs-search
+              class="font-body text-text placeholder:text-text-subtle h-full w-full min-w-0 appearance-none bg-transparent pt-px pb-0 text-[13px] leading-none font-medium focus:outline-none"
+            />
+          </label>
 
-            <label class="border-border-strong bg-surface focus-within:border-text rounded-button flex h-11 w-full items-center gap-2 border px-4 transition-colors sm:w-[280px]">
-              <Search
-                size={15}
-                aria-hidden="true"
-                class="text-text-subtle shrink-0"
-              />
-              <input
-                type="search"
-                name="q"
-                value={filters.q ?? ''}
-                placeholder={t('clubs.toolbar.search_placeholder')}
-                aria-label={t('clubs.toolbar.search_label')}
-                data-clubs-search
-                class="font-body text-text placeholder:text-text-subtle h-full w-full min-w-0 appearance-none bg-transparent pt-px pb-0 text-[13px] leading-none font-medium focus:outline-none"
-              />
-            </label>
-
-            <div class="flex flex-wrap items-center gap-2">
-              <a
-                href={buildClubsHref(clubsPath, {
-                  ...filters,
-                  city: undefined,
-                })}
-                data-city-chip=""
-                aria-current={!filters.city ? 'true' : undefined}
+          <div class="flex flex-wrap items-center gap-2">
+            <a
+              href={buildClubsHref(clubsPath, {
+                ...filters,
+                city: undefined,
+              })}
+              data-city-chip=""
+              aria-current={!filters.city ? 'true' : undefined}
+              class:list={[
+                'rounded-button font-body inline-flex h-9 items-center gap-2 border px-3.5 transition-colors',
+                !filters.city
+                  ? 'bg-brand-ink text-brand-on-ink border-transparent'
+                  : 'bg-surface border-border-strong text-text hover:border-text hover:bg-surface-hover',
+              ]}
+            >
+              <span class="badge-text text-[12px] leading-none font-semibold tracking-[0.8px] uppercase">
+                {t('clubs.toolbar.all_cities')}
+              </span>
+              <span
+                data-chip-count
                 class:list={[
-                  'rounded-button font-body inline-flex h-9 items-center gap-2 border px-3.5 transition-colors',
+                  'badge-text text-[12px] leading-none font-medium',
                   !filters.city
-                    ? 'bg-brand-ink text-brand-on-ink border-transparent'
-                    : 'bg-surface border-border-strong text-text hover:border-text hover:bg-surface-hover',
+                    ? 'text-brand-on-ink-muted'
+                    : 'text-text-subtle',
                 ]}
               >
-                <span class="badge-text text-[12px] leading-none font-semibold tracking-[0.8px] uppercase">
-                  {t('clubs.toolbar.all_cities')}
-                </span>
-                <span
-                  data-chip-count
+                {formatClubCount(result.data.length, lang)}
+              </span>
+            </a>
+
+            {cityChips.map((opt) => {
+              const isActive = filters.city === opt.key;
+              return (
+                <a
+                  href={buildClubsHref(clubsPath, {
+                    ...filters,
+                    city: isActive ? undefined : opt.key,
+                  })}
+                  data-city-chip={opt.key}
+                  aria-current={isActive ? 'true' : undefined}
                   class:list={[
-                    'badge-text text-[12px] leading-none font-medium',
-                    !filters.city
-                      ? 'text-brand-on-ink-muted'
-                      : 'text-text-subtle',
+                    'rounded-button font-body inline-flex h-9 items-center gap-2 border px-3.5 transition-colors',
+                    isActive
+                      ? 'bg-brand-ink text-brand-on-ink border-transparent'
+                      : 'bg-surface border-border-strong text-text hover:border-text hover:bg-surface-hover',
                   ]}
                 >
-                  {formatClubCount(result.data.length, lang)}
-                </span>
-              </a>
-
-              {cityChips.map((opt) => {
-                const isActive = filters.city === opt.key;
-                return (
-                  <a
-                    href={buildClubsHref(clubsPath, {
-                      ...filters,
-                      city: isActive ? undefined : opt.key,
-                    })}
-                    data-city-chip={opt.key}
-                    aria-current={isActive ? 'true' : undefined}
+                  <span class="badge-text text-[12px] leading-none font-semibold tracking-[0.8px] uppercase">
+                    {opt.label}
+                  </span>
+                  <span
+                    data-chip-count
                     class:list={[
-                      'rounded-button font-body inline-flex h-9 items-center gap-2 border px-3.5 transition-colors',
-                      isActive
-                        ? 'bg-brand-ink text-brand-on-ink border-transparent'
-                        : 'bg-surface border-border-strong text-text hover:border-text hover:bg-surface-hover',
+                      'badge-text text-[12px] leading-none font-medium',
+                      isActive ? 'text-brand-on-ink-muted' : 'text-text-subtle',
                     ]}
                   >
-                    <span class="badge-text text-[12px] leading-none font-semibold tracking-[0.8px] uppercase">
-                      {opt.label}
-                    </span>
-                    <span
-                      data-chip-count
-                      class:list={[
-                        'badge-text text-[12px] leading-none font-medium',
-                        isActive
-                          ? 'text-brand-on-ink-muted'
-                          : 'text-text-subtle',
-                      ]}
-                    >
-                      {formatClubCount(opt.count, lang)}
-                    </span>
-                  </a>
-                );
-              })}
-            </div>
-
-            <div class="hidden h-px flex-1 lg:block" aria-hidden="true"></div>
-
-            <label class="border-border-strong bg-surface hover:border-text rounded-button relative inline-flex h-11 items-center gap-2 border px-4 transition-colors">
-              <ArrowDownUp
-                size={15}
-                aria-hidden="true"
-                class="text-brand-accent shrink-0"
-              />
-              <select
-                name="sort"
-                aria-label={t('clubs.toolbar.sort_label')}
-                data-clubs-sort
-                class="font-body text-text h-full cursor-pointer appearance-none bg-transparent pt-px pb-0 pr-5 text-[13px] leading-none font-semibold focus:outline-none"
-              >
-                {CLUB_SORT_OPTIONS.map((option) => (
-                  <option value={option} selected={filters.sort === option}>
-                    {sortLabels[option]}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown
-                size={14}
-                aria-hidden="true"
-                class="text-text-subtle pointer-events-none absolute right-3.5"
-              />
-            </label>
-
-            <noscript>
-              <Button type="submit" variant="secondary">
-                {t('clubs.toolbar.apply')}
-              </Button>
-            </noscript>
-          </FilterToolbar>
-
-          <div
-            data-clubs-grid
-            class:list={[
-              'grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3',
-              initialMatchCount === 0 && 'hidden',
-            ]}
-          >
-            {sortedClubs.map((club) => {
-              const cardKey = `${club.source}:${club.acpCode ?? ''}:${club.name}`;
-              const matches = matchedKeys.has(cardKey);
-              return (
-                <ClubCard
-                  club={club}
-                  lang={lang}
-                  statsYear={inNumbers.statsYear}
-                  hidden={!matches}
-                  dataAttributes={{
-                    'data-club-card': '',
-                    'data-acp-code': club.acpCode ?? '',
-                    'data-name': club.name,
-                    'data-city-key': normalizeCityKey(club.city),
-                    'data-events-count': club.eventsCount,
-                    'data-next-start': club.nextStartDate ?? '',
-                    'data-search': buildClubSearchHaystack(club, t),
-                  }}
-                />
+                    {formatClubCount(opt.count, lang)}
+                  </span>
+                </a>
               );
             })}
           </div>
 
-          <div
-            data-clubs-no-match
-            hidden={initialMatchCount > 0 || undefined}
-            class="bg-surface-muted border-border flex flex-col items-center justify-center gap-3 rounded-lg border px-6 py-12 text-center"
-          >
-            <p class="font-body text-text-muted text-[14px] font-medium">
-              {t('clubs.toolbar.no_matches')}
-            </p>
-            <a
-              href={clubsPath}
-              data-clubs-reset
-              class="font-body text-brand-accent text-[13px] font-semibold underline-offset-4 hover:underline"
+          <div class="hidden h-px flex-1 lg:block" aria-hidden="true"></div>
+
+          <label class="border-border-strong bg-surface hover:border-text rounded-button relative inline-flex h-11 items-center gap-2 border px-4 transition-colors">
+            <ArrowDownUp
+              size={15}
+              aria-hidden="true"
+              class="text-brand-accent shrink-0"
+            />
+            <select
+              name="sort"
+              aria-label={t('clubs.toolbar.sort_label')}
+              data-clubs-sort
+              class="font-body text-text h-full cursor-pointer appearance-none bg-transparent pt-px pb-0 pr-5 text-[13px] leading-none font-semibold focus:outline-none"
             >
-              {t('clubs.toolbar.reset')}
-            </a>
-          </div>
-        </>
-      )}
-    </div>
-  </section>
+              {CLUB_SORT_OPTIONS.map((option) => (
+                <option value={option} selected={filters.sort === option}>
+                  {sortLabels[option]}
+                </option>
+              ))}
+            </select>
+            <ChevronDown
+              size={14}
+              aria-hidden="true"
+              class="text-text-subtle pointer-events-none absolute right-3.5"
+            />
+          </label>
 
-  <ClubsWhyJoin content={whyJoin} />
+          <noscript>
+            <Button type="submit" variant="secondary">
+              {t('clubs.toolbar.apply')}
+            </Button>
+          </noscript>
+        </FilterToolbar>
 
-  <section class="bg-surface w-full">
-    <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-8 px-4 pt-16 pb-20 sm:px-8 lg:px-12 lg:pt-20 lg:pb-24 xl:px-[120px]">
-      <ClubsInNumbers content={inNumbers} />
-      <CtaBand
-        title={t('clubs.cta.title')}
-        description={t('clubs.cta.description')}
-        actionLabel={t('clubs.cta.action')}
-        actionHref={BREVLY_URLS.home}
-        icon={Plus}
-        lang={lang}
-      />
-    </div>
-  </section>
-</main>
+        <div
+          data-clubs-grid
+          class:list={[
+            'grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3',
+            initialMatchCount === 0 && 'hidden',
+          ]}
+        >
+          {sortedClubs.map((club) => {
+            const cardKey = `${club.source}:${club.acpCode ?? ''}:${club.name}`;
+            const matches = matchedKeys.has(cardKey);
+            return (
+              <ClubCard
+                club={club}
+                lang={lang}
+                statsYear={statsYear}
+                hidden={!matches}
+                dataAttributes={{
+                  'data-club-card': '',
+                  'data-acp-code': club.acpCode ?? '',
+                  'data-name': club.name,
+                  'data-city-key': normalizeCityKey(club.city),
+                  'data-events-count': club.eventsCount,
+                  'data-next-start': club.nextStartDate ?? '',
+                  'data-search': buildClubSearchHaystack(club, t),
+                }}
+              />
+            );
+          })}
+        </div>
+
+        <div
+          data-clubs-no-match
+          hidden={initialMatchCount > 0 || undefined}
+          class="bg-surface-muted border-border flex flex-col items-center justify-center gap-3 rounded-lg border px-6 py-12 text-center"
+        >
+          <p class="font-body text-text-muted text-[14px] font-medium">
+            {t('clubs.toolbar.no_matches')}
+          </p>
+          <a
+            href={clubsPath}
+            data-clubs-reset
+            class="font-body text-brand-accent text-[13px] font-semibold underline-offset-4 hover:underline"
+          >
+            {t('clubs.toolbar.reset')}
+          </a>
+        </div>
+      </>
+    )}
+  </div>
+</section>
 
 <script>
   import { observeDeferredMount } from '../../lib/deferred-mount';

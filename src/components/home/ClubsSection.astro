@@ -19,12 +19,17 @@ interface Props {
 const { lang, pageHref } = Astro.props;
 const t = useTranslations(lang);
 const now = new Date();
-const regionResult = await getRegion({ locale: lang });
-const seasonYear =
+const defaultSeasonYear = getDefaultSeasonYear(now);
+const seasonYearPromise = getRegion({ locale: lang }).then((regionResult) =>
   regionResult.status === 'ok' && regionResult.data.seasonYear > 0
     ? regionResult.data.seasonYear
-    : getDefaultSeasonYear(now);
-const result = await listDirectoryClubs({ locale: lang, seasonYear, now });
+    : defaultSeasonYear
+);
+const result = await listDirectoryClubs({
+  locale: lang,
+  seasonYear: seasonYearPromise,
+  now,
+});
 ---
 
 {result.data.length === 0 ? (

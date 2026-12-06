@@ -21,40 +21,40 @@
   ],
   "proof": {
     "eyebrow": "Сезон 2026 у лічбах",
-    "heroValue": "412 350",
+    "heroValue": "176 500",
     "heroUnit": "КМ",
-    "heroContext": "Праехалі разам па дарогах Беларусі ў 2026 годзе — больш за 10 абаротаў вакол Зямлі, з амалагацыяй Audax Club Parisien.",
+    "heroContext": "Праехалі разам па дарогах Беларусі ў 2026 годзе — больш за 4 абароты вакол Зямлі, з амалагацыяй Audax Club Parisien.",
     "tiles": [
       {
-        "value": "1 148",
+        "value": "612",
         "label": "Амалагаваных фінішаў",
         "icon": "award"
       },
       {
-        "value": "386",
+        "value": "206",
         "label": "Актыўных ранданёраў",
         "icon": "users"
       },
       {
-        "value": "38",
+        "value": "83",
         "label": "Брэветаў і фестаў",
         "icon": "route"
       },
       {
-        "value": "6",
+        "value": "11",
         "label": "Клубаў ACP у Беларусі",
         "icon": "shield"
       }
     ],
     "spread": {
       "bands": [
-        { "band": "200", "label": "200 км", "count": 612 },
-        { "band": "300", "label": "300 км", "count": 268 },
-        { "band": "400", "label": "400 км", "count": 142 },
-        { "band": "600", "label": "600 км", "count": 94 },
-        { "band": "1000+", "label": "1000+ км", "count": 32 }
+        { "band": "200", "label": "200 км", "count": 403 },
+        { "band": "300", "label": "300 км", "count": 101 },
+        { "band": "400", "label": "400 км", "count": 45 },
+        { "band": "600", "label": "600 км", "count": 41 },
+        { "band": "1000+", "label": "1000+ км", "count": 22 }
       ],
-      "summary": "1 148 фінішаў, 42 Суперранданёры"
+      "summary": "612 фінішаў, 29 Суперранданёраў"
     }
   }
 }
