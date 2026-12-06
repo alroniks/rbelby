@@ -1,5 +1,15 @@
 # rbelby
 
+## 0.12.0
+
+### Minor Changes
+
+- fb372b7: **Move external ACP clubs and events to EmDash CMS and add Google Sheet sync** (#240)
+
+### Patch Changes
+
+- 94bad8e: **Update 2026 season and club statistics from official homologation records** (#241)
+
 ## 0.11.0
 
 ### Minor Changes
