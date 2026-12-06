@@ -55,7 +55,7 @@ jobs:
           TAG="v$VERSION"
 
           # Only release if the tag doesn't already exist on the remote
-          if ! git ls-remote --tags origin | grep -q "refs/tags/$TAG"; then
+          if ! git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null 2>&1; then
             echo "Creating tag $TAG..."
             git tag "$TAG"
             git push origin "$TAG"

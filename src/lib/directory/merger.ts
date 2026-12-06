@@ -63,9 +63,21 @@ function isDevDeployRuntime(): boolean {
   return metaEnv?.CLOUDFLARE_ENV === 'dev';
 }
 
+const EMDASH_MEMO_TTL_MS = 15_000;
+
+interface EmDashSourceSnapshot {
+  clubs: ExternalClub[];
+  events: ExternalEvent[];
+  expiresAt: number;
+}
+
+let emdashMemoSnapshot: EmDashSourceSnapshot | undefined;
+let emdashInflightLoad:
+  Promise<{ clubs: ExternalClub[]; events: ExternalEvent[] }> | undefined;
+
 async function fetchEmDashEntries(
   collection: 'external_clubs' | 'external_events'
-): Promise<EmDashEntryLike[]> {
+): Promise<{ entries: EmDashEntryLike[]; ok: boolean }> {
   try {
     const { getEmDashCollection } = await import('emdash');
     const entries: EmDashEntryLike[] = [];
@@ -83,7 +95,7 @@ async function fetchEmDashEntries(
         console.warn(
           `[directory] Failed to load EmDash ${collection}: ${result.error.message}`
         );
-        return [];
+        return { entries: [], ok: false };
       }
       for (const entry of result.entries) {
         const data = (entry.data ?? {}) as unknown as Record<string, unknown>;
@@ -97,13 +109,52 @@ async function fetchEmDashEntries(
       cursor = result.nextCursor;
     }
 
-    return entries;
+    return { entries, ok: true };
   } catch (error) {
     console.warn(
       `[directory] EmDash unavailable for ${collection}: ${error instanceof Error ? error.message : String(error)}`
     );
-    return [];
+    return { entries: [], ok: false };
   }
+}
+
+async function resolveEmDashParsedSources(): Promise<{
+  clubs: ExternalClub[];
+  events: ExternalEvent[];
+}> {
+  const nowMs = Date.now();
+  if (emdashMemoSnapshot && nowMs < emdashMemoSnapshot.expiresAt) {
+    return {
+      clubs: emdashMemoSnapshot.clubs,
+      events: emdashMemoSnapshot.events,
+    };
+  }
+  if (emdashInflightLoad) {
+    return emdashInflightLoad;
+  }
+
+  emdashInflightLoad = (async () => {
+    const [clubsRes, eventsRes] = await Promise.all([
+      fetchEmDashEntries('external_clubs'),
+      fetchEmDashEntries('external_events'),
+    ]);
+    const clubs = clubsRes.ok ? parseEmDashExternalClubs(clubsRes.entries) : [];
+    const events = eventsRes.ok
+      ? parseEmDashExternalEvents(eventsRes.entries)
+      : [];
+    if (clubsRes.ok && eventsRes.ok) {
+      emdashMemoSnapshot = {
+        clubs,
+        events,
+        expiresAt: Date.now() + EMDASH_MEMO_TTL_MS,
+      };
+    }
+    return { clubs, events };
+  })().finally(() => {
+    emdashInflightLoad = undefined;
+  });
+
+  return emdashInflightLoad;
 }
 
 async function resolveExternalSources(
@@ -120,12 +171,9 @@ async function resolveExternalSources(
   let emdashEvents: ExternalEvent[] = [];
 
   if ((needsClubs || needsEvents) && !useFixtures && !isDevDeployRuntime()) {
-    const [clubRows, eventRows] = await Promise.all([
-      needsClubs ? fetchEmDashEntries('external_clubs') : Promise.resolve([]),
-      needsEvents ? fetchEmDashEntries('external_events') : Promise.resolve([]),
-    ]);
-    if (needsClubs) emdashClubs = parseEmDashExternalClubs(clubRows);
-    if (needsEvents) emdashEvents = parseEmDashExternalEvents(eventRows);
+    const loaded = await resolveEmDashParsedSources();
+    if (needsClubs) emdashClubs = loaded.clubs;
+    if (needsEvents) emdashEvents = loaded.events;
   }
 
   return {

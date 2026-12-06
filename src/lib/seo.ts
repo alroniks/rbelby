@@ -64,12 +64,122 @@ export function serializeJsonLd(value: unknown): string {
   return serializeInlineJson(value);
 }
 
+export const FACET_FILTER_QUERY_KEYS = [
+  'season',
+  'month',
+  'distance',
+  'type',
+  'weekends',
+  'open',
+  'big',
+  'all',
+  'city',
+  'sort',
+  'q',
+  'track',
+  'status',
+  'club',
+] as const;
+
+export const PUBLIC_ISLAND_CACHE_CONTROL =
+  'public, max-age=60, s-maxage=300, stale-while-revalidate=3600';
+
+const AUTH_OR_SESSION_COOKIE_RE =
+  /\b(?:emdash|astro[-_]session|better-auth|__Host-|__Secure-)/i;
+
 /** Returns `true` when any index-blocking query key is present in the URL. */
 export function hasIndexBlockingQueryParams(
   searchParams: URLSearchParams,
   keys: readonly string[]
 ): boolean {
   return keys.some((key) => searchParams.has(key));
+}
+
+/** Resolves the query-driven robots directive (`noindex, nofollow` for facets/search, `noindex, follow` for pure pagination). */
+export function resolveQueryRobotsDirective(
+  searchParams: URLSearchParams,
+  filterKeys: readonly string[] = FACET_FILTER_QUERY_KEYS
+): string | undefined {
+  if (hasIndexBlockingQueryParams(searchParams, filterKeys)) {
+    return 'noindex, nofollow';
+  }
+  if (searchParams.has('page')) {
+    return 'noindex, follow';
+  }
+  return undefined;
+}
+
+/** Returns `true` when the request carries a CMS/session/auth cookie that must bypass public edge HTML caching. */
+export function hasSessionOrAuthCookie(cookieHeader?: string | null): boolean {
+  return Boolean(cookieHeader && AUTH_OR_SESSION_COOKIE_RE.test(cookieHeader));
+}
+
+/** Resolves CDN-cacheable `Cache-Control` for anonymous public SSR responses without overriding explicit headers. */
+export function resolvePublicEdgeCacheControl(options: {
+  method: string;
+  pathname: string;
+  status: number;
+  cookieHeader?: string | null;
+  hasSetCookie: boolean;
+  existingCacheControl?: string | null;
+}): string | undefined {
+  const method = options.method.toUpperCase();
+  if (method !== 'GET' && method !== 'HEAD') return undefined;
+  if (options.existingCacheControl?.trim()) return undefined;
+  if (options.hasSetCookie) return undefined;
+  if (isNoindexInternalPath(options.pathname)) return undefined;
+  if (hasSessionOrAuthCookie(options.cookieHeader)) return undefined;
+
+  if (options.status === 200) {
+    return 'public, max-age=0, s-maxage=120, stale-while-revalidate=600';
+  }
+  if (options.status === 404) {
+    return 'public, max-age=0, s-maxage=300';
+  }
+  if (options.status === 410) {
+    return 'public, max-age=3600, s-maxage=86400';
+  }
+  return undefined;
+}
+
+/** Returns `true` when an incoming request may safely short-circuit from Workers `caches.default`. */
+export function isEdgeCacheLookupEligible(options: {
+  method: string;
+  pathname: string;
+  cookieHeader?: string | null;
+}): boolean {
+  if (options.method.toUpperCase() !== 'GET') return false;
+  if (
+    options.pathname === '/_emdash' ||
+    options.pathname.startsWith('/_emdash/') ||
+    options.pathname.startsWith('/.well-known/oauth-')
+  ) {
+    return false;
+  }
+  return !hasSessionOrAuthCookie(options.cookieHeader);
+}
+
+/** Returns `true` when a rendered response is safe to store in Workers `caches.default`. */
+export function isEdgeCacheStoreEligible(options: {
+  method: string;
+  status: number;
+  hasSetCookie: boolean;
+  cacheControl?: string | null;
+}): boolean {
+  if (options.method.toUpperCase() !== 'GET') return false;
+  if (options.hasSetCookie) return false;
+  if (
+    options.status !== 200 &&
+    options.status !== 404 &&
+    options.status !== 410
+  ) {
+    return false;
+  }
+  return Boolean(
+    options.cacheControl &&
+    /\bpublic\b/i.test(options.cacheControl) &&
+    /\bs-maxage=[1-9]\d*/i.test(options.cacheControl)
+  );
 }
 
 function extractHostname(value?: string | URL): string | undefined {

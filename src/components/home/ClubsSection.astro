@@ -6,6 +6,7 @@
 import { useTranslations } from '../../i18n/utils';
 import { getRegion, type BrevlyLocale } from '../../lib/brevly';
 import { listDirectoryClubs } from '../../lib/directory';
+import { PUBLIC_ISLAND_CACHE_CONTROL } from '../../lib/seo';
 import { getDefaultSeasonYear } from '../calendar/calendar-helpers';
 import Banner from '../common/Banner.astro';
 import EmptyState from '../common/EmptyState.astro';
@@ -30,6 +31,10 @@ const result = await listDirectoryClubs({
   seasonYear: seasonYearPromise,
   now,
 });
+Astro.response.headers.set(
+  'Cache-Control',
+  result.brevlyAvailable ? PUBLIC_ISLAND_CACHE_CONTROL : 'no-store'
+);
 ---
 
 {result.data.length === 0 ? (

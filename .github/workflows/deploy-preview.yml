@@ -41,6 +41,7 @@ jobs:
       - name: Build Site
         env:
           CLOUDFLARE_ENV: dev
+          ASTRO_KEY: ${{ secrets.ASTRO_KEY }}
         run: npm run build
 
       - name: Deploy Cloudflare Dev Worker (dev.rbel.by)

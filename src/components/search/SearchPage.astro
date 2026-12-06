@@ -81,6 +81,13 @@ const brevlyAvailable =
     ? true
     : Boolean(eventsResult?.brevlyAvailable && clubsResult?.brevlyAvailable);
 
+Astro.response.headers.set(
+  'Cache-Control',
+  query === '' && brevlyAvailable
+    ? 'public, max-age=0, s-maxage=300, stale-while-revalidate=600'
+    : 'private, no-store'
+);
+
 const searchResult = searchSite({
   query,
   tab: activeTab,
@@ -152,7 +159,7 @@ const learnIconComponents = {
   title={pageTitle}
   description={pageDescription}
   canonicalUrl={canonicalUrl}
-  robots="noindex, follow"
+  robots="noindex, nofollow"
 >
   <section class="bg-brand-band w-full py-5 sm:py-10">
     <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-3 px-4 sm:gap-5 sm:px-8 lg:px-12 xl:px-[120px]">

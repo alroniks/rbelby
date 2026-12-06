@@ -8,6 +8,7 @@ import { useTranslations } from '../../i18n/utils';
 import type { BrevlyLocale } from '../../lib/brevly';
 import { listDirectoryEvents } from '../../lib/directory';
 import { formatMessage, selectPluralForm } from '../../lib/format';
+import { PUBLIC_ISLAND_CACHE_CONTROL } from '../../lib/seo';
 
 interface Props {
   lang: BrevlyLocale;
@@ -22,6 +23,10 @@ const result = await listDirectoryEvents({
   locale: lang,
   now: new Date(),
 });
+Astro.response.headers.set(
+  'Cache-Control',
+  result.brevlyAvailable ? PUBLIC_ISLAND_CACHE_CONTROL : 'no-store'
+);
 
 const plannedCount = result.data.filter((ev) => ev.type !== 'cycling').length;
 

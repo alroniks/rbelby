@@ -125,7 +125,7 @@ const alternateUrls = clubData
 const robotsDirective = hasIndexBlockingQueryParams(Astro.url.searchParams, [
   'season',
 ])
-  ? 'noindex, follow'
+  ? 'noindex, nofollow'
   : undefined;
 const clubDescription = clubData
   ? `${clubData.club.name} — ${t('clubs.detail.meta_description')}`

@@ -8,6 +8,7 @@ import { ArrowRight, ArrowUpRight } from '@lucide/astro';
 import { useTranslatedPath, useTranslations } from '../../i18n/utils';
 import type { BrevlyLocale } from '../../lib/brevly';
 import { isFestOpenNow, listDirectoryEvents } from '../../lib/directory';
+import { PUBLIC_ISLAND_CACHE_CONTROL } from '../../lib/seo';
 import Button from '../Button.astro';
 import Banner from '../common/Banner.astro';
 import EmptyState from '../common/EmptyState.astro';
@@ -31,6 +32,10 @@ const result = await listDirectoryEvents({
   locale: lang,
   now,
 });
+Astro.response.headers.set(
+  'Cache-Control',
+  result.brevlyAvailable ? PUBLIC_ISLAND_CACHE_CONTROL : 'no-store'
+);
 
 const events = result.data.filter((ev) => ev.type !== 'cycling');
 const nonFestEvents = events.filter((ev) => ev.type !== 'fest');
@@ -162,6 +167,8 @@ const viewAllLabel =
             {(festEvents.length > 3 || visibleNonFestEvents.length > 0) && (
               <a
                 href={`${calendarBase}?type=fest`}
+                rel="nofollow"
+                data-astro-prefetch="false"
                 class="font-body text-brand-accent hover:text-brand-accent-hover inline-flex w-fit items-center gap-1.5 rounded-[4px] py-1 text-[13px] font-semibold tracking-[1px] uppercase transition-colors"
               >
                 <span>{t('home.fests.all')}</span>
@@ -183,6 +190,8 @@ const viewAllLabel =
           {deepLinks.map((link) => (
             <a
               href={link.href}
+              rel="nofollow"
+              data-astro-prefetch="false"
               class="border-border-strong bg-surface text-text hover:border-text hover:bg-surface-hover active:inset-shadow-pressed rounded-pill font-body inline-flex items-center gap-1.5 border px-3 py-[5px] text-[12px] font-semibold transition-colors"
             >
               <span>{link.label}</span>

@@ -1,5 +1,9 @@
 import type { APIRoute } from 'astro';
-import { isNonProductionDeployment, resolveCloudflareEnv } from '../lib/seo';
+import {
+  FACET_FILTER_QUERY_KEYS,
+  isNonProductionDeployment,
+  resolveCloudflareEnv,
+} from '../lib/seo';
 
 export const prerender = false;
 
@@ -22,10 +26,18 @@ export function buildRobotsTxt(options: {
   return [
     'User-agent: *',
     'Allow: /',
+    'Allow: /_server-islands/',
     'Disallow: /_emdash/',
     'Disallow: /dev/',
     'Disallow: /be/dev/',
     'Disallow: /en/dev/',
+    'Disallow: /search',
+    'Disallow: /be/search',
+    'Disallow: /en/search',
+    ...FACET_FILTER_QUERY_KEYS.flatMap((key) => [
+      `Disallow: /*?${key}=`,
+      `Disallow: /*&${key}=`,
+    ]),
     '',
     `Sitemap: ${new URL('/sitemap-index.xml', options.siteOrigin).href}`,
     `Sitemap: ${new URL('/sitemap-live.xml', options.siteOrigin).href}`,
@@ -45,6 +57,7 @@ export const GET: APIRoute = ({ site, url }) => {
     status: 200,
     headers: {
       'Content-Type': 'text/plain; charset=utf-8',
+      'Cache-Control': 'public, max-age=3600, s-maxage=86400',
     },
   });
 };

@@ -17,6 +17,7 @@ import {
 import { useTranslatedPath, useTranslations } from '../../i18n/utils';
 import { getRegion, type BrevlyLocale } from '../../lib/brevly';
 import { listDirectoryClubs } from '../../lib/directory';
+import { PUBLIC_ISLAND_CACHE_CONTROL } from '../../lib/seo';
 import Button from '../Button.astro';
 import { getDefaultSeasonYear } from '../calendar/calendar-helpers';
 import Banner from '../common/Banner.astro';
@@ -76,9 +77,7 @@ const result = await listDirectoryClubs({
 });
 Astro.response.headers.set(
   'Cache-Control',
-  result.brevlyAvailable
-    ? 'private, max-age=300, stale-while-revalidate=3600'
-    : 'no-store'
+  result.brevlyAvailable ? PUBLIC_ISLAND_CACHE_CONTROL : 'no-store'
 );
 const headerStats = computeClubsHeaderStats(result.data, citiesCountFallback);
 const cityChips = extractCityChipOptions(result.data, t);
@@ -209,6 +208,8 @@ const sortLabels: Record<ClubsDirectorySort, string> = {
                 ...filters,
                 city: undefined,
               })}
+              rel="nofollow"
+              data-astro-prefetch="false"
               data-city-chip=""
               aria-current={!filters.city ? 'true' : undefined}
               class:list={[
@@ -242,6 +243,8 @@ const sortLabels: Record<ClubsDirectorySort, string> = {
                     ...filters,
                     city: isActive ? undefined : opt.key,
                   })}
+                  rel="nofollow"
+                  data-astro-prefetch="false"
                   data-city-chip={opt.key}
                   aria-current={isActive ? 'true' : undefined}
                   class:list={[
@@ -342,6 +345,8 @@ const sortLabels: Record<ClubsDirectorySort, string> = {
           </p>
           <a
             href={clubsPath}
+            rel="nofollow"
+            data-astro-prefetch="false"
             data-clubs-reset
             class="font-body text-brand-accent text-[13px] font-semibold underline-offset-4 hover:underline"
           >

@@ -4,7 +4,7 @@ import { createRouterTransport } from '@connectrpc/connect';
 import type { APIContext } from 'astro';
 import { describe, expect, it, vi } from 'vitest';
 import { Code, ConnectError, PublicService } from './brevly';
-import { buildRobotsTxt } from '../pages/robots.txt';
+import { buildRobotsTxt, GET as getRobotsTxt } from '../pages/robots.txt';
 import { GET as getEmDashCollectionSitemap } from '../pages/sitemap-[collection].xml';
 import { GET as getEmDashSitemap } from '../pages/sitemap.xml';
 import { renderLiveSitemap } from '../pages/sitemap-live.xml';
@@ -16,13 +16,20 @@ import {
   buildRideResultWebPageJsonLd,
   buildRiderProfileJsonLd,
   DEFAULT_OG_IMAGE_BY_LOCALE,
+  FACET_FILTER_QUERY_KEYS,
   hasIndexBlockingQueryParams,
+  hasSessionOrAuthCookie,
+  isEdgeCacheLookupEligible,
+  isEdgeCacheStoreEligible,
   isNoindexInternalPath,
   isNonProductionDeployment,
   mapSchemaEventStatus,
   OG_ALTERNATE_LOCALES,
   OG_LOCALE,
+  PUBLIC_ISLAND_CACHE_CONTROL,
   resolveDefaultOgImageUrl,
+  resolvePublicEdgeCacheControl,
+  resolveQueryRobotsDirective,
   resolveRobotsDirective,
   serializeInlineJson,
   serializeJsonLd,
@@ -359,7 +366,7 @@ describe('SEO locale and OpenGraph image helpers', () => {
 });
 
 describe('robots.txt endpoint', () => {
-  it('allows crawling with sitemaps on production rbel.by and disallows / on non-production', () => {
+  it('allows crawling with sitemaps on production rbel.by and disallows / on non-production', async () => {
     expect(
       buildRobotsTxt({
         siteOrigin: 'https://rbel.by',
@@ -369,15 +376,54 @@ describe('robots.txt endpoint', () => {
       [
         'User-agent: *',
         'Allow: /',
+        'Allow: /_server-islands/',
         'Disallow: /_emdash/',
         'Disallow: /dev/',
         'Disallow: /be/dev/',
         'Disallow: /en/dev/',
+        'Disallow: /search',
+        'Disallow: /be/search',
+        'Disallow: /en/search',
+        ...FACET_FILTER_QUERY_KEYS.flatMap((key) => [
+          `Disallow: /*?${key}=`,
+          `Disallow: /*&${key}=`,
+        ]),
         '',
         'Sitemap: https://rbel.by/sitemap-index.xml',
         'Sitemap: https://rbel.by/sitemap-live.xml',
         '',
       ].join('\n')
+    );
+
+    expect(FACET_FILTER_QUERY_KEYS).not.toContain('page');
+    expect(
+      resolveQueryRobotsDirective(new URLSearchParams(''))
+    ).toBeUndefined();
+    expect(resolveQueryRobotsDirective(new URLSearchParams('page=2'))).toBe(
+      'noindex, follow'
+    );
+    expect(
+      resolveQueryRobotsDirective(new URLSearchParams('distance=200'))
+    ).toBe('noindex, nofollow');
+    expect(
+      resolveQueryRobotsDirective(new URLSearchParams('track=200&page=2'), [
+        'track',
+        'status',
+        'club',
+        'q',
+      ])
+    ).toBe('noindex, nofollow');
+
+    const response = await getRobotsTxt({
+      site: new URL('https://rbel.by'),
+      url: new URL('https://rbel.by/robots.txt'),
+    } as unknown as APIContext);
+    expect(response.status).toBe(200);
+    expect(response.headers.get('content-type')).toBe(
+      'text/plain; charset=utf-8'
+    );
+    expect(response.headers.get('cache-control')).toBe(
+      'public, max-age=3600, s-maxage=86400'
     );
 
     expect(
@@ -394,6 +440,100 @@ describe('robots.txt endpoint', () => {
         cloudflareEnv: 'dev',
       })
     ).toBe('User-agent: *\nDisallow: /\n');
+  });
+
+  it('detects session/auth cookies and resolves public edge Cache-Control safely', () => {
+    expect(hasSessionOrAuthCookie(null)).toBe(false);
+    expect(hasSessionOrAuthCookie('_cfuvid=abc; theme=dark')).toBe(false);
+    expect(hasSessionOrAuthCookie('emdash_session=xyz')).toBe(true);
+    expect(hasSessionOrAuthCookie('astro-session=xyz')).toBe(true);
+    expect(hasSessionOrAuthCookie('better-auth.session_token=xyz')).toBe(true);
+    expect(hasSessionOrAuthCookie('__Host-auth=xyz')).toBe(true);
+    expect(hasSessionOrAuthCookie('__Secure-token=xyz')).toBe(true);
+
+    expect(
+      resolvePublicEdgeCacheControl({
+        method: 'GET',
+        pathname: '/calendar',
+        status: 200,
+        cookieHeader: '_cfuvid=abc',
+        hasSetCookie: false,
+      })
+    ).toBe('public, max-age=0, s-maxage=120, stale-while-revalidate=600');
+
+    expect(
+      resolvePublicEdgeCacheControl({
+        method: 'GET',
+        pathname: '/missing-page',
+        status: 404,
+        hasSetCookie: false,
+      })
+    ).toBe('public, max-age=0, s-maxage=300');
+
+    expect(
+      resolvePublicEdgeCacheControl({
+        method: 'GET',
+        pathname: '/events/2025/old-brevet',
+        status: 410,
+        hasSetCookie: false,
+      })
+    ).toBe('public, max-age=3600, s-maxage=86400');
+
+    expect(
+      resolvePublicEdgeCacheControl({
+        method: 'GET',
+        pathname: '/events/42',
+        status: 503,
+        hasSetCookie: false,
+      })
+    ).toBeUndefined();
+
+    expect(
+      resolvePublicEdgeCacheControl({
+        method: 'POST',
+        pathname: '/calendar',
+        status: 200,
+        hasSetCookie: false,
+      })
+    ).toBeUndefined();
+
+    expect(
+      resolvePublicEdgeCacheControl({
+        method: 'GET',
+        pathname: '/_emdash/admin',
+        status: 200,
+        hasSetCookie: false,
+      })
+    ).toBeUndefined();
+
+    expect(
+      resolvePublicEdgeCacheControl({
+        method: 'GET',
+        pathname: '/calendar',
+        status: 200,
+        cookieHeader: 'emdash_session=abc',
+        hasSetCookie: false,
+      })
+    ).toBeUndefined();
+
+    expect(
+      resolvePublicEdgeCacheControl({
+        method: 'GET',
+        pathname: '/calendar',
+        status: 200,
+        hasSetCookie: true,
+      })
+    ).toBeUndefined();
+
+    expect(
+      resolvePublicEdgeCacheControl({
+        method: 'GET',
+        pathname: '/search',
+        status: 200,
+        hasSetCookie: false,
+        existingCacheControl: 'no-store',
+      })
+    ).toBeUndefined();
   });
 });
 
@@ -538,5 +678,124 @@ describe('sitemap-live.xml endpoint', () => {
     );
     expect(layoutSource).not.toContain('EmDashHead');
     expect(layoutSource).not.toContain('getSiteSettings');
+  });
+
+  it('determines Workers caches.default lookup and storage eligibility safely', () => {
+    expect(
+      isEdgeCacheLookupEligible({
+        method: 'GET',
+        pathname: '/calendar',
+      })
+    ).toBe(true);
+    expect(
+      isEdgeCacheLookupEligible({
+        method: 'GET',
+        pathname: '/_server-islands/CalendarSchedule',
+      })
+    ).toBe(true);
+    expect(
+      isEdgeCacheLookupEligible({
+        method: 'POST',
+        pathname: '/_server-islands/CalendarSchedule',
+      })
+    ).toBe(false);
+    expect(
+      isEdgeCacheLookupEligible({
+        method: 'GET',
+        pathname: '/_emdash',
+      })
+    ).toBe(false);
+    expect(
+      isEdgeCacheLookupEligible({
+        method: 'GET',
+        pathname: '/_emdash/admin',
+      })
+    ).toBe(false);
+    expect(
+      isEdgeCacheLookupEligible({
+        method: 'GET',
+        pathname: '/.well-known/oauth-authorization-server',
+      })
+    ).toBe(false);
+    expect(
+      isEdgeCacheLookupEligible({
+        method: 'GET',
+        pathname: '/calendar',
+        cookieHeader: 'emdash_session=abc',
+      })
+    ).toBe(false);
+    expect(
+      isEdgeCacheLookupEligible({
+        method: 'GET',
+        pathname: '/calendar',
+        cookieHeader: 'astro-session=xyz',
+      })
+    ).toBe(false);
+
+    expect(
+      isEdgeCacheStoreEligible({
+        method: 'GET',
+        status: 200,
+        hasSetCookie: false,
+        cacheControl:
+          'public, max-age=0, s-maxage=120, stale-while-revalidate=600',
+      })
+    ).toBe(true);
+    expect(
+      isEdgeCacheStoreEligible({
+        method: 'GET',
+        status: 200,
+        hasSetCookie: false,
+        cacheControl: PUBLIC_ISLAND_CACHE_CONTROL,
+      })
+    ).toBe(true);
+    expect(
+      isEdgeCacheStoreEligible({
+        method: 'GET',
+        status: 404,
+        hasSetCookie: false,
+        cacheControl: 'public, max-age=0, s-maxage=300',
+      })
+    ).toBe(true);
+    expect(
+      isEdgeCacheStoreEligible({
+        method: 'GET',
+        status: 410,
+        hasSetCookie: false,
+        cacheControl: 'public, max-age=3600, s-maxage=86400',
+      })
+    ).toBe(true);
+    expect(
+      isEdgeCacheStoreEligible({
+        method: 'GET',
+        status: 200,
+        hasSetCookie: false,
+        cacheControl: 'no-store',
+      })
+    ).toBe(false);
+    expect(
+      isEdgeCacheStoreEligible({
+        method: 'GET',
+        status: 200,
+        hasSetCookie: false,
+        cacheControl: 'private, max-age=300',
+      })
+    ).toBe(false);
+    expect(
+      isEdgeCacheStoreEligible({
+        method: 'GET',
+        status: 200,
+        hasSetCookie: true,
+        cacheControl: 'public, max-age=0, s-maxage=120',
+      })
+    ).toBe(false);
+    expect(
+      isEdgeCacheStoreEligible({
+        method: 'GET',
+        status: 500,
+        hasSetCookie: false,
+        cacheControl: 'public, max-age=0, s-maxage=120',
+      })
+    ).toBe(false);
   });
 });

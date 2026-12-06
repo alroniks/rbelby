@@ -41,7 +41,7 @@ import {
   selectPluralForm,
   type CalendarFilters,
 } from './calendar-helpers';
-import { serializeJsonLd } from '../../lib/seo';
+import { PUBLIC_ISLAND_CACHE_CONTROL, serializeJsonLd } from '../../lib/seo';
 
 interface Props {
   lang: BrevlyLocale;
@@ -79,6 +79,10 @@ const availableSeasons = extractAvailableSeasonYears(
 );
 
 const brevlyAvailable = eventsResult.brevlyAvailable;
+Astro.response.headers.set(
+  'Cache-Control',
+  brevlyAvailable ? PUBLIC_ISLAND_CACHE_CONTROL : 'no-store'
+);
 const rawSeasonEvents = eventsResult.data.filter(
   (ev) => getEventAcpSeasonYear(ev) === seasonYear
 );
@@ -508,6 +512,8 @@ const itemListJsonLd = itemListPayload
                   >
                     <a
                       href={showAllHref}
+                      rel="nofollow"
+                      data-astro-prefetch="false"
                       data-calendar-show-more
                       class="border-brand-accent text-brand-accent hover:bg-brand-accent-tint active:inset-shadow-pressed rounded-button font-body inline-flex h-11 items-center justify-center gap-2 border px-[22px] text-[13px] leading-none font-semibold tracking-[1px] uppercase transition-colors"
                     >
